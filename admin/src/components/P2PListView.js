@@ -6,7 +6,7 @@ import {
   __experimentalVStack as VStack,
   __experimentalText as Text,
 } from '@wordpress/components';
-import { DataViews } from '@wordpress/dataviews';
+import { DataViews } from '@wordpress/dataviews/wp';
 import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 import { usePersistedView } from '@shared/hooks/use-persisted-view';
