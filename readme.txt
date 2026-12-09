@@ -4,7 +4,7 @@ Tags: crowdfunding, donate, donation, fundraising, recurring donations
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable Tag: 1.6.2
+Stable Tag: 1.6.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -207,6 +207,10 @@ This plugin connects to the following third-party services:
 
 == Changelog ==
 
+= 1.6.3 =
+* Fix: Restored deleting campaigns from the Campaigns list on WordPress 7.2
+* Tweak: Tested with WordPress 7.2
+
 = 1.6.2 =
 * Fix: Donors now pay exactly the amount they chose on donation forms set to "Organization absorbs fees"
 
@@ -226,10 +230,5 @@ This plugin connects to the following third-party services:
 
 = 1.5.2 =
 * Fix: Account activation and password reset links from Mission emails now open the donor account page as expected
-
-= 1.5.1 =
-* New: Donation forms can now be recurring-only. Turn off One-time under Donation Frequencies and donors choose from the recurring options alone
-* Fix: Campaign settings that are switched off now stay shown as off after saving
-* Fix: The minimum donation notice, tribute notification fields and custom field errors now stay hidden until they apply, including on sites running the Gutenberg plugin
 
 The full changelog for earlier releases is available [on GitHub](https://github.com/mission-wp/mission/blob/main/CHANGELOG.md).

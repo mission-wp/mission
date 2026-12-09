@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.3 (2026-12-08)
+
+* Fix: Restored deleting campaigns from the Campaigns list on WordPress 7.2
+* Tweak: Tested with WordPress 7.2
+
 ## 1.6.2 (2026-11-16)
 
 * Fix: Donors now pay exactly the amount they chose on donation forms set to "Organization absorbs fees"
