@@ -7,7 +7,7 @@
 import { getContext, getElement } from '@wordpress/interactivity';
 import { t } from '@shared/context-i18n';
 import {
-  getCurrencyDecimals,
+  amountFieldValue,
   minorToMajor,
   majorToMinor,
   roundToCurrency,
@@ -321,8 +321,10 @@ export const recurringState = {
     if ( ! sub ) {
       return '0.00';
     }
-    return minorToMajor( sub.changeCustomTipAmount, sub.currency ).toFixed(
-      getCurrencyDecimals( sub.currency )
+    return amountFieldValue(
+      sub.changeCustomTipInput,
+      sub.changeCustomTipAmount,
+      sub.currency
     );
   },
   get changeUpdateButtonLabel() {
@@ -663,7 +665,12 @@ export const recurringActions = {
   updateChangeCustomTipAmount( event ) {
     const sub = getContext().sub;
     const value = parseFloat( event.target.value ) || 0;
+    sub.changeCustomTipInput = event.target.value;
     sub.changeCustomTipAmount = majorToMinor( value, sub.currency );
+  },
+
+  formatChangeCustomTip() {
+    getContext().sub.changeCustomTipInput = null;
   },
 
   changeTipCustomUp() {

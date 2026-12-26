@@ -89,6 +89,29 @@ export function majorToMinor( displayValue, code ) {
 }
 
 /**
+ * Get the value to show in an amount field the donor can type in.
+ *
+ * Returns the typed text for as long as it stands for the current amount, so
+ * the field is not reformatted between keystrokes ("1" to "1.00" to "1.000").
+ *
+ * @param {?string} typed      Text typed so far, or null once editing is done.
+ * @param {number}  minorUnits Current amount in smallest currency unit.
+ * @param {string}  code       Uppercase ISO 4217 currency code.
+ * @return {string} Field value.
+ */
+export function amountFieldValue( typed, minorUnits, code ) {
+  if (
+    typeof typed === 'string' &&
+    majorToMinor( parseFloat( typed ) || 0, code ) === minorUnits
+  ) {
+    return typed;
+  }
+  return minorToMajor( minorUnits, code ).toFixed(
+    getCurrencyDecimals( code )
+  );
+}
+
+/**
  * Get the smallest chargeable increment in minor units.
  *
  * Mirrors Currency::rounding_unit(): 100 for whole-unit-only currencies

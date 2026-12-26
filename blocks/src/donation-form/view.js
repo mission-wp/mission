@@ -24,11 +24,7 @@ import {
   TIP_GUARD_OPTS,
 } from './utils';
 import { isTrustedEvent, watchTipVisibility } from '@shared/tip-guard';
-import {
-  getCurrencyDecimals,
-  majorToMinor,
-  minorToMajor,
-} from '@shared/currencies';
+import { amountFieldValue, majorToMinor } from '@shared/currencies';
 import { PLATFORM_FEE_RATE } from '@shared/fees';
 import {
   PRE_CHARGE_DEADLINE_MS,
@@ -505,10 +501,14 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
       }
       const ctx = getContext();
       const value = parseFloat( event.target.value ) || 0;
+      ctx.customTipInput = event.target.value;
       ctx.customTipAmount = majorToMinor(
         value,
         ctx.settings.currency || 'USD'
       );
+    },
+    formatCustomTip() {
+      getContext().customTipInput = null;
     },
     tipCustomUp( event ) {
       if ( ! isTrustedEvent( event ) ) {
@@ -1059,9 +1059,10 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
     },
     customTipDisplayValue() {
       const ctx = getContext();
-      const currency = ctx.settings.currency || 'USD';
-      return minorToMajor( ctx.customTipAmount, currency ).toFixed(
-        getCurrencyDecimals( currency )
+      return amountFieldValue(
+        ctx.customTipInput,
+        ctx.customTipAmount,
+        ctx.settings.currency || 'USD'
       );
     },
     notifyLinkLabel() {

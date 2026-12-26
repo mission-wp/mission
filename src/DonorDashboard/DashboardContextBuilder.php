@@ -501,6 +501,7 @@ class DashboardContextBuilder {
 			'changeSelectedTipPercent' => 15,
 			'changeIsCustomTip'        => false,
 			'changeCustomTipAmount'    => 0,
+			'changeCustomTipInput'     => null,
 			'changeLoading'            => false,
 			'changeError'              => '',
 			'updatePaymentOpen'        => false,

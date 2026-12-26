@@ -154,6 +154,7 @@ $context = [
 	'tipMenuOpen'          => false,
 	'isCustomTip'          => false,
 	'customTipAmount'      => 0,
+	'customTipInput'       => null,
 	'tributeChecked'       => false,
 	'tributeType'          => 'in_honor',
 	'honoreeName'          => '',
@@ -987,6 +988,7 @@ $context = [
 										min="0"
 										step="1"
 										data-wp-on--input="actions.updateCustomTipAmount"
+										data-wp-on--blur="actions.formatCustomTip"
 										data-wp-bind--value="callbacks.customTipDisplayValue"
 										aria-label="<?php esc_attr_e( 'Custom tip amount', 'mission-donation-platform' ); ?>"
 									/>

@@ -64,9 +64,39 @@ test.describe( 'Donation Form: Tips', () => {
     // Enter $0 as a custom tip.
     await form.enterCustomTip( '0' );
 
-    // The custom tip input should be visible with value 0.
-    await expect(
-      form.form.locator( '.mission-df-tip-custom-input' )
-    ).toHaveValue( '0.00' );
+    // The custom tip input tidies up once the donor leaves it.
+    const input = form.form.locator( '.mission-df-tip-custom-input' );
+    await input.blur();
+    await expect( input ).toHaveValue( '0.00' );
+    await expect( form.form.locator( '.mission-df-donate-btn' ) ).toContainText(
+      '$25.00'
+    );
   } );
+
+  // Real key presses: fill() sets the value in one go, which hides bugs that
+  // rewrite the field while the donor is still typing.
+  for ( const [ typed, shown, total ] of [
+    [ '5', '5.00', '$30.00' ],
+    [ '10', '10.00', '$35.00' ],
+    [ '25', '25.00', '$50.00' ],
+    [ '7.50', '7.50', '$32.50' ],
+  ] ) {
+    test( `typing a ${ typed } custom tip charges that tip`, async ( {
+      page,
+    } ) => {
+      const form = new DonationFormPage( page );
+      await form.goto( url );
+      await form.selectAmount( '$25' );
+      await form.clickContinue();
+
+      const input = await form.typeCustomTip( typed );
+      await expect( input ).toHaveValue( typed );
+
+      await input.blur();
+      await expect( input ).toHaveValue( shown );
+      await expect(
+        form.form.locator( '.mission-df-donate-btn' )
+      ).toContainText( total );
+    } );
+  }
 } );

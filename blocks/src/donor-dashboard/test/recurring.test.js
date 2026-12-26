@@ -5,7 +5,7 @@
  */
 
 const interactivity = require( '@wordpress/interactivity' );
-const { recurringActions } = require( '../actions/recurring' );
+const { recurringActions, recurringState } = require( '../actions/recurring' );
 
 const ctx = interactivity._mockContext;
 
@@ -65,5 +65,44 @@ describe( 'cancelSubscription', () => {
 
     expect( global.fetch ).not.toHaveBeenCalled();
     expect( ctx.recurring.activeSubscriptions ).toHaveLength( 1 );
+  } );
+} );
+
+describe( 'typing a custom tip', () => {
+  /**
+   * Type into the tip field one key at a time, re-rendering the bound value
+   * after every key the way the browser does.
+   *
+   * @param {string} text Keys to type.
+   * @return {string} What the field shows afterwards.
+   */
+  function type( text ) {
+    let shown = '';
+    for ( const key of text ) {
+      recurringActions.updateChangeCustomTipAmount( {
+        target: { value: shown + key },
+      } );
+      shown = String( recurringState.changeCustomTipDisplayValue );
+    }
+    return shown;
+  }
+
+  it.each( [
+    [ '5', 500 ],
+    [ '10', 1000 ],
+    [ '25', 2500 ],
+    [ '7.50', 750 ],
+  ] )( 'records %s as typed', ( text, minor ) => {
+    expect( type( text ) ).toBe( text );
+    expect( ctx.sub.changeCustomTipAmount ).toBe( minor );
+  } );
+
+  it( 'formats on blur and after using the stepper', () => {
+    type( '25' );
+    recurringActions.formatChangeCustomTip();
+    expect( recurringState.changeCustomTipDisplayValue ).toBe( '25.00' );
+
+    recurringActions.changeTipCustomUp();
+    expect( recurringState.changeCustomTipDisplayValue ).toBe( '26.00' );
   } );
 } );

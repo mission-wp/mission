@@ -460,3 +460,54 @@ describe( 'frequency switching resets amount', () => {
     expect( ctx.selectedAmount ).toBe( 5000 ); // annually[0], no default set
   } );
 } );
+
+// ── Typing a custom tip ──
+
+describe( 'typing a custom tip', () => {
+  /**
+   * Type into the tip field one key at a time, re-rendering the bound value
+   * after every key the way the browser does.
+   *
+   * @param {string} text Keys to type.
+   * @return {string} What the field shows afterwards.
+   */
+  function type( text ) {
+    let shown = '';
+    for ( const key of text ) {
+      storeDef.actions.updateCustomTipAmount( {
+        isTrusted: true,
+        target: { value: shown + key },
+      } );
+      shown = String( storeDef.callbacks.customTipDisplayValue() );
+    }
+    return shown;
+  }
+
+  beforeEach( () => {
+    ctx.isCustomTip = true;
+  } );
+
+  it.each( [
+    [ '5', 500 ],
+    [ '10', 1000 ],
+    [ '25', 2500 ],
+    [ '100', 10000 ],
+    [ '7.50', 750 ],
+  ] )( 'records %s as typed', ( text, minor ) => {
+    expect( type( text ) ).toBe( text );
+    expect( ctx.customTipAmount ).toBe( minor );
+  } );
+
+  it( 'formats the amount once the donor leaves the field', () => {
+    type( '25' );
+    storeDef.actions.formatCustomTip();
+    expect( storeDef.callbacks.customTipDisplayValue() ).toBe( '25.00' );
+  } );
+
+  it( 'shows the new amount when the stepper changes a typed tip', () => {
+    type( '25' );
+    storeDef.actions.tipCustomUp();
+    expect( ctx.customTipAmount ).toBe( 2600 );
+    expect( storeDef.callbacks.customTipDisplayValue() ).toBe( '26.00' );
+  } );
+} );

@@ -1,6 +1,7 @@
 /* eslint-env jest */
 
 import {
+  amountFieldValue,
   getCurrencyDecimals,
   minorToMajor,
   majorToMinor,
@@ -87,5 +88,22 @@ describe( 'majorToMinor', () => {
 
   it( 'rounds to avoid float errors (19.99 → 1999)', () => {
     expect( majorToMinor( 19.99, 'USD' ) ).toBe( 1999 );
+  } );
+} );
+
+describe( 'amountFieldValue', () => {
+  it( 'keeps the typed text while it stands for the current amount', () => {
+    expect( amountFieldValue( '10', 1000, 'USD' ) ).toBe( '10' );
+    expect( amountFieldValue( '7.5', 750, 'USD' ) ).toBe( '7.5' );
+    expect( amountFieldValue( '', 0, 'USD' ) ).toBe( '' );
+  } );
+
+  it( 'formats the amount when nothing is being typed', () => {
+    expect( amountFieldValue( null, 1000, 'USD' ) ).toBe( '10.00' );
+    expect( amountFieldValue( undefined, 1000, 'JPY' ) ).toBe( '1000' );
+  } );
+
+  it( 'formats the amount once it was changed some other way', () => {
+    expect( amountFieldValue( '10', 1100, 'USD' ) ).toBe( '11.00' );
   } );
 } );

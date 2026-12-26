@@ -199,6 +199,7 @@ defined( 'ABSPATH' ) || exit;
 													min="0"
 													step="1"
 													data-wp-on--input="actions.updateChangeCustomTipAmount"
+													data-wp-on--blur="actions.formatChangeCustomTip"
 													data-wp-bind--value="state.changeCustomTipDisplayValue"
 													aria-label="<?php esc_attr_e( 'Custom tip amount', 'mission-donation-platform' ); ?>"
 												/>
