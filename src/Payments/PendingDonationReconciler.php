@@ -71,7 +71,14 @@ class PendingDonationReconciler {
 			]
 		);
 
-		foreach ( $transactions as $transaction ) {
+		foreach ( $transactions as $listed ) {
+			// Reloaded, because a webhook may have settled it during earlier lookups.
+			$transaction = Transaction::find( $listed->id );
+
+			if ( Transaction::STATUS_PENDING !== $transaction?->status ) {
+				continue;
+			}
+
 			// Updates date_modified, moving it to the back of the queue.
 			$transaction->save_silent();
 
@@ -113,7 +120,7 @@ class PendingDonationReconciler {
 	 * @return void
 	 */
 	private function settle( int $transaction_id, array $result ): void {
-		// Reloaded, because a webhook may have settled it during the lookup.
+		// Reloaded again, for the same reason.
 		$transaction = Transaction::find( $transaction_id );
 
 		if ( ! $transaction || Transaction::STATUS_PENDING !== $transaction->status ) {

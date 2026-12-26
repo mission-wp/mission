@@ -242,6 +242,26 @@ class PendingDonationReconcilerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A donation completed by a webhook while others are being checked stays completed.
+	 */
+	public function test_donation_completed_during_the_check_is_kept(): void {
+		$this->pending( 'pi_a', 5 );
+		$other = $this->pending( 'pi_b', 4 );
+
+		$webhook = static function ( $preempt, $args ) use ( $other ) {
+			if ( str_contains( (string) $args['body'], 'pi_a' ) ) {
+				( new PaymentIntentSucceededHandler() )->handle( [ 'payment_intent_id' => 'pi_b' ] );
+			}
+			return $preempt;
+		};
+		add_filter( 'pre_http_request', $webhook, 5, 2 );
+		$this->reconcile();
+		remove_filter( 'pre_http_request', $webhook, 5 );
+
+		$this->assertSame( 'completed', Transaction::find( $other->id )->status );
+	}
+
+	/**
 	 * A payment that goes through after all still counts.
 	 */
 	public function test_late_payment_revives_a_closed_donation(): void {
