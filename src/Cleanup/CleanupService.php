@@ -26,6 +26,13 @@ defined( 'ABSPATH' ) || exit;
 class CleanupService {
 
 	/**
+	 * Donor meta key marking a test-only donor whose test rows were deleted.
+	 *
+	 * @var string
+	 */
+	private const TEST_ONLY_META_KEY = '_test_only';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settings Settings service.
@@ -74,18 +81,7 @@ class CleanupService {
 			$wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE is_test = 1', $prefix . 'subscriptions' )
 		);
 
-		// Mirrors the delete_test_donors() exclusions: fundraiser owners and
-		// account holders are live registrations, never test data.
-		$test_donor_count = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COUNT(*) FROM %i d
-				 WHERE d.transaction_count = 0 AND d.test_transaction_count > 0
-				 AND ( d.user_id IS NULL OR d.user_id = 0 )
-				 AND NOT EXISTS ( SELECT 1 FROM %i f WHERE f.donor_id = d.id )',
-				$prefix . 'donors',
-				$prefix . 'fundraisers'
-			)
-		);
+		$test_donor_count = count( $this->get_test_only_donor_ids() );
 
 		$webhook_delivery_count = (int) $wpdb->get_var(
 			$wpdb->prepare( 'SELECT COUNT(*) FROM %i', $prefix . 'webhook_deliveries' )
@@ -248,6 +244,8 @@ class CleanupService {
 		$count = count( $ids );
 
 		if ( $count > 0 ) {
+			$this->mark_test_only_donors();
+
 			$ids          = array_map( 'intval', $ids );
 			$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 			$meta_sql     = "DELETE FROM %i WHERE missiondp_transaction_id IN ( {$placeholders} )";
@@ -310,12 +308,61 @@ class CleanupService {
 	}
 
 	/**
-	 * Delete donors that only had test transactions (no live ones).
+	 * Get the IDs of donors known only from test mode.
 	 *
-	 * Should be called after delete_test_transactions() so aggregates are reset.
-	 * Donors who own a fundraiser page or have a linked WordPress account are
-	 * live registrations, not test data, so they are excluded even when they
-	 * have no transactions yet.
+	 * Having no donations is not enough: imported, refunded and pending donors
+	 * have none either. A donor needs test activity (or the marker left when it
+	 * was deleted) and no live transaction or subscription in any status. Donors
+	 * who own a fundraiser page or have a linked WordPress account are live
+	 * registrations, so they are excluded too.
+	 *
+	 * @return int[]
+	 */
+	private function get_test_only_donor_ids(): array {
+		global $wpdb;
+
+		$prefix = $wpdb->prefix . 'missiondp_';
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT d.id FROM %i d
+				 WHERE ( d.user_id IS NULL OR d.user_id = 0 )
+				 AND (
+					EXISTS ( SELECT 1 FROM %i t WHERE t.donor_id = d.id AND t.is_test = 1 )
+					OR EXISTS ( SELECT 1 FROM %i s WHERE s.donor_id = d.id AND s.is_test = 1 )
+					OR EXISTS ( SELECT 1 FROM %i m WHERE m.missiondp_donor_id = d.id AND m.meta_key = %s )
+				 )
+				 AND NOT EXISTS ( SELECT 1 FROM %i lt WHERE lt.donor_id = d.id AND lt.is_test = 0 )
+				 AND NOT EXISTS ( SELECT 1 FROM %i ls WHERE ls.donor_id = d.id AND ls.is_test = 0 )
+				 AND NOT EXISTS ( SELECT 1 FROM %i f WHERE f.donor_id = d.id )',
+				$prefix . 'donors',
+				$prefix . 'transactions',
+				$prefix . 'subscriptions',
+				$prefix . 'donormeta',
+				self::TEST_ONLY_META_KEY,
+				$prefix . 'transactions',
+				$prefix . 'subscriptions',
+				$prefix . 'fundraisers'
+			)
+		);
+
+		return array_map( 'intval', $ids );
+	}
+
+	/**
+	 * Remember which donors are test-only before their test rows are deleted,
+	 * so delete_test_donors() can still tell them from real donors.
+	 *
+	 * @return void
+	 */
+	private function mark_test_only_donors(): void {
+		foreach ( $this->get_test_only_donor_ids() as $id ) {
+			add_metadata( 'missiondp_donor', $id, self::TEST_ONLY_META_KEY, '1', true );
+		}
+	}
+
+	/**
+	 * Delete donors that only have test mode activity (no live history).
 	 *
 	 * @return array{deleted: int}
 	 */
@@ -324,21 +371,11 @@ class CleanupService {
 
 		$prefix = $wpdb->prefix . 'missiondp_';
 
-		$ids = $wpdb->get_col(
-			$wpdb->prepare(
-				'SELECT d.id FROM %i d
-				 WHERE d.transaction_count = 0 AND d.test_transaction_count = 0
-				 AND ( d.user_id IS NULL OR d.user_id = 0 )
-				 AND NOT EXISTS ( SELECT 1 FROM %i f WHERE f.donor_id = d.id )',
-				$prefix . 'donors',
-				$prefix . 'fundraisers'
-			)
-		);
+		$ids = $this->get_test_only_donor_ids();
 
 		$count = count( $ids );
 
 		if ( $count > 0 ) {
-			$ids          = array_map( 'intval', $ids );
 			$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 			$meta_sql     = "DELETE FROM %i WHERE missiondp_donor_id IN ( {$placeholders} )";
 			$notes_sql    = "DELETE FROM %i WHERE object_type = %s AND object_id IN ( {$placeholders} )";
@@ -374,6 +411,8 @@ class CleanupService {
 		$count = count( $ids );
 
 		if ( $count > 0 ) {
+			$this->mark_test_only_donors();
+
 			$ids          = array_map( 'intval', $ids );
 			$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 			$meta_sql     = "DELETE FROM %i WHERE missiondp_subscription_id IN ( {$placeholders} )";
@@ -397,8 +436,8 @@ class CleanupService {
 	 */
 	public function delete_all_test_data(): array {
 		$transactions  = $this->delete_test_transactions();
-		$donors        = $this->delete_test_donors();
 		$subscriptions = $this->delete_test_subscriptions();
+		$donors        = $this->delete_test_donors();
 
 		return [
 			'transactions'  => $transactions['deleted'],
