@@ -9,6 +9,7 @@
 * Enhancement: Donors with a failed recurring payment now see a notice in their dashboard and can update their card there
 * Enhancement: Donation and subscription exports now include the donor's email and the campaign title
 * Enhancement: Unfinished donations are now checked with Stripe every day, then completed if paid or closed if abandoned
+* Enhancement: Recurring payments your site missed are now recorded automatically
 * Fix: Recurring-only donation forms, and forms that start on a recurring amount, now accept payments
 * Fix: Card details stay filled in when a donor changes their tip on a recurring donation
 * Fix: Donors can cancel a recurring donation from their dashboard again
