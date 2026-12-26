@@ -84,4 +84,41 @@ abstract class RowImporter {
 			$model->update_meta( $key, $value );
 		}
 	}
+
+	/**
+	 * Copy imported values onto an existing record, leaving alone any field
+	 * whose column is missing or blank in the file.
+	 *
+	 * @param object                 $existing   Record to update.
+	 * @param array<string, mixed>   $prepared   Values to import.
+	 * @param array<string, mixed>   $unfiltered The same values before the row filter ran.
+	 * @param array<string, string>  $row        Mapped row.
+	 * @param array<string, string[]> $sources   Columns behind each field, where they differ from its name.
+	 */
+	protected function apply_update( object $existing, array $prepared, array $unfiltered, array $row, array $sources = [] ): void {
+		foreach ( $prepared as $field => $value ) {
+			$filtered = ! array_key_exists( $field, $unfiltered ) || $unfiltered[ $field ] !== $value;
+
+			if ( $filtered || $this->row_provides( $row, $sources[ $field ] ?? [ $field ] ) ) {
+				$existing->{$field} = $value;
+			}
+		}
+	}
+
+	/**
+	 * Whether a row has a value in any of the given columns.
+	 *
+	 * @param array<string, string> $row     Mapped row.
+	 * @param string[]              $columns Column keys.
+	 * @return bool
+	 */
+	protected function row_provides( array $row, array $columns ): bool {
+		foreach ( $columns as $column ) {
+			if ( '' !== trim( (string) ( $row[ $column ] ?? '' ) ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
 }

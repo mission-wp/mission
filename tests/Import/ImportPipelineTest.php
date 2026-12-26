@@ -20,6 +20,7 @@ use MissionDP\Import\Validators\RowValidator;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
 use MissionDP\Models\ImportJob;
+use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
 use MissionDP\Settings\SettingsService;
 use WP_UnitTestCase;
@@ -631,5 +632,147 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( 'New', $fresh->first_name );
 		$this->assertSame( 90000, $fresh->total_donated );
 		$this->assertSame( 12, $fresh->transaction_count );
+	}
+
+	// -------------------------------------------------------------------------
+	// Data safety
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Blank lines between rows never cause a row to be read twice.
+	 */
+	public function test_blank_lines_between_rows_do_not_repeat_rows(): void {
+		$path = $this->write_csv( [ 'Donor Email', 'Amount' ], [] );
+		( new Donor( [ 'email' => 'blank@example.com' ] ) )->save();
+
+		$lines = [ 'blank@example.com,1.00', '', 'blank@example.com,2.00', '', '', 'blank@example.com,3.00', 'blank@example.com,4.00', 'blank@example.com,5.00' ];
+		file_put_contents( $path, implode( "\n", $lines ) . "\n", FILE_APPEND );
+
+		$job     = $this->import_csv( $path, 'transactions' );
+		$amounts = array_map( static fn( $t ) => $t->amount, Transaction::query( [ 'orderby' => 'id', 'order' => 'ASC' ] ) );
+
+		$this->assertSame( ImportJob::STATUS_COMPLETED, $job->status );
+		$this->assertSame( [ 100, 200, 300, 400, 500 ], $amounts );
+	}
+
+	/**
+	 * A donor's email outranks an ID that belongs to someone else on this site.
+	 */
+	public function test_donor_email_outranks_a_mismatched_donor_id(): void {
+		$wrong = new Donor( [ 'email' => 'wrong@example.com' ] );
+		$wrong->save();
+		$right = new Donor( [ 'email' => 'right@example.com' ] );
+		$right->save();
+
+		$path = $this->write_csv( [ 'Donor ID', 'Donor Email', 'Amount' ], [ [ $wrong->id, 'right@example.com', '10.00' ] ] );
+		$this->import_csv( $path, 'transactions' );
+
+		$this->assertSame( $right->id, Transaction::query()[0]->donor_id );
+	}
+
+	/**
+	 * A campaign title outranks an ID that belongs to another campaign on this site.
+	 */
+	public function test_campaign_title_outranks_a_mismatched_campaign_id(): void {
+		( new Donor( [ 'email' => 'c@example.com' ] ) )->save();
+		$wrong = new Campaign( [ 'title' => 'Wrong Fund' ] );
+		$wrong->save();
+		$right = new Campaign( [ 'title' => 'Right Fund' ] );
+		$right->save();
+
+		$path = $this->write_csv(
+			[ 'Donor Email', 'Campaign ID', 'Campaign Title', 'Amount' ],
+			[ [ 'c@example.com', $wrong->id, 'Right Fund', '10.00' ] ]
+		);
+		$this->import_csv( $path, 'transactions' );
+
+		$this->assertSame( $right->id, Transaction::query()[0]->campaign_id );
+	}
+
+	/**
+	 * Cancelling part way still counts the donations that were imported.
+	 */
+	public function test_cancelled_import_updates_totals(): void {
+		$donor = new Donor( [ 'email' => 'part@example.com' ] );
+		$donor->save();
+
+		$path    = $this->write_csv( [ 'Donor Email', 'Amount' ], array_fill( 0, 10, [ 'part@example.com', '10.00' ] ) );
+		$started = $this->start_import_for( $path, 'transactions' );
+		do_action( 'missiondp_import_tick', $started['job_id'] );
+		$this->service->cancel_job( $started['job_id'], $this->user_id );
+
+		$imported = Transaction::count();
+		$this->assertGreaterThan( 0, $imported );
+		$this->assertLessThan( 10, $imported );
+		$this->assertSame( $imported * 1000, Donor::find( $donor->id )->total_donated );
+	}
+
+	/**
+	 * Updating changes only the columns that are in the file.
+	 */
+	public function test_update_keeps_columns_missing_from_the_file(): void {
+		$donor = new Donor( [ 'email' => 'keep@example.com' ] );
+		$donor->save();
+		$campaign = new Campaign( [ 'title' => 'Kept Fund' ] );
+		$campaign->save();
+		$transaction = new Transaction(
+			[
+				'status'                 => 'refunded',
+				'donor_id'               => $donor->id,
+				'campaign_id'            => $campaign->id,
+				'amount'                 => 5000,
+				'fee_amount'             => 175,
+				'total_amount'           => 5175,
+				'amount_refunded'        => 5175,
+				'payment_gateway'        => 'stripe',
+				'gateway_transaction_id' => 'pi_keep',
+				'is_anonymous'           => true,
+			]
+		);
+		$transaction->save_silent();
+		$subscription = new Subscription(
+			[
+				'status'                  => 'active',
+				'donor_id'                => $donor->id,
+				'campaign_id'             => $campaign->id,
+				'amount'                  => 2000,
+				'total_amount'            => 2000,
+				'frequency'               => 'annually',
+				'payment_gateway'         => 'stripe',
+				'gateway_subscription_id' => 'sub_keep',
+				'gateway_customer_id'     => 'cus_keep',
+			]
+		);
+		$subscription->save_silent();
+
+		$path = $this->write_csv( [ 'Charge ID', 'Donor Email', 'Amount', 'Donor IP' ], [ [ 'pi_keep', 'keep@example.com', '50.00', '10.0.0.1' ] ] );
+		$this->assertSame( 1, $this->import_csv( $path, 'transactions', 'update' )->updated );
+
+		$after = Transaction::find( $transaction->id );
+		$this->assertSame( '10.0.0.1', $after->donor_ip );
+		foreach ( [ 'status', 'campaign_id', 'amount', 'fee_amount', 'total_amount', 'amount_refunded', 'payment_gateway', 'is_anonymous' ] as $field ) {
+			$this->assertSame( $transaction->$field, $after->$field, "{$field} was reset." );
+		}
+
+		$path = $this->write_csv( [ 'gateway_subscription_id', 'Donor Email', 'Amount', 'Status' ], [ [ 'sub_keep', 'keep@example.com', '20.00', 'paused' ] ] );
+		$this->assertSame( 1, $this->import_csv( $path, 'subscriptions', 'update' )->updated );
+
+		$after = Subscription::find( $subscription->id );
+		$this->assertSame( 'paused', $after->status );
+		foreach ( [ 'campaign_id', 'amount', 'total_amount', 'frequency', 'payment_gateway', 'gateway_customer_id' ] as $field ) {
+			$this->assertSame( $subscription->$field, $after->$field, "{$field} was reset." );
+		}
+	}
+
+	/**
+	 * Text escaped for spreadsheets on export comes back as it was.
+	 */
+	public function test_escaped_formula_text_is_restored(): void {
+		$path = $this->write_csv( [ 'Email', 'First Name', 'Last Name' ], [ [ 'esc@example.com', "'=Jo", "'t Hooft" ] ] );
+		$this->import_csv( $path, 'donors' );
+
+		$donor = Donor::find_by_email( 'esc@example.com' );
+		$this->assertSame( '=Jo', $donor->first_name );
+		$this->assertSame( "'t Hooft", $donor->last_name );
 	}
 }

@@ -99,6 +99,7 @@ class MigrationJobHandler {
 				}
 			}
 
+			$this->service->recompute_totals( $job_id );
 			$this->service->release_lock( $job_id );
 
 			/**
@@ -136,6 +137,7 @@ class MigrationJobHandler {
 
 		$fresh = $current->fresh();
 		if ( ! $fresh || MigrationPhase::STATUS_CANCELLED === $fresh->status ) {
+			$this->service->recompute_totals( $job_id );
 			$this->service->release_lock( $job_id );
 			return;
 		}

@@ -67,4 +67,35 @@ class CsvFormatterTest extends WP_UnitTestCase {
 	public function test_amount_three_decimals_kwd(): void {
 		$this->assertSame( '1.500', $this->format_amount_cell( 1500, 'kwd' ) );
 	}
+
+	/**
+	 * Text that a spreadsheet would run as a formula is exported as plain text.
+	 */
+	public function test_formulas_are_exported_as_text(): void {
+		$columns = [
+			[
+				'key'   => 'first_name',
+				'label' => 'First Name',
+				'type'  => 'string',
+			],
+		];
+		$values  = [ '=HYPERLINK("https://example.com")', '@SUM(A1)', '-2+cmd|x', '+cmd|x', "\t=1+1", 'Jane', '+1 (555) 010-0199', '-5' ];
+		$rows    = array_map( static fn( $value ) => [ 'first_name' => $value ], $values );
+
+		$csv    = ( new CsvFormatter() )->format( $columns, $rows, 'donors' );
+		$handle = fopen( 'php://temp', 'r+' );
+		fwrite( $handle, $csv );
+		rewind( $handle );
+		fgetcsv( $handle );
+
+		$cells = [];
+		while ( $row = fgetcsv( $handle ) ) {
+			$cells[] = $row[0];
+		}
+
+		$this->assertSame(
+			[ "'=HYPERLINK(\"https://example.com\")", "'@SUM(A1)", "'-2+cmd|x", "'+cmd|x", "'\t=1+1", 'Jane', '+1 (555) 010-0199', '-5' ],
+			$cells
+		);
+	}
 }

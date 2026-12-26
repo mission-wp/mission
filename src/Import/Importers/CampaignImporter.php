@@ -55,6 +55,8 @@ class CampaignImporter extends RowImporter {
 
 			$prepared = $this->prepare( $row );
 
+			$unfiltered = $prepared;
+
 			/**
 			 * Filter a campaign row right before it is saved.
 			 *
@@ -77,9 +79,14 @@ class CampaignImporter extends RowImporter {
 					}
 
 					if ( 'update' === $strategy ) {
-						foreach ( $prepared as $field => $value ) {
-							$existing->{$field} = $value;
-						}
+						$this->apply_update(
+							$existing,
+							$prepared,
+							$unfiltered,
+							$row,
+							[ 'status' => [ 'status', 'date_start', 'date_end' ] ]
+						);
+
 						$existing->save();
 
 						// Campaign::save() only writes the linked post on creation, so

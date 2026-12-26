@@ -248,9 +248,20 @@ class MigrationService {
 			}
 		}
 
+		$this->recompute_totals( $job_id );
 		$this->release_lock( $job_id );
 
 		return $this->get_status( $job_id );
+	}
+
+	/**
+	 * Bring donor and campaign totals up to date after a run that stopped early.
+	 *
+	 * @param string $job_id Job token.
+	 * @return void
+	 */
+	public function recompute_totals( string $job_id ): void {
+		( new TouchedEntities( $job_id ) )->recompute_and_clear();
 	}
 
 	/**

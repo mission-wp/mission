@@ -58,11 +58,16 @@ class EntityResolver {
 	/**
 	 * Resolve a row's donor reference to a donor ID.
 	 *
+	 * The email wins over the ID, which may belong to someone else when the
+	 * file comes from another site.
+	 *
 	 * @param array<string, string> $row Mapped row.
 	 * @return int|WP_Error
 	 */
 	public function resolve_donor_id( array $row ): int|WP_Error {
-		if ( isset( $row['donor_id'] ) && '' !== trim( (string) $row['donor_id'] ) ) {
+		$email = strtolower( trim( (string) ( $row['donor_email'] ?? '' ) ) );
+
+		if ( '' === $email && '' !== trim( (string) ( $row['donor_id'] ?? '' ) ) ) {
 			$id = (int) trim( (string) $row['donor_id'] );
 
 			if ( $id > 0 ) {
@@ -87,8 +92,6 @@ class EntityResolver {
 				return new WP_Error( 'donor_not_found', sprintf( $not_found_message, $id ) );
 			}
 		}
-
-		$email = strtolower( trim( (string) ( $row['donor_email'] ?? '' ) ) );
 
 		if ( '' === $email ) {
 			return new WP_Error( 'donor_missing', __( 'Row has no donor_email or donor_id.', 'mission-donation-platform' ) );
@@ -119,10 +122,15 @@ class EntityResolver {
 	 * Resolve a row's campaign reference to a campaign ID, or null if no
 	 * campaign is referenced (a valid case).
 	 *
+	 * An ID only counts when it agrees with the title, if the row has one: it
+	 * may belong to another campaign when the file comes from another site.
+	 *
 	 * @param array<string, string> $row Mapped row.
 	 * @return int|null|WP_Error
 	 */
 	public function resolve_campaign_id( array $row ): int|null|WP_Error {
+		$title = trim( (string) ( $row['campaign_title'] ?? '' ) );
+
 		if ( isset( $row['campaign_id'] ) && '' !== trim( (string) $row['campaign_id'] ) ) {
 			$id = (int) trim( (string) $row['campaign_id'] );
 
@@ -130,7 +138,7 @@ class EntityResolver {
 				/* translators: %d: campaign ID */
 				$not_found_message = __( 'No campaign with ID %d.', 'mission-donation-platform' );
 
-				$cache_key = "id:{$id}";
+				$cache_key = 'id:' . $id . ':' . strtolower( $title );
 				if ( isset( $this->campaign_lookup_cache[ $cache_key ] ) ) {
 					if ( 0 === $this->campaign_lookup_cache[ $cache_key ] ) {
 						return new WP_Error( 'campaign_not_found', sprintf( $not_found_message, $id ) );
@@ -138,18 +146,15 @@ class EntityResolver {
 					return $this->campaign_lookup_cache[ $cache_key ];
 				}
 
-				$campaign                                  = Campaign::find( $id );
-				$this->campaign_lookup_cache[ $cache_key ] = $campaign ? $campaign->id : 0;
+				$campaign = Campaign::find( $id );
 
-				if ( $campaign ) {
-					return $campaign->id;
+				if ( '' === $title || ( $campaign && strtolower( $campaign->title ) === strtolower( $title ) ) ) {
+					$this->campaign_lookup_cache[ $cache_key ] = $campaign ? $campaign->id : 0;
+
+					return $campaign ? $campaign->id : new WP_Error( 'campaign_not_found', sprintf( $not_found_message, $id ) );
 				}
-
-				return new WP_Error( 'campaign_not_found', sprintf( $not_found_message, $id ) );
 			}
 		}
-
-		$title = trim( (string) ( $row['campaign_title'] ?? '' ) );
 
 		if ( '' === $title ) {
 			return null;

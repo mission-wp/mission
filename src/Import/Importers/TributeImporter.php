@@ -67,6 +67,8 @@ class TributeImporter extends RowImporter {
 				continue;
 			}
 
+			$unfiltered = $prepared;
+
 			/**
 			 * Filter a dedication row right before it is saved.
 			 *
@@ -86,9 +88,7 @@ class TributeImporter extends RowImporter {
 					}
 
 					if ( 'update' === $strategy ) {
-						foreach ( $prepared as $field => $value ) {
-							$existing->{$field} = $value;
-						}
+						$this->apply_update( $existing, $prepared, $unfiltered, $row );
 						$existing->save_silent();
 						++$updated;
 						continue;

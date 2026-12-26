@@ -346,12 +346,21 @@ class ExportService {
 			);
 		}
 
+		// IDs differ between sites, so donors and campaigns are also named.
+		$names_relations = in_array( $type, [ 'transactions', 'subscriptions' ], true );
+		$related         = $names_relations ? $this->resolve_relationships( $type, $models ) : [];
+
 		$rows = [];
 		foreach ( $models as $model ) {
 			$row = [];
 
 			foreach ( $columns as $col ) {
 				$row[ $col['key'] ] = $model->{$col['key']} ?? null;
+			}
+
+			if ( $names_relations ) {
+				$row['donor_email']    = $related['donors'][ (int) $model->donor_id ]->email ?? '';
+				$row['campaign_title'] = $related['campaigns'][ (int) $model->campaign_id ]->title ?? '';
 			}
 
 			if ( 'tributes' === $type ) {
@@ -421,10 +430,11 @@ class ExportService {
 		$query_args = [];
 
 		if ( ! empty( $params['id'] ) ) {
-			$query_args['id'] = (int) $params['id'];
+			$query_args['id']     = (int) $params['id'];
+			$query_args['id__in'] = [ (int) $params['id'] ];
 		}
 
-		if ( in_array( $type, [ 'transactions', 'subscriptions' ], true ) ) {
+		if ( empty( $params['id'] ) && in_array( $type, [ 'transactions', 'subscriptions' ], true ) ) {
 			$query_args['is_test'] = $is_test;
 		}
 
@@ -433,11 +443,11 @@ class ExportService {
 		}
 
 		if ( ! empty( $params['date_from'] ) ) {
-			$query_args['date_after'] = sanitize_text_field( $params['date_from'] );
+			$query_args['date_after'] = get_gmt_from_date( sanitize_text_field( $params['date_from'] ) . ' 00:00:00' );
 		}
 
 		if ( ! empty( $params['date_to'] ) ) {
-			$query_args['date_before'] = sanitize_text_field( $params['date_to'] );
+			$query_args['date_before'] = get_gmt_from_date( sanitize_text_field( $params['date_to'] ) . ' 23:59:59' );
 		}
 
 		if ( 'tributes' === $type ) {
@@ -653,6 +663,11 @@ class ExportService {
 				'type'  => 'int',
 			],
 			[
+				'key'   => 'donor_email',
+				'label' => __( 'Donor Email', 'mission-donation-platform' ),
+				'type'  => 'string',
+			],
+			[
 				'key'   => 'subscription_id',
 				'label' => __( 'Subscription ID', 'mission-donation-platform' ),
 				'type'  => 'int',
@@ -671,6 +686,11 @@ class ExportService {
 				'key'   => 'campaign_id',
 				'label' => __( 'Campaign ID', 'mission-donation-platform' ),
 				'type'  => 'int',
+			],
+			[
+				'key'   => 'campaign_title',
+				'label' => __( 'Campaign Title', 'mission-donation-platform' ),
+				'type'  => 'string',
 			],
 			[
 				'key'   => 'amount',
@@ -897,6 +917,11 @@ class ExportService {
 				'type'  => 'int',
 			],
 			[
+				'key'   => 'donor_email',
+				'label' => __( 'Donor Email', 'mission-donation-platform' ),
+				'type'  => 'string',
+			],
+			[
 				'key'   => 'source_post_id',
 				'label' => __( 'Source Post ID', 'mission-donation-platform' ),
 				'type'  => 'int',
@@ -905,6 +930,11 @@ class ExportService {
 				'key'   => 'campaign_id',
 				'label' => __( 'Campaign ID', 'mission-donation-platform' ),
 				'type'  => 'int',
+			],
+			[
+				'key'   => 'campaign_title',
+				'label' => __( 'Campaign Title', 'mission-donation-platform' ),
+				'type'  => 'string',
 			],
 			[
 				'key'   => 'initial_transaction_id',
@@ -1140,7 +1170,7 @@ class ExportService {
 
 		return match ( $col_type ) {
 			'amount' => Currency::format_amount( (int) $value, $currency ),
-			'date'   => date_i18n( 'M j, Y', strtotime( (string) $value ) ),
+			'date'   => wp_date( 'M j, Y', strtotime( (string) $value . ' UTC' ) ),
 			'bool'   => $value ? __( 'Yes', 'mission-donation-platform' ) : __( 'No', 'mission-donation-platform' ),
 			'int'    => number_format_i18n( (int) $value ),
 			default  => (string) $value,
@@ -1166,7 +1196,7 @@ class ExportService {
 			}
 		}
 
-		if ( 'transactions' === $type ) {
+		if ( in_array( $type, [ 'transactions', 'subscriptions' ], true ) ) {
 			$campaign_ids = array_filter( array_unique( array_map( fn( $m ) => $m->campaign_id ?? 0, $models ) ) );
 
 			if ( ! empty( $campaign_ids ) ) {
