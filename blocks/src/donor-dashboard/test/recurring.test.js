@@ -106,3 +106,58 @@ describe( 'typing a custom tip', () => {
     expect( recurringState.changeCustomTipDisplayValue ).toBe( '26.00' );
   } );
 } );
+
+describe( 'changing the amount with the fee covered', () => {
+  beforeEach( () => {
+    ctx.restUrl = 'https://example.test/wp-json/';
+    ctx.nonce = 'n';
+    Object.assign( ctx.sub, {
+      status: 'active',
+      amount: 5000,
+      tipAmount: 0,
+      feeAmount: 0,
+      feeModeFlat: false,
+      stripeFeePercent: 2.9,
+      stripeFeeFixed: 30,
+      changeAmountInput: '60',
+      changeFeeRecoveryChecked: true,
+      changeIsCustomTip: true,
+      changeCustomTipAmount: 0,
+    } );
+    global.fetch = jest.fn( () =>
+      Promise.resolve( { ok: true, json: () => Promise.resolve( {} ) } )
+    );
+  } );
+
+  afterEach( () => {
+    delete global.fetch;
+  } );
+
+  it( 'sends the fee-inclusive amount but shows the donation', async () => {
+    await run( recurringActions.submitChangeAmount() );
+
+    const body = JSON.parse( global.fetch.mock.calls[ 0 ][ 1 ].body );
+    expect( body.donation_amount ).toBe( 6000 + body.fee_amount );
+    expect( body.fee_amount ).toBeGreaterThan( 0 );
+    expect( ctx.sub.amount ).toBe( 6000 );
+    expect( ctx.sub.formattedAmount ).toBe( '$60.00' );
+  } );
+
+  it( 'opens again with the donation, not the fee-inclusive amount', async () => {
+    await run( recurringActions.submitChangeAmount() );
+    ctx.recurring = { activeSubscriptions: [ ctx.sub ] };
+    recurringActions.openChangeAmount();
+
+    expect( ctx.sub.changeAmountInput ).toBe( '60' );
+  } );
+} );
+
+describe( 'past-due subscriptions', () => {
+  it( 'are neither active nor paused', () => {
+    ctx.sub.status = 'past_due';
+
+    expect( recurringState.subIsPastDue ).toBe( true );
+    expect( recurringState.subIsActive ).toBe( false );
+    expect( recurringState.subIsPaused ).toBe( false );
+  } );
+} );

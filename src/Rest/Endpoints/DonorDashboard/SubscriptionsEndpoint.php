@@ -270,9 +270,10 @@ class SubscriptionsEndpoint {
 			return $subscription;
 		}
 
-		$donation_amount = (int) $request->get_param( 'donation_amount' );
-		$tip_amount      = (int) $request->get_param( 'tip_amount' );
+		// As at checkout, the request's donation amount includes the covered fee.
 		$fee_amount      = (int) $request->get_param( 'fee_amount' );
+		$donation_amount = (int) $request->get_param( 'donation_amount' ) - $fee_amount;
+		$tip_amount      = (int) $request->get_param( 'tip_amount' );
 
 		$minimum = Currency::minimum_charge( $subscription->currency );
 

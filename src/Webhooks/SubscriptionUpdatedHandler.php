@@ -62,7 +62,8 @@ class SubscriptionUpdatedHandler {
 
 		$subscription = $subscriptions[0];
 
-		if ( $subscription->status === $local_status ) {
+		// Stripe can deliver events out of order, and a cancelled subscription never restarts.
+		if ( $subscription->status === $local_status || Subscription::STATUS_CANCELLED === $subscription->status ) {
 			return;
 		}
 

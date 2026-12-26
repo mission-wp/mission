@@ -121,6 +121,11 @@
   color: #d35400;
 }
 
+:where(.mission-dd-badge-past-due) {
+  background: color-mix(in srgb, var(--mission-error, #c0392b) 10%, transparent);
+  color: var(--mission-error, #c0392b);
+}
+
 :where(.mission-dd-badge-cancelled) {
   background: color-mix(in srgb, var(--mission-text-secondary, #6b7280) 10%, transparent);
   color: var(--mission-text-secondary, #6b7280);

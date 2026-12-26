@@ -295,7 +295,11 @@ class SubscriptionsEndpoint {
 		}
 
 		if ( $request->has_param( 'status' ) ) {
-			$subscription->status = $request->get_param( 'status' );
+			$result = $subscription->change_status( $request->get_param( 'status' ) );
+
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
 		}
 
 		if ( $request->has_param( 'campaign_id' ) ) {

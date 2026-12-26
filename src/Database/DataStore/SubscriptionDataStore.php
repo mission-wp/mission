@@ -195,7 +195,7 @@ class SubscriptionDataStore implements DataStoreInterface {
 			return false;
 		}
 
-		if ( ! $this->update_row( $model ) ) {
+		if ( ! $this->update_row( $model, $old->status ) ) {
 			return false;
 		}
 
@@ -238,26 +238,58 @@ class SubscriptionDataStore implements DataStoreInterface {
 	}
 
 	/**
+	 * Take the covered fee back out of donations that were saved with it inside.
+	 *
+	 * Before 1.6.4 a donor who changed their amount while covering the fee had
+	 * the fee stored in both columns. Those rows are the only Stripe ones whose
+	 * total leaves the fee out.
+	 *
+	 * @return int Number of subscriptions repaired.
+	 */
+	public function repair_fee_inclusive_amounts(): int {
+		global $wpdb;
+
+		return (int) $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i
+				SET amount = amount - fee_amount
+				WHERE payment_gateway = 'stripe'
+					AND fee_amount > 0
+					AND amount > fee_amount
+					AND total_amount = amount + tip_amount",
+				$this->get_table_name()
+			)
+		);
+	}
+
+	/**
 	 * Raw UPDATE path shared by update() and update_silent().
 	 *
-	 * @param object $model Subscription model.
+	 * @param object      $model           Subscription model.
+	 * @param string|null $expected_status Status the row must still have when the status is changing.
+	 * @return bool False when the write failed or another request changed the status first.
 	 */
-	private function update_row( object $model ): bool {
+	private function update_row( object $model, ?string $expected_status = null ): bool {
 		global $wpdb;
 
 		$data                  = $this->model_to_row( $model );
 		$data['date_modified'] = current_time( 'mysql', true );
+		$where                 = [ 'id' => $model->id ];
+		$changes_status        = null !== $expected_status && $expected_status !== $model->status;
 		unset( $data['id'] );
+
+		// Webhooks and browser requests can finish the same payment at once; only one may win.
+		if ( $changes_status ) {
+			$where['status'] = $expected_status;
+		}
 
 		$result = $wpdb->update(
 			$this->get_table_name(),
 			$data,
-			[ 'id' => $model->id ],
-			null,
-			[ '%d' ]
+			$where
 		);
 
-		return false !== $result;
+		return $changes_status ? $result > 0 : false !== $result;
 	}
 
 	/**
@@ -326,6 +358,12 @@ class SubscriptionDataStore implements DataStoreInterface {
 	private function build_where_clause( array $args ): array {
 		$clauses = [];
 		$values  = [];
+
+		if ( ! empty( $args['id__in'] ) && is_array( $args['id__in'] ) ) {
+			$placeholders = implode( ', ', array_fill( 0, count( $args['id__in'] ), '%d' ) );
+			$clauses[]    = "id IN ( {$placeholders} )";
+			$values       = array_merge( $values, array_map( 'intval', $args['id__in'] ) );
+		}
 
 		if ( ! empty( $args['status__in'] ) && is_array( $args['status__in'] ) ) {
 			$placeholders = implode( ', ', array_fill( 0, count( $args['status__in'] ), '%s' ) );

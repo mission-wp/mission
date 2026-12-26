@@ -7,6 +7,7 @@
 
 namespace MissionDP\Webhooks;
 
+use MissionDP\Helpers\AttemptCounter;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
 
@@ -34,6 +35,11 @@ class InvoicePaymentSucceededHandler {
 		// Skip the first invoice — it's already handled by ConfirmSubscriptionEndpoint.
 		$billing_reason = $data['billing_reason'] ?? '';
 		if ( 'subscription_create' === $billing_reason ) {
+			return;
+		}
+
+		// Stripe sends two events per paid invoice; only one may record it.
+		if ( ! AttemptCounter::claim( 'renewal_' . $payment_intent_id, 1, MINUTE_IN_SECONDS ) ) {
 			return;
 		}
 

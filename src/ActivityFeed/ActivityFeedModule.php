@@ -85,8 +85,7 @@ class ActivityFeedModule {
 		add_action( 'mission_subscription_status_paused_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
 		add_action( 'mission_subscription_status_past_due_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
 
-		add_action( 'mission_subscription_status_active_to_failed', [ $this, 'on_subscription_failed' ] );
-		add_action( 'mission_subscription_status_pending_to_failed', [ $this, 'on_subscription_failed' ] );
+		add_action( 'mission_subscription_payment_failed', [ $this, 'on_subscription_failed' ] );
 
 		add_action( 'mission_subscription_amount_changed', [ $this, 'on_subscription_amount_changed' ], 10, 3 );
 

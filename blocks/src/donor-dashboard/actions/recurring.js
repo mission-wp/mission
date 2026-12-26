@@ -268,6 +268,9 @@ export const recurringState = {
   get subIsPaused() {
     return getContext().sub?.status === 'paused';
   },
+  get subIsPastDue() {
+    return getContext().sub?.status === 'past_due';
+  },
   get subChangeAmountOpen() {
     return getContext().sub?.changeAmountOpen === true;
   },
@@ -762,10 +765,10 @@ export const recurringActions = {
         return;
       }
 
-      sub.amount = donationAmount;
+      sub.amount = baseAmountMinor;
       sub.tipAmount = tipAmount;
       sub.feeAmount = feeAmount;
-      sub.formattedAmount = formatAmount( donationAmount, sub.currency );
+      sub.formattedAmount = formatAmount( baseAmountMinor, sub.currency );
       sub.changeAmountOpen = false;
       sub.changeLoading = false;
       showToast( ctx, t( ctx, 'amountUpdated', 'Donation amount updated' ) );

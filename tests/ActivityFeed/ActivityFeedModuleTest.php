@@ -258,18 +258,18 @@ class ActivityFeedModuleTest extends WP_UnitTestCase {
 		$donor = $this->create_donor();
 
 		$subscription = new Subscription( [
-			'status'          => 'active',
-			'donor_id'        => $donor->id,
-			'amount'          => 2000,
-			'total_amount'    => 2000,
-			'frequency'       => 'monthly',
-			'payment_gateway' => 'stripe',
-			'is_test'         => true,
+			'status'                  => 'active',
+			'donor_id'                => $donor->id,
+			'amount'                  => 2000,
+			'total_amount'            => 2000,
+			'frequency'               => 'monthly',
+			'payment_gateway'         => 'stripe',
+			'gateway_subscription_id' => 'sub_failed',
+			'is_test'                 => true,
 		] );
 		$subscription->save();
 
-		$subscription->status = 'failed';
-		$subscription->save();
+		( new \MissionDP\Webhooks\InvoicePaymentFailedHandler() )->handle( [ 'subscription_id' => 'sub_failed' ] );
 
 		$entries = ActivityLog::query( [ 'event' => 'subscription_failed' ] );
 		$this->assertCount( 1, $entries );

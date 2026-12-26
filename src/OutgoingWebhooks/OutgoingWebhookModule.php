@@ -57,8 +57,7 @@ class OutgoingWebhookModule {
 		add_action( 'mission_subscription_status_paused_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
 		add_action( 'mission_subscription_status_past_due_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
 
-		add_action( 'mission_subscription_status_active_to_failed', [ $this, 'on_subscription_failed' ] );
-		add_action( 'mission_subscription_status_pending_to_failed', [ $this, 'on_subscription_failed' ] );
+		add_action( 'mission_subscription_payment_failed', [ $this, 'on_subscription_failed' ] );
 
 		add_action( 'mission_donor_created', [ $this, 'on_donor_created' ] );
 		add_action( 'mission_donor_updated', [ $this, 'on_donor_updated' ] );
