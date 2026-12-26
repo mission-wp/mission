@@ -775,4 +775,57 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( '=Jo', $donor->first_name );
 		$this->assertSame( "'t Hooft", $donor->last_name );
 	}
+
+	/**
+	 * Yen has no cents, so exporting and importing must not shift the amount,
+	 * even on a site that uses another currency.
+	 *
+	 * @dataProvider export_formats
+	 *
+	 * @param string $format Export format.
+	 */
+	public function test_yen_amounts_survive_export_and_import( string $format ): void {
+		$donor = new Donor( [ 'email' => 'yen@example.com' ] );
+		$donor->save();
+		( new Transaction(
+			[
+				'status'       => 'completed',
+				'donor_id'     => $donor->id,
+				'currency'     => 'jpy',
+				'amount'       => 5000,
+				'tip_amount'   => 750,
+				'total_amount' => 5750,
+			]
+		) )->save();
+
+		$service = new ExportService( new SettingsService() );
+		$records = $service->get_records( 'transactions', [] );
+		$temp    = wp_tempnam( 'mission-test-yen' );
+		$path    = "{$temp}.{$format}";
+
+		$this->temp_files = [ $temp, $path ];
+		file_put_contents( $path, $service->get_formatter( $format )->format( $records['columns'], $records['rows'], 'transactions' ) );
+
+		Transaction::query( [ 'per_page' => 1 ] )[0]->delete();
+		$this->assertSame( 0, Transaction::count() );
+
+		$job = $this->import_csv( $path, 'transactions' );
+		$this->assertSame( 1, $job->imported );
+
+		$imported = Transaction::query( [ 'per_page' => 1 ] )[0];
+		$this->assertSame( 'jpy', $imported->currency );
+		$this->assertSame( [ 5000, 750, 5750 ], [ $imported->amount, $imported->tip_amount, $imported->total_amount ] );
+	}
+
+	/**
+	 * Formats that can be exported and imported again.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public function export_formats(): array {
+		return [
+			'CSV'  => [ 'csv' ],
+			'JSON' => [ 'json' ],
+		];
+	}
 }
