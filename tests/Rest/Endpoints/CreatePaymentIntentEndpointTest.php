@@ -1213,4 +1213,32 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$this->assertFalse( $fired );
 		$this->assertSame( 'Bearer tok_test_abc123', $this->last_api_auth );
 	}
+
+	/**
+	 * Test starting a one-time donation emails nobody, and that the tribute's
+	 * notification fields are sanitized.
+	 */
+	public function test_tribute_is_sanitized_and_not_emailed_before_payment(): void {
+		reset_phpmailer_instance();
+
+		$response = $this->make_request( [
+			'tribute_type'     => 'in_honor',
+			'honoree_name'     => 'Grandma Rose',
+			'notify_method'    => 'email',
+			'notify_email'     => 'victim@example.com',
+			'notify_address_1' => '<b>1 Main St</b>',
+			'notify_city'      => '<i>Austin</i>',
+			'message'          => "<script>alert(1)</script>With love\nAlways",
+		] );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertCount( 0, tests_retrieve_phpmailer_instance()->mock_sent );
+
+		$tribute = Transaction::find( $response->get_data()['transaction_id'] )->tribute();
+		$this->assertSame( 'email', $tribute->notify_method );
+		$this->assertSame( '1 Main St', $tribute->notify_address_1 );
+		$this->assertSame( 'Austin', $tribute->notify_city );
+		$this->assertSame( "With love\nAlways", $tribute->message );
+		$this->assertNull( $tribute->notification_sent_at );
+	}
 }

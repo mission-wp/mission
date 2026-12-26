@@ -498,4 +498,29 @@ class EmailModuleTest extends WP_UnitTestCase {
 
 		$this->assertSame( [ [ 'donor@example.com', 'Test subject' ] ], $fired );
 	}
+
+	/**
+	 * Test values typed by donors are escaped in a customized body, while the
+	 * admin's own markup is kept.
+	 */
+	public function test_custom_body_escapes_merge_tag_values(): void {
+		update_option(
+			SettingsService::OPTION_NAME,
+			[ 'emails' => [ 'tribute_notification' => [ 'body' => '<p>In honor of <b>{honoree_name}</b></p><p>{message}</p><a href="{site_url}">Visit</a>' ] ] ]
+		);
+
+		$html = $this->module->render_template(
+			'tribute-notification',
+			[
+				'subject'      => 'Subject',
+				'honoree_name' => "Rose O'Hara & Sons",
+				'message'      => "Click <a href=\"https://evil.example\">here</a>\nSecond line",
+			]
+		);
+
+		$this->assertStringNotContainsString( '<a href="https://evil.example">', $html );
+		$this->assertStringContainsString( '&lt;a href=&quot;https://evil.example&quot;&gt;here&lt;/a&gt;<br', $html );
+		$this->assertStringContainsString( '<b>Rose O&#039;Hara &amp; Sons</b>', $html );
+		$this->assertStringContainsString( '<a href="' . home_url() . '">Visit</a>', $html );
+	}
 }
