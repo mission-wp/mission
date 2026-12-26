@@ -34,6 +34,12 @@ class BlocksModule {
 	 * @return void
 	 */
 	public function init(): void {
+		add_filter( 'render_block', [ $this, 'mark_block_output' ], 10, 2 );
+
+		// After blocks render (9) and before shortcodes run (11). WordPress rewrites
+		// interactive blocks after render_block, so escaping there would be undone.
+		add_filter( 'the_content', [ $this, 'neutralize_shortcodes' ], 10 );
+		add_filter( 'widget_block_content', [ $this, 'neutralize_shortcodes' ], 10 );
 		add_filter( 'block_categories_all', [ $this, 'register_block_category' ] );
 		add_filter( 'block_type_metadata', [ $this, 'set_block_version' ] );
 		add_action( 'init', [ $this, 'register_blocks' ] );
@@ -41,6 +47,68 @@ class BlocksModule {
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_block_editor_assets' ] );
 		add_filter( 'render_block_mission-donation-platform/donation-form', [ $this, 'enqueue_stripe_js' ], 10, 2 );
 		add_filter( 'render_block_mission-donation-platform/donor-dashboard', [ $this, 'enqueue_stripe_js' ], 10, 2 );
+	}
+
+	/**
+	 * Mark where a Mission block starts and ends, for neutralize_shortcodes().
+	 *
+	 * @param string               $block_content Rendered block.
+	 * @param array<string, mixed> $block         Parsed block.
+	 * @return string
+	 */
+	public function mark_block_output( string $block_content, array $block ): string {
+		if (
+			! str_starts_with( (string) ( $block['blockName'] ?? '' ), 'mission-donation-platform/' )
+			|| ! ( doing_filter( 'the_content' ) || doing_filter( 'widget_block_content' ) )
+		) {
+			return $block_content;
+		}
+
+		return $this->output_marker( 'start' ) . $block_content . $this->output_marker( 'end' );
+	}
+
+	/**
+	 * Keep shortcodes typed by donors from running when page content is processed.
+	 *
+	 * @param string $content Content with its blocks rendered.
+	 * @return string
+	 */
+	public function neutralize_shortcodes( string $content ): string {
+		$start = $this->output_marker( 'start' );
+		$end   = $this->output_marker( 'end' );
+
+		if ( ! str_contains( $content, $start ) ) {
+			return $content;
+		}
+
+		$output = '';
+		$depth  = 0;
+
+		foreach ( preg_split( "/({$start}|{$end})/", $content, -1, PREG_SPLIT_DELIM_CAPTURE ) as $part ) {
+			if ( $start === $part ) {
+				++$depth;
+			} elseif ( $end === $part ) {
+				--$depth;
+			} else {
+				$output .= $depth > 0 ? str_replace( '[', '&#91;', $part ) : $part;
+			}
+		}
+
+		return $output;
+	}
+
+	/**
+	 * Build a marker that visitors can't guess, so their text can't end a marked section.
+	 *
+	 * @param string $edge 'start' or 'end'.
+	 * @return string
+	 */
+	private function output_marker( string $edge ): string {
+		static $token = null;
+
+		$token ??= wp_generate_password( 16, false );
+
+		return "<!--mission-{$edge}-{$token}-->";
 	}
 
 	/**

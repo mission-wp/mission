@@ -444,4 +444,26 @@ class P2PPagesTest extends WP_UnitTestCase {
 
 		$this->assertFalse( $result );
 	}
+
+	/**
+	 * A shortcode in a fundraiser's story is shown as text on their page.
+	 */
+	public function test_shortcode_in_story_is_not_run(): void {
+		add_shortcode( 'mission_probe', static fn() => 'PROBE RAN' );
+
+		$campaign          = $this->create_campaign();
+		$fundraiser        = $this->create_fundraiser( $campaign->id );
+		$fundraiser->story = 'My story [mission_probe]';
+		$fundraiser->save();
+
+		$this->go_to( get_permalink( $fundraiser->post_id ) );
+		the_post();
+		$html = apply_filters( 'the_content', get_the_content() );
+
+		remove_shortcode( 'mission_probe' );
+
+		$this->assertStringContainsString( 'My story', $html );
+		$this->assertStringNotContainsString( 'PROBE RAN', $html );
+		$this->assertStringNotContainsString( '<!--mission-', $html );
+	}
 }
