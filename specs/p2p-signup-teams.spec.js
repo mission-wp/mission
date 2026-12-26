@@ -27,10 +27,8 @@ test.describe( 'Peer-to-peer team sign-up', () => {
   test.beforeAll( async ( { requestUtils } ) => {
     clearP2PRateLimits();
     // Pin the share-only success screen (the nudge has its own spec).
-    settingsSnapshot = await snapshotSettings( requestUtils, [
-      'stripe_charges_enabled',
-    ] );
-    await setChargesEnabled( requestUtils, false );
+    settingsSnapshot = snapshotSettings( [ 'stripe_charges_enabled' ] );
+    setChargesEnabled( false );
 
     ( { campaign, url } = await createP2PCampaign(
       requestUtils,
@@ -57,7 +55,7 @@ test.describe( 'Peer-to-peer team sign-up', () => {
       method: 'DELETE',
     } );
 
-    await settingsSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'a new participant joins an existing team and appears on its page', async ( {

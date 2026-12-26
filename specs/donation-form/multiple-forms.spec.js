@@ -10,10 +10,7 @@ const {
   enableTestMode,
   configureStripe,
 } = require( './helpers/campaign-factory' );
-const {
-  snapshotSettings,
-  snapshotStripeSiteToken,
-} = require( '../helpers/settings' );
+const { snapshotSettings } = require( '../helpers/settings' );
 
 const SHORTCODE =
   '[mission_donation_form recurring_enabled="false" collect_address="false" amounts="10,25,50"]';
@@ -75,19 +72,18 @@ async function completeDonation( form, email ) {
 }
 
 test.describe( 'Donation Form: Multiple forms on one page', () => {
-  let pageId, pageUrl, stripeReady, settingsSnapshot, siteTokenSnapshot;
+  let pageId, pageUrl, stripeReady, settingsSnapshot;
 
   test.beforeAll( async ( { requestUtils } ) => {
-    settingsSnapshot = await snapshotSettings( requestUtils, [
+    settingsSnapshot = snapshotSettings( [
       'test_mode',
       'stripe_charges_enabled',
       'stripe_connection_status',
       'stripe_account_id',
     ] );
-    siteTokenSnapshot = snapshotStripeSiteToken();
 
-    await enableTestMode( requestUtils );
-    stripeReady = await configureStripe( requestUtils );
+    enableTestMode();
+    stripeReady = configureStripe();
 
     const created = await requestUtils.rest( {
       path: '/wp/v2/pages',
@@ -117,8 +113,7 @@ test.describe( 'Donation Form: Multiple forms on one page', () => {
       } );
     }
 
-    await settingsSnapshot.restore();
-    siteTokenSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'first form completes checkout', async ( { page } ) => {

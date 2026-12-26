@@ -14,17 +14,17 @@ test.describe( 'Donation Form: Tips', () => {
   let campaign, url, settingsSnapshot;
 
   test.beforeAll( async ( { requestUtils } ) => {
-    settingsSnapshot = await snapshotSettings( requestUtils, [
+    settingsSnapshot = snapshotSettings( [
       'test_mode',
       'stripe_charges_enabled',
     ] );
-    await enableTestMode( requestUtils );
+    enableTestMode();
     ( { campaign, url } = await createCampaignWithForm( requestUtils ) );
   } );
 
   test.afterAll( async ( { requestUtils } ) => {
     await deleteCampaign( requestUtils, campaign.id );
-    await settingsSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'tip section is visible on the payment step', async ( { page } ) => {

@@ -14,11 +14,11 @@ test.describe( 'Donation Form: Amount Selection', () => {
   let campaign, url, settingsSnapshot;
 
   test.beforeAll( async ( { requestUtils } ) => {
-    settingsSnapshot = await snapshotSettings( requestUtils, [
+    settingsSnapshot = snapshotSettings( [
       'test_mode',
       'stripe_charges_enabled',
     ] );
-    await enableTestMode( requestUtils );
+    enableTestMode();
     ( { campaign, url } = await createCampaignWithForm( requestUtils, {
       customAmount: true,
       minimumAmount: 500, // $5.00
@@ -27,7 +27,7 @@ test.describe( 'Donation Form: Amount Selection', () => {
 
   test.afterAll( async ( { requestUtils } ) => {
     await deleteCampaign( requestUtils, campaign.id );
-    await settingsSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'preset amount buttons are visible and selectable', async ( {

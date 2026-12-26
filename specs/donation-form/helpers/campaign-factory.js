@@ -2,6 +2,8 @@
  * Campaign factory — creates campaigns with a donation form block via REST.
  */
 
+const { writeSettings } = require( '../../helpers/settings' );
+
 const DEFAULT_AMOUNTS = {
   one_time: [ 1000, 2500, 5000, 10000 ],
 };
@@ -86,30 +88,21 @@ async function deleteCampaign( requestUtils, campaignId ) {
 }
 
 /**
- * Ensure test mode is enabled in plugin settings.
- *
- * @param {import('@wordpress/e2e-test-utils-playwright').RequestUtils} requestUtils
+ * Turn on test mode and card payments.
  */
-async function enableTestMode( requestUtils ) {
-  await requestUtils.rest( {
-    path: '/mission-donation-platform/v1/settings',
-    method: 'POST',
-    data: { test_mode: true, stripe_charges_enabled: true },
-  } );
+function enableTestMode() {
+  writeSettings( { test_mode: true, stripe_charges_enabled: true } );
 }
 
 /**
  * Configure Stripe for payment tests using env vars.
  *
  * Reads MISSIONDP_STRIPE_TEST_TOKEN + MISSIONDP_STRIPE_ACCOUNT_ID (or the
- * legacy MISSION_STRIPE_* names) and writes them into the plugin's settings.
- * The token goes in directly via WP-CLI because the REST endpoint blocks
- * token writes for security.
+ * legacy MISSION_STRIPE_* names) and stores them as the site's only account.
  *
- * @param {import('@wordpress/e2e-test-utils-playwright').RequestUtils} requestUtils
- * @return {Promise<boolean>} Whether Stripe was successfully configured.
+ * @return {boolean} Whether Stripe was successfully configured.
  */
-async function configureStripe( requestUtils ) {
+function configureStripe() {
   // Accept either the current MISSIONDP_* name or the older MISSION_*
   // name from before the plugin was renamed to mission-donation-platform.
   const token =
@@ -122,29 +115,14 @@ async function configureStripe( requestUtils ) {
     return false;
   }
 
-  // Set connection status and account ID via the normal settings endpoint.
-  await requestUtils.rest( {
-    path: '/mission-donation-platform/v1/settings',
-    method: 'POST',
-    data: {
-      stripe_connection_status: 'connected',
-      stripe_account_id: accountId,
-      stripe_charges_enabled: true,
-    },
+  writeSettings( {
+    stripe_accounts: [],
+    stripe_site_token: token,
+    stripe_account_id: accountId,
+    stripe_connection_status: 'connected',
+    stripe_charges_enabled: true,
   } );
-
-  // Set the token directly via WP-CLI since the REST endpoint blocks
-  // stripe_site_token writes for security.
-  const { execSync } = require( 'child_process' );
-  try {
-    execSync(
-      `npx wp-env run tests-cli -- wp option patch update missiondp_settings stripe_site_token '${ token }'`,
-      { stdio: 'pipe', timeout: 15000 }
-    );
-    return true;
-  } catch {
-    return false;
-  }
+  return true;
 }
 
 module.exports = {

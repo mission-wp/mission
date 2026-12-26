@@ -41,7 +41,24 @@ class SettingsService {
 			);
 		}
 
-		return array_replace_recursive( $defaults, $stored );
+		return self::merge( $defaults, $stored );
+	}
+
+	/**
+	 * Merge nested settings. Lists are replaced whole, so entries can be removed.
+	 *
+	 * @param array<string, mixed> $base    Current values.
+	 * @param array<string, mixed> $changes Values to apply.
+	 * @return array<string, mixed>
+	 */
+	private static function merge( array $base, array $changes ): array {
+		foreach ( $changes as $key => $value ) {
+			$is_map = is_array( $base[ $key ] ?? null ) && ! wp_is_numeric_array( $base[ $key ] );
+
+			$base[ $key ] = $is_map && is_array( $value ) ? self::merge( $base[ $key ], $value ) : $value;
+		}
+
+		return $base;
 	}
 
 	/**
@@ -76,7 +93,7 @@ class SettingsService {
 			$values['stripe_fee_fixed'] = TipCalculator::default_fixed_fee( (string) $values['currency'] );
 		}
 
-		$updated = array_replace_recursive( $current, $values );
+		$updated = self::merge( $current, $values );
 
 		update_option( self::OPTION_NAME, $updated );
 
@@ -475,83 +492,118 @@ class SettingsService {
 				'annual_tax_summary' => true,
 			],
 			'emails'                   => [
-				'donation_receipt'             => [
+				'donation_receipt'                 => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
-				'subscription_activated'       => [
+				'subscription_activated'           => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
-				'renewal_receipt'              => [
+				'renewal_receipt'                  => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
-				'payment_failed'               => [
+				'payment_failed'                   => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
-				'subscription_cancelled'       => [
+				'subscription_cancelled'           => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
-				'account_activation'           => [
+				'account_activation'               => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
-				'password_reset'               => [
+				'password_reset'                   => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
-				'email_change_verification'    => [
+				'email_change_verification'        => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
-				'donor_note'                   => [
+				'donor_note'                       => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
-				'tribute_notification'         => [
+				'tribute_notification'             => [
+					'enabled' => true,
+					'subject' => '',
+					'body'    => '',
+				],
+
+				'p2p_fundraiser_approved'          => [
+					'enabled' => true,
+					'subject' => '',
+					'body'    => '',
+				],
+				'p2p_fundraiser_received_donation' => [
+					'enabled' => true,
+					'subject' => '',
+					'body'    => '',
+				],
+				'p2p_fundraiser_milestone'         => [
+					'enabled' => true,
+					'subject' => '',
+					'body'    => '',
+				],
+				'p2p_team_invitation'              => [
+					'enabled' => true,
+					'subject' => '',
+					'body'    => '',
+				],
+				'p2p_team_member_joined'           => [
+					'enabled' => true,
+					'subject' => '',
+					'body'    => '',
+				],
+				'p2p_team_approved'                => [
 					'enabled' => true,
 					'subject' => '',
 					'body'    => '',
 				],
 
 				// Admin notifications — no subject/body (system-generated), just enabled + recipients.
-				'admin_new_donation'           => [
+				'admin_new_donation'               => [
 					'enabled'    => true,
 					'recipients' => [],
 				],
-				'admin_recurring_renewal'      => [
+				'admin_recurring_renewal'          => [
 					'enabled'    => true,
 					'recipients' => [],
 				],
-				'admin_refund'                 => [
+				'admin_refund'                     => [
 					'enabled'    => true,
 					'recipients' => [],
 				],
-				'admin_payment_failed'         => [
+				'admin_payment_failed'             => [
 					'enabled'    => true,
 					'recipients' => [],
 				],
-				'admin_subscription_cancelled' => [
+				'admin_subscription_cancelled'     => [
 					'enabled'    => true,
 					'recipients' => [],
 				],
-				'admin_milestone'              => [
+				'admin_milestone'                  => [
 					'enabled'    => true,
 					'recipients' => [],
 				],
-				'admin_mail_dedication'        => [
+				'admin_mail_dedication'            => [
+					'enabled'    => true,
+					'recipients' => [],
+				],
+				'admin_new_fundraiser'             => [
 					'enabled'    => true,
 					'recipients' => [],
 				],

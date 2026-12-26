@@ -15,26 +15,22 @@ const {
   enableTestMode,
   configureStripe,
 } = require( './helpers/campaign-factory' );
-const {
-  snapshotSettings,
-  snapshotStripeSiteToken,
-} = require( '../helpers/settings' );
+const { snapshotSettings } = require( '../helpers/settings' );
 const { DonationFormPage } = require( './helpers/donation-form-page' );
 
 test.describe( 'Donation Form: Payment', () => {
-  let campaign, url, stripeReady, settingsSnapshot, siteTokenSnapshot;
+  let campaign, url, stripeReady, settingsSnapshot;
 
   test.beforeAll( async ( { requestUtils } ) => {
-    settingsSnapshot = await snapshotSettings( requestUtils, [
+    settingsSnapshot = snapshotSettings( [
       'test_mode',
       'stripe_charges_enabled',
       'stripe_connection_status',
       'stripe_account_id',
     ] );
-    siteTokenSnapshot = snapshotStripeSiteToken();
 
-    await enableTestMode( requestUtils );
-    stripeReady = await configureStripe( requestUtils );
+    enableTestMode();
+    stripeReady = configureStripe();
 
     ( { campaign, url } = await createCampaignWithForm( requestUtils, {
       feeRecovery: true,
@@ -54,8 +50,7 @@ test.describe( 'Donation Form: Payment', () => {
       } );
     }
 
-    await settingsSnapshot.restore();
-    siteTokenSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'one-time donation with test card completes successfully', async ( {

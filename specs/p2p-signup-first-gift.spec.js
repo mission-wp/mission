@@ -26,10 +26,7 @@ const {
   clearP2PRateLimits,
   advanceToSetup,
 } = require( './helpers/p2p' );
-const {
-  snapshotSettings,
-  snapshotStripeSiteToken,
-} = require( './helpers/settings' );
+const { snapshotSettings } = require( './helpers/settings' );
 
 /**
  * Complete the sign-up through "Create fundraiser" and land on the nudge.
@@ -135,7 +132,6 @@ test.describe( 'Peer-to-peer sign-up: first-gift nudge', () => {
   let approvalUrl;
   let stripeReady;
   let settingsSnapshot;
-  let siteTokenSnapshot;
 
   // This spec signs up more participants than the send-code limiter's window
   // allows (5 per 5 minutes), so the counters reset before every test.
@@ -144,17 +140,16 @@ test.describe( 'Peer-to-peer sign-up: first-gift nudge', () => {
   } );
 
   test.beforeAll( async ( { requestUtils } ) => {
-    settingsSnapshot = await snapshotSettings( requestUtils, [
+    settingsSnapshot = snapshotSettings( [
       'test_mode',
       'stripe_charges_enabled',
       'stripe_connection_status',
       'stripe_account_id',
     ] );
-    siteTokenSnapshot = snapshotStripeSiteToken();
 
     // The nudge renders only when Stripe charges are enabled.
-    await enableTestMode( requestUtils );
-    stripeReady = await configureStripe( requestUtils );
+    enableTestMode();
+    stripeReady = configureStripe();
 
     ( { campaign, url } = await createP2PCampaign(
       requestUtils,
@@ -186,8 +181,7 @@ test.describe( 'Peer-to-peer sign-up: first-gift nudge', () => {
       } );
     }
 
-    await settingsSnapshot.restore();
-    siteTokenSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'sign-up lands on the nudge with a skip link and no share row', async ( {

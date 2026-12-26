@@ -26,10 +26,8 @@ test.describe( 'Peer-to-peer sign-up with approval required', () => {
     clearP2PRateLimits();
     // Pin the share-only success screen (the nudge has its own spec, which
     // also covers the pending outcome with charges enabled).
-    settingsSnapshot = await snapshotSettings( requestUtils, [
-      'stripe_charges_enabled',
-    ] );
-    await setChargesEnabled( requestUtils, false );
+    settingsSnapshot = snapshotSettings( [ 'stripe_charges_enabled' ] );
+    setChargesEnabled( false );
 
     ( { campaign, url } = await createP2PCampaign(
       requestUtils,
@@ -49,7 +47,7 @@ test.describe( 'Peer-to-peer sign-up with approval required', () => {
       method: 'DELETE',
     } );
 
-    await settingsSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'a completed sign-up lands on the pending screen without a live share link', async ( {

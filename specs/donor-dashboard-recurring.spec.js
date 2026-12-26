@@ -45,12 +45,12 @@ test.describe( 'Donor dashboard: recurring donation', () => {
 
   test.use( { storageState: { cookies: [], origins: [] } } );
 
-  test.beforeAll( async ( { requestUtils } ) => {
-    settingsSnapshot = await snapshotSettings( requestUtils, [
+  test.beforeAll( async () => {
+    settingsSnapshot = snapshotSettings( [
       'test_mode',
       'stripe_charges_enabled',
     ] );
-    await enableTestMode( requestUtils );
+    enableTestMode();
     seed = seedSubscriber();
   } );
 
@@ -61,7 +61,7 @@ test.describe( 'Donor dashboard: recurring donation', () => {
         ` $d = \\MissionDP\\Models\\Donor::find( ${ donor } ); if ( $d ) { $d->delete(); }` +
         ` wp_delete_user( ${ user } );`
     );
-    await settingsSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'a typed tip is kept as typed, and Cancel cancels the donation', async ( {
