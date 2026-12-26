@@ -1,6 +1,6 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { formatAmount } from '@shared/currency';
-import { formatDate } from '@shared/date';
+import { formatDayText } from '@shared/date';
 import { goalPercent } from './ProgressBar';
 
 /**
@@ -91,7 +91,7 @@ export default function GoalMeter( {
               { sprintf(
                 /* translators: %s: formatted end date */
                 __( 'Ends %s', 'mission-donation-platform' ),
-                formatDate( endDate )
+                formatDayText( endDate )
               ) }
             </span>
           ) }

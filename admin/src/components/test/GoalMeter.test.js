@@ -50,4 +50,12 @@ describe( 'GoalMeter', () => {
     );
     expect( screen.getByText( '5 days left' ) ).toBeTruthy();
   } );
+
+  it( 'writes out the end date', () => {
+    render(
+      <GoalMeter raised={ 100 } goal={ 1000 } endDate="2099-06-15 00:00:00" />
+    );
+    const day = new Date( 2099, 5, 15 ).toLocaleDateString();
+    expect( screen.getByText( `Ends ${ day }` ) ).toBeTruthy();
+  } );
 } );

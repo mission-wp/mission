@@ -51,3 +51,31 @@ describe( 'formatDateOnly', () => {
     expect( result.props.title ).not.toMatch( /\d+:\d+/ );
   } );
 } );
+
+describe( 'timezones', () => {
+  it.each( [
+    [ 'formatDate', formatDate ],
+    [ 'formatDateTime', formatDateTime ],
+  ] )( '%s reads stored timestamps as UTC', ( name, format ) => {
+    expect( format( '2026-01-15 02:00:00' ).props.dateTime ).toBe(
+      '2026-01-15T02:00:00.000Z'
+    );
+  } );
+
+  it( 'keeps explicit timezones', () => {
+    expect( formatDate( '2026-01-15T02:00:00.000Z' ).props.dateTime ).toBe(
+      '2026-01-15T02:00:00.000Z'
+    );
+  } );
+
+  it.each( [ '2026-06-15', '2026-06-15 00:00:00' ] )(
+    'formatDateOnly keeps the calendar day of %s',
+    ( value ) => {
+      const { props } = formatDateOnly( value );
+      expect( props.children ).toBe(
+        new Date( 2026, 5, 15 ).toLocaleDateString()
+      );
+      expect( props.dateTime ).toBe( '2026-06-15' );
+    }
+  );
+} );

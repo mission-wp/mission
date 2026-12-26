@@ -156,6 +156,20 @@ export default function Settings() {
     fetchSettings();
   }, [ fetchSettings ] );
 
+  // Stripe actions save on their own, so edits not saved yet are carried over.
+  const applyStripeChange = useCallback( ( data ) => {
+    const before = savedSettings.current;
+    savedSettings.current = data;
+
+    setSettings( ( current ) => {
+      const edits = Object.entries( current ?? {} ).filter(
+        ( [ key, value ] ) =>
+          JSON.stringify( value ) !== JSON.stringify( before?.[ key ] )
+      );
+      return { ...data, ...Object.fromEntries( edits ) };
+    } );
+  }, [] );
+
   // Handle OAuth return — exchange setup_code for site_token.
   useEffect( () => {
     const params = new URLSearchParams( window.location.search );
@@ -187,8 +201,7 @@ export default function Settings() {
       },
     } )
       .then( ( data ) => {
-        savedSettings.current = data;
-        setSettings( data );
+        applyStripeChange( data );
         setToastKey( ( k ) => k + 1 );
 
         if ( ! data.stripe_charges_enabled ) {
@@ -221,7 +234,7 @@ export default function Settings() {
       .finally( () => {
         setConnecting( false );
       } );
-  }, [] );
+  }, [ applyStripeChange ] );
 
   const isDirty =
     !! settings &&
@@ -292,8 +305,7 @@ export default function Settings() {
         method: 'POST',
         data: { account_id: accountId },
       } );
-      savedSettings.current = data;
-      setSettings( data );
+      applyStripeChange( data );
       setToastKey( ( k ) => k + 1 );
       setToast( {
         type: 'success',
@@ -320,8 +332,7 @@ export default function Settings() {
         path: `/mission-donation-platform/v1/stripe/accounts/${ accountId }/default`,
         method: 'POST',
       } );
-      savedSettings.current = data;
-      setSettings( data );
+      applyStripeChange( data );
       setToastKey( ( k ) => k + 1 );
       setToast( {
         type: 'success',

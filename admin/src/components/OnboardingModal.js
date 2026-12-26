@@ -87,19 +87,20 @@ export default function OnboardingModal( { onComplete } ) {
   );
   const [ stripeDisplayName, setStripeDisplayName ] = useState( '' );
   const [ connectError, setConnectError ] = useState( '' );
-  const [ isSaving, setIsSaving ] = useState( false );
+  const [ saveError, setSaveError ] = useState( '' );
   const [ isClosing, setIsClosing ] = useState( false );
 
   const stepsWrapRef = useRef( null );
   const transitioningRef = useRef( false );
+  const savingRef = useRef( false );
+  // Only what the admin answered, so stored settings can fill in the rest.
+  const answersRef = useRef( { ...draft?.data } );
 
   const updateData = useCallback(
     ( updates ) => {
-      setData( ( prev ) => {
-        const next = { ...prev, ...updates };
-        saveDraft( next, step );
-        return next;
-      } );
+      Object.assign( answersRef.current, updates );
+      saveDraft( answersRef.current, step );
+      setData( ( prev ) => ( { ...prev, ...updates } ) );
       setErrors( ( prev ) => {
         const next = { ...prev };
         for ( const key of Object.keys( updates ) ) {
@@ -128,6 +129,7 @@ export default function OnboardingModal( { onComplete } ) {
           org_state: settings.org_state || prev.org_state,
           org_zip: settings.org_zip || prev.org_zip,
           primary_color: settings.primary_color || prev.primary_color,
+          ...answersRef.current,
         } ) );
         if ( settings.stripe_connection_status === 'connected' ) {
           setStripeConnected( true );
@@ -201,8 +203,14 @@ export default function OnboardingModal( { onComplete } ) {
           goToStep( 3, step < 3 ? 'forward' : 'backward' );
         }
       } )
-      .catch( () => {
-        // Connection failed — user can retry.
+      .catch( ( error ) => {
+        setConnectError(
+          error.message ||
+            __( 'Failed to connect Stripe.', 'mission-donation-platform' )
+        );
+        if ( step !== 3 ) {
+          goToStep( 3, step < 3 ? 'forward' : 'backward' );
+        }
       } );
   }, [] ); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -313,7 +321,7 @@ export default function OnboardingModal( { onComplete } ) {
       targetPanel.classList.add( 'is-visible' );
 
       setStep( targetStep );
-      saveDraft( data, targetStep );
+      saveDraft( answersRef.current, targetStep );
 
       setTimeout( () => {
         transitioningRef.current = false;
@@ -358,10 +366,11 @@ export default function OnboardingModal( { onComplete } ) {
   // ---- Save and close ----
 
   async function saveAndClose() {
-    if ( isSaving ) {
+    if ( savingRef.current ) {
       return;
     }
-    setIsSaving( true );
+    savingRef.current = true;
+    setSaveError( '' );
 
     try {
       await apiFetch( {
@@ -415,12 +424,16 @@ export default function OnboardingModal( { onComplete } ) {
           data: campaignData,
         } );
       }
-    } catch {
-      // Save failed — still close to avoid trapping the user.
+    } catch ( error ) {
+      savingRef.current = false;
+      setSaveError(
+        error.message ||
+          __( 'Failed to save settings.', 'mission-donation-platform' )
+      );
+      return;
     }
 
     clearDraft();
-    setIsSaving( false );
     animateClose();
   }
 
@@ -534,6 +547,15 @@ export default function OnboardingModal( { onComplete } ) {
             </div>
           ) ) }
         </div>
+
+        { saveError && (
+          <div className="mission-onboarding-save-error" role="alert">
+            <span>{ saveError }</span>
+            <button type="button" onClick={ animateClose }>
+              { __( 'Close without saving', 'mission-donation-platform' ) }
+            </button>
+          </div>
+        ) }
 
         { /* Navigation */ }
         <div

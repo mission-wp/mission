@@ -251,7 +251,8 @@ export default function CampaignDetail( { id } ) {
         await saveEditedEntityRecord(
           'postType',
           'missiondp_campaign',
-          campaign.post_id
+          campaign.post_id,
+          { throwOnError: true }
         );
       }
 

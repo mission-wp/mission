@@ -27,23 +27,36 @@ export default function EmailEditor( {
       return;
     }
 
+    let isCurrent = true;
+
+    setDefaultBody( '' );
     setLoadingDefault( true );
     apiFetch( {
       path: `/mission-donation-platform/v1/email/template/${ email.id }`,
     } )
       .then( ( data ) => {
+        if ( ! isCurrent ) {
+          return;
+        }
         setDefaultBody( data.body || '' );
         setEmailHeader( data.header || '' );
         setEmailFooter( data.footer || '' );
       } )
       .catch( () => {
-        setDefaultBody( '' );
-        setEmailHeader( '' );
-        setEmailFooter( '' );
+        if ( isCurrent ) {
+          setEmailHeader( '' );
+          setEmailFooter( '' );
+        }
       } )
       .finally( () => {
-        setLoadingDefault( false );
+        if ( isCurrent ) {
+          setLoadingDefault( false );
+        }
       } );
+
+    return () => {
+      isCurrent = false;
+    };
   }, [ email ] );
 
   const insertTag = ( tag ) => {

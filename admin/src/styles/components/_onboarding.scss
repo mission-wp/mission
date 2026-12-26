@@ -652,6 +652,29 @@ textarea.mission-onboarding-field__textarea {
   text-align: center;
 }
 
+.mission-onboarding-save-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 28px;
+  border-top: 1px solid #eae8e4;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #b85c5c;
+
+  button {
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
 .mission-onboarding-stripe-note {
   font-size: 0.78rem;
   color: #9b9ba8;

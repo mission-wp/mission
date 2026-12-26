@@ -24,16 +24,34 @@ const FULL_DATE_ONLY = {
 };
 
 /**
- * Parse a date string, normalizing space-separated timestamps.
+ * Parse a stored timestamp. The server stores UTC without a timezone suffix.
  *
  * @param {string} dateStr Date string (ISO or "YYYY-MM-DD HH:MM:SS").
  * @return {Date} Parsed Date object.
  */
 function parseDate( dateStr ) {
-  const normalized = dateStr.includes( 'T' )
-    ? dateStr
-    : dateStr.replace( ' ', 'T' );
-  return new Date( normalized );
+  const iso = dateStr.replace( ' ', 'T' );
+  return new Date( /T[\d:.]+$/.test( iso ) ? iso + 'Z' : iso );
+}
+
+/**
+ * Parse the calendar day from a date, ignoring any time.
+ *
+ * @param {string} dateStr Date string starting with YYYY-MM-DD.
+ * @return {Date} Local midnight on that day.
+ */
+function parseDay( dateStr ) {
+  return new Date( `${ dateStr.slice( 0, 10 ) }T00:00:00` );
+}
+
+/**
+ * Write out a calendar day as plain text.
+ *
+ * @param {string} dateStr Date string starting with YYYY-MM-DD.
+ * @return {string} Short date in the reader's format.
+ */
+export function formatDayText( dateStr ) {
+  return parseDay( dateStr ).toLocaleDateString();
 }
 
 /**
@@ -98,7 +116,7 @@ export function formatDateTime( dateStr ) {
  * @return {JSX.Element} <time> element.
  */
 export function formatUtcDate( dateStr ) {
-  const date = new Date( dateStr + 'Z' );
+  const date = parseDate( dateStr );
   const display = date.toLocaleDateString( undefined, {
     month: 'short',
     day: 'numeric',
@@ -123,11 +141,11 @@ export function formatUtcDate( dateStr ) {
  * @return {JSX.Element} <time> element.
  */
 export function formatDateOnly( dateStr ) {
-  const date = new Date( dateStr );
+  const date = parseDay( dateStr );
   return createElement(
     'time',
     {
-      dateTime: date.toISOString(),
+      dateTime: dateStr.slice( 0, 10 ),
       title: date.toLocaleString( undefined, FULL_DATE_ONLY ),
     },
     date.toLocaleDateString()
