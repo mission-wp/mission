@@ -40,6 +40,26 @@ class DonationEmailListener {
 		add_action( 'mission_note_created', [ $this, 'on_donor_note_created' ] );
 		add_action( 'mission_tribute_created', [ $this, 'on_tribute_saved' ] );
 		add_action( 'mission_tribute_updated', [ $this, 'on_tribute_saved' ] );
+		add_action( 'mission_transaction_status_transition', [ $this, 'on_transaction_status_transition' ], 10, 3 );
+	}
+
+	/**
+	 * Send the held tribute notification once the donation is paid.
+	 *
+	 * @param Transaction $transaction The transaction.
+	 * @param string      $old_status  Previous status.
+	 * @param string      $new_status  New status.
+	 * @return void
+	 */
+	public function on_transaction_status_transition( Transaction $transaction, string $old_status, string $new_status ): void {
+		if ( Transaction::STATUS_COMPLETED !== $new_status ) {
+			return;
+		}
+
+		$tribute = $transaction->tribute();
+		if ( $tribute ) {
+			$this->on_tribute_saved( $tribute );
+		}
 	}
 
 	/**
@@ -134,7 +154,8 @@ class DonationEmailListener {
 	/**
 	 * Send a tribute notification email when a tribute with email notification is saved.
 	 *
-	 * Fires on both create and update — skips if a notification was already sent.
+	 * Fires on both create and update. Skips if a notification was already sent,
+	 * or if the donation is not paid yet.
 	 *
 	 * @param Tribute $tribute The tribute.
 	 * @return void
@@ -153,8 +174,12 @@ class DonationEmailListener {
 		}
 
 		$transaction = $tribute->transaction();
-		$donor       = $transaction?->donor();
-		$org_name    = ( new \MissionDP\Settings\SettingsService() )->get( 'org_name', get_bloginfo( 'name' ) );
+		if ( Transaction::STATUS_COMPLETED !== $transaction?->status ) {
+			return;
+		}
+
+		$donor    = $transaction->donor();
+		$org_name = ( new \MissionDP\Settings\SettingsService() )->get( 'org_name', get_bloginfo( 'name' ) );
 
 		$type_label = 'in_memory' === $tribute->tribute_type
 			? __( 'in memory of', 'mission-donation-platform' )

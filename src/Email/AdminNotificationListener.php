@@ -78,6 +78,7 @@ class AdminNotificationListener {
 		add_action( 'mission_campaign_milestone_reached', [ $this, 'on_campaign_milestone' ], 10, 3 );
 
 		add_action( 'mission_tribute_created', [ $this, 'on_mail_dedication' ] );
+		add_action( 'mission_transaction_status_transition', [ $this, 'on_transaction_status_transition' ], 10, 3 );
 
 		add_action( 'mission_fundraiser_created', [ $this, 'on_fundraiser_registered' ] );
 	}
@@ -429,7 +430,26 @@ class AdminNotificationListener {
 	}
 
 	/**
-	 * Send admin notification when a donation includes a mail dedication.
+	 * Send the held mail dedication notification once the donation is paid.
+	 *
+	 * @param Transaction $transaction The transaction.
+	 * @param string      $old_status  Previous status.
+	 * @param string      $new_status  New status.
+	 * @return void
+	 */
+	public function on_transaction_status_transition( Transaction $transaction, string $old_status, string $new_status ): void {
+		if ( Transaction::STATUS_COMPLETED !== $new_status ) {
+			return;
+		}
+
+		$tribute = $transaction->tribute();
+		if ( $tribute ) {
+			$this->on_mail_dedication( $tribute );
+		}
+	}
+
+	/**
+	 * Send admin notification when a paid donation includes a mail dedication.
 	 *
 	 * @param Tribute $tribute The tribute.
 	 * @return void
@@ -440,7 +460,7 @@ class AdminNotificationListener {
 		}
 
 		$transaction = $tribute->transaction();
-		if ( ! $transaction ) {
+		if ( Transaction::STATUS_COMPLETED !== $transaction?->status ) {
 			return;
 		}
 
