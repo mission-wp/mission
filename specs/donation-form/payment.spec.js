@@ -119,6 +119,53 @@ test.describe( 'Donation Form: Payment', () => {
     await deleteCampaign( requestUtils, recurringCampaign.id );
   } );
 
+  test( 'recurring-only form takes a payment, keeping the card when the tip changes', async ( {
+    page,
+    requestUtils,
+  } ) => {
+    test.skip(
+      ! stripeReady,
+      'Set MISSIONDP_STRIPE_TEST_TOKEN to run payment tests'
+    );
+
+    const { campaign: monthlyCampaign, url: monthlyUrl } =
+      await createCampaignWithForm( requestUtils, {
+        recurringEnabled: true,
+        oneTimeEnabled: false,
+        recurringFrequencies: [ 'monthly' ],
+        recurringDefault: 'monthly',
+      } );
+
+    try {
+      const form = new DonationFormPage( page );
+      await form.goto( monthlyUrl );
+
+      // Keep the preselected amount: choosing one rebuilds the card form
+      // early, which would hide a form that was set up for one-time use.
+      await form.clickContinue();
+
+      await form.fillDonorInfo( {
+        firstName: 'Monthly',
+        lastName: 'Only',
+        email: 'monthly-only-e2e@example.com',
+      } );
+
+      await form.fillStripeCard( '4242424242424242' );
+      await form.selectTip( 20 );
+      await expect(
+        page
+          .frameLocator( 'iframe[name*="__privateStripeFrame"]' )
+          .first()
+          .locator( '[name="number"]' )
+      ).toHaveValue( '4242 4242 4242 4242' );
+
+      await form.clickDonate();
+      await form.expectSuccess( expect );
+    } finally {
+      await deleteCampaign( requestUtils, monthlyCampaign.id );
+    }
+  } );
+
   test( 'donation with tips disabled completes successfully', async ( {
     page,
     requestUtils,

@@ -362,6 +362,17 @@ class DonationFormPage {
     if ( await zipInput.isVisible( { timeout: 1000 } ).catch( () => false ) ) {
       await zipInput.fill( '12345' );
     }
+
+    // Stripe adds legal text once the card is complete, which pushes the
+    // Donate button down. Wait for that, or the next click can miss it.
+    let height;
+    let stableChecks = 0;
+    for ( let i = 0; i < 40 && stableChecks < 5; i++ ) {
+      await this.page.waitForTimeout( 100 );
+      const box = await paymentElement.boundingBox();
+      stableChecks = box?.height === height ? stableChecks + 1 : 0;
+      height = box?.height;
+    }
   }
 
   /**

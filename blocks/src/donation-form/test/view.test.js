@@ -511,3 +511,126 @@ describe( 'typing a custom tip', () => {
     expect( storeDef.callbacks.customTipDisplayValue() ).toBe( '26.00' );
   } );
 } );
+
+// ── Stripe Elements ──
+
+describe( 'Stripe Elements', () => {
+  let stripe, container;
+
+  /**
+   * Run a generator callback to completion, awaiting yielded promises.
+   *
+   * @param {Object} generator Generator to drive.
+   */
+  async function run( generator ) {
+    let step = generator.next();
+    while ( ! step.done ) {
+      step = generator.next( await step.value );
+    }
+  }
+
+  beforeEach( () => {
+    const root = document.createElement( 'div' );
+    root.setAttribute(
+      'data-wp-interactive',
+      'mission-donation-platform/donation-form'
+    );
+    container = document.createElement( 'div' );
+    container.id = 'payment-element-1';
+    root.append( container );
+
+    const update = jest.fn();
+    stripe = {
+      update,
+      elements: jest.fn( () => ( {
+        update,
+        create: () => ( { mount: jest.fn(), on: jest.fn() } ),
+      } ) ),
+    };
+    window.Stripe = jest.fn( () => stripe );
+    global.fetch = jest.fn( () =>
+      Promise.resolve( {
+        ok: true,
+        json: () => Promise.resolve( { connected_account_id: 'acct_1' } ),
+      } )
+    );
+    jest
+      .spyOn( interactivity, 'getElement' )
+      .mockReturnValue( { ref: container } );
+
+    Object.assign( ctx, {
+      stripePublishableKey: 'pk_test_1',
+      restUrl: 'https://example.test/wp-json/',
+      selectedTipPercent: 0,
+    } );
+  } );
+
+  afterEach( () => {
+    jest.restoreAllMocks();
+    delete window.Stripe;
+    delete global.fetch;
+  } );
+
+  it( 'prepares the card for future charges when the form starts on monthly', async () => {
+    ctx.selectedFrequency = 'monthly';
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    expect( stripe.elements ).toHaveBeenCalledWith(
+      expect.objectContaining( { setupFutureUsage: 'off_session' } )
+    );
+  } );
+
+  it( 'keeps the card fields when the tip changes on a monthly donation', async () => {
+    ctx.selectedFrequency = 'monthly';
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    ctx.selectedTipPercent = 20;
+    storeDef.callbacks.watchAmounts();
+
+    expect( stripe.elements ).toHaveBeenCalledTimes( 1 );
+    expect( stripe.update ).toHaveBeenLastCalledWith( { amount: 3000 } );
+  } );
+
+  it( 'mounts with the custom tip in the total', async () => {
+    ctx.isCustomTip = true;
+    ctx.customTipAmount = 700;
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    expect( stripe.elements ).toHaveBeenCalledWith(
+      expect.objectContaining( { amount: 3200 } )
+    );
+  } );
+
+  it( 'rebuilds once when switching from one-time to monthly', async () => {
+    await run( storeDef.callbacks.mountPaymentElement() );
+    expect( stripe.elements.mock.calls[ 0 ][ 0 ] ).not.toHaveProperty(
+      'setupFutureUsage'
+    );
+
+    ctx.selectedFrequency = 'monthly';
+    storeDef.callbacks.watchAmounts();
+    storeDef.callbacks.watchAmounts();
+
+    expect( stripe.elements ).toHaveBeenCalledTimes( 2 );
+    expect( stripe.elements ).toHaveBeenLastCalledWith(
+      expect.objectContaining( { setupFutureUsage: 'off_session' } )
+    );
+  } );
+
+  it( 'still rebuilds when the frequency changed while the amount was empty', async () => {
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    ctx.selectedFrequency = 'monthly';
+    ctx.selectedAmount = 0;
+    storeDef.callbacks.watchAmounts();
+    ctx.selectedAmount = 1000;
+    storeDef.callbacks.watchAmounts();
+
+    expect( stripe.elements ).toHaveBeenLastCalledWith(
+      expect.objectContaining( {
+        amount: 1000,
+        setupFutureUsage: 'off_session',
+      } )
+    );
+  } );
+} );
