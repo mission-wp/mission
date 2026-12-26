@@ -209,6 +209,12 @@ This plugin connects to the following third-party services:
 
 = 1.6.4 =
 * Security: Personal messages in customized tribute emails can no longer contain hidden links or code
+* Security: Donor names, dedications and stories can no longer run shortcodes on your site
+* Security: A donor's phone number and address now change only after a completed donation
+* Security: Spreadsheet exports now neutralize cells that could run as formulas
+* Enhancement: Donors with a failed recurring payment now see a notice in their dashboard and can update their card there
+* Enhancement: Donation and subscription exports now include the donor's email and the campaign title
+* Enhancement: Unfinished donations are now checked with Stripe every day, then completed if paid or closed if abandoned
 * Fix: Recurring-only donation forms, and forms that start on a recurring amount, now accept payments
 * Fix: Card details stay filled in when a donor changes their tip on a recurring donation
 * Fix: Donors can cancel a recurring donation from their dashboard again
@@ -217,6 +223,36 @@ This plugin connects to the following third-party services:
 * Fix: "Delete test donors" now removes only donors who have nothing but test activity
 * Fix: Tribute notifications are now sent once the donation is paid
 * Fix: Marking a dedication as sent keeps all of its details
+* Fix: Changing a subscription's status in the admin now also updates it in Stripe
+* Fix: Changing a recurring amount now keeps covered fees and tips correct
+* Fix: Each donation and renewal is now recorded once, even when Stripe reports it twice
+* Fix: Cancelled recurring donations now stay cancelled
+* Fix: Reports, giving totals and annual receipts now account for refunds and use your site's time zone
+* Fix: Donations entered with a past date now count toward the correct year
+* Fix: Moving a donation to another campaign now moves its total too
+* Fix: Test donations no longer affect a campaign's live milestones
+* Fix: Campaign start and end dates can now be cleared
+* Fix: Campaigns that closed after reaching their goal now stay closed when edited
+* Fix: Donation forms now accept payments with any connected Stripe account, not just the default one
+* Fix: Donation forms now keep working on cached pages
+* Fix: Donors now see a message when their card details need attention
+* Fix: The first donation during fundraiser sign-up now shows your site's currency
+* Fix: Passwords containing quotes now work everywhere donors log in
+* Fix: WordPress password reset links now bring donors to their dashboard again
+* Fix: Fundraiser sign-up now works for donors whose account uses a different email
+* Fix: Updating a profile in the donor dashboard now leaves the WordPress account email unchanged
+* Fix: Removed notification recipients now stop receiving emails
+* Fix: Fundraising email settings are now saved
+* Fix: Unchecking "send receipt" on a manual donation now skips the email
+* Fix: Exports now respect the selected donation, dedication filters and full date range
+* Fix: Amounts now stay the same when exporting to JSON and importing again
+* Fix: Imports now handle blank lines, match the right donors and keep details missing from the file
+* Fix: Cancelling an import or undoing a migration now keeps giving totals and newer donations correct
+* Fix: Opening the email editor now keeps the default template, and "Reset to default template" works again
+* Fix: Setup answers are now kept after connecting Stripe, and problems while saving are shown
+* Fix: Unsaved settings are now kept when you change Stripe accounts
+* Fix: The dashboard now always shows the selected period, and admin dates use the correct day
+* Fix: Campaign page saving problems are now reported
 
 = 1.6.3 =
 * Fix: Restored deleting campaigns from the Campaigns list on WordPress 7.2
