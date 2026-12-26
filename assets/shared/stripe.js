@@ -126,9 +126,9 @@ export function paymentIntentIdFrom( clientSecret ) {
   return clientSecret.split( '_secret_' )[ 0 ];
 }
 
-// Memoized payment-config request, so prefetching surfaces and multiple
-// forms on one page share a single lookup.
-let paymentConfigMemo = null;
+// Memoized payment-config requests, so prefetching surfaces and multiple
+// forms on one page share a single lookup per Stripe account.
+const paymentConfigMemo = new Map();
 
 /**
  * Fetch the public payment config (connected Stripe account), memoized.
@@ -137,30 +137,38 @@ let paymentConfigMemo = null;
  * fails. A failed or unconnected lookup is evicted from the memo so a
  * transient error never permanently blocks payment within the session.
  *
- * @param {string} restUrl Trailing-slashed plugin REST base URL.
+ * @param {string} restUrl     Trailing-slashed plugin REST base URL.
+ * @param {string} [accountId] Stripe account the form uses ('' for the default).
  * @return {Promise<?Object>} Resolves with the config, or null.
  */
-export function getPaymentConfig( restUrl ) {
-  if ( paymentConfigMemo && paymentConfigMemo.restUrl === restUrl ) {
-    return paymentConfigMemo.promise;
+export function getPaymentConfig( restUrl, accountId = '' ) {
+  let url = `${ restUrl }donations/payment-config`;
+
+  if ( accountId ) {
+    url += `${
+      url.includes( '?' ) ? '&' : '?'
+    }stripe_account_id=${ encodeURIComponent( accountId ) }`;
   }
 
-  const memo = { restUrl, promise: null };
-  memo.promise = fetch( `${ restUrl }donations/payment-config` )
+  if ( paymentConfigMemo.has( url ) ) {
+    return paymentConfigMemo.get( url );
+  }
+
+  const promise = fetch( url )
     .then( ( response ) => ( response.ok ? response.json() : null ) )
     .catch( () => null )
     .then( ( config ) => {
       if (
-        ( ! config || ! config.connected_account_id ) &&
-        paymentConfigMemo === memo
+        ! config?.connected_account_id &&
+        paymentConfigMemo.get( url ) === promise
       ) {
-        paymentConfigMemo = null;
+        paymentConfigMemo.delete( url );
       }
       return config;
     } );
-  paymentConfigMemo = memo;
+  paymentConfigMemo.set( url, promise );
 
-  return memo.promise;
+  return promise;
 }
 
 /**
@@ -168,5 +176,5 @@ export function getPaymentConfig( restUrl ) {
  * (e.g. after a campaign rebind that can change the Stripe account).
  */
 export function resetPaymentConfigCache() {
-  paymentConfigMemo = null;
+  paymentConfigMemo.clear();
 }

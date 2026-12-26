@@ -181,7 +181,6 @@ $context = [
 	'stripePublishableKey' => ! empty( $mission_settings['test_mode'] ) ? MISSIONDP_STRIPE_PK_TEST : MISSIONDP_STRIPE_PK_LIVE,
 	'chargesEnabled'       => ! empty( $mission_settings['stripe_charges_enabled'] ),
 	'restUrl'              => trailingslashit( get_rest_url( null, 'mission-donation-platform/v1' ) ),
-	'restNonce'            => wp_create_nonce( 'wp_rest' ),
 	'formId'               => $attributes['formId'] ?? '',
 	'campaignId'           => $settings['campaignId'] ?? 0,
 	'fundraiserId'         => $fundraiser_id,

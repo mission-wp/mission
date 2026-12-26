@@ -796,6 +796,9 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
         if ( hasOwnErrors || submitError ) {
           if ( hasOwnErrors ) {
             formRoot?.querySelector( '[aria-invalid="true"]' )?.focus();
+          } else {
+            ctx.paymentError = submitError.message;
+            focusPaymentError( getElement().ref );
           }
           return;
         }
@@ -834,7 +837,6 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-WP-Nonce': ctx.restNonce,
             },
             body: JSON.stringify( {
               donation_amount: donationAmount + feeAmount,
@@ -999,7 +1001,6 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                'X-WP-Nonce': ctx.restNonce,
               },
               body: JSON.stringify( confirmBody ),
             } ),
@@ -1287,7 +1288,10 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
         return;
       }
 
-      const configData = yield getPaymentConfig( ctx.restUrl );
+      const configData = yield getPaymentConfig(
+        ctx.restUrl,
+        ctx.stripeAccountId
+      );
 
       if ( ! configData ) {
         ctx.paymentError = t(

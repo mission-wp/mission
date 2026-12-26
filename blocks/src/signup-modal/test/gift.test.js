@@ -468,6 +468,41 @@ describe( 'payment flow', () => {
     );
   } );
 
+  it( 'submitGift says why the card could not be submitted', () => {
+    mountStubbedElement();
+    drive( storeDef.actions.submitGift(), [
+      { error: { message: 'Your card number is incomplete.' } },
+    ] );
+
+    expect( storeDef.state.giftError ).toBe(
+      'Your card number is incomplete.'
+    );
+    expect( storeDef.state.isSubmittingGift ).toBe( false );
+  } );
+
+  it( "prefetches the campaign form's own Stripe account", async () => {
+    storeDef.state.stripeAccountId = 'acct_second';
+    await prefetchGiftPaymentConfig( interactivity._mockContext );
+
+    expect( global.fetch ).toHaveBeenCalledWith(
+      expect.stringContaining( 'stripe_account_id=acct_second' )
+    );
+  } );
+
+  it( 'sends no login token for visitors who are not logged in', () => {
+    interactivity._mockContext.nonce = '';
+    mountStubbedElement();
+    drive( storeDef.actions.submitGift(), [
+      {},
+      { ok: true, json: () => Promise.resolve( {} ) },
+    ] );
+
+    const [ , options ] = global.fetch.mock.calls.find( ( [ url ] ) =>
+      url.includes( 'donations/create-payment-intent' )
+    );
+    expect( options.headers ).not.toHaveProperty( 'X-WP-Nonce' );
+  } );
+
   it( 'submitGift falls back to the flat fee when the tip section is suppressed', () => {
     // jsdom lays nothing out, so a present dialog + tip reads as hidden and
     // cannot be forced visible: exactly the suppressed case.

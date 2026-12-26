@@ -111,7 +111,8 @@ class SignupModal {
 		// Campaign-independent, request-scoped data lives on the shell's own context.
 		$context = [
 			'restUrl'        => trailingslashit( get_rest_url( null, 'mission-donation-platform/v1' ) ),
-			'nonce'          => wp_create_nonce( 'wp_rest' ),
+			// Left out for visitors: on a cached page it would expire and block sign-up.
+			'nonce'          => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 			'shareTemplates' => array_intersect_key( Sharing::INTENT_TEMPLATES, array_flip( $share_networks ) ),
 			// Translated strings for view.js (script modules can't import @wordpress/i18n).
 			'i18n'           => [
@@ -205,10 +206,13 @@ class SignupModal {
 		$kickoff_amounts = apply_filters( 'mission_p2p_kickoff_amounts', [ 2500, 5000, 10000, 25000, 50000 ], $campaign );
 		$kickoff_amounts = array_values( array_filter( array_map( 'intval', (array) $kickoff_amounts ), static fn( int $amount ): bool => $amount > 0 ) );
 
+		$gift_currency = strtoupper( (string) ( $mission_settings['currency'] ?? 'USD' ) );
+
 		$payload = [
 			'campaignId'          => (int) $campaign->id,
 			'brandline'           => $brandline,
 			'currencySymbol'      => Currency::get_symbol( $currency ),
+			'giftCurrencySymbol'  => Currency::get_symbol( $gift_currency ),
 			'defaultGoal'         => Currency::minor_to_major( (int) ( $settings['default_fundraiser_goal'] ?? 0 ), $currency ),
 			'teamCreationEnabled' => $creation_enabled,
 			// Derived here (not a JS getter) so the shell's server-rendered
@@ -229,8 +233,9 @@ class SignupModal {
 			// page's donation form so both checkout paths behave identically.
 			'kickoffEnabled'      => ! empty( $mission_settings['stripe_charges_enabled'] ),
 			'kickoffAmounts'      => $kickoff_amounts,
+			// Donations are charged in the site's currency, whatever the campaign was created in.
 			// Uppercased: the shared JS currency tables are keyed by uppercase code.
-			'currency'            => strtoupper( $currency ),
+			'currency'            => $gift_currency,
 			'campaignPostId'      => (int) $campaign->post_id,
 			'stripeAccountId'     => (string) ( $form_attrs['stripeAccountId'] ?? '' ),
 			'tipEnabled'          => ! empty( $form_settings['tipEnabled'] ),

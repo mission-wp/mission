@@ -11,6 +11,7 @@ use MissionDP\Database\DatabaseModule;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Team;
 use MissionDP\P2P\SignupModal;
+use MissionDP\Settings\SettingsService;
 use WP_UnitTestCase;
 
 /**
@@ -371,5 +372,29 @@ class SignupModalTest extends WP_UnitTestCase {
 
 		$this->assertSame( $first, $second );
 		$this->assertSame( $queries, $wpdb->num_queries );
+	}
+
+	/**
+	 * The first donation is shown in the currency it will be charged in.
+	 */
+	public function test_payload_uses_the_site_currency_for_the_first_donation(): void {
+		update_option( SettingsService::OPTION_NAME, [ 'currency' => 'EUR' ] );
+
+		$campaign = new Campaign(
+			[
+				'title'    => 'Drive',
+				'type'     => 'p2p',
+				'currency' => 'usd',
+			]
+		);
+		$campaign->save();
+
+		$payload = SignupModal::payload( $campaign );
+
+		delete_option( SettingsService::OPTION_NAME );
+
+		$this->assertSame( 'EUR', $payload['currency'] );
+		$this->assertSame( '€', $payload['giftCurrencySymbol'] );
+		$this->assertSame( '$', $payload['currencySymbol'] );
 	}
 }

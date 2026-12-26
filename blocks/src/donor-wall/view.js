@@ -131,9 +131,7 @@ const { state } = store( 'mission-donation-platform/donor-wall', {
 
       try {
         const url = buildUrl( ctx, 1 );
-        const response = yield fetch( url, {
-          headers: { 'X-WP-Nonce': ctx.nonce },
-        } );
+        const response = yield fetch( url );
         const data = yield response.json();
         const currency =
           data.items[ 0 ]?.currency || ctx.items[ 0 ]?.currency || 'USD';
@@ -166,9 +164,7 @@ const { state } = store( 'mission-donation-platform/donor-wall', {
 
       try {
         const url = buildUrl( ctx, nextPage );
-        const response = yield fetch( url, {
-          headers: { 'X-WP-Nonce': ctx.nonce },
-        } );
+        const response = yield fetch( url );
         const data = yield response.json();
         const currency =
           data.items[ 0 ]?.currency || ctx.items[ 0 ]?.currency || 'USD';

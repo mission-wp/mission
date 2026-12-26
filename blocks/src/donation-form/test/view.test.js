@@ -540,10 +540,13 @@ describe( 'Stripe Elements', () => {
     root.append( container );
 
     const update = jest.fn();
+    const submit = jest.fn( () => Promise.resolve( {} ) );
     stripe = {
       update,
+      submit,
       elements: jest.fn( () => ( {
         update,
+        submit,
         create: () => ( { mount: jest.fn(), on: jest.fn() } ),
       } ) ),
     };
@@ -632,5 +635,57 @@ describe( 'Stripe Elements', () => {
         setupFutureUsage: 'off_session',
       } )
     );
+  } );
+
+  it( "asks for the form's own Stripe account", async () => {
+    ctx.stripeAccountId = 'acct_second';
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    expect( global.fetch ).toHaveBeenCalledWith(
+      expect.stringContaining( 'stripe_account_id=acct_second' )
+    );
+  } );
+
+  describe( 'submitting', () => {
+    let error;
+
+    beforeEach( async () => {
+      await run( storeDef.callbacks.mountPaymentElement() );
+      error = document.createElement( 'div' );
+      error.className = 'mission-df-card-error';
+      container.parentElement.append( error );
+      document.body.append( container.parentElement );
+      Object.assign( ctx, {
+        firstName: 'Jane',
+        lastName: 'Doe',
+        email: 'jane@example.com',
+        isSubmitting: false,
+        restNonce: 'expired',
+      } );
+    } );
+
+    afterEach( () => {
+      document.body.innerHTML = '';
+    } );
+
+    it( 'says why the card could not be submitted', async () => {
+      stripe.submit.mockResolvedValue( {
+        error: { message: 'Your card number is incomplete.' },
+      } );
+      await run( storeDef.actions.submit() );
+
+      expect( ctx.paymentError ).toBe( 'Your card number is incomplete.' );
+      expect( document.activeElement ).toBe( error );
+      expect( ctx.isSubmitting ).toBe( false );
+    } );
+
+    it( 'does not depend on a login token that can expire', async () => {
+      global.fetch.mockClear();
+      await run( storeDef.actions.submit() );
+
+      const [ url, options ] = global.fetch.mock.calls[ 0 ];
+      expect( url ).toContain( 'create-payment-intent' );
+      expect( options.headers ).not.toHaveProperty( 'X-WP-Nonce' );
+    } );
   } );
 } );

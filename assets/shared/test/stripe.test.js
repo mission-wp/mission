@@ -219,4 +219,38 @@ describe( 'getPaymentConfig', () => {
 
     expect( global.fetch ).toHaveBeenCalledTimes( 2 );
   } );
+
+  it( 'keeps a separate lookup for each Stripe account', async () => {
+    global.fetch = jest.fn( ( url ) =>
+      Promise.resolve( {
+        ok: true,
+        json: () =>
+          Promise.resolve( {
+            connected_account_id: url.includes( 'acct_b' )
+              ? 'acct_b'
+              : 'acct_a',
+          } ),
+      } )
+    );
+
+    const first = await getPaymentConfig( REST_URL, 'acct_a' );
+    const second = await getPaymentConfig( REST_URL, 'acct_b' );
+    await getPaymentConfig( REST_URL, 'acct_a' );
+
+    expect( first.connected_account_id ).toBe( 'acct_a' );
+    expect( second.connected_account_id ).toBe( 'acct_b' );
+    expect( global.fetch ).toHaveBeenCalledTimes( 2 );
+  } );
+
+  it( 'builds a valid address on sites without pretty links', async () => {
+    global.fetch = jest.fn().mockResolvedValue( { ok: false } );
+    await getPaymentConfig(
+      'https://example.org/?rest_route=/m/v1/',
+      'acct_a'
+    );
+
+    expect( global.fetch ).toHaveBeenCalledWith(
+      'https://example.org/?rest_route=/m/v1/donations/payment-config&stripe_account_id=acct_a'
+    );
+  } );
 } );
