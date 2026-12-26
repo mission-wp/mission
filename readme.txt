@@ -4,7 +4,7 @@ Tags: crowdfunding, donate, donation, fundraising, recurring donations
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable Tag: 1.6.3
+Stable Tag: 1.6.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -208,52 +208,24 @@ This plugin connects to the following third-party services:
 == Changelog ==
 
 = 1.6.4 =
-* Security: Personal messages in customized tribute emails can no longer contain hidden links or code
-* Security: Donor names, dedications and stories can no longer run shortcodes on your site
+* Security: Text from donors, such as names, dedications, stories and messages, can no longer run code on your site, in emails or in spreadsheet exports
 * Security: A donor's phone number and address now change only after a completed donation
-* Security: Spreadsheet exports now neutralize cells that could run as formulas
 * Enhancement: Donors with a failed recurring payment now see a notice in their dashboard and can update their card there
+* Enhancement: Unfinished donations and missed recurring payments are now checked with Stripe every day and recorded if paid
 * Enhancement: Donation and subscription exports now include the donor's email and the campaign title
-* Enhancement: Unfinished donations are now checked with Stripe every day, then completed if paid or closed if abandoned
-* Enhancement: Recurring payments your site missed are now recorded automatically
-* Fix: Recurring-only donation forms, and forms that start on a recurring amount, now accept payments
-* Fix: Card details stay filled in when a donor changes their tip on a recurring donation
-* Fix: Donors can cancel a recurring donation from their dashboard again
-* Fix: Typing a custom tip now records exactly the amount entered
-* Fix: Adding a donation in the admin keeps the donor's giving totals, and totals that were reset are restored automatically
+* Fix: Donation forms now accept payments when they start on a recurring amount, use a second Stripe account or sit on a cached page
+* Fix: Donation forms now keep card details when the tip changes, record custom tips exactly and explain card problems
+* Fix: Recurring donations now stay in step with Stripe when they are changed or cancelled, with correct fees and tips
+* Fix: Giving totals, reports and annual receipts now account for refunds, past-dated donations, campaign changes and your time zone, and donor totals that were reset are restored automatically
+* Fix: Tribute notifications are now sent once the donation is paid, and marking a dedication as sent keeps all of its details
+* Fix: Campaign dates can now be cleared, campaigns closed by reaching their goal stay closed, and test donations no longer affect live milestones
+* Fix: Donor login, password resets and fundraiser sign-up now work with quotes in passwords and with accounts that use a different email
+* Fix: Email settings now save correctly, including removed recipients, fundraising emails, default templates and skipped receipts
+* Fix: Exports now respect the selected donation, filters and full date range
+* Fix: Amounts in JSON exports are now in full currency units (50.00 instead of 5000), so they stay the same when imported again
+* Fix: Imports now handle blank lines, match the right donors and keep details missing from the file, and undoing a migration keeps newer donations
 * Fix: "Delete test donors" now removes only donors who have nothing but test activity
-* Fix: Tribute notifications are now sent once the donation is paid
-* Fix: Marking a dedication as sent keeps all of its details
-* Fix: Changing a subscription's status in the admin now also updates it in Stripe
-* Fix: Changing a recurring amount now keeps covered fees and tips correct
-* Fix: Each donation and renewal is now recorded once, even when Stripe reports it twice
-* Fix: Cancelled recurring donations now stay cancelled
-* Fix: Reports, giving totals and annual receipts now account for refunds and use your site's time zone
-* Fix: Donations entered with a past date now count toward the correct year
-* Fix: Moving a donation to another campaign now moves its total too
-* Fix: Test donations no longer affect a campaign's live milestones
-* Fix: Campaign start and end dates can now be cleared
-* Fix: Campaigns that closed after reaching their goal now stay closed when edited
-* Fix: Donation forms now accept payments with any connected Stripe account, not just the default one
-* Fix: Donation forms now keep working on cached pages
-* Fix: Donors now see a message when their card details need attention
-* Fix: The first donation during fundraiser sign-up now shows your site's currency
-* Fix: Passwords containing quotes now work everywhere donors log in
-* Fix: WordPress password reset links now bring donors to their dashboard again
-* Fix: Fundraiser sign-up now works for donors whose account uses a different email
-* Fix: Updating a profile in the donor dashboard now leaves the WordPress account email unchanged
-* Fix: Removed notification recipients now stop receiving emails
-* Fix: Fundraising email settings are now saved
-* Fix: Unchecking "send receipt" on a manual donation now skips the email
-* Fix: Exports now respect the selected donation, dedication filters and full date range
-* Fix: Amounts now stay the same when exporting to JSON and importing again
-* Fix: Imports now handle blank lines, match the right donors and keep details missing from the file
-* Fix: Cancelling an import or undoing a migration now keeps giving totals and newer donations correct
-* Fix: Opening the email editor now keeps the default template, and "Reset to default template" works again
-* Fix: Setup answers are now kept after connecting Stripe, and problems while saving are shown
-* Fix: Unsaved settings are now kept when you change Stripe accounts
-* Fix: The dashboard now always shows the selected period, and admin dates use the correct day
-* Fix: Campaign page saving problems are now reported
+* Fix: Setup answers, unsaved settings and the dashboard period are now kept, and problems saving setup or campaign pages are shown
 
 = 1.6.3 =
 * Fix: Restored deleting campaigns from the Campaigns list on WordPress 7.2
