@@ -757,7 +757,7 @@ class Subscription extends Model {
 		}
 
 		$this->renewal_count    += 1;
-		$this->total_renewed    += $this->total_amount;
+		$this->total_renewed    += $transaction->total_amount;
 		$this->date_next_renewal = $this->calculate_next_renewal_date();
 
 		if ( self::STATUS_PAST_DUE === $this->status ) {

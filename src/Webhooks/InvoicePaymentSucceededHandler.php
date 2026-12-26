@@ -14,7 +14,8 @@ use MissionDP\Models\Transaction;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Handles successful invoice payments (subscription renewals).
+ * Handles successful invoice payments (subscription renewals), reported by a
+ * webhook or found later by the SubscriptionReconciler.
  */
 class InvoicePaymentSucceededHandler {
 
@@ -68,13 +69,25 @@ class InvoicePaymentSucceededHandler {
 
 		$subscription = $subscriptions[0];
 
-		$transaction = $subscription->record_renewal(
-			[
-				'gateway_transaction_id'  => $payment_intent_id,
-				'gateway_subscription_id' => $stripe_subscription_id,
-				'gateway_customer_id'     => $data['customer_id'] ?? $subscription->gateway_customer_id,
-			]
-		);
+		$renewal = [
+			'gateway_transaction_id'  => $payment_intent_id,
+			'gateway_subscription_id' => $stripe_subscription_id,
+			'gateway_customer_id'     => $data['customer_id'] ?? $subscription->gateway_customer_id,
+		];
+
+		if ( ! empty( $data['paid_at'] ) ) {
+			$renewal['date_created']   = gmdate( 'Y-m-d H:i:s', (int) $data['paid_at'] );
+			$renewal['date_completed'] = $renewal['date_created'];
+		}
+
+		$paid = (int) ( $data['amount_paid'] ?? 0 );
+
+		// The recurring amount may have changed since this payment was made.
+		if ( $paid > 0 && $paid !== $subscription->total_amount ) {
+			$renewal += $this->split_amount( $paid, $subscription );
+		}
+
+		$transaction = $subscription->record_renewal( $renewal );
 
 		$payment_method = $data['payment_method'] ?? [];
 		$brand          = $payment_method['brand'] ?? '';
@@ -95,5 +108,26 @@ class InvoicePaymentSucceededHandler {
 				$subscription->update_meta( 'payment_method_last4', $last4 );
 			}
 		}
+	}
+
+	/**
+	 * Divide a paid amount into donation, fee and tip.
+	 *
+	 * Keeps the current fee and tip when they fit; otherwise it is all donation.
+	 *
+	 * @param int          $paid         Amount paid, in minor units.
+	 * @param Subscription $subscription The subscription.
+	 * @return array<string, int>
+	 */
+	private function split_amount( int $paid, Subscription $subscription ): array {
+		$extras = $subscription->fee_amount + $subscription->tip_amount;
+		$fits   = $paid > $extras;
+
+		return [
+			'amount'       => $fits ? $paid - $extras : $paid,
+			'fee_amount'   => $fits ? $subscription->fee_amount : 0,
+			'tip_amount'   => $fits ? $subscription->tip_amount : 0,
+			'total_amount' => $paid,
+		];
 	}
 }
