@@ -3726,6 +3726,9 @@
 			],
 			"%s returned": [
 				"%s devueltos"
+			],
+			"Close without saving": [
+				"Cerrar sin guardar"
 			]
 		}
 	}
