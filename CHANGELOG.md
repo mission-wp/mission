@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.4 (unreleased)
+
+* Security: Personal messages in customized tribute emails can no longer contain hidden links or code
+* Fix: Recurring-only donation forms, and forms that start on a recurring amount, now accept payments
+* Fix: Card details stay filled in when a donor changes their tip on a recurring donation
+* Fix: Donors can cancel a recurring donation from their dashboard again
+* Fix: Typing a custom tip now records exactly the amount entered
+* Fix: Adding a donation in the admin keeps the donor's giving totals, and totals that were reset are restored automatically
+* Fix: "Delete test donors" now removes only donors who have nothing but test activity
+* Fix: Tribute notifications are now sent once the donation is paid
+* Fix: Marking a dedication as sent keeps all of its details
+
 ## 1.6.3 (2026-12-08)
 
 * Fix: Restored deleting campaigns from the Campaigns list on WordPress 7.2
