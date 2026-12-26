@@ -10,6 +10,7 @@ namespace MissionDP\Tests\Database\DataStore;
 use MissionDP\Database\DatabaseModule;
 use MissionDP\Database\DataStore\DonorDataStore;
 use MissionDP\Models\Donor;
+use MissionDP\Models\Transaction;
 use WP_UnitTestCase;
 
 /**
@@ -43,6 +44,7 @@ class DonorDataStoreTest extends WP_UnitTestCase {
 
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_donors" );
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_donormeta" );
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_transactions" );
 
 		parent::tear_down();
 	}
@@ -219,5 +221,132 @@ class DonorDataStoreTest extends WP_UnitTestCase {
 		// Delete.
 		$this->assertTrue( $this->store->delete_meta( $id, 'source' ) );
 		$this->assertSame( '', $this->store->get_meta( $id, 'source' ) );
+	}
+
+	// -------------------------------------------------------------------------
+	// Aggregates
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Create a completed transaction through the normal lifecycle.
+	 */
+	private function complete_transaction( int $donor_id, array $overrides = [] ): Transaction {
+		$transaction = new Transaction(
+			array_merge(
+				[
+					'status'         => 'completed',
+					'donor_id'       => $donor_id,
+					'amount'         => 5000,
+					'tip_amount'     => 500,
+					'total_amount'   => 5500,
+					'date_completed' => '2026-06-12 10:00:00',
+				],
+				$overrides
+			)
+		);
+		$transaction->save();
+
+		return $transaction;
+	}
+
+	/**
+	 * Zero a donor's live totals, as a stale save did before 1.6.4.
+	 */
+	private function zero_totals( int $donor_id ): void {
+		global $wpdb;
+
+		$wpdb->update(
+			"{$wpdb->prefix}missiondp_donors",
+			[ 'total_donated' => 0, 'total_tip' => 0, 'transaction_count' => 0, 'first_transaction' => null, 'last_transaction' => null ],
+			[ 'id' => $donor_id ]
+		);
+	}
+
+	/**
+	 * Test saving a donor loaded before a donation landed keeps the new totals.
+	 */
+	public function test_stale_save_does_not_overwrite_totals(): void {
+		$stale = $this->make_donor();
+		$stale->save();
+
+		$this->complete_transaction( $stale->id );
+		$this->complete_transaction( $stale->id, [ 'amount' => 700, 'is_test' => true ] );
+
+		$stale->city = 'Austin';
+		$this->assertTrue( $stale->save() );
+
+		$donor = $this->store->read( $stale->id );
+		$this->assertSame( 'Austin', $donor->city );
+		$this->assertSame( 5000, $donor->total_donated );
+		$this->assertSame( 500, $donor->total_tip );
+		$this->assertSame( 1, $donor->transaction_count );
+		$this->assertSame( '2026-06-12 10:00:00', $donor->first_transaction );
+		$this->assertSame( '2026-06-12 10:00:00', $donor->last_transaction );
+		$this->assertSame( 700, $donor->test_total_donated );
+		$this->assertSame( 1, $donor->test_transaction_count );
+	}
+
+	/**
+	 * Test a recompute lands on the same totals the refund flow left behind.
+	 */
+	public function test_recompute_nets_out_partial_refunds(): void {
+		$donor = $this->make_donor();
+		$donor->save();
+
+		// One refund inside the donation, one that eats into the tip.
+		$small                  = $this->complete_transaction( $donor->id );
+		$small->amount_refunded = 2000;
+		$small->save();
+		$large                  = $this->complete_transaction( $donor->id );
+		$large->amount_refunded = 5200;
+		$large->save();
+
+		$expected = $this->store->read( $donor->id );
+		$this->assertSame( 3000, $expected->total_donated );
+		$this->assertSame( 800, $expected->total_tip );
+
+		$this->store->recompute_aggregates( $donor->id );
+
+		$this->assertEquals( $expected, $this->store->read( $donor->id ) );
+	}
+
+	/**
+	 * Test the repair restores zeroed donors, net of refunds.
+	 */
+	public function test_repair_restores_zeroed_totals(): void {
+		$donor = $this->make_donor();
+		$donor->save();
+		$this->complete_transaction( $donor->id );
+		$refunded                  = $this->complete_transaction( $donor->id );
+		$refunded->amount_refunded = 1000;
+		$refunded->save();
+		$this->zero_totals( $donor->id );
+
+		$this->assertSame( 1, $this->store->repair_undercounted_aggregates() );
+
+		$fresh = $this->store->read( $donor->id );
+		$this->assertSame( 9000, $fresh->total_donated );
+		$this->assertSame( 1000, $fresh->total_tip );
+		$this->assertSame( 2, $fresh->transaction_count );
+		$this->assertSame( '2026-06-12 10:00:00', $fresh->last_transaction );
+
+		$this->assertSame( 0, $this->store->repair_undercounted_aggregates() );
+	}
+
+	/**
+	 * Test the repair never lowers totals that were imported from another
+	 * system and so have no matching transactions.
+	 */
+	public function test_repair_leaves_imported_totals_alone(): void {
+		$history_only = $this->make_donor( [ 'total_donated' => 90000, 'transaction_count' => 12 ] );
+		$history_only->save();
+
+		$no_count = $this->make_donor( [ 'total_donated' => 90000 ] );
+		$no_count->save();
+		( new Transaction( [ 'status' => 'completed', 'donor_id' => $no_count->id, 'amount' => 5000 ] ) )->save_silent();
+
+		$this->assertSame( 0, $this->store->repair_undercounted_aggregates() );
+		$this->assertSame( 90000, $this->store->read( $history_only->id )->total_donated );
+		$this->assertSame( 90000, $this->store->read( $no_count->id )->total_donated );
 	}
 }

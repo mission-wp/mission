@@ -121,6 +121,19 @@ class Donor extends Model {
 	}
 
 	/**
+	 * Overwrite lifetime totals with known values, e.g. from an import file.
+	 *
+	 * A normal save() never writes them, so a stale model can't undo a donation.
+	 *
+	 * @param array<string, mixed> $aggregates Values keyed by column; other keys are ignored.
+	 */
+	public function set_aggregates( array $aggregates ): void {
+		/** @var DonorDataStore $store */
+		$store = static::store();
+		$store->set_aggregates( (int) $this->id, $aggregates );
+	}
+
+	/**
 	 * Create a WordPress user account for this donor and link it.
 	 *
 	 * @param string $password Plain-text password.

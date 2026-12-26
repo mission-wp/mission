@@ -610,4 +610,26 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( $mid_after_tick->imported, Donor::count() );
 		$this->assertFileDoesNotExist( $final->file_path );
 	}
+
+	/**
+	 * Test re-importing donors with the update strategy still sets lifetime
+	 * totals from the file, which a plain donor save deliberately ignores.
+	 */
+	public function test_donor_update_import_sets_lifetime_totals(): void {
+		$donor = new Donor( [ 'email' => 'history@example.com', 'first_name' => 'Old' ] );
+		$donor->save();
+
+		$path = $this->write_csv(
+			[ 'Email', 'First Name', 'Total Donated', 'Transaction Count' ],
+			[ [ 'history@example.com', 'New', '900.00', '12' ] ]
+		);
+		$job  = $this->import_csv( $path, 'donors', 'update' );
+
+		$this->assertSame( 1, $job->updated );
+
+		$fresh = Donor::find( $donor->id );
+		$this->assertSame( 'New', $fresh->first_name );
+		$this->assertSame( 90000, $fresh->total_donated );
+		$this->assertSame( 12, $fresh->transaction_count );
+	}
 }

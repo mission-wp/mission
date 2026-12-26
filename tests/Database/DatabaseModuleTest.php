@@ -11,7 +11,9 @@ use MissionDP\Database\DatabaseModule;
 use MissionDP\Database\DataStore\FundraiserDataStore;
 use MissionDP\Database\Schema;
 use MissionDP\Models\Campaign;
+use MissionDP\Models\Donor;
 use MissionDP\Models\Fundraiser;
+use MissionDP\Models\Transaction;
 use WP_UnitTestCase;
 
 /**
@@ -31,6 +33,8 @@ class DatabaseModuleTest extends WP_UnitTestCase {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_fundraisers" );
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_campaigns" );
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_transactions" );
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_donors" );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery
 
 		parent::tear_down();
@@ -219,5 +223,32 @@ class DatabaseModuleTest extends WP_UnitTestCase {
 			get_option( DatabaseModule::DB_VERSION_OPTION )
 		);
 		$this->assertFalse( get_option( DatabaseModule::MIGRATION_LOCK_OPTION ) );
+	}
+
+	/**
+	 * Test updating from 1.6.3 (schema 1.4.4) restores donor totals that adding
+	 * a donation in the admin had reset to zero.
+	 */
+	public function test_upgrade_repairs_zeroed_donor_totals(): void {
+		global $wpdb;
+
+		DatabaseModule::create_tables();
+		update_option( DatabaseModule::DB_VERSION_OPTION, '1.4.4' );
+
+		$donor = new Donor( [ 'email' => 'zeroed@example.com' ] );
+		$donor->save();
+		( new Transaction( [ 'status' => 'completed', 'donor_id' => $donor->id, 'amount' => 5000 ] ) )->save();
+
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prefix . 'missiondp_donors',
+			[ 'total_donated' => 0, 'transaction_count' => 0 ],
+			[ 'id' => $donor->id ]
+		);
+
+		( new DatabaseModule() )->maybe_run_migrations();
+
+		$fresh = Donor::find( $donor->id );
+		$this->assertSame( 5000, $fresh->total_donated );
+		$this->assertSame( 1, $fresh->transaction_count );
 	}
 }

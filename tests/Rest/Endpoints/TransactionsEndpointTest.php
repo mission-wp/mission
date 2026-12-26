@@ -748,6 +748,28 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $campaign->transaction_count );
 	}
 
+	/**
+	 * Test a manual donation with an address keeps the donor's totals. The admin
+	 * form always sends a country, so this is every donation added there.
+	 */
+	public function test_post_create_with_address_keeps_donor_totals(): void {
+		$this->create_transaction( [ 'amount' => 2500, 'total_amount' => 2500 ] );
+
+		$this->dispatch_post( '/mission-donation-platform/v1/transactions', [
+			'donor_email'      => 'jane@example.com',
+			'donor_first_name' => 'Jane',
+			'donation_amount'  => 7500,
+			'city'             => 'Austin',
+			'country'          => 'US',
+		] );
+
+		$donor = Donor::find( $this->donor->id );
+		$this->assertSame( 'Austin', $donor->city );
+		$this->assertSame( 10000, $donor->total_donated );
+		$this->assertSame( 2, $donor->transaction_count );
+		$this->assertNotNull( $donor->last_transaction );
+	}
+
 	// =========================================================================
 	// PATCH /transactions/{id} — 5 tests
 	// =========================================================================
