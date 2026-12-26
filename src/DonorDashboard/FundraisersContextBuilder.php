@@ -547,7 +547,7 @@ class FundraisersContextBuilder {
 				$name = trim( ( $row['first_name'] ?? '' ) . ' ' . ( $row['last_name'] ?? '' ) );
 
 				return [
-					'date'         => $row['date'] ? date_i18n( 'M j, Y', strtotime( $row['date'] ) ) : '',
+					'date'         => $row['date'] ? wp_date( 'M j, Y', strtotime( $row['date'] ) ) : '',
 					'donor'        => $row['is_anonymous'] || '' === $name
 						? __( 'Anonymous', 'mission-donation-platform' )
 						: $name,

@@ -54,6 +54,7 @@ class TransactionDataStore implements DataStoreInterface {
 	 */
 	public function create( object $model ): int {
 		$this->insert_row( $model );
+		$model->store_initial_meta();
 
 		/**
 		 * Fires after a transaction is created.
@@ -63,7 +64,7 @@ class TransactionDataStore implements DataStoreInterface {
 		do_action( 'mission_transaction_created', $model );
 
 		if ( Transaction::STATUS_COMPLETED === $model->status ) {
-			$this->increment_aggregates( $model );
+			( new DonationTotals() )->apply( null, $model );
 			$this->recompute_fundraiser_aggregates( $model->fundraiser_id, (bool) $model->is_test );
 		}
 
@@ -236,18 +237,32 @@ class TransactionDataStore implements DataStoreInterface {
 			return false;
 		}
 
-		if ( ! $this->update_row( $model ) ) {
+		if ( ! $this->update_row( $model, $old->status ) ) {
 			return false;
 		}
 
-		// Handle refund aggregate adjustment before status transition to avoid double-decrement.
-		if ( $model->amount_refunded > $old->amount_refunded ) {
-			$refund_delta = $model->amount_refunded - $old->amount_refunded;
-			$this->adjust_aggregates_for_refund( $model, $refund_delta );
+		$refund_delta = $model->amount_refunded - $old->amount_refunded;
+
+		if ( $refund_delta > 0 ) {
+			( new DonationTotals() )->apply( $old, $model );
+
+			/**
+			 * Fires after totals are adjusted for a refund.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param Transaction $transaction  The transaction.
+			 * @param int         $refund_delta Amount refunded in this event (minor units).
+			 */
+			do_action( 'mission_transaction_refund_applied', $model, $refund_delta );
 		}
 
 		if ( $old->status !== $model->status ) {
-			$this->handle_status_transition( $model, $old->status, $model->status );
+			$this->announce_status_transition( $model, $old->status, $model->status );
+		}
+
+		if ( $refund_delta <= 0 ) {
+			( new DonationTotals() )->apply( $old, $model );
 		}
 
 		// Rebuild fundraiser totals only after the row reflects its final state;
@@ -285,24 +300,31 @@ class TransactionDataStore implements DataStoreInterface {
 	/**
 	 * Raw UPDATE path shared by update() and update_silent().
 	 *
-	 * @param object $model Transaction model.
+	 * @param object      $model           Transaction model.
+	 * @param string|null $expected_status Status the row must still have when the status is changing.
+	 * @return bool False when the write failed or another request changed the status first.
 	 */
-	private function update_row( object $model ): bool {
+	private function update_row( object $model, ?string $expected_status = null ): bool {
 		global $wpdb;
 
 		$data                  = $this->model_to_row( $model );
 		$data['date_modified'] = current_time( 'mysql', true );
+		$where                 = [ 'id' => $model->id ];
+		$changes_status        = null !== $expected_status && $expected_status !== $model->status;
 		unset( $data['id'] );
+
+		// Webhooks and browser requests can finish the same payment at once; only one may win.
+		if ( $changes_status ) {
+			$where['status'] = $expected_status;
+		}
 
 		$result = $wpdb->update(
 			$this->get_table_name(),
 			$data,
-			[ 'id' => $model->id ],
-			null,
-			[ '%d' ]
+			$where
 		);
 
-		return false !== $result;
+		return $changes_status ? $result > 0 : false !== $result;
 	}
 
 	/**
@@ -316,9 +338,6 @@ class TransactionDataStore implements DataStoreInterface {
 		global $wpdb;
 
 		$transaction = $this->read( $id );
-		if ( $transaction && Transaction::STATUS_COMPLETED === $transaction->status ) {
-			$this->decrement_aggregates( $transaction );
-		}
 
 		( new NoteDataStore() )->delete_by_object( 'transaction', $id );
 		( new TransactionHistoryDataStore() )->delete_by_transaction( $id );
@@ -333,6 +352,8 @@ class TransactionDataStore implements DataStoreInterface {
 		);
 
 		$result = $wpdb->delete( $this->get_table_name(), [ 'id' => $id ], [ '%d' ] );
+
+		( new DonationTotals() )->apply( $transaction, null );
 
 		// Recompute after the row is gone so the deleted transaction is excluded.
 		if ( $transaction && Transaction::STATUS_COMPLETED === $transaction->status ) {
@@ -565,13 +586,13 @@ class TransactionDataStore implements DataStoreInterface {
 	}
 
 	/**
-	 * Handle transaction status transitions.
+	 * Announce a transaction status change.
 	 *
 	 * @param Transaction $transaction The transaction.
 	 * @param string      $old_status  Previous status.
 	 * @param string      $new_status  New status.
 	 */
-	private function handle_status_transition( Transaction $transaction, string $old_status, string $new_status ): void {
+	private function announce_status_transition( Transaction $transaction, string $old_status, string $new_status ): void {
 		/**
 		 * Fires on any transaction status change.
 		 *
@@ -587,405 +608,6 @@ class TransactionDataStore implements DataStoreInterface {
 		 * @param Transaction $transaction The transaction.
 		 */
 		do_action( "mission_transaction_status_{$old_status}_to_{$new_status}", $transaction );
-
-		if ( Transaction::STATUS_COMPLETED === $new_status ) {
-			$this->increment_aggregates( $transaction );
-		} elseif ( Transaction::STATUS_COMPLETED === $old_status && in_array( $new_status, [ Transaction::STATUS_REFUNDED, Transaction::STATUS_CANCELLED, Transaction::STATUS_FAILED ], true ) ) {
-			if ( Transaction::STATUS_REFUNDED === $new_status && $transaction->amount_refunded > 0 ) {
-				$this->decrement_counts( $transaction );
-			} else {
-				$this->decrement_aggregates( $transaction );
-			}
-		}
-	}
-
-	/**
-	 * Increment donor and campaign aggregates when a transaction is completed.
-	 *
-	 * @param Transaction $transaction The completed transaction.
-	 */
-	private function increment_aggregates( Transaction $transaction ): void {
-		global $wpdb;
-
-		$now          = current_time( 'mysql', true );
-		$completed_at = $transaction->date_completed ?? $now;
-
-		if ( $transaction->donor_id ) {
-			$donor_table = $wpdb->prefix . 'missiondp_donors';
-
-			if ( $transaction->is_test ) {
-				$wpdb->query(
-					$wpdb->prepare(
-						"UPDATE %i
-						SET test_total_donated = test_total_donated + %d,
-							test_total_tip = test_total_tip + %d,
-							test_transaction_count = test_transaction_count + 1,
-							test_first_transaction = COALESCE(NULLIF(test_first_transaction, '0000-00-00 00:00:00'), %s),
-							test_last_transaction = %s,
-							date_modified = %s
-						WHERE id = %d",
-						$donor_table,
-						$transaction->amount,
-						$transaction->tip_amount,
-						$completed_at,
-						$completed_at,
-						$now,
-						$transaction->donor_id
-					)
-				);
-			} else {
-				$wpdb->query(
-					$wpdb->prepare(
-						"UPDATE %i
-						SET total_donated = total_donated + %d,
-							total_tip = total_tip + %d,
-							transaction_count = transaction_count + 1,
-							first_transaction = COALESCE(NULLIF(first_transaction, '0000-00-00 00:00:00'), %s),
-							last_transaction = %s,
-							date_modified = %s
-						WHERE id = %d",
-						$donor_table,
-						$transaction->amount,
-						$transaction->tip_amount,
-						$completed_at,
-						$completed_at,
-						$now,
-						$transaction->donor_id
-					)
-				);
-			}
-		}
-
-		if ( $transaction->campaign_id ) {
-			$campaign_table = $wpdb->prefix . 'missiondp_campaigns';
-			$raised_col     = $transaction->is_test ? 'test_total_raised' : 'total_raised';
-			$count_col      = $transaction->is_test ? 'test_transaction_count' : 'transaction_count';
-
-			$wpdb->query(
-				$wpdb->prepare(
-					'UPDATE %i SET %i = %i + %d, %i = %i + 1, date_modified = %s WHERE id = %d',
-					$campaign_table,
-					$raised_col,
-					$raised_col,
-					$transaction->amount,
-					$count_col,
-					$count_col,
-					$now,
-					$transaction->campaign_id
-				)
-			);
-
-			if ( $transaction->donor_id ) {
-				$donor_count_col = $transaction->is_test ? 'test_donor_count' : 'donor_count';
-				$is_test_val     = (int) $transaction->is_test;
-
-				$has_previous = (bool) $wpdb->get_var(
-					$wpdb->prepare(
-						"SELECT 1 FROM %i
-						WHERE campaign_id = %d AND donor_id = %d AND status = 'completed'
-							AND is_test = %d AND id != %d
-						LIMIT 1",
-						$this->get_table_name(),
-						$transaction->campaign_id,
-						$transaction->donor_id,
-						$is_test_val,
-						$transaction->id
-					)
-				);
-
-				if ( ! $has_previous ) {
-					$wpdb->query(
-						$wpdb->prepare(
-							'UPDATE %i SET %i = %i + 1, date_modified = %s WHERE id = %d',
-							$campaign_table,
-							$donor_count_col,
-							$donor_count_col,
-							$now,
-							$transaction->campaign_id
-						)
-					);
-				}
-			}
-
-			/**
-			 * @param int  $campaign_id The campaign ID.
-			 * @param bool $is_test     Whether the triggering transaction is a test.
-			 */
-			do_action( 'mission_campaign_aggregates_updated', $transaction->campaign_id, (bool) $transaction->is_test );
-		}
-	}
-
-	/**
-	 * Decrement donor and campaign aggregates when a transaction leaves completed status.
-	 *
-	 * @param Transaction $transaction The transaction.
-	 */
-	private function decrement_aggregates( Transaction $transaction ): void {
-		global $wpdb;
-
-		$now = current_time( 'mysql', true );
-
-		if ( $transaction->donor_id ) {
-			$donor_table = $wpdb->prefix . 'missiondp_donors';
-
-			if ( $transaction->is_test ) {
-				$wpdb->query(
-					$wpdb->prepare(
-						'UPDATE %i
-						SET test_total_donated = GREATEST(0, test_total_donated - %d),
-							test_total_tip = GREATEST(0, test_total_tip - %d),
-							test_transaction_count = GREATEST(0, CAST(test_transaction_count AS SIGNED) - 1),
-							date_modified = %s
-						WHERE id = %d',
-						$donor_table,
-						$transaction->amount,
-						$transaction->tip_amount,
-						$now,
-						$transaction->donor_id
-					)
-				);
-			} else {
-				$wpdb->query(
-					$wpdb->prepare(
-						'UPDATE %i
-						SET total_donated = GREATEST(0, total_donated - %d),
-							total_tip = GREATEST(0, total_tip - %d),
-							transaction_count = GREATEST(0, CAST(transaction_count AS SIGNED) - 1),
-							date_modified = %s
-						WHERE id = %d',
-						$donor_table,
-						$transaction->amount,
-						$transaction->tip_amount,
-						$now,
-						$transaction->donor_id
-					)
-				);
-			}
-		}
-
-		if ( $transaction->campaign_id ) {
-			$campaign_table = $wpdb->prefix . 'missiondp_campaigns';
-			$raised_col     = $transaction->is_test ? 'test_total_raised' : 'total_raised';
-			$count_col      = $transaction->is_test ? 'test_transaction_count' : 'transaction_count';
-
-			$wpdb->query(
-				$wpdb->prepare(
-					'UPDATE %i SET %i = GREATEST(0, %i - %d), %i = GREATEST(0, CAST(%i AS SIGNED) - 1), date_modified = %s WHERE id = %d',
-					$campaign_table,
-					$raised_col,
-					$raised_col,
-					$transaction->amount,
-					$count_col,
-					$count_col,
-					$now,
-					$transaction->campaign_id
-				)
-			);
-
-			if ( $transaction->donor_id ) {
-				$donor_count_col = $transaction->is_test ? 'test_donor_count' : 'donor_count';
-				$is_test_val     = (int) $transaction->is_test;
-
-				$remaining = (int) $wpdb->get_var(
-					$wpdb->prepare(
-						"SELECT COUNT(*) FROM %i
-						WHERE campaign_id = %d AND donor_id = %d AND status = 'completed'
-							AND is_test = %d AND id != %d",
-						$this->get_table_name(),
-						$transaction->campaign_id,
-						$transaction->donor_id,
-						$is_test_val,
-						$transaction->id
-					)
-				);
-
-				if ( 0 === $remaining ) {
-					$wpdb->query(
-						$wpdb->prepare(
-							'UPDATE %i SET %i = GREATEST(0, CAST(%i AS SIGNED) - 1), date_modified = %s WHERE id = %d',
-							$campaign_table,
-							$donor_count_col,
-							$donor_count_col,
-							$now,
-							$transaction->campaign_id
-						)
-					);
-				}
-			}
-
-			/**
-			 * @param int  $campaign_id The campaign ID.
-			 * @param bool $is_test     Whether the triggering transaction is a test.
-			 */
-			do_action( 'mission_campaign_aggregates_updated', $transaction->campaign_id, (bool) $transaction->is_test );
-		}
-	}
-
-	/**
-	 * Adjust donor and campaign dollar aggregates for a refund.
-	 *
-	 * Handles both partial and full refunds. Refund amounts are attributed
-	 * to the donation first; any excess reduces the tip.
-	 *
-	 * @param Transaction $transaction  The transaction (with updated amount_refunded).
-	 * @param int         $refund_delta Amount newly refunded in this event (minor units).
-	 */
-	private function adjust_aggregates_for_refund( Transaction $transaction, int $refund_delta ): void {
-		global $wpdb;
-
-		$now = current_time( 'mysql', true );
-
-		$previous_refunded          = $transaction->amount_refunded - $refund_delta;
-		$previous_donation_refunded = min( $previous_refunded, $transaction->amount );
-		$current_donation_refunded  = min( $transaction->amount_refunded, $transaction->amount );
-		$donation_delta             = $current_donation_refunded - $previous_donation_refunded;
-		$tip_delta                  = $refund_delta - $donation_delta;
-
-		if ( $transaction->donor_id ) {
-			$donor_table = $wpdb->prefix . 'missiondp_donors';
-
-			if ( $transaction->is_test ) {
-				$wpdb->query(
-					$wpdb->prepare(
-						'UPDATE %i
-						SET test_total_donated = GREATEST(0, test_total_donated - %d),
-							test_total_tip = GREATEST(0, test_total_tip - %d),
-							date_modified = %s
-						WHERE id = %d',
-						$donor_table,
-						$donation_delta,
-						$tip_delta,
-						$now,
-						$transaction->donor_id
-					)
-				);
-			} else {
-				$wpdb->query(
-					$wpdb->prepare(
-						'UPDATE %i
-						SET total_donated = GREATEST(0, total_donated - %d),
-							total_tip = GREATEST(0, total_tip - %d),
-							date_modified = %s
-						WHERE id = %d',
-						$donor_table,
-						$donation_delta,
-						$tip_delta,
-						$now,
-						$transaction->donor_id
-					)
-				);
-			}
-		}
-
-		if ( $transaction->campaign_id ) {
-			$campaign_table = $wpdb->prefix . 'missiondp_campaigns';
-			$raised_col     = $transaction->is_test ? 'test_total_raised' : 'total_raised';
-
-			$wpdb->query(
-				$wpdb->prepare(
-					'UPDATE %i SET %i = GREATEST(0, %i - %d), date_modified = %s WHERE id = %d',
-					$campaign_table,
-					$raised_col,
-					$raised_col,
-					$donation_delta,
-					$now,
-					$transaction->campaign_id
-				)
-			);
-
-			/** @param int $campaign_id @param bool $is_test */
-			do_action( 'mission_campaign_aggregates_updated', $transaction->campaign_id, (bool) $transaction->is_test );
-		}
-
-		/**
-		 * Fires after aggregates are adjusted for a refund.
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param Transaction $transaction  The transaction.
-		 * @param int         $refund_delta Amount refunded in this event (minor units).
-		 */
-		do_action( 'mission_transaction_refund_applied', $transaction, $refund_delta );
-	}
-
-	/**
-	 * Decrement only transaction and donor counts (no dollar amounts).
-	 *
-	 * Used when a refund transitions a transaction to 'refunded' — the dollar
-	 * amounts were already adjusted incrementally by adjust_aggregates_for_refund().
-	 *
-	 * @param Transaction $transaction The transaction.
-	 */
-	private function decrement_counts( Transaction $transaction ): void {
-		global $wpdb;
-
-		$now = current_time( 'mysql', true );
-
-		if ( $transaction->donor_id ) {
-			$donor_table = $wpdb->prefix . 'missiondp_donors';
-			$count_col   = $transaction->is_test ? 'test_transaction_count' : 'transaction_count';
-
-			$wpdb->query(
-				$wpdb->prepare(
-					'UPDATE %i SET %i = GREATEST(0, CAST(%i AS SIGNED) - 1), date_modified = %s WHERE id = %d',
-					$donor_table,
-					$count_col,
-					$count_col,
-					$now,
-					$transaction->donor_id
-				)
-			);
-		}
-
-		if ( $transaction->campaign_id ) {
-			$campaign_table = $wpdb->prefix . 'missiondp_campaigns';
-			$count_col      = $transaction->is_test ? 'test_transaction_count' : 'transaction_count';
-
-			$wpdb->query(
-				$wpdb->prepare(
-					'UPDATE %i SET %i = GREATEST(0, CAST(%i AS SIGNED) - 1), date_modified = %s WHERE id = %d',
-					$campaign_table,
-					$count_col,
-					$count_col,
-					$now,
-					$transaction->campaign_id
-				)
-			);
-
-			if ( $transaction->donor_id ) {
-				$donor_count_col = $transaction->is_test ? 'test_donor_count' : 'donor_count';
-				$is_test_val     = (int) $transaction->is_test;
-
-				$remaining = (int) $wpdb->get_var(
-					$wpdb->prepare(
-						"SELECT COUNT(*) FROM %i
-						WHERE campaign_id = %d AND donor_id = %d AND status = 'completed'
-							AND is_test = %d AND id != %d",
-						$this->get_table_name(),
-						$transaction->campaign_id,
-						$transaction->donor_id,
-						$is_test_val,
-						$transaction->id
-					)
-				);
-
-				if ( 0 === $remaining ) {
-					$wpdb->query(
-						$wpdb->prepare(
-							'UPDATE %i SET %i = GREATEST(0, CAST(%i AS SIGNED) - 1), date_modified = %s WHERE id = %d',
-							$campaign_table,
-							$donor_count_col,
-							$donor_count_col,
-							$now,
-							$transaction->campaign_id
-						)
-					);
-				}
-			}
-
-			/** @param int $campaign_id @param bool $is_test */
-			do_action( 'mission_campaign_aggregates_updated', $transaction->campaign_id, (bool) $transaction->is_test );
-		}
 	}
 
 	/**

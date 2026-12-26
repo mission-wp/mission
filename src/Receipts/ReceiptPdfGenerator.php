@@ -56,7 +56,7 @@ class ReceiptPdfGenerator {
 			'total'        => Currency::format_amount( $receipt_data['total'], $currency ),
 			'count'        => $receipt_data['count'],
 			'disclaimer'   => $this->get_disclaimer(),
-			'generated_on' => date_i18n( 'F j, Y' ),
+			'generated_on' => wp_date( 'F j, Y' ),
 		];
 
 		return $this->render_pdf( $data );
@@ -82,7 +82,7 @@ class ReceiptPdfGenerator {
 			'total'        => Currency::format_amount( (int) $transaction_data['amount'], $currency ),
 			'count'        => 1,
 			'disclaimer'   => $this->get_disclaimer(),
-			'generated_on' => date_i18n( 'F j, Y' ),
+			'generated_on' => wp_date( 'F j, Y' ),
 		];
 
 		return $this->render_pdf( $data );
@@ -147,7 +147,7 @@ class ReceiptPdfGenerator {
 		return array_map(
 			static fn( array $txn ) => [
 				'id'              => $txn['id'],
-				'date'            => date_i18n( 'F j, Y', strtotime( $txn['date_completed'] ) ),
+				'date'            => wp_date( 'F j, Y', strtotime( $txn['date_completed'] ) ),
 				'amount'          => Currency::format_amount( (int) $txn['amount'], $currency ),
 				'campaign_name'   => $txn['campaign_name'],
 				'payment_gateway' => ucfirst( $txn['payment_gateway'] ?? '' ),

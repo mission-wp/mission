@@ -259,12 +259,12 @@ class DonorDataStore implements DataStoreInterface {
 			$wpdb->prepare(
 				"SELECT
 					COALESCE(SUM(CASE WHEN is_test = 0 THEN amount - LEAST(amount_refunded, amount) END), 0) AS total_donated,
-					COALESCE(SUM(CASE WHEN is_test = 0 THEN tip_amount - LEAST(tip_amount, GREATEST(amount_refunded, amount) - amount) END), 0) AS total_tip,
+					COALESCE(SUM(CASE WHEN is_test = 0 THEN tip_amount - LEAST(tip_amount, GREATEST(amount_refunded, amount + fee_amount) - amount - fee_amount) END), 0) AS total_tip,
 					COALESCE(SUM(CASE WHEN is_test = 0 THEN 1 END), 0) AS transaction_count,
 					MIN(CASE WHEN is_test = 0 THEN date_completed END) AS first_transaction,
 					MAX(CASE WHEN is_test = 0 THEN date_completed END) AS last_transaction,
 					COALESCE(SUM(CASE WHEN is_test = 1 THEN amount - LEAST(amount_refunded, amount) END), 0) AS test_total_donated,
-					COALESCE(SUM(CASE WHEN is_test = 1 THEN tip_amount - LEAST(tip_amount, GREATEST(amount_refunded, amount) - amount) END), 0) AS test_total_tip,
+					COALESCE(SUM(CASE WHEN is_test = 1 THEN tip_amount - LEAST(tip_amount, GREATEST(amount_refunded, amount + fee_amount) - amount - fee_amount) END), 0) AS test_total_tip,
 					COALESCE(SUM(CASE WHEN is_test = 1 THEN 1 END), 0) AS test_transaction_count,
 					MIN(CASE WHEN is_test = 1 THEN date_completed END) AS test_first_transaction,
 					MAX(CASE WHEN is_test = 1 THEN date_completed END) AS test_last_transaction
