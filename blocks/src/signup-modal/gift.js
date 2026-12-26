@@ -72,7 +72,7 @@ const GIFT_TIP_OPTS = {
  * @return {Promise<string>} Resolves with the connected account ID, or ''.
  */
 export function prefetchGiftPaymentConfig( ctx ) {
-  return getPaymentConfig( ctx.restUrl ).then(
+  return getPaymentConfig( ctx.restUrl, state.stripeAccountId ).then(
     ( config ) => ( config && config.connected_account_id ) || ''
   );
 }
@@ -536,7 +536,7 @@ const { state, callbacks } = store( 'mission-donation-platform/p2p-signup', {
           timeoutMessage
         );
         if ( submitError ) {
-          // The Payment Element renders its own inline validation message.
+          state.giftError = submitError.message;
           return;
         }
 

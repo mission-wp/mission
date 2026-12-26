@@ -275,11 +275,11 @@ class DonationFormPage {
   }
 
   /**
-   * Enter a custom tip amount.
+   * Switch to a custom tip and return its input once it is usable.
    *
-   * @param {string} value Tip amount (e.g. "3").
+   * @return {Promise<import('@playwright/test').Locator>} The tip input.
    */
-  async enterCustomTip( value ) {
+  async openCustomTip() {
     const menu = await this.openTipMenu();
 
     await this.form.locator( '.mission-df-tip-option--other' ).click();
@@ -290,7 +290,30 @@ class DonationFormPage {
     // and Playwright's fill can race against that.
     const input = this.form.locator( '.mission-df-tip-custom-input' );
     await input.waitFor( { state: 'visible' } );
+    return input;
+  }
+
+  /**
+   * Enter a custom tip amount in one go.
+   *
+   * @param {string} value Tip amount (e.g. "3").
+   */
+  async enterCustomTip( value ) {
+    const input = await this.openCustomTip();
     await input.fill( value );
+  }
+
+  /**
+   * Replace the custom tip by typing it key by key, as a donor would.
+   *
+   * @param {string} value Tip amount (e.g. "25").
+   * @return {Promise<import('@playwright/test').Locator>} The tip input.
+   */
+  async typeCustomTip( value ) {
+    const input = await this.openCustomTip();
+    await input.click( { clickCount: 3 } );
+    await input.pressSequentially( value, { delay: 50 } );
+    return input;
   }
 
   /**
@@ -338,6 +361,17 @@ class DonationFormPage {
     );
     if ( await zipInput.isVisible( { timeout: 1000 } ).catch( () => false ) ) {
       await zipInput.fill( '12345' );
+    }
+
+    // Stripe adds legal text once the card is complete, which pushes the
+    // Donate button down. Wait for that, or the next click can miss it.
+    let height;
+    let stableChecks = 0;
+    for ( let i = 0; i < 40 && stableChecks < 5; i++ ) {
+      await this.page.waitForTimeout( 100 );
+      const box = await paymentElement.boundingBox();
+      stableChecks = box?.height === height ? stableChecks + 1 : 0;
+      height = box?.height;
     }
   }
 

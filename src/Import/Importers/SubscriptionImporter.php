@@ -66,6 +66,8 @@ class SubscriptionImporter extends RowImporter {
 				continue;
 			}
 
+			$unfiltered = $prepared;
+
 			/**
 			 * Filter a subscription row right before it is saved.
 			 *
@@ -88,9 +90,28 @@ class SubscriptionImporter extends RowImporter {
 					}
 
 					if ( 'update' === $strategy ) {
-						foreach ( $prepared as $field => $value ) {
-							$existing->{$field} = $value;
+						$this->apply_update(
+							$existing,
+							$prepared,
+							$unfiltered,
+							$row,
+							[
+								'donor_id'    => [ 'donor_id', 'donor_email' ],
+								'campaign_id' => [ 'campaign_id', 'campaign_title' ],
+							]
+						);
+
+						if (
+							! $this->row_provides( $row, [ 'total_amount' ] )
+							&& $this->row_provides( $row, [ 'amount', 'fee_amount', 'tip_amount' ] )
+						) {
+							$existing->total_amount = $existing->amount + $existing->fee_amount + $existing->tip_amount;
 						}
+
+						if ( Subscription::STATUS_CANCELLED === $existing->status && ! $existing->date_cancelled ) {
+							$existing->date_cancelled = $prepared['date_cancelled'] ?? current_time( 'mysql', true );
+						}
+
 						$existing->save_silent();
 						$this->apply_meta( $existing, $meta_pairs );
 						++$updated;

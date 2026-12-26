@@ -93,8 +93,9 @@ class SubscriptionEmailListener {
 			return;
 		}
 
-		$data                = $this->build_email_data( $subscription, $donor );
-		$data['transaction'] = $transaction;
+		$data                     = $this->build_email_data( $subscription, $donor );
+		$data['transaction']      = $transaction;
+		$data['amount_formatted'] = $this->email->format_amount( $transaction->total_amount, $transaction->currency );
 
 		$tags                 = $this->build_subject_tags( $data, $donor );
 		$tags['{date}']       = wp_date( get_option( 'date_format' ), strtotime( $transaction->date_completed ) );

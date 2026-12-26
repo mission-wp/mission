@@ -27,8 +27,13 @@ defined( 'ABSPATH' ) || exit;
 						</div>
 						<div class="mission-dd-subscription-campaign" data-wp-text="context.sub.campaignName"></div>
 					</div>
-					<span class="mission-dd-badge mission-dd-badge-active" data-wp-bind--hidden="state.subIsPaused"><?php esc_html_e( 'Active', 'mission-donation-platform' ); ?></span>
-					<span class="mission-dd-badge mission-dd-badge-paused" data-wp-bind--hidden="state.subIsActive"><?php esc_html_e( 'Paused', 'mission-donation-platform' ); ?></span>
+					<span class="mission-dd-badge mission-dd-badge-active" data-wp-bind--hidden="!state.subIsActive"><?php esc_html_e( 'Active', 'mission-donation-platform' ); ?></span>
+					<span class="mission-dd-badge mission-dd-badge-paused" data-wp-bind--hidden="!state.subIsPaused"><?php esc_html_e( 'Paused', 'mission-donation-platform' ); ?></span>
+					<span class="mission-dd-badge mission-dd-badge-past-due" data-wp-bind--hidden="!state.subIsPastDue"><?php esc_html_e( 'Payment failed', 'mission-donation-platform' ); ?></span>
+				</div>
+
+				<div class="mission-dd-subscription-error" data-wp-bind--hidden="!state.subIsPastDue">
+					<?php esc_html_e( 'Your last payment did not go through. Please check your payment method to keep this donation going.', 'mission-donation-platform' ); ?>
 				</div>
 
 				<!-- Error banner -->
@@ -48,7 +53,7 @@ defined( 'ABSPATH' ) || exit;
 					<div class="mission-dd-subscription-detail">
 						<div class="mission-dd-subscription-detail-label"><?php esc_html_e( 'Next Payment', 'mission-donation-platform' ); ?></div>
 						<div class="mission-dd-subscription-detail-value" data-wp-bind--hidden="state.subIsPaused" data-wp-text="context.sub.nextPayment"></div>
-						<div class="mission-dd-subscription-detail-value" data-wp-bind--hidden="state.subIsActive"><?php esc_html_e( 'Paused', 'mission-donation-platform' ); ?></div>
+						<div class="mission-dd-subscription-detail-value" data-wp-bind--hidden="!state.subIsPaused"><?php esc_html_e( 'Paused', 'mission-donation-platform' ); ?></div>
 					</div>
 					<div class="mission-dd-subscription-detail">
 						<div class="mission-dd-subscription-detail-label"><?php esc_html_e( 'Payments Made', 'mission-donation-platform' ); ?></div>
@@ -74,7 +79,11 @@ defined( 'ABSPATH' ) || exit;
 						<?php esc_html_e( 'Update Payment Method', 'mission-donation-platform' ); ?>
 					</button>
 					<?php endif; ?>
-					<button class="mission-dd-btn" data-wp-on--click="actions.openChangeAmount">
+					<button
+						class="mission-dd-btn"
+						data-wp-on--click="actions.openChangeAmount"
+						data-wp-bind--hidden="state.subIsPastDue"
+					>
 						<span class="mission-dd-icon mission-dd-icon-pencil" aria-hidden="true"></span>
 						<?php esc_html_e( 'Change Amount', 'mission-donation-platform' ); ?>
 					</button>
@@ -199,6 +208,7 @@ defined( 'ABSPATH' ) || exit;
 													min="0"
 													step="1"
 													data-wp-on--input="actions.updateChangeCustomTipAmount"
+													data-wp-on--blur="actions.formatChangeCustomTip"
 													data-wp-bind--value="state.changeCustomTipDisplayValue"
 													aria-label="<?php esc_attr_e( 'Custom tip amount', 'mission-donation-platform' ); ?>"
 												/>

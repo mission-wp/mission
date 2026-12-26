@@ -55,6 +55,7 @@ class MilestoneTracker {
 		}
 
 		$campaign->update_meta( 'milestones', $milestones );
+		$campaign->update_meta( 'test_milestones', $milestones );
 	}
 
 	/**
@@ -117,15 +118,16 @@ class MilestoneTracker {
 			$milestones[] = $tm;
 		}
 
-		$old_milestones = $campaign->get_meta( 'milestones' ) ?: [];
-		$old_reached    = [];
+		$meta_key       = $is_test ? 'test_milestones' : 'milestones';
+		$old_milestones = $campaign->milestones( $is_test );
+		$old_reached    = [ 'created' => true ];
 		foreach ( $old_milestones as $m ) {
 			if ( ! empty( $m['reached'] ) ) {
 				$old_reached[ $m['id'] ] = true;
 			}
 		}
 
-		$campaign->update_meta( 'milestones', $milestones );
+		$campaign->update_meta( $meta_key, $milestones );
 
 		$mode = $is_test ? 'test' : 'live';
 

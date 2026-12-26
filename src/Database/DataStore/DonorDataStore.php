@@ -23,6 +23,26 @@ class DonorDataStore implements DataStoreInterface {
 	use MetaTrait;
 
 	/**
+	 * Aggregate columns, excluded from update() so saving a donor loaded before
+	 * a donation landed can't overwrite the new totals. Written by the
+	 * transaction flow, recompute_aggregates() and set_aggregates().
+	 *
+	 * @var string[]
+	 */
+	private const AGGREGATE_COLUMNS = [
+		'total_donated',
+		'total_tip',
+		'transaction_count',
+		'first_transaction',
+		'last_transaction',
+		'test_total_donated',
+		'test_total_tip',
+		'test_transaction_count',
+		'test_first_transaction',
+		'test_last_transaction',
+	];
+
+	/**
 	 * Get the fully-prefixed table name.
 	 *
 	 * @return string
@@ -139,6 +159,7 @@ class DonorDataStore implements DataStoreInterface {
 		$data                  = $this->model_to_row( $model );
 		$data['date_modified'] = current_time( 'mysql', true );
 		unset( $data['id'] );
+		$data = array_diff_key( $data, array_flip( self::AGGREGATE_COLUMNS ) );
 
 		$result = $wpdb->update(
 			$this->get_table_name(),
@@ -157,10 +178,68 @@ class DonorDataStore implements DataStoreInterface {
 	}
 
 	/**
+	 * Overwrite a donor's aggregate columns with known values, ignoring any
+	 * other keys. Used when importing totals from another system.
+	 *
+	 * @param int                  $donor_id   Donor ID.
+	 * @param array<string, mixed> $aggregates Values keyed by column.
+	 */
+	public function set_aggregates( int $donor_id, array $aggregates ): void {
+		global $wpdb;
+
+		$data = array_intersect_key( $aggregates, array_flip( self::AGGREGATE_COLUMNS ) );
+
+		if ( $data ) {
+			$wpdb->update( $this->get_table_name(), $data, [ 'id' => $donor_id ], null, [ '%d' ] );
+		}
+	}
+
+	/**
+	 * Recompute donors whose totals are lower than their completed transactions.
+	 *
+	 * Before 1.6.4 a stale donor save could reset totals. Donors with any total
+	 * above what their transactions add up to are left alone, because those
+	 * were imported and can't be rebuilt.
+	 *
+	 * @return int Number of donors repaired.
+	 */
+	public function repair_undercounted_aggregates(): int {
+		global $wpdb;
+
+		$donor_ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT d.id FROM %i d
+				INNER JOIN (
+					SELECT donor_id,
+						SUM(CASE WHEN is_test = 0 THEN 1 ELSE 0 END) AS live_count,
+						SUM(CASE WHEN is_test = 1 THEN 1 ELSE 0 END) AS test_count,
+						SUM(CASE WHEN is_test = 0 THEN amount - LEAST(amount_refunded, amount) ELSE 0 END) AS live_total,
+						SUM(CASE WHEN is_test = 1 THEN amount - LEAST(amount_refunded, amount) ELSE 0 END) AS test_total
+					FROM %i
+					WHERE status = 'completed'
+					GROUP BY donor_id
+				) t ON t.donor_id = d.id
+				WHERE ( d.transaction_count < t.live_count OR d.test_transaction_count < t.test_count )
+					AND d.transaction_count <= t.live_count AND d.total_donated <= t.live_total
+					AND d.test_transaction_count <= t.test_count AND d.test_total_donated <= t.test_total",
+				$this->get_table_name(),
+				$wpdb->prefix . 'missiondp_transactions'
+			)
+		);
+
+		foreach ( $donor_ids as $donor_id ) {
+			$this->recompute_aggregates( (int) $donor_id );
+		}
+
+		return count( $donor_ids );
+	}
+
+	/**
 	 * Recompute a donor's lifetime aggregates from the transactions table.
 	 *
 	 * Rebuilds total_donated / total_tip / transaction_count / first_transaction /
-	 * last_transaction and the four test_* mirrors. No-op if the donor row doesn't
+	 * last_transaction and their test_* mirrors, net of refunds (which count
+	 * against the donation first, then the tip). No-op if the donor row doesn't
 	 * exist. Used by the import flow's deferred-recompute pass and by future admin
 	 * "recalculate aggregates" tooling.
 	 *
@@ -179,16 +258,16 @@ class DonorDataStore implements DataStoreInterface {
 		$stats = $wpdb->get_row(
 			$wpdb->prepare(
 				"SELECT
-					COALESCE(SUM(CASE WHEN is_test = 0 THEN amount END), 0)        AS total_donated,
-					COALESCE(SUM(CASE WHEN is_test = 0 THEN tip_amount END), 0)    AS total_tip,
-					COALESCE(SUM(CASE WHEN is_test = 0 THEN 1 END), 0)             AS transaction_count,
-					MIN(CASE WHEN is_test = 0 THEN date_completed END)             AS first_transaction,
-					MAX(CASE WHEN is_test = 0 THEN date_completed END)             AS last_transaction,
-					COALESCE(SUM(CASE WHEN is_test = 1 THEN amount END), 0)        AS test_total_donated,
-					COALESCE(SUM(CASE WHEN is_test = 1 THEN tip_amount END), 0)    AS test_total_tip,
-					COALESCE(SUM(CASE WHEN is_test = 1 THEN 1 END), 0)             AS test_transaction_count,
-					MIN(CASE WHEN is_test = 1 THEN date_completed END)             AS test_first_transaction,
-					MAX(CASE WHEN is_test = 1 THEN date_completed END)             AS test_last_transaction
+					COALESCE(SUM(CASE WHEN is_test = 0 THEN amount - LEAST(amount_refunded, amount) END), 0) AS total_donated,
+					COALESCE(SUM(CASE WHEN is_test = 0 THEN tip_amount - LEAST(tip_amount, GREATEST(amount_refunded, amount + fee_amount) - amount - fee_amount) END), 0) AS total_tip,
+					COALESCE(SUM(CASE WHEN is_test = 0 THEN 1 END), 0) AS transaction_count,
+					MIN(CASE WHEN is_test = 0 THEN date_completed END) AS first_transaction,
+					MAX(CASE WHEN is_test = 0 THEN date_completed END) AS last_transaction,
+					COALESCE(SUM(CASE WHEN is_test = 1 THEN amount - LEAST(amount_refunded, amount) END), 0) AS test_total_donated,
+					COALESCE(SUM(CASE WHEN is_test = 1 THEN tip_amount - LEAST(tip_amount, GREATEST(amount_refunded, amount + fee_amount) - amount - fee_amount) END), 0) AS test_total_tip,
+					COALESCE(SUM(CASE WHEN is_test = 1 THEN 1 END), 0) AS test_transaction_count,
+					MIN(CASE WHEN is_test = 1 THEN date_completed END) AS test_first_transaction,
+					MAX(CASE WHEN is_test = 1 THEN date_completed END) AS test_last_transaction
 				FROM %i
 				WHERE donor_id = %d AND status = 'completed'",
 				$transactions_table,

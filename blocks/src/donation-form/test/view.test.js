@@ -460,3 +460,232 @@ describe( 'frequency switching resets amount', () => {
     expect( ctx.selectedAmount ).toBe( 5000 ); // annually[0], no default set
   } );
 } );
+
+// ── Typing a custom tip ──
+
+describe( 'typing a custom tip', () => {
+  /**
+   * Type into the tip field one key at a time, re-rendering the bound value
+   * after every key the way the browser does.
+   *
+   * @param {string} text Keys to type.
+   * @return {string} What the field shows afterwards.
+   */
+  function type( text ) {
+    let shown = '';
+    for ( const key of text ) {
+      storeDef.actions.updateCustomTipAmount( {
+        isTrusted: true,
+        target: { value: shown + key },
+      } );
+      shown = String( storeDef.callbacks.customTipDisplayValue() );
+    }
+    return shown;
+  }
+
+  beforeEach( () => {
+    ctx.isCustomTip = true;
+  } );
+
+  it.each( [
+    [ '5', 500 ],
+    [ '10', 1000 ],
+    [ '25', 2500 ],
+    [ '100', 10000 ],
+    [ '7.50', 750 ],
+  ] )( 'records %s as typed', ( text, minor ) => {
+    expect( type( text ) ).toBe( text );
+    expect( ctx.customTipAmount ).toBe( minor );
+  } );
+
+  it( 'formats the amount once the donor leaves the field', () => {
+    type( '25' );
+    storeDef.actions.formatCustomTip();
+    expect( storeDef.callbacks.customTipDisplayValue() ).toBe( '25.00' );
+  } );
+
+  it( 'shows the new amount when the stepper changes a typed tip', () => {
+    type( '25' );
+    storeDef.actions.tipCustomUp();
+    expect( ctx.customTipAmount ).toBe( 2600 );
+    expect( storeDef.callbacks.customTipDisplayValue() ).toBe( '26.00' );
+  } );
+} );
+
+// ── Stripe Elements ──
+
+describe( 'Stripe Elements', () => {
+  let stripe, container;
+
+  /**
+   * Run a generator callback to completion, awaiting yielded promises.
+   *
+   * @param {Object} generator Generator to drive.
+   */
+  async function run( generator ) {
+    let step = generator.next();
+    while ( ! step.done ) {
+      step = generator.next( await step.value );
+    }
+  }
+
+  beforeEach( () => {
+    const root = document.createElement( 'div' );
+    root.setAttribute(
+      'data-wp-interactive',
+      'mission-donation-platform/donation-form'
+    );
+    container = document.createElement( 'div' );
+    container.id = 'payment-element-1';
+    root.append( container );
+
+    const update = jest.fn();
+    const submit = jest.fn( () => Promise.resolve( {} ) );
+    stripe = {
+      update,
+      submit,
+      elements: jest.fn( () => ( {
+        update,
+        submit,
+        create: () => ( { mount: jest.fn(), on: jest.fn() } ),
+      } ) ),
+    };
+    window.Stripe = jest.fn( () => stripe );
+    global.fetch = jest.fn( () =>
+      Promise.resolve( {
+        ok: true,
+        json: () => Promise.resolve( { connected_account_id: 'acct_1' } ),
+      } )
+    );
+    jest
+      .spyOn( interactivity, 'getElement' )
+      .mockReturnValue( { ref: container } );
+
+    Object.assign( ctx, {
+      stripePublishableKey: 'pk_test_1',
+      restUrl: 'https://example.test/wp-json/',
+      selectedTipPercent: 0,
+    } );
+  } );
+
+  afterEach( () => {
+    jest.restoreAllMocks();
+    delete window.Stripe;
+    delete global.fetch;
+  } );
+
+  it( 'prepares the card for future charges when the form starts on monthly', async () => {
+    ctx.selectedFrequency = 'monthly';
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    expect( stripe.elements ).toHaveBeenCalledWith(
+      expect.objectContaining( { setupFutureUsage: 'off_session' } )
+    );
+  } );
+
+  it( 'keeps the card fields when the tip changes on a monthly donation', async () => {
+    ctx.selectedFrequency = 'monthly';
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    ctx.selectedTipPercent = 20;
+    storeDef.callbacks.watchAmounts();
+
+    expect( stripe.elements ).toHaveBeenCalledTimes( 1 );
+    expect( stripe.update ).toHaveBeenLastCalledWith( { amount: 3000 } );
+  } );
+
+  it( 'mounts with the custom tip in the total', async () => {
+    ctx.isCustomTip = true;
+    ctx.customTipAmount = 700;
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    expect( stripe.elements ).toHaveBeenCalledWith(
+      expect.objectContaining( { amount: 3200 } )
+    );
+  } );
+
+  it( 'rebuilds once when switching from one-time to monthly', async () => {
+    await run( storeDef.callbacks.mountPaymentElement() );
+    expect( stripe.elements.mock.calls[ 0 ][ 0 ] ).not.toHaveProperty(
+      'setupFutureUsage'
+    );
+
+    ctx.selectedFrequency = 'monthly';
+    storeDef.callbacks.watchAmounts();
+    storeDef.callbacks.watchAmounts();
+
+    expect( stripe.elements ).toHaveBeenCalledTimes( 2 );
+    expect( stripe.elements ).toHaveBeenLastCalledWith(
+      expect.objectContaining( { setupFutureUsage: 'off_session' } )
+    );
+  } );
+
+  it( 'still rebuilds when the frequency changed while the amount was empty', async () => {
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    ctx.selectedFrequency = 'monthly';
+    ctx.selectedAmount = 0;
+    storeDef.callbacks.watchAmounts();
+    ctx.selectedAmount = 1000;
+    storeDef.callbacks.watchAmounts();
+
+    expect( stripe.elements ).toHaveBeenLastCalledWith(
+      expect.objectContaining( {
+        amount: 1000,
+        setupFutureUsage: 'off_session',
+      } )
+    );
+  } );
+
+  it( "asks for the form's own Stripe account", async () => {
+    ctx.stripeAccountId = 'acct_second';
+    await run( storeDef.callbacks.mountPaymentElement() );
+
+    expect( global.fetch ).toHaveBeenCalledWith(
+      expect.stringContaining( 'stripe_account_id=acct_second' )
+    );
+  } );
+
+  describe( 'submitting', () => {
+    let error;
+
+    beforeEach( async () => {
+      await run( storeDef.callbacks.mountPaymentElement() );
+      error = document.createElement( 'div' );
+      error.className = 'mission-df-card-error';
+      container.parentElement.append( error );
+      document.body.append( container.parentElement );
+      Object.assign( ctx, {
+        firstName: 'Jane',
+        lastName: 'Doe',
+        email: 'jane@example.com',
+        isSubmitting: false,
+        restNonce: 'expired',
+      } );
+    } );
+
+    afterEach( () => {
+      document.body.innerHTML = '';
+    } );
+
+    it( 'says why the card could not be submitted', async () => {
+      stripe.submit.mockResolvedValue( {
+        error: { message: 'Your card number is incomplete.' },
+      } );
+      await run( storeDef.actions.submit() );
+
+      expect( ctx.paymentError ).toBe( 'Your card number is incomplete.' );
+      expect( document.activeElement ).toBe( error );
+      expect( ctx.isSubmitting ).toBe( false );
+    } );
+
+    it( 'does not depend on a login token that can expire', async () => {
+      global.fetch.mockClear();
+      await run( storeDef.actions.submit() );
+
+      const [ url, options ] = global.fetch.mock.calls[ 0 ];
+      expect( url ).toContain( 'create-payment-intent' );
+      expect( options.headers ).not.toHaveProperty( 'X-WP-Nonce' );
+    } );
+  } );
+} );

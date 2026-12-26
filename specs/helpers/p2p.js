@@ -6,25 +6,12 @@ const { expect } = require( '@wordpress/e2e-test-utils-playwright' );
 /**
  * Node dependencies
  */
-const { execSync } = require( 'child_process' );
-
 /**
  * Internal dependencies
  */
 const { readOtpCode } = require( './mail' );
-
-/**
- * Run a PHP snippet in the test container and return trimmed stdout.
- *
- * @param {string} php PHP code (without opening tag).
- * @return {string} Output.
- */
-function wpEval( php ) {
-  return execSync(
-    `npx wp-env run tests-cli -- wp eval '${ php.replace( /\n/g, ' ' ) }'`,
-    { encoding: 'utf8', timeout: 30000, stdio: [ 'pipe', 'pipe', 'pipe' ] }
-  ).trim();
-}
+const { writeSettings } = require( './settings' );
+const { wpEval } = require( './wp-cli' );
 
 /**
  * Create a peer-to-peer campaign (its default page includes the sign-up modal).
@@ -107,15 +94,10 @@ function clearP2PRateLimits() {
  * share-only panel), and other spec files flip it, so signup specs pin the
  * state they expect.
  *
- * @param {import('@wordpress/e2e-test-utils-playwright').RequestUtils} requestUtils
- * @param {boolean}                                                     enabled      Whether charges are enabled.
+ * @param {boolean} enabled Whether charges are enabled.
  */
-async function setChargesEnabled( requestUtils, enabled ) {
-  await requestUtils.rest( {
-    path: '/mission-donation-platform/v1/settings',
-    method: 'POST',
-    data: { stripe_charges_enabled: enabled },
-  } );
+function setChargesEnabled( enabled ) {
+  writeSettings( { stripe_charges_enabled: enabled } );
 }
 
 /**

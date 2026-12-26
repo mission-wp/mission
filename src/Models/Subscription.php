@@ -13,6 +13,7 @@ use MissionDP\Constants\Frequency;
 use MissionDP\Database\DataStore\DataStoreInterface;
 use MissionDP\Database\DataStore\SubscriptionDataStore;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Tip\TipCalculator;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -350,12 +351,53 @@ class Subscription extends Model {
 	}
 
 	/**
+	 * Move the subscription to a status picked by an administrator.
+	 *
+	 * Changes that affect billing go through Stripe. Subscriptions with no
+	 * Stripe side can take any status.
+	 *
+	 * @param string $status Target status.
+	 * @return true|WP_Error True on success, WP_Error on invalid state or API failure.
+	 */
+	public function change_status( string $status ): bool|WP_Error {
+		if ( $status === $this->status ) {
+			return true;
+		}
+
+		if ( self::STATUS_CANCELLED === $status ) {
+			return $this->cancel();
+		}
+
+		if ( $this->gateway_subscription_id ) {
+			if ( self::STATUS_CANCELLED === $this->status ) {
+				return $this->state_error( 'subscription_cancelled' );
+			}
+
+			if ( self::STATUS_PAUSED === $status ) {
+				return $this->pause();
+			}
+
+			if ( self::STATUS_PAUSED === $this->status ) {
+				return self::STATUS_ACTIVE === $status
+					? $this->resume()
+					: $this->state_error( 'subscription_paused' );
+			}
+		}
+
+		$this->status = $status;
+		$this->save();
+
+		return true;
+	}
+
+	/**
 	 * Update the subscription amount locally and on Stripe via the Mission API.
 	 *
 	 * Only active or paused subscriptions can change amount.
 	 *
-	 * @param int $donation_amount New donation amount in minor units.
+	 * @param int $donation_amount New donation amount in minor units, without the covered fee.
 	 * @param int $tip_amount      New tip amount in minor units.
+	 * @param int $fee_amount      Processing fee the donor covers, in minor units.
 	 * @return true|WP_Error True on success, WP_Error on invalid state or API failure.
 	 */
 	public function update_amount( int $donation_amount, int $tip_amount, int $fee_amount = 0 ): bool|WP_Error {
@@ -365,11 +407,17 @@ class Subscription extends Model {
 
 		$old_amount = $this->amount;
 
+		// Match checkout: the charge covers the tip's processing fee, but our records keep the donor's figures.
+		$charged_donation         = $donation_amount + $fee_amount;
+		$charged_tip              = $tip_amount;
+		[ $fee_rate, $fee_fixed ] = TipCalculator::get_fee_params_from_settings( new SettingsService() );
+		TipCalculator::absorb_fee( $charged_donation, $charged_tip, $fee_rate, $fee_fixed, $this->currency );
+
 		$result = $this->call_mission_api(
 			'update-subscription-amount',
 			[
-				'donation_amount' => $donation_amount,
-				'tip_amount'      => $tip_amount,
+				'donation_amount' => $charged_donation,
+				'tip_amount'      => $charged_tip,
 			]
 		);
 
@@ -380,7 +428,7 @@ class Subscription extends Model {
 		$this->amount       = $donation_amount;
 		$this->tip_amount   = $tip_amount;
 		$this->fee_amount   = $fee_amount;
-		$this->total_amount = $donation_amount + $tip_amount;
+		$this->total_amount = $donation_amount + $fee_amount + $tip_amount;
 		$this->save();
 
 		if ( $old_amount !== $donation_amount ) {
@@ -405,7 +453,7 @@ class Subscription extends Model {
 	 * @return array{client_secret: string, connected_account_id: string}|WP_Error
 	 */
 	public function create_setup_intent(): array|WP_Error {
-		if ( ! in_array( $this->status, [ self::STATUS_ACTIVE, self::STATUS_PAUSED ], true ) ) {
+		if ( ! in_array( $this->status, [ self::STATUS_ACTIVE, self::STATUS_PAUSED, self::STATUS_PAST_DUE ], true ) ) {
 			return $this->state_error( 'subscription_not_updatable' );
 		}
 
@@ -429,7 +477,7 @@ class Subscription extends Model {
 	 * @return array{brand: string, last4: string, exp_month: int, exp_year: int}|WP_Error
 	 */
 	public function update_payment_method( string $payment_method_id ): array|WP_Error {
-		if ( ! in_array( $this->status, [ self::STATUS_ACTIVE, self::STATUS_PAUSED ], true ) ) {
+		if ( ! in_array( $this->status, [ self::STATUS_ACTIVE, self::STATUS_PAUSED, self::STATUS_PAST_DUE ], true ) ) {
 			return $this->state_error( 'subscription_not_updatable' );
 		}
 
@@ -536,7 +584,7 @@ class Subscription extends Model {
 	 *
 	 * @param string              $endpoint   The API endpoint path (e.g. 'cancel-subscription').
 	 * @param array<string,mixed> $extra_data Additional body parameters.
-	 * @return true|WP_Error True if the API call succeeded or was skipped, WP_Error on failure.
+	 * @return true|WP_Error True if the call succeeded or there is no Stripe subscription, WP_Error on failure.
 	 */
 	private function call_mission_api( string $endpoint, array $extra_data = [] ): bool|WP_Error {
 		if ( ! $this->gateway_subscription_id ) {
@@ -547,7 +595,8 @@ class Subscription extends Model {
 		$site_token = $settings->resolve_site_token( (string) $this->get_meta( 'stripe_account_id' ) );
 
 		if ( ! $site_token ) {
-			return true;
+			$this->log_api_failure( $endpoint, 'no_site_token' );
+			return $this->state_error( 'subscription_account_not_connected' );
 		}
 
 		$body = array_merge(
@@ -598,15 +647,18 @@ class Subscription extends Model {
 	 * State errors map to a 400: the caller asked for a transition this
 	 * subscription cannot make.
 	 *
-	 * @param string $code One of subscription_not_pausable, subscription_not_resumable, subscription_not_updatable, subscription_missing_gateway_data.
+	 * @param string $code Key of the message to return.
 	 * @return WP_Error
 	 */
 	private function state_error( string $code ): WP_Error {
 		$messages = [
-			'subscription_not_pausable'         => __( 'Only active subscriptions can be paused.', 'mission-donation-platform' ),
-			'subscription_not_resumable'        => __( 'Only paused subscriptions can be resumed.', 'mission-donation-platform' ),
-			'subscription_not_updatable'        => __( 'Only active or paused subscriptions can be updated.', 'mission-donation-platform' ),
-			'subscription_missing_gateway_data' => __( 'This subscription has no saved payment method to update.', 'mission-donation-platform' ),
+			'subscription_not_pausable'          => __( 'Only active subscriptions can be paused.', 'mission-donation-platform' ),
+			'subscription_not_resumable'         => __( 'Only paused subscriptions can be resumed.', 'mission-donation-platform' ),
+			'subscription_not_updatable'         => __( 'Only active or paused subscriptions can be updated.', 'mission-donation-platform' ),
+			'subscription_missing_gateway_data'  => __( 'This subscription has no saved payment method to update.', 'mission-donation-platform' ),
+			'subscription_cancelled'             => __( 'This subscription was cancelled and cannot be restarted.', 'mission-donation-platform' ),
+			'subscription_paused'                => __( 'Resume this subscription before changing its status.', 'mission-donation-platform' ),
+			'subscription_account_not_connected' => __( 'This subscription could not be changed because its Stripe account is not connected.', 'mission-donation-platform' ),
 		];
 
 		return new WP_Error( $code, $messages[ $code ], [ 'status' => 400 ] );
@@ -705,8 +757,13 @@ class Subscription extends Model {
 		}
 
 		$this->renewal_count    += 1;
-		$this->total_renewed    += $this->total_amount;
+		$this->total_renewed    += $transaction->total_amount;
 		$this->date_next_renewal = $this->calculate_next_renewal_date();
+
+		if ( self::STATUS_PAST_DUE === $this->status ) {
+			$this->status = self::STATUS_ACTIVE;
+		}
+
 		$this->save();
 
 		/**

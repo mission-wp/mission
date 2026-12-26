@@ -84,6 +84,12 @@ class FundraiserRegistrationService {
 			if ( ! $this->auth->existing_password_matches( $existing, $password ) ) {
 				return self::BRANCH_PASSWORD_MISMATCH;
 			}
+
+			// The account already belongs to a donor under another email: carry on as them.
+			if ( Donor::find_by_user_id( $existing->ID ) ) {
+				$this->auth->login( $email, $password );
+				return self::BRANCH_AUTHENTICATED;
+			}
 		} else {
 			// New account: reject a weak password now, before mailing a code.
 			$this->auth->validate_password( $password );

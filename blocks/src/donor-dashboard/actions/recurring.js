@@ -7,7 +7,7 @@
 import { getContext, getElement } from '@wordpress/interactivity';
 import { t } from '@shared/context-i18n';
 import {
-  getCurrencyDecimals,
+  amountFieldValue,
   minorToMajor,
   majorToMinor,
   roundToCurrency,
@@ -268,6 +268,9 @@ export const recurringState = {
   get subIsPaused() {
     return getContext().sub?.status === 'paused';
   },
+  get subIsPastDue() {
+    return getContext().sub?.status === 'past_due';
+  },
   get subChangeAmountOpen() {
     return getContext().sub?.changeAmountOpen === true;
   },
@@ -321,8 +324,10 @@ export const recurringState = {
     if ( ! sub ) {
       return '0.00';
     }
-    return minorToMajor( sub.changeCustomTipAmount, sub.currency ).toFixed(
-      getCurrencyDecimals( sub.currency )
+    return amountFieldValue(
+      sub.changeCustomTipInput,
+      sub.changeCustomTipAmount,
+      sub.currency
     );
   },
   get changeUpdateButtonLabel() {
@@ -391,6 +396,7 @@ export const recurringState = {
 
 export const recurringActions = {
   *cancelSubscription() {
+    const ctx = getContext();
     // eslint-disable-next-line no-alert
     const confirmed = window.confirm(
       t(
@@ -404,7 +410,6 @@ export const recurringActions = {
       return;
     }
 
-    const ctx = getContext();
     const sub = ctx.sub;
     const subId = sub.id;
 
@@ -663,7 +668,12 @@ export const recurringActions = {
   updateChangeCustomTipAmount( event ) {
     const sub = getContext().sub;
     const value = parseFloat( event.target.value ) || 0;
+    sub.changeCustomTipInput = event.target.value;
     sub.changeCustomTipAmount = majorToMinor( value, sub.currency );
+  },
+
+  formatChangeCustomTip() {
+    getContext().sub.changeCustomTipInput = null;
   },
 
   changeTipCustomUp() {
@@ -755,10 +765,10 @@ export const recurringActions = {
         return;
       }
 
-      sub.amount = donationAmount;
+      sub.amount = baseAmountMinor;
       sub.tipAmount = tipAmount;
       sub.feeAmount = feeAmount;
-      sub.formattedAmount = formatAmount( donationAmount, sub.currency );
+      sub.formattedAmount = formatAmount( baseAmountMinor, sub.currency );
       sub.changeAmountOpen = false;
       sub.changeLoading = false;
       showToast( ctx, t( ctx, 'amountUpdated', 'Donation amount updated' ) );

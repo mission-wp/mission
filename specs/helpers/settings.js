@@ -1,76 +1,66 @@
 /**
- * Snapshot/restore helpers for plugin settings pinned by specs.
+ * Read and write helpers for plugin settings pinned by specs.
  *
- * Specs pin settings (test mode, Stripe charges) in beforeAll so they don't
- * depend on suite order; these helpers let afterAll put back whatever the
- * environment had, so a spec leaves no settings drift behind.
+ * These go through WP-CLI because the REST settings endpoint neither exposes
+ * the Stripe site token nor accepts any Stripe connection setting.
  */
 
-const { execSync } = require( 'child_process' );
+const { wpEval } = require( './wp-cli' );
+
+const STRIPE_KEYS = [
+  'stripe_accounts',
+  'stripe_site_token',
+  'stripe_account_id',
+  'stripe_connection_status',
+  'stripe_charges_enabled',
+];
 
 /**
- * Read the named settings and return a restore() that writes them back.
+ * Write settings directly to the stored option.
  *
- * @param {import('@wordpress/e2e-test-utils-playwright').RequestUtils} requestUtils
- * @param {string[]}                                                    keys         Setting keys to snapshot.
- * @return {Promise<{restore: () => Promise<void>}>} Handle whose restore() re-posts the snapshot.
+ * @param {Object}   values   Settings to store.
+ * @param {string[]} [remove] Keys to remove.
  */
-async function snapshotSettings( requestUtils, keys ) {
-  const settings = await requestUtils.rest( {
-    path: '/mission-donation-platform/v1/settings',
-  } );
-
-  const saved = {};
-  for ( const key of keys ) {
-    saved[ key ] = settings[ key ];
-  }
-
-  return {
-    restore: async () => {
-      await requestUtils.rest( {
-        path: '/mission-donation-platform/v1/settings',
-        method: 'POST',
-        data: saved,
-      } );
-    },
-  };
+function writeSettings( values, remove = [] ) {
+  const payload = Buffer.from( JSON.stringify( { values, remove } ) ).toString(
+    'base64'
+  );
+  wpEval(
+    `$p = json_decode( base64_decode( "${ payload }" ), true );
+    $s = array_replace( (array) get_option( "missiondp_settings", [] ), $p["values"] );
+    update_option( "missiondp_settings", array_diff_key( $s, array_flip( $p["remove"] ) ) );`
+  );
 }
 
 /**
- * Snapshot the Stripe site token, which the REST settings endpoint neither
- * exposes nor accepts; configureStripe() writes it via WP-CLI, so the
- * snapshot and restore go through WP-CLI too.
+ * Remember the named settings, plus everything about the Stripe connection.
  *
- * @return {{restore: () => void}} Handle whose restore() patches the token back (or removes it).
+ * Specs pin settings in beforeAll so they don't depend on suite order; calling
+ * restore() in afterAll leaves no settings drift behind.
+ *
+ * @param {string[]} keys Setting keys to snapshot.
+ * @return {{restore: () => void}} Handle whose restore() writes the snapshot back.
  */
-function snapshotStripeSiteToken() {
-  let token = null;
-  try {
-    token = execSync(
-      'npx wp-env run tests-cli -- wp option pluck missiondp_settings stripe_site_token',
-      { stdio: 'pipe', timeout: 15000 }
+function snapshotSettings( keys ) {
+  const stored = JSON.parse(
+    wpEval(
+      'echo wp_json_encode( (object) get_option( "missiondp_settings", [] ) );'
     )
-      .toString()
-      .trim();
-  } catch {
-    token = null; // Key absent.
-  }
+  );
+  const names = [ ...new Set( [ ...keys, ...STRIPE_KEYS ] ) ];
+  const saved = Object.fromEntries(
+    names
+      .filter( ( key ) => key in stored )
+      .map( ( key ) => [ key, stored[ key ] ] )
+  );
 
   return {
-    restore: () => {
-      const command = token
-        ? `npx wp-env run tests-cli -- wp option patch update missiondp_settings stripe_site_token '${ token }'`
-        : 'npx wp-env run tests-cli -- wp option patch delete missiondp_settings stripe_site_token';
-      try {
-        execSync( command, { stdio: 'pipe', timeout: 15000 } );
-      } catch {
-        // Deleting an already-absent key fails; nothing to restore then.
-      }
-    },
+    restore: () =>
+      writeSettings(
+        saved,
+        names.filter( ( key ) => ! ( key in stored ) )
+      ),
   };
 }
 
-module.exports = {
-  snapshotSettings,
-  snapshotStripeSiteToken,
-};
+module.exports = { snapshotSettings, writeSettings };

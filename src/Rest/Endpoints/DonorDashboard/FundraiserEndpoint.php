@@ -187,7 +187,7 @@ class FundraiserEndpoint {
 						: $name,
 					'initials' => DashboardLabels::person_initials( (string) ( $row['first_name'] ?? '' ), (string) ( $row['last_name'] ?? '' ), $is_anonymous ),
 					'amount'   => Currency::format_amount( $row['amount'], $currency ),
-					'date'     => $row['date'] ? date_i18n( 'M j, Y', strtotime( $row['date'] ) ) : '',
+					'date'     => $row['date'] ? wp_date( 'M j, Y', strtotime( $row['date'] ) ) : '',
 					'time_ago' => $row['date']
 						/* translators: %s: human-readable time difference (e.g. "3 days") */
 						? sprintf( __( '%s ago', 'mission-donation-platform' ), human_time_diff( strtotime( $row['date'] ) ) )

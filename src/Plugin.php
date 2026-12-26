@@ -194,6 +194,14 @@ class Plugin {
 		$subscription_reconciler = new Subscriptions\SubscriptionReconciler();
 		$subscription_reconciler->init();
 
+		$pending_donation_reconciler = new Payments\PendingDonationReconciler(
+			new Payments\PaymentIntentVerifier( new Settings\SettingsService() ),
+			new Webhooks\PaymentIntentSucceededHandler()
+		);
+		$pending_donation_reconciler->init();
+
+		( new Donors\DonorContactModule() )->init();
+
 		$this->donor_dashboard_module = new DonorDashboard\DonorDashboardModule();
 		$this->donor_dashboard_module->init();
 

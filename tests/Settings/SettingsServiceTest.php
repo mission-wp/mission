@@ -583,4 +583,31 @@ class SettingsServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 'acct_a', $public[0]['account_id'] );
 		$this->assertSame( 'Account A', $public[0]['display_name'] );
 	}
+
+	/**
+	 * Removing an address from a list removes it for good.
+	 */
+	public function test_shorter_list_replaces_the_stored_list(): void {
+		$settings = new SettingsService();
+		$settings->update( [ 'emails' => [ 'admin_new_donation' => [ 'recipients' => [ 'a@example.com', 'b@example.com' ] ] ] ] );
+		$settings->update( [ 'emails' => [ 'admin_new_donation' => [ 'recipients' => [ 'a@example.com' ] ] ] ] );
+
+		$this->assertSame( [ 'a@example.com' ], $settings->get( 'emails' )['admin_new_donation']['recipients'] );
+
+		$settings->update( [ 'emails' => [ 'admin_new_donation' => [ 'recipients' => [] ] ] ] );
+
+		$this->assertSame( [], $settings->get( 'emails' )['admin_new_donation']['recipients'] );
+	}
+
+	/**
+	 * Updating one email keeps the settings of the others.
+	 */
+	public function test_updating_one_email_keeps_the_others(): void {
+		$settings = new SettingsService();
+		$settings->update( [ 'emails' => [ 'donation_receipt' => [ 'subject' => 'Thanks!' ] ] ] );
+		$settings->update( [ 'emails' => [ 'donor_note' => [ 'enabled' => false ] ] ] );
+
+		$this->assertSame( 'Thanks!', $settings->get( 'emails' )['donation_receipt']['subject'] );
+		$this->assertFalse( $settings->get( 'emails' )['donor_note']['enabled'] );
+	}
 }

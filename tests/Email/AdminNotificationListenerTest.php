@@ -425,4 +425,27 @@ class AdminNotificationListenerTest extends WP_UnitTestCase {
 
 		$this->assertCount( 0, $this->sent_emails() );
 	}
+
+	/**
+	 * Test the admin is asked to mail a dedication only once the donation is paid.
+	 */
+	public function test_mail_dedication_notification_waits_for_payment(): void {
+		$transaction = $this->create_transaction( [ 'donor_id' => $this->create_donor()->id, 'status' => 'pending' ] );
+
+		$tribute = new Tribute( [
+			'transaction_id' => $transaction->id,
+			'honoree_name'   => 'Grandma Rose',
+			'notify_method'  => 'mail',
+		] );
+		$tribute->save_silent();
+
+		$this->listener->on_mail_dedication( $tribute );
+		$this->assertCount( 0, $this->sent_emails() );
+
+		$transaction->status = Transaction::STATUS_COMPLETED;
+		$transaction->save_silent();
+
+		$this->listener->on_transaction_status_transition( $transaction, 'pending', 'completed' );
+		$this->assert_single_admin_email( 'Mail dedication pending: Grandma Rose (from Jane Doe)' );
+	}
 }

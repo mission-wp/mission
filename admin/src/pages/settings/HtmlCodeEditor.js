@@ -47,8 +47,11 @@ export default function HtmlCodeEditor( { value, onChange, visible } ) {
     const cm = instance.codemirror;
     editorRef.current = cm;
 
-    cm.on( 'change', () => {
-      onChangeRef.current( cm.getValue() );
+    cm.on( 'change', ( editor, change ) => {
+      // Only edits by the admin count, not the value being filled in below.
+      if ( change.origin !== 'setValue' ) {
+        onChangeRef.current( cm.getValue() );
+      }
     } );
 
     return () => {

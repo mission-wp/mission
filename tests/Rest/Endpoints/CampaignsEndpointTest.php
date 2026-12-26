@@ -801,4 +801,22 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 		$this->assertNull( $response->get_data()['p2p_settings'] );
 		$this->assertSame( '', $campaign->get_meta( 'registration_open' ) );
 	}
+
+	/**
+	 * Test PUT can clear the end date, and leaves it alone when omitted.
+	 */
+	public function test_put_clears_end_date(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		$campaign = new Campaign( [ 'title' => 'Dated', 'date_end' => '2099-12-31' ] );
+		$campaign->save();
+
+		foreach ( [ [ [ 'title' => 'Renamed' ], false ], [ [ 'date_end' => null ], true ] ] as [ $body, $cleared ] ) {
+			$request = new WP_REST_Request( 'PUT', '/mission-donation-platform/v1/campaigns/' . $campaign->id );
+			$request->set_header( 'Content-Type', 'application/json' );
+			$request->set_body( wp_json_encode( $body ) );
+
+			$this->assertSame( 200, rest_do_request( $request )->get_status() );
+			$this->assertSame( $cleared, null === Campaign::find( $campaign->id )->date_end );
+		}
+	}
 }

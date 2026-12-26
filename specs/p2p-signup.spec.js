@@ -42,10 +42,8 @@ test.describe( 'Peer-to-peer fundraiser sign-up', () => {
     clearP2PRateLimits();
     // These specs cover the share-only success screen; the first-gift nudge
     // (charges enabled) is covered by p2p-signup-first-gift.spec.js.
-    settingsSnapshot = await snapshotSettings( requestUtils, [
-      'stripe_charges_enabled',
-    ] );
-    await setChargesEnabled( requestUtils, false );
+    settingsSnapshot = snapshotSettings( [ 'stripe_charges_enabled' ] );
+    setChargesEnabled( false );
 
     ( { campaign, url } = await createP2PCampaign(
       requestUtils,
@@ -64,7 +62,7 @@ test.describe( 'Peer-to-peer fundraiser sign-up', () => {
       method: 'DELETE',
     } );
 
-    await settingsSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'a new participant verifies by code and reaches the success screen', async ( {

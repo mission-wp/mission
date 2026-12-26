@@ -1213,4 +1213,72 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$this->assertFalse( $fired );
 		$this->assertSame( 'Bearer tok_test_abc123', $this->last_api_auth );
 	}
+
+	/**
+	 * Test starting a one-time donation emails nobody, and that the tribute's
+	 * notification fields are sanitized.
+	 */
+	public function test_tribute_is_sanitized_and_not_emailed_before_payment(): void {
+		reset_phpmailer_instance();
+
+		$response = $this->make_request( [
+			'tribute_type'     => 'in_honor',
+			'honoree_name'     => 'Grandma Rose',
+			'notify_method'    => 'email',
+			'notify_email'     => 'victim@example.com',
+			'notify_address_1' => '<b>1 Main St</b>',
+			'notify_city'      => '<i>Austin</i>',
+			'message'          => "<script>alert(1)</script>With love\nAlways",
+		] );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertCount( 0, tests_retrieve_phpmailer_instance()->mock_sent );
+
+		$tribute = Transaction::find( $response->get_data()['transaction_id'] )->tribute();
+		$this->assertSame( 'email', $tribute->notify_method );
+		$this->assertSame( '1 Main St', $tribute->notify_address_1 );
+		$this->assertSame( 'Austin', $tribute->notify_city );
+		$this->assertSame( "With love\nAlways", $tribute->message );
+		$this->assertNull( $tribute->notification_sent_at );
+	}
+
+	/**
+	 * Knowing someone's email is not enough to change their contact details.
+	 */
+	public function test_existing_donor_details_change_only_after_payment(): void {
+		$donor = new Donor(
+			[
+				'email'     => 'known@example.com',
+				'phone'     => '555-0100',
+				'address_1' => '1 Old Road',
+				'address_2' => 'Flat 2',
+				'city'      => 'Oldtown',
+			]
+		);
+		$donor->save();
+
+		$response = $this->make_request(
+			[
+				'donor_email' => 'known@example.com',
+				'phone'       => '555-0199',
+				'address_1'   => '9 New Street',
+				'city'        => 'Newtown',
+				'country'     => 'US',
+			]
+		);
+
+		$unpaid = Donor::find( $donor->id );
+		$this->assertSame( '555-0100', $unpaid->phone );
+		$this->assertSame( '1 Old Road', $unpaid->address_1 );
+
+		$transaction         = Transaction::find( $response->get_data()['transaction_id'] );
+		$transaction->status = Transaction::STATUS_COMPLETED;
+		$transaction->save();
+
+		$paid = Donor::find( $donor->id );
+		$this->assertSame( '555-0199', $paid->phone );
+		$this->assertSame( '9 New Street', $paid->address_1 );
+		$this->assertSame( '', $paid->address_2 );
+		$this->assertSame( 'Newtown', $paid->city );
+	}
 }

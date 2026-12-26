@@ -192,7 +192,6 @@ $context = [
 	'commentLength' => $comment_length,
 	'readMoreText'  => $read_more_text,
 	'restUrl'       => rest_url( 'mission-donation-platform/v1/donor-wall' ),
-	'nonce'         => wp_create_nonce( 'wp_rest' ),
 	'footerHidden'  => $total <= count( $items ) && $total <= $donors_per_page,
 	'i18n'          => [
 		'suffixes'    => $freq_suffix,

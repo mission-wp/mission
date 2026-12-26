@@ -396,4 +396,80 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 		$stored = get_option( SettingsService::OPTION_NAME );
 		$this->assertArrayNotHasKey( 'unknown_key', is_array( $stored ) ? $stored : array() );
 	}
+
+	/**
+	 * Every email the plugin can send keeps its saved settings.
+	 */
+	public function test_peer_to_peer_email_settings_are_saved(): void {
+		wp_set_current_user( $this->admin_id );
+
+		$types = [
+			'p2p_fundraiser_approved',
+			'p2p_fundraiser_received_donation',
+			'p2p_fundraiser_milestone',
+			'p2p_team_invitation',
+			'p2p_team_member_joined',
+			'p2p_team_approved',
+		];
+
+		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body(
+			wp_json_encode(
+				[
+					'emails' => array_fill_keys(
+						$types,
+						[
+							'enabled' => false,
+							'subject' => 'Custom subject',
+						]
+					),
+				]
+			)
+		);
+		$this->server->dispatch( $request );
+
+		$emails = ( new SettingsService() )->get( 'emails' );
+
+		foreach ( $types as $type ) {
+			$this->assertFalse( $emails[ $type ]['enabled'] ?? null, "{$type} was not switched off." );
+			$this->assertSame( 'Custom subject', $emails[ $type ]['subject'] ?? null );
+		}
+	}
+
+	/**
+	 * A settings page opened before Stripe was ready must not undo the connection state.
+	 */
+	public function test_post_ignores_stripe_connection_state(): void {
+		wp_set_current_user( $this->admin_id );
+
+		update_option(
+			SettingsService::OPTION_NAME,
+			[
+				'stripe_charges_enabled'   => true,
+				'stripe_connection_status' => 'connected',
+				'stripe_account_id'        => 'acct_live',
+			]
+		);
+
+		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body(
+			wp_json_encode(
+				[
+					'stripe_charges_enabled'   => false,
+					'stripe_connection_status' => 'disconnected',
+					'stripe_account_id'        => '',
+					'stripe_fee_percent'       => 2.2,
+				]
+			)
+		);
+		$this->server->dispatch( $request );
+
+		$settings = new SettingsService();
+		$this->assertTrue( $settings->get( 'stripe_charges_enabled' ) );
+		$this->assertSame( 'connected', $settings->get( 'stripe_connection_status' ) );
+		$this->assertSame( 'acct_live', $settings->get( 'stripe_account_id' ) );
+		$this->assertEquals( 2.2, $settings->get( 'stripe_fee_percent' ) );
+	}
 }

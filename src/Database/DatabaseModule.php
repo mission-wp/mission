@@ -8,7 +8,9 @@
 namespace MissionDP\Database;
 
 use MissionDP\Database\DataStore\CampaignDataStore;
+use MissionDP\Database\DataStore\DonorDataStore;
 use MissionDP\Database\DataStore\FundraiserDataStore;
+use MissionDP\Database\DataStore\SubscriptionDataStore;
 use MissionDP\Database\DataStore\TeamDataStore;
 
 defined( 'ABSPATH' ) || exit;
@@ -23,7 +25,7 @@ class DatabaseModule {
 	 *
 	 * @var string
 	 */
-	public const DB_VERSION = '1.4.4';
+	public const DB_VERSION = '1.4.5';
 
 	/**
 	 * Option name for storing database version.
@@ -126,6 +128,13 @@ class DatabaseModule {
 			}
 
 			self::create_tables();
+
+			// Restore donor totals that adding a donation in the admin reset to zero.
+			if ( version_compare( $installed_version, '1.4.5', '<' ) ) {
+				( new DonorDataStore() )->repair_undercounted_aggregates();
+				( new SubscriptionDataStore() )->repair_fee_inclusive_amounts();
+			}
+
 			update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
 		} finally {
 			delete_option( self::MIGRATION_LOCK_OPTION );

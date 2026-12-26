@@ -15,26 +15,22 @@ const {
   enableTestMode,
   configureStripe,
 } = require( './helpers/campaign-factory' );
-const {
-  snapshotSettings,
-  snapshotStripeSiteToken,
-} = require( '../helpers/settings' );
+const { snapshotSettings } = require( '../helpers/settings' );
 const { DonationFormPage } = require( './helpers/donation-form-page' );
 
 test.describe( 'Donation Form: Payment', () => {
-  let campaign, url, stripeReady, settingsSnapshot, siteTokenSnapshot;
+  let campaign, url, stripeReady, settingsSnapshot;
 
   test.beforeAll( async ( { requestUtils } ) => {
-    settingsSnapshot = await snapshotSettings( requestUtils, [
+    settingsSnapshot = snapshotSettings( [
       'test_mode',
       'stripe_charges_enabled',
       'stripe_connection_status',
       'stripe_account_id',
     ] );
-    siteTokenSnapshot = snapshotStripeSiteToken();
 
-    await enableTestMode( requestUtils );
-    stripeReady = await configureStripe( requestUtils );
+    enableTestMode();
+    stripeReady = configureStripe();
 
     ( { campaign, url } = await createCampaignWithForm( requestUtils, {
       feeRecovery: true,
@@ -54,8 +50,7 @@ test.describe( 'Donation Form: Payment', () => {
       } );
     }
 
-    await settingsSnapshot.restore();
-    siteTokenSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'one-time donation with test card completes successfully', async ( {
@@ -117,6 +112,53 @@ test.describe( 'Donation Form: Payment', () => {
     await form.expectSuccess( expect );
 
     await deleteCampaign( requestUtils, recurringCampaign.id );
+  } );
+
+  test( 'recurring-only form takes a payment, keeping the card when the tip changes', async ( {
+    page,
+    requestUtils,
+  } ) => {
+    test.skip(
+      ! stripeReady,
+      'Set MISSIONDP_STRIPE_TEST_TOKEN to run payment tests'
+    );
+
+    const { campaign: monthlyCampaign, url: monthlyUrl } =
+      await createCampaignWithForm( requestUtils, {
+        recurringEnabled: true,
+        oneTimeEnabled: false,
+        recurringFrequencies: [ 'monthly' ],
+        recurringDefault: 'monthly',
+      } );
+
+    try {
+      const form = new DonationFormPage( page );
+      await form.goto( monthlyUrl );
+
+      // Keep the preselected amount: choosing one rebuilds the card form
+      // early, which would hide a form that was set up for one-time use.
+      await form.clickContinue();
+
+      await form.fillDonorInfo( {
+        firstName: 'Monthly',
+        lastName: 'Only',
+        email: 'monthly-only-e2e@example.com',
+      } );
+
+      await form.fillStripeCard( '4242424242424242' );
+      await form.selectTip( 20 );
+      await expect(
+        page
+          .frameLocator( 'iframe[name*="__privateStripeFrame"]' )
+          .first()
+          .locator( '[name="number"]' )
+      ).toHaveValue( '4242 4242 4242 4242' );
+
+      await form.clickDonate();
+      await form.expectSuccess( expect );
+    } finally {
+      await deleteCampaign( requestUtils, monthlyCampaign.id );
+    }
   } );
 
   test( 'donation with tips disabled completes successfully', async ( {

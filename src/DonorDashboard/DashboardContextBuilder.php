@@ -343,7 +343,7 @@ class DashboardContextBuilder {
 	private function query_active_subscriptions(): array {
 		return $this->active_subscriptions_cache ??= $this->donor->subscriptions(
 			[
-				'status__in' => [ Subscription::STATUS_ACTIVE, Subscription::STATUS_PAUSED ],
+				'status__in' => [ Subscription::STATUS_ACTIVE, Subscription::STATUS_PAST_DUE, Subscription::STATUS_PAUSED ],
 				'is_test'    => $this->is_test,
 			]
 		);
@@ -439,8 +439,8 @@ class DashboardContextBuilder {
 			'id'              => $txn->id,
 			'formattedAmount' => Currency::format_amount( $txn->amount, $this->currency ),
 			'formattedDate'   => $txn->date_completed
-				? date_i18n( 'M j, Y', strtotime( $txn->date_completed ) )
-				: date_i18n( 'M j, Y', strtotime( $txn->date_created ) ),
+				? wp_date( 'M j, Y', strtotime( $txn->date_completed ) )
+				: wp_date( 'M j, Y', strtotime( $txn->date_created ) ),
 			'campaignName'    => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'status'          => $txn->status,
 			'statusLabel'     => DashboardLabels::transaction_status_label( $txn->status ),
@@ -457,7 +457,7 @@ class DashboardContextBuilder {
 			'frequencySuffix' => $this->frequency_suffix[ $sub->frequency ] ?? $sub->frequency,
 			'campaignName'    => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'nextPayment'     => $sub->date_next_renewal
-				? date_i18n( 'M j, Y', strtotime( $sub->date_next_renewal ) )
+				? wp_date( 'M j, Y', strtotime( $sub->date_next_renewal ) )
 				: '',
 		];
 	}
@@ -479,9 +479,9 @@ class DashboardContextBuilder {
 			'campaignName'             => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'paymentsMade'             => (string) ( 1 + $sub->renewal_count ),
 			'totalContributed'         => Currency::format_amount( $sub->total_amount + $sub->total_renewed, $this->currency ),
-			'started'                  => date_i18n( 'M j, Y', strtotime( $sub->date_created ) ),
+			'started'                  => wp_date( 'M j, Y', strtotime( $sub->date_created ) ),
 			'nextPayment'              => $sub->date_next_renewal
-				? date_i18n( 'M j, Y', strtotime( $sub->date_next_renewal ) )
+				? wp_date( 'M j, Y', strtotime( $sub->date_next_renewal ) )
 				: '',
 			'paymentMethod'            => $pm_last4
 				? DashboardLabels::payment_method_label( (string) $sub->get_meta( 'payment_method_brand' ), (string) $pm_last4 )
@@ -501,6 +501,7 @@ class DashboardContextBuilder {
 			'changeSelectedTipPercent' => 15,
 			'changeIsCustomTip'        => false,
 			'changeCustomTipAmount'    => 0,
+			'changeCustomTipInput'     => null,
 			'changeLoading'            => false,
 			'changeError'              => '',
 			'updatePaymentOpen'        => false,
@@ -512,9 +513,9 @@ class DashboardContextBuilder {
 
 	private function prepare_cancelled_recurring( Subscription $sub ): array {
 		$campaign    = $this->resolve_campaign( $sub->campaign_id );
-		$start_month = date_i18n( 'M Y', strtotime( $sub->date_created ) );
+		$start_month = wp_date( 'M Y', strtotime( $sub->date_created ) );
 		$end_month   = $sub->date_cancelled
-			? date_i18n( 'M Y', strtotime( $sub->date_cancelled ) )
+			? wp_date( 'M Y', strtotime( $sub->date_cancelled ) )
 			: '';
 		$period      = $end_month && $start_month !== $end_month
 			? $start_month . ' – ' . $end_month
@@ -530,7 +531,7 @@ class DashboardContextBuilder {
 			'totalContributed' => Currency::format_amount( $sub->total_amount + $sub->total_renewed, $this->currency ),
 			'period'           => $period,
 			'cancelled'        => $sub->date_cancelled
-				? date_i18n( 'M j, Y', strtotime( $sub->date_cancelled ) )
+				? wp_date( 'M j, Y', strtotime( $sub->date_cancelled ) )
 				: '',
 		];
 	}
@@ -543,8 +544,8 @@ class DashboardContextBuilder {
 			'id'              => $txn->id,
 			'formattedAmount' => Currency::format_amount( $txn->amount, $this->currency ),
 			'formattedDate'   => $txn->date_completed
-				? date_i18n( 'M j, Y', strtotime( $txn->date_completed ) )
-				: date_i18n( 'M j, Y', strtotime( $txn->date_created ) ),
+				? wp_date( 'M j, Y', strtotime( $txn->date_completed ) )
+				: wp_date( 'M j, Y', strtotime( $txn->date_created ) ),
 			'campaignName'    => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'status'          => $txn->status,
 			'statusLabel'     => DashboardLabels::transaction_status_label( $txn->status ),
@@ -555,7 +556,7 @@ class DashboardContextBuilder {
 
 	private function prepare_receipts(): array {
 		$receipt_years = $this->reporting->donor_annual_summary( $this->donor->id, $this->is_test );
-		$current_year  = (int) gmdate( 'Y' );
+		$current_year  = (int) current_time( 'Y' );
 
 		return array_map(
 			fn( array $row ) => [

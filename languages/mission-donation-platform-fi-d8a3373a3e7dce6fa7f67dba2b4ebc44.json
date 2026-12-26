@@ -3726,6 +3726,9 @@
 			],
 			"%s returned": [
 				"%s palautettu"
+			],
+			"Close without saving": [
+				"Sulje tallentamatta"
 			]
 		}
 	}

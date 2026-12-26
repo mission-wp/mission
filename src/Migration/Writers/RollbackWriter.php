@@ -92,6 +92,12 @@ class RollbackWriter extends AbstractWriter {
 					continue;
 				}
 
+				if ( $this->has_newer_activity( $model ) ) {
+					// Keep it, and stop treating it as something this run created.
+					$model->delete_meta( self::CREATED_META_KEY );
+					continue;
+				}
+
 				if ( $model instanceof Transaction ) {
 					$touched_donors[] = $model->donor_id;
 					if ( $model->campaign_id ) {
@@ -124,6 +130,22 @@ class RollbackWriter extends AbstractWriter {
 			'max_id'        => max( $ids ),
 			'done'          => false,
 		];
+	}
+
+	/**
+	 * Whether a donor or campaign still has donations once the migrated ones are gone.
+	 *
+	 * @param object $model Record about to be deleted.
+	 * @return bool
+	 */
+	private function has_newer_activity( object $model ): bool {
+		$filter = match ( true ) {
+			$model instanceof Donor    => [ 'donor_id' => $model->id ],
+			$model instanceof Campaign => [ 'campaign_id' => $model->id ],
+			default                    => null,
+		};
+
+		return $filter && ( Transaction::count( $filter ) > 0 || Subscription::count( $filter ) > 0 );
 	}
 
 	/**

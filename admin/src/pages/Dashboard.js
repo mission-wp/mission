@@ -51,11 +51,14 @@ export default function Dashboard() {
     window.missiondpAdmin?.stripeConnected ?? false
   );
   const intervalRef = useRef( null );
+  const periodRef = useRef( period );
   const leftRef = useRef( null );
   const feedRef = useRef( null );
 
   const fetchData = useCallback(
     async ( showLoading = false ) => {
+      periodRef.current = period;
+
       if ( showLoading ) {
         setIsLoading( true );
       }
@@ -66,13 +69,20 @@ export default function Dashboard() {
           headers: { 'X-WP-Nonce': window.missiondpAdmin.restNonce },
         } );
 
+        // The admin may have picked another period in the meantime.
+        if ( periodRef.current !== period ) {
+          return;
+        }
+
         setData( result );
         setStripeConnected( result.stripe_connected );
       } catch ( error ) {
         // eslint-disable-next-line no-console
         console.error( 'Dashboard fetch error:', error );
       } finally {
-        setIsLoading( false );
+        if ( periodRef.current === period ) {
+          setIsLoading( false );
+        }
       }
     },
     [ period ]

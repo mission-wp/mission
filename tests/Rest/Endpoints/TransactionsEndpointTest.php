@@ -748,6 +748,28 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $campaign->transaction_count );
 	}
 
+	/**
+	 * Test a manual donation with an address keeps the donor's totals. The admin
+	 * form always sends a country, so this is every donation added there.
+	 */
+	public function test_post_create_with_address_keeps_donor_totals(): void {
+		$this->create_transaction( [ 'amount' => 2500, 'total_amount' => 2500 ] );
+
+		$this->dispatch_post( '/mission-donation-platform/v1/transactions', [
+			'donor_email'      => 'jane@example.com',
+			'donor_first_name' => 'Jane',
+			'donation_amount'  => 7500,
+			'city'             => 'Austin',
+			'country'          => 'US',
+		] );
+
+		$donor = Donor::find( $this->donor->id );
+		$this->assertSame( 'Austin', $donor->city );
+		$this->assertSame( 10000, $donor->total_donated );
+		$this->assertSame( 2, $donor->transaction_count );
+		$this->assertNotNull( $donor->last_transaction );
+	}
+
 	// =========================================================================
 	// PATCH /transactions/{id} — 5 tests
 	// =========================================================================
@@ -1112,5 +1134,32 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 403, $response->get_status() );
 		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+	}
+
+	/**
+	 * Leaving "send receipt" unticked means no receipt goes out.
+	 */
+	public function test_post_create_only_emails_a_receipt_when_asked(): void {
+		foreach ( [ false, true ] as $send_receipt ) {
+			reset_phpmailer_instance();
+
+			$response = $this->dispatch_post(
+				'/mission-donation-platform/v1/transactions',
+				[
+					'donor_email'      => 'receipt@example.com',
+					'donor_first_name' => 'Rae',
+					'donation_amount'  => 2500,
+					'send_receipt'     => $send_receipt,
+				]
+			);
+			$this->assertSame( 201, $response->get_status() );
+
+			$recipients = [];
+			foreach ( tests_retrieve_phpmailer_instance()->mock_sent as $sent ) {
+				$recipients[] = $sent['to'][0][0];
+			}
+
+			$this->assertSame( $send_receipt, in_array( 'receipt@example.com', $recipients, true ) );
+		}
 	}
 }

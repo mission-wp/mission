@@ -852,4 +852,58 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( 'cancelled', $cancelled['status'] );
 		$this->assertFalse( get_option( MigrationService::LOCK_OPTION ) );
 	}
+
+	/**
+	 * Rollback keeps migrated donors and campaigns that received newer donations.
+	 */
+	public function test_rollback_keeps_records_with_newer_donations(): void {
+		$this->seed_givewp_site();
+		$job_id = $this->migrate();
+
+		$donor    = Donor::find_by_email( 'bob@example.com' );
+		$campaign = Campaign::query()[0];
+		$newer    = new Transaction(
+			[
+				'status'       => 'completed',
+				'donor_id'     => $donor->id,
+				'campaign_id'  => $campaign->id,
+				'amount'       => 7700,
+				'total_amount' => 7700,
+			]
+		);
+		$newer->save();
+
+		$rollback = $this->service->start_rollback( $job_id, $this->user_id );
+		$this->run_until_terminal( $rollback['job_id'] );
+
+		$this->assertSame( 1, Transaction::count() );
+		$this->assertSame( 1, Donor::count() );
+		$this->assertSame( 7700, Donor::find( $donor->id )?->total_donated );
+		$this->assertSame( 1, Campaign::count() );
+		$this->assertSame( 7700, Campaign::find( $campaign->id )?->total_raised );
+	}
+
+	/**
+	 * Cancelling part way still counts the donations that were migrated.
+	 */
+	public function test_cancelled_migration_updates_totals(): void {
+		$this->seed_givewp_site();
+
+		$job_id = $this->service->start( 'givewp', [ 'include_test' => false ], $this->user_id )['job_id'];
+
+		for ( $i = 0; $i < 200 && 0 === Transaction::count( [ 'status' => 'completed' ] ); $i++ ) {
+			do_action( MigrationJobHandler::HOOK, $job_id );
+		}
+
+		$this->service->cancel( $job_id );
+
+		$expected = 0;
+		foreach ( Transaction::query( [ 'status' => 'completed' ] ) as $transaction ) {
+			$expected += $transaction->is_test ? 0 : $transaction->amount;
+		}
+		$actual = array_sum( array_map( static fn( $d ) => $d->total_donated, Donor::query() ) );
+
+		$this->assertGreaterThan( 0, $expected );
+		$this->assertSame( $expected, $actual );
+	}
 }

@@ -175,6 +175,48 @@ class CreatePaymentIntentEndpoint {
 						'default'           => '',
 						'sanitize_callback' => 'sanitize_email',
 					],
+					'notify_method'        => [
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+					],
+					'notify_address_1'     => [
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+					],
+					'notify_city'          => [
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+					],
+					'notify_state'         => [
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+					],
+					'notify_zip'           => [
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+					],
+					'notify_country'       => [
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+					],
+					'message'              => [
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_textarea_field',
+					],
 					'address_1'            => [
 						'required'          => false,
 						'type'              => 'string',
@@ -384,34 +426,20 @@ class CreatePaymentIntentEndpoint {
 
 		$connected_account_id = (string) $body['connected_account_id'];
 
-		$donor = Donor::find_by_email( $email );
-
-		if ( ! $donor ) {
-			$donor = new Donor(
-				[
-					'email'      => $email,
-					'first_name' => $request->get_param( 'donor_first_name' ),
-					'last_name'  => $request->get_param( 'donor_last_name' ),
-				]
-			);
-		}
-
-		$phone = $request->get_param( 'phone' );
-		if ( $phone ) {
-			$donor->phone = $phone;
-		}
-
-		$address_1 = $request->get_param( 'address_1' );
-		if ( $address_1 ) {
-			$donor->address_1 = $address_1;
-			$donor->address_2 = $request->get_param( 'address_2' );
-			$donor->city      = $request->get_param( 'city' );
-			$donor->state     = $request->get_param( 'state' );
-			$donor->zip       = $request->get_param( 'zip' );
-			$donor->country   = $request->get_param( 'country' );
-		}
-
-		$donor->save();
+		$donor = Donor::find_or_create_for_checkout(
+			[
+				'email'      => $email,
+				'first_name' => $request->get_param( 'donor_first_name' ),
+				'last_name'  => $request->get_param( 'donor_last_name' ),
+				'phone'      => $request->get_param( 'phone' ),
+				'address_1'  => $request->get_param( 'address_1' ),
+				'address_2'  => $request->get_param( 'address_2' ),
+				'city'       => $request->get_param( 'city' ),
+				'state'      => $request->get_param( 'state' ),
+				'zip'        => $request->get_param( 'zip' ),
+				'country'    => $request->get_param( 'country' ),
+			]
+		);
 
 		// Extract the PaymentIntent ID from the client secret.
 		$payment_intent_id = explode( '_secret_', $body['client_secret'] )[0];
@@ -489,7 +517,8 @@ class CreatePaymentIntentEndpoint {
 			$transaction->add_meta( 'donor_comment', $comment );
 		}
 
-		$address_meta = [
+		$contact_meta = [
+			'phone'     => $request->get_param( 'phone' ),
 			'address_1' => $request->get_param( 'address_1' ),
 			'address_2' => $request->get_param( 'address_2' ),
 			'city'      => $request->get_param( 'city' ),
@@ -498,7 +527,7 @@ class CreatePaymentIntentEndpoint {
 			'country'   => $request->get_param( 'country' ),
 		];
 
-		foreach ( $address_meta as $key => $value ) {
+		foreach ( $contact_meta as $key => $value ) {
 			if ( ! empty( $value ) ) {
 				$transaction->add_meta( $key, $value );
 			}

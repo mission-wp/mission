@@ -4,7 +4,7 @@ Tags: crowdfunding, donate, donation, fundraising, recurring donations
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable Tag: 1.6.3
+Stable Tag: 1.6.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -207,6 +207,26 @@ This plugin connects to the following third-party services:
 
 == Changelog ==
 
+= 1.6.4 =
+* Security: Text from donors, such as names, dedications, stories and messages, can no longer run code on your site, in emails or in spreadsheet exports
+* Security: A donor's phone number and address now change only after a completed donation
+* Enhancement: Donors with a failed recurring payment now see a notice in their dashboard and can update their card there
+* Enhancement: Unfinished donations and missed recurring payments are now checked with Stripe every day and recorded if paid
+* Enhancement: Donation and subscription exports now include the donor's email and the campaign title
+* Fix: Donation forms now accept payments when they start on a recurring amount, use a second Stripe account or sit on a cached page
+* Fix: Donation forms now keep card details when the tip changes, record custom tips exactly and explain card problems
+* Fix: Recurring donations now stay in step with Stripe when they are changed or cancelled, with correct fees and tips
+* Fix: Giving totals, reports and annual receipts now account for refunds, past-dated donations, campaign changes and your time zone, and donor totals that were reset are restored automatically
+* Fix: Tribute notifications are now sent once the donation is paid, and marking a dedication as sent keeps all of its details
+* Fix: Campaign dates can now be cleared, campaigns closed by reaching their goal stay closed, and test donations no longer affect live milestones
+* Fix: Donor login, password resets and fundraiser sign-up now work with quotes in passwords and with accounts that use a different email
+* Fix: Email settings now save correctly, including removed recipients, fundraising emails, default templates and skipped receipts
+* Fix: Exports now respect the selected donation, filters and full date range
+* Fix: Amounts in JSON exports are now in full currency units (50.00 instead of 5000), so they stay the same when imported again
+* Fix: Imports now handle blank lines, match the right donors and keep details missing from the file, and undoing a migration keeps newer donations
+* Fix: "Delete test donors" now removes only donors who have nothing but test activity
+* Fix: Setup answers, unsaved settings and the dashboard period are now kept, and problems saving setup or campaign pages are shown
+
 = 1.6.3 =
 * Fix: Restored deleting campaigns from the Campaigns list on WordPress 7.2
 * Tweak: Tested with WordPress 7.2
@@ -227,8 +247,5 @@ This plugin connects to the following third-party services:
 = 1.6.0 =
 * Fix: Donors whose email already has an account on the site can now connect their donations by signing in with that account's password, from the activation link or fundraiser signup
 * Fix: Donors linked to an existing site account, such as those brought over from GiveWP, can now log in to the donor dashboard
-
-= 1.5.2 =
-* Fix: Account activation and password reset links from Mission emails now open the donor account page as expected
 
 The full changelog for earlier releases is available [on GitHub](https://github.com/mission-wp/mission/blob/main/CHANGELOG.md).

@@ -23,6 +23,22 @@ defined( 'ABSPATH' ) || exit;
  */
 class SettingsEndpoint {
 
+	/**
+	 * Settings that only the Stripe connection routes may change.
+	 *
+	 * @var string[]
+	 */
+	private const STRIPE_CONNECTION_KEYS = [
+		'stripe_site_id',
+		'stripe_site_token',
+		'stripe_account_id',
+		'stripe_display_name',
+		'stripe_connection_status',
+		'stripe_charges_enabled',
+		'stripe_webhook_secret',
+		'stripe_accounts',
+	];
+
 	use AdminPermissionTrait;
 
 	/**
@@ -120,9 +136,8 @@ class SettingsEndpoint {
 				continue;
 			}
 
-			// Never allow tokens, secrets, or the accounts list to be mutated via
-			// the general settings endpoint — these are managed by /stripe/* routes.
-			if ( in_array( $key, [ 'stripe_site_token', 'stripe_webhook_secret', 'stripe_accounts' ], true ) ) {
+			// The /stripe/* routes own the connection; a stale settings page must not undo it.
+			if ( in_array( $key, self::STRIPE_CONNECTION_KEYS, true ) ) {
 				continue;
 			}
 

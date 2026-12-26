@@ -14,11 +14,11 @@ test.describe( 'Donation Form: Recurring only', () => {
   let campaign, url, settingsSnapshot;
 
   test.beforeAll( async ( { requestUtils } ) => {
-    settingsSnapshot = await snapshotSettings( requestUtils, [
+    settingsSnapshot = snapshotSettings( [
       'test_mode',
       'stripe_charges_enabled',
     ] );
-    await enableTestMode( requestUtils );
+    enableTestMode();
     ( { campaign, url } = await createCampaignWithForm( requestUtils, {
       recurringEnabled: true,
       oneTimeEnabled: false,
@@ -40,7 +40,7 @@ test.describe( 'Donation Form: Recurring only', () => {
 
   test.afterAll( async ( { requestUtils } ) => {
     await deleteCampaign( requestUtils, campaign.id );
-    await settingsSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'offers no one-time option and starts on monthly', async ( {

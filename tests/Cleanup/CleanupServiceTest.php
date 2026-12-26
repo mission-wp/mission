@@ -9,7 +9,6 @@ namespace MissionDP\Tests\Cleanup;
 
 use MissionDP\Cleanup\CleanupService;
 use MissionDP\Database\DatabaseModule;
-use MissionDP\Database\DataStore\DonorDataStore;
 use MissionDP\Models\ActivityLog;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Fundraiser;
@@ -39,6 +38,7 @@ class CleanupServiceTest extends WP_UnitTestCase {
 	public static function set_up_before_class(): void {
 		parent::set_up_before_class();
 		DatabaseModule::create_tables();
+		self::empty_tables();
 	}
 
 	/**
@@ -53,6 +53,16 @@ class CleanupServiceTest extends WP_UnitTestCase {
 	 * Clean up plugin tables after each test.
 	 */
 	public function tear_down(): void {
+		self::empty_tables();
+
+		parent::tear_down();
+	}
+
+	/**
+	 * Empty the plugin tables. Also run before the class, because meta left by
+	 * the browser specs (same database) can match newly created IDs.
+	 */
+	private static function empty_tables(): void {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -60,8 +70,6 @@ class CleanupServiceTest extends WP_UnitTestCase {
 			$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_{$table}" );
 		}
 		// phpcs:enable
-
-		parent::tear_down();
 	}
 
 	/**
@@ -115,6 +123,29 @@ class CleanupServiceTest extends WP_UnitTestCase {
 		$tribute->save();
 
 		return $transaction;
+	}
+
+	/**
+	 * Create an active subscription.
+	 *
+	 * @param Donor $donor   Donor.
+	 * @param bool  $is_test Test mode flag.
+	 * @return Subscription
+	 */
+	private function create_subscription( Donor $donor, bool $is_test ): Subscription {
+		$subscription = new Subscription(
+			[
+				'status'       => 'active',
+				'donor_id'     => $donor->id,
+				'amount'       => 500,
+				'total_amount' => 500,
+				'frequency'    => 'monthly',
+				'is_test'      => $is_test,
+			]
+		);
+		$subscription->save();
+
+		return $subscription;
 	}
 
 	/**
@@ -197,35 +228,131 @@ class CleanupServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test delete_test_donors removes orphaned donors and their meta, keeps donors with live history.
+	 * Test delete_test_donors removes test-only donors and their meta, keeps donors with live history.
 	 */
 	public function test_delete_test_donors_cascades_and_keeps_live_donors(): void {
-		$live_donor   = $this->create_donor( 'live' );
-		$orphan_donor = $this->create_donor( 'orphan' );
+		$live_donor = $this->create_donor( 'live' );
+		$test_donor = $this->create_donor( 'test-only' );
 		$this->create_transaction( $live_donor, false );
-
-		$store = new DonorDataStore();
-		$store->recompute_aggregates( $live_donor->id );
-		$store->recompute_aggregates( $orphan_donor->id );
+		$this->create_transaction( $live_donor, true );
+		$this->create_transaction( $test_donor, true );
 
 		$this->cleanup->delete_test_donors();
 
 		$this->assertNotNull( Donor::find( $live_donor->id ) );
-		$this->assertNull( Donor::find( $orphan_donor->id ) );
+		$this->assertNull( Donor::find( $test_donor->id ) );
 
 		$this->assertSame( 1, $this->count_meta_rows( 'donormeta', 'missiondp_donor_id', $live_donor->id ) );
-		$this->assertSame( 0, $this->count_meta_rows( 'donormeta', 'missiondp_donor_id', $orphan_donor->id ) );
+		$this->assertSame( 0, $this->count_meta_rows( 'donormeta', 'missiondp_donor_id', $test_donor->id ) );
+	}
+
+	/**
+	 * Test delete_test_donors never touches real donors who have no completed
+	 * live donation: imported contacts, refunded and pending donors, and
+	 * recurring donors awaiting their first charge.
+	 */
+	public function test_delete_test_donors_keeps_real_donors_without_completed_donations(): void {
+		$imported = $this->create_donor( 'imported' );
+
+		$refunded            = $this->create_donor( 'refunded' );
+		$transaction         = $this->create_transaction( $refunded, false );
+		$transaction->status = 'refunded';
+		$transaction->save();
+
+		// A live attempt that never completed still marks a real person, even
+		// when the same email was also used for a test donation.
+		$pending = $this->create_donor( 'pending' );
+		$this->create_transaction( $pending, true );
+		( new Transaction(
+			[
+				'status'   => 'pending',
+				'donor_id' => $pending->id,
+				'amount'   => 1000,
+				'is_test'  => false,
+			]
+		) )->save();
+
+		$subscriber = $this->create_donor( 'subscriber' );
+		$this->create_transaction( $subscriber, true );
+		$this->create_subscription( $subscriber, false );
+
+		$this->assertSame( 0, $this->cleanup->get_stats()['test_donor_count'] );
+		$this->assertSame( 0, $this->cleanup->delete_test_donors()['deleted'] );
+
+		foreach ( [ $imported, $refunded, $pending, $subscriber ] as $donor ) {
+			$this->assertNotNull( Donor::find( $donor->id ), "{$donor->email} should survive." );
+		}
+	}
+
+	/**
+	 * Test the donor count shown in the panel is the number that gets deleted.
+	 */
+	public function test_delete_test_donors_matches_the_count_shown(): void {
+		$this->create_transaction( $this->create_donor( 'counted' ), true );
+		$this->create_subscription( $this->create_donor( 'counted-sub' ), true );
+		$this->create_donor( 'imported' );
+
+		$this->assertSame( 2, $this->cleanup->get_stats()['test_donor_count'] );
+		$this->assertSame( 2, $this->cleanup->delete_test_donors()['deleted'] );
+	}
+
+	/**
+	 * Test test-only donors can still be deleted once their test transactions
+	 * and subscriptions are gone (the panel lists those actions first).
+	 */
+	public function test_test_only_donors_stay_deletable_after_their_test_rows_are_deleted(): void {
+		$imported   = $this->create_donor( 'imported' );
+		$donated    = $this->create_donor( 'donated' );
+		$subscribed = $this->create_donor( 'subscribed' );
+		$this->create_transaction( $donated, true );
+		$this->create_subscription( $subscribed, true );
+
+		$this->cleanup->delete_test_transactions();
+		$this->cleanup->delete_test_subscriptions();
+
+		$this->assertSame( 2, $this->cleanup->get_stats()['test_donor_count'] );
+		$this->assertSame( 2, $this->cleanup->delete_test_donors()['deleted'] );
+		$this->assertNotNull( Donor::find( $imported->id ) );
+	}
+
+	/**
+	 * Test "delete all test data" removes test-only donors and keeps real ones.
+	 */
+	public function test_delete_all_test_data_keeps_real_donors(): void {
+		$imported   = $this->create_donor( 'imported' );
+		$donated    = $this->create_donor( 'donated' );
+		$subscribed = $this->create_donor( 'subscribed' );
+		$this->create_transaction( $donated, true );
+		$this->create_subscription( $subscribed, true );
+
+		$result = $this->cleanup->delete_all_test_data();
+
+		$this->assertSame(
+			[
+				'transactions'  => 1,
+				'donors'        => 2,
+				'subscriptions' => 1,
+			],
+			$result
+		);
+		$this->assertNotNull( Donor::find( $imported->id ) );
+		$this->assertNull( Donor::find( $donated->id ) );
+		$this->assertNull( Donor::find( $subscribed->id ) );
 	}
 
 	/**
 	 * Test delete_test_donors keeps fundraiser owners and account holders even
-	 * when they have no transactions yet (a P2P registrant awaiting their
-	 * first donation must survive the cleanup).
+	 * when all of their donations are test ones (a P2P registrant awaiting
+	 * their first live donation must survive the cleanup).
 	 */
 	public function test_delete_test_donors_keeps_fundraiser_owners_and_account_holders(): void {
 		$fundraiser_donor = $this->create_donor( 'fundraiser-owner' );
 		$account_donor    = $this->create_donor( 'account-holder' );
-		$orphan_donor     = $this->create_donor( 'deletable' );
+		$test_donor       = $this->create_donor( 'deletable' );
+
+		foreach ( [ $fundraiser_donor, $account_donor, $test_donor ] as $donor ) {
+			$this->create_transaction( $donor, true );
+		}
 
 		$fundraiser = new Fundraiser(
 			[
@@ -243,7 +370,7 @@ class CleanupServiceTest extends WP_UnitTestCase {
 		$this->assertNotNull( Donor::find( $fundraiser_donor->id ) );
 		$this->assertNotNull( Fundraiser::find( $fundraiser->id ) );
 		$this->assertNotNull( Donor::find( $account_donor->id ) );
-		$this->assertNull( Donor::find( $orphan_donor->id ) );
+		$this->assertNull( Donor::find( $test_donor->id ) );
 	}
 
 	/**

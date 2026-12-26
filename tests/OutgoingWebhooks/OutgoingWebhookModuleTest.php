@@ -413,4 +413,24 @@ class OutgoingWebhookModuleTest extends WP_UnitTestCase {
 		$this->assertCount( 1, WebhookDelivery::query( [ 'webhook_id' => $second->id ] ) );
 		$this->assertCount( 0, WebhookDelivery::query( [ 'webhook_id' => $third->id ] ) );
 	}
+
+	/**
+	 * Test a failed renewal payment sends subscription.failed.
+	 */
+	public function test_failed_renewal_dispatches_subscription_failed(): void {
+		$webhook      = $this->create_webhook( [ 'subscription.failed' ] );
+		$subscription = new Subscription( [
+			'status'                  => 'active',
+			'donor_id'                => $this->create_donor()->id,
+			'amount'                  => 2500,
+			'total_amount'            => 2500,
+			'gateway_subscription_id' => 'sub_failed',
+		] );
+		$subscription->save();
+
+		( new \MissionDP\Webhooks\InvoicePaymentFailedHandler() )->handle( [ 'subscription_id' => 'sub_failed' ] );
+
+		$deliveries = WebhookDelivery::query( [ 'webhook_id' => $webhook->id ] );
+		$this->assertSame( [ 'subscription.failed' ], array_map( static fn( $d ) => $d->event, $deliveries ) );
+	}
 }

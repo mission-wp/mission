@@ -14,11 +14,11 @@ test.describe( 'Donation Form: Tribute', () => {
   let campaign, url, settingsSnapshot;
 
   test.beforeAll( async ( { requestUtils } ) => {
-    settingsSnapshot = await snapshotSettings( requestUtils, [
+    settingsSnapshot = snapshotSettings( [
       'test_mode',
       'stripe_charges_enabled',
     ] );
-    await enableTestMode( requestUtils );
+    enableTestMode();
     ( { campaign, url } = await createCampaignWithForm( requestUtils, {
       tributeEnabled: true,
     } ) );
@@ -26,7 +26,7 @@ test.describe( 'Donation Form: Tribute', () => {
 
   test.afterAll( async ( { requestUtils } ) => {
     await deleteCampaign( requestUtils, campaign.id );
-    await settingsSnapshot.restore();
+    settingsSnapshot.restore();
   } );
 
   test( 'enabling tribute shows the honoree name field', async ( { page } ) => {

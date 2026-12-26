@@ -1337,7 +1337,7 @@ class ReportingService {
 	/**
 	 * Get annual donation summaries for a specific donor.
 	 *
-	 * Groups completed transactions by year with totals and counts.
+	 * Groups completed donations by calendar year in the site's timezone, less refunds.
 	 *
 	 * @param int $donor_id Donor ID.
 	 * @return array<int, array{year: int, total: int, count: int}>
@@ -1345,40 +1345,41 @@ class ReportingService {
 	public function donor_annual_summary( int $donor_id, bool $is_test = false ): array {
 		global $wpdb;
 
-		$table     = $wpdb->prefix . 'missiondp_transactions';
-		$test_flag = $is_test ? 1 : 0;
-
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT
-					YEAR(date_completed) AS year,
-					COALESCE(SUM(amount), 0) AS total,
-					COUNT(*) AS count
+				'SELECT date_completed, amount - LEAST(amount_refunded, amount) AS net_amount
 				FROM %i
-				WHERE donor_id = %d AND status = \'completed\' AND is_test = %d
-				GROUP BY YEAR(date_completed)
-				ORDER BY year DESC',
-				$table,
+				WHERE donor_id = %d AND status = \'completed\' AND is_test = %d AND date_completed IS NOT NULL
+					AND amount > amount_refunded
+				ORDER BY date_completed DESC',
+				$wpdb->prefix . 'missiondp_transactions',
 				$donor_id,
-				$test_flag
+				$is_test ? 1 : 0
 			),
 			ARRAY_A
 		);
 
-		return array_map(
-			static fn( array $row ) => [
-				'year'  => (int) $row['year'],
-				'total' => (int) $row['total'],
-				'count' => (int) $row['count'],
-			],
-			$rows ?: []
-		);
+		$years = [];
+
+		foreach ( $rows ?: [] as $row ) {
+			$year             = (int) get_date_from_gmt( $row['date_completed'], 'Y' );
+			$years[ $year ] ??= [
+				'year'  => $year,
+				'total' => 0,
+				'count' => 0,
+			];
+
+			$years[ $year ]['total'] += (int) $row['net_amount'];
+			++$years[ $year ]['count'];
+		}
+
+		return array_values( $years );
 	}
 
 	/**
 	 * Get detailed transaction data for a donor's annual receipt.
 	 *
-	 * Returns completed, non-test transactions for the given year with
+	 * Returns completed donations, less refunds, for the given year with
 	 * campaign names — ready for PDF generation.
 	 *
 	 * @param int $donor_id Donor ID.
@@ -1408,7 +1409,7 @@ class ReportingService {
 			$wpdb->prepare(
 				'SELECT
 					t.id,
-					t.amount,
+					t.amount - LEAST(t.amount_refunded, t.amount) AS amount,
 					t.currency,
 					COALESCE(c.title, %s) AS campaign_name,
 					t.payment_gateway,
@@ -1418,14 +1419,17 @@ class ReportingService {
 				WHERE t.donor_id = %d
 					AND t.status = \'completed\'
 					AND t.is_test = %d
-					AND YEAR(t.date_completed) = %d
+					AND t.amount > t.amount_refunded
+					AND t.date_completed >= %s
+					AND t.date_completed < %s
 				ORDER BY t.date_completed ASC',
 				__( 'General Fund', 'mission-donation-platform' ),
 				$txn_table,
 				$cam_table,
 				$donor_id,
 				$test_flag,
-				$year
+				get_gmt_from_date( "{$year}-01-01 00:00:00" ),
+				get_gmt_from_date( ( $year + 1 ) . '-01-01 00:00:00' )
 			),
 			ARRAY_A
 		);
@@ -1473,22 +1477,16 @@ class ReportingService {
 	public function donor_transaction_years( int $donor_id, bool $is_test = false ): array {
 		global $wpdb;
 
-		$table     = $wpdb->prefix . 'missiondp_transactions';
-		$test_flag = $is_test ? 1 : 0;
-
-		$rows = $wpdb->get_col(
+		$dates = $wpdb->get_col(
 			$wpdb->prepare(
-				'SELECT DISTINCT YEAR(date_created) AS year
-				FROM %i
-				WHERE donor_id = %d AND is_test = %d
-				ORDER BY year DESC',
-				$table,
+				'SELECT date_created FROM %i WHERE donor_id = %d AND is_test = %d ORDER BY date_created DESC',
+				$wpdb->prefix . 'missiondp_transactions',
 				$donor_id,
-				$test_flag
+				$is_test ? 1 : 0
 			)
 		);
 
-		return array_map( 'intval', $rows ?: [] );
+		return array_values( array_unique( array_map( static fn( string $date ): int => (int) get_date_from_gmt( $date, 'Y' ), $dates ?: [] ) ) );
 	}
 
 	/**

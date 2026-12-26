@@ -47,11 +47,11 @@ class ImportFileReader {
 		$rows = [];
 
 		while ( false !== ( $row = fgetcsv( $handle ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition,WordPress.CodeAnalysis.AssignmentInCondition
-			if ( 1 === count( $row ) && null === $row[0] ) {
+			if ( self::is_blank_line( $row ) ) {
 				continue;
 			}
 
-			$rows[] = array_map( static fn( $v ) => is_string( $v ) ? $v : (string) $v, $row );
+			$rows[] = array_map( [ self::class, 'clean_cell' ], $row );
 		}
 
 		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
@@ -133,7 +133,8 @@ class ImportFileReader {
 
 		$headers = array_map( static fn( $h ) => is_string( $h ) ? trim( $h ) : '', $headers );
 
-		for ( $i = 0; $i < $offset; $i++ ) {
+		// Blank lines don't count: the offset is a number of processed rows.
+		for ( $skipped = 0; $skipped < $offset; ) {
 			$skip = fgetcsv( $handle );
 			if ( false === $skip ) {
 				fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
@@ -142,6 +143,9 @@ class ImportFileReader {
 					'rows'    => [],
 					'eof'     => true,
 				];
+			}
+			if ( ! self::is_blank_line( $skip ) ) {
+				++$skipped;
 			}
 		}
 
@@ -152,10 +156,10 @@ class ImportFileReader {
 			if ( false === $row ) {
 				break;
 			}
-			if ( 1 === count( $row ) && null === $row[0] ) {
+			if ( self::is_blank_line( $row ) ) {
 				continue;
 			}
-			$rows[] = array_map( static fn( $v ) => is_string( $v ) ? $v : (string) $v, $row );
+			$rows[] = array_map( [ self::class, 'clean_cell' ], $row );
 			++$row_count;
 		}
 
@@ -220,7 +224,7 @@ class ImportFileReader {
 
 			$count = 0;
 			while ( false !== ( $row = fgetcsv( $handle ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition,WordPress.CodeAnalysis.AssignmentInCondition
-				if ( 1 === count( $row ) && null === $row[0] ) {
+				if ( self::is_blank_line( $row ) ) {
 					continue;
 				}
 				++$count;
@@ -267,5 +271,25 @@ class ImportFileReader {
 		}
 
 		return $mapped;
+	}
+
+	/**
+	 * Whether fgetcsv() read an empty line.
+	 *
+	 * @param array<int, string|null> $row Parsed line.
+	 * @return bool
+	 */
+	private static function is_blank_line( array $row ): bool {
+		return 1 === count( $row ) && null === $row[0];
+	}
+
+	/**
+	 * Read a cell as text, removing the quote CsvFormatter puts before formulas.
+	 *
+	 * @param string|null $value Raw cell.
+	 * @return string
+	 */
+	private static function clean_cell( ?string $value ): string {
+		return (string) preg_replace( "/^'(?=[=+\\-@\t\r])/", '', (string) $value );
 	}
 }

@@ -204,7 +204,10 @@ class EmailModule {
 
 		if ( $custom_body ) {
 			$tags = $this->build_merge_tags( $data );
-			$body = strtr( $custom_body, $tags );
+			$body = strtr(
+				$custom_body,
+				array_map( static fn( $value ): string => nl2br( esc_html( (string) $value ) ), $tags )
+			);
 		} else {
 			$template_file = $this->template_dir . $template . '.php';
 

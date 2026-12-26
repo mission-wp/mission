@@ -142,8 +142,8 @@ class TransactionsEndpoint {
 
 		$year = $request->get_param( 'year' );
 		if ( $year ) {
-			$query_args['date_after']  = "{$year}-01-01 00:00:00";
-			$query_args['date_before'] = "{$year}-12-31 23:59:59";
+			$query_args['date_after']  = get_gmt_from_date( "{$year}-01-01 00:00:00" );
+			$query_args['date_before'] = get_gmt_from_date( "{$year}-12-31 23:59:59" );
 		}
 
 		$transactions = Transaction::query( $query_args );

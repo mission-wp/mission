@@ -460,6 +460,7 @@ class ImportService {
 		}
 
 		$job->mark_cancelled();
+		$this->run_post_import_recompute( $job );
 
 		return $job->to_array();
 	}
@@ -556,7 +557,7 @@ class ImportService {
 	 * Called from ImportJobHandler when the job transitions to completed, before
 	 * mark_completed(). Idempotent — running it twice produces the same result.
 	 *
-	 * @param ImportJob $job The completed job.
+	 * @param ImportJob $job The finished, cancelled or failed job.
 	 */
 	public function run_post_import_recompute( ImportJob $job ): void {
 		$this->touched->recompute_and_clear( $job->job_id );

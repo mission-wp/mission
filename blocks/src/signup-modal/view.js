@@ -46,7 +46,7 @@ function genericError() {
 }
 
 /**
- * POST JSON to a REST route with the nonce attached.
+ * POST JSON to a REST route, with the nonce attached for logged-in donors.
  *
  * Exported for gift.js. ctx.nonce is refreshed after a mid-flow login, so
  * every post-step-1 request must go through this helper.
@@ -59,7 +59,10 @@ function genericError() {
 export function post( ctx, path, body ) {
   return fetch( ctx.restUrl + path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': ctx.nonce },
+    headers: {
+      'Content-Type': 'application/json',
+      ...( ctx.nonce && { 'X-WP-Nonce': ctx.nonce } ),
+    },
     credentials: 'same-origin',
     body: JSON.stringify( body ),
   } );

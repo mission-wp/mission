@@ -205,7 +205,8 @@ class TributeDataStore implements DataStoreInterface {
 	/**
 	 * Query tributes.
 	 *
-	 * Supported args: `transaction_id` (int filter), `per_page`, `page`.
+	 * Supported filters: id, transaction_id, notify_method, notification_status
+	 * (pending or sent), date_after, date_before; plus per_page and page.
 	 * Results are ordered by `date_created DESC`.
 	 *
 	 * @param array<string, mixed> $args Query arguments.
@@ -215,22 +216,37 @@ class TributeDataStore implements DataStoreInterface {
 	public function query( array $args = [] ): array {
 		global $wpdb;
 
-		$transaction_id     = (int) ( $args['transaction_id'] ?? 0 );
-		$has_transaction_id = $transaction_id > 0 ? 1 : 0;
-
 		$per_page = max( 1, (int) ( $args['per_page'] ?? PHP_INT_MAX ) );
 		$page     = max( 1, (int) ( $args['page'] ?? 1 ) );
 		$offset   = ( $page - 1 ) * $per_page;
 
+		$filters = $this->normalize_filters( $args );
+
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT * FROM %i
-				 WHERE ( %d = 0 OR transaction_id = %d )
+				 WHERE ( %d = 0 OR id = %d )
+				   AND ( %d = 0 OR transaction_id = %d )
+				   AND ( %s = \'\' OR notify_method = %s )
+				   AND ( %d = 0 OR ( notify_method <> \'\' AND notification_sent_at IS NULL ) )
+				   AND ( %d = 0 OR notification_sent_at IS NOT NULL )
+				   AND ( %s = \'\' OR date_created >= %s )
+				   AND ( %s = \'\' OR date_created <= %s )
 				 ORDER BY date_created DESC, id DESC
 				 LIMIT %d OFFSET %d',
 				$this->get_table_name(),
-				$has_transaction_id,
-				$transaction_id,
+				$filters['id'],
+				$filters['id'],
+				$filters['transaction_id'],
+				$filters['transaction_id'],
+				$filters['method'],
+				$filters['method'],
+				$filters['pending'],
+				$filters['sent'],
+				$filters['after'],
+				$filters['after'],
+				$filters['before'],
+				$filters['before'],
 				$per_page,
 				$offset
 			),
@@ -250,18 +266,54 @@ class TributeDataStore implements DataStoreInterface {
 	public function count( array $args = [] ): int {
 		global $wpdb;
 
-		$transaction_id     = (int) ( $args['transaction_id'] ?? 0 );
-		$has_transaction_id = $transaction_id > 0 ? 1 : 0;
+		$filters = $this->normalize_filters( $args );
 
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT COUNT(*) FROM %i
-				 WHERE ( %d = 0 OR transaction_id = %d )',
+				 WHERE ( %d = 0 OR id = %d )
+				   AND ( %d = 0 OR transaction_id = %d )
+				   AND ( %s = \'\' OR notify_method = %s )
+				   AND ( %d = 0 OR ( notify_method <> \'\' AND notification_sent_at IS NULL ) )
+				   AND ( %d = 0 OR notification_sent_at IS NOT NULL )
+				   AND ( %s = \'\' OR date_created >= %s )
+				   AND ( %s = \'\' OR date_created <= %s )',
 				$this->get_table_name(),
-				$has_transaction_id,
-				$transaction_id
+				$filters['id'],
+				$filters['id'],
+				$filters['transaction_id'],
+				$filters['transaction_id'],
+				$filters['method'],
+				$filters['method'],
+				$filters['pending'],
+				$filters['sent'],
+				$filters['after'],
+				$filters['after'],
+				$filters['before'],
+				$filters['before']
 			)
 		);
+	}
+
+	/**
+	 * Turn query arguments into typed filter values, where empty means "any".
+	 *
+	 * @param array<string, mixed> $args Query arguments.
+	 *
+	 * @return array<string, int|string>
+	 */
+	private function normalize_filters( array $args ): array {
+		$status = (string) ( $args['notification_status'] ?? '' );
+
+		return [
+			'id'             => (int) ( $args['id'] ?? 0 ),
+			'transaction_id' => (int) ( $args['transaction_id'] ?? 0 ),
+			'method'         => (string) ( $args['notify_method'] ?? '' ),
+			'pending'        => 'pending' === $status ? 1 : 0,
+			'sent'           => 'sent' === $status ? 1 : 0,
+			'after'          => (string) ( $args['date_after'] ?? '' ),
+			'before'         => (string) ( $args['date_before'] ?? '' ),
+		];
 	}
 
 	/**

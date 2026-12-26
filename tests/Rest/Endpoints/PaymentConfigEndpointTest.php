@@ -132,4 +132,37 @@ class PaymentConfigEndpointTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'stripe_webhook_secret', $data );
 		$this->assertArrayNotHasKey( 'stripe_site_id', $data );
 	}
+
+	/**
+	 * A form that uses another connected account gets that account.
+	 */
+	public function test_get_returns_the_requested_account(): void {
+		$accounts = [];
+		foreach ( [ 'acct_first', 'acct_second' ] as $id ) {
+			$accounts[] = [
+				'account_id'        => $id,
+				'site_token'        => "tok_{$id}",
+				'connection_status' => 'connected',
+				'is_default'        => 'acct_first' === $id,
+			];
+		}
+		update_option(
+			SettingsService::OPTION_NAME,
+			[
+				'stripe_accounts'   => $accounts,
+				'stripe_account_id' => 'acct_first',
+			]
+		);
+
+		foreach ( [
+			'acct_second'  => 'acct_second',
+			'acct_removed' => 'acct_first',
+			''             => 'acct_first',
+		] as $requested => $expected ) {
+			$request = new WP_REST_Request( 'GET', $this->route );
+			$request->set_param( 'stripe_account_id', $requested );
+
+			$this->assertSame( $expected, $this->server->dispatch( $request )->get_data()['connected_account_id'] );
+		}
+	}
 }

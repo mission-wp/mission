@@ -27,6 +27,25 @@ class TributeEndpoint {
 	use AdminPermissionTrait;
 
 	/**
+	 * Tribute fields the PUT route can set.
+	 *
+	 * @var string[]
+	 */
+	private const EDITABLE_FIELDS = [
+		'tribute_type',
+		'honoree_name',
+		'message',
+		'notify_name',
+		'notify_email',
+		'notify_method',
+		'notify_address_1',
+		'notify_city',
+		'notify_state',
+		'notify_zip',
+		'notify_country',
+	];
+
+	/**
 	 * Register REST routes.
 	 *
 	 * @return void
@@ -79,35 +98,24 @@ class TributeEndpoint {
 
 		$tribute = Tribute::find_by_transaction_id( $transaction_id );
 
-		$data = [
-			'transaction_id'   => $transaction_id,
-			'tribute_type'     => $request->get_param( 'tribute_type' ) ?? 'in_honor',
-			'honoree_name'     => $request->get_param( 'honoree_name' ) ?? '',
-			'message'          => $request->get_param( 'message' ) ?? '',
-			'notify_name'      => $request->get_param( 'notify_name' ) ?? '',
-			'notify_email'     => $request->get_param( 'notify_email' ) ?? '',
-			'notify_method'    => $request->get_param( 'notify_method' ) ?? '',
-			'notify_address_1' => $request->get_param( 'notify_address_1' ) ?? '',
-			'notify_city'      => $request->get_param( 'notify_city' ) ?? '',
-			'notify_state'     => $request->get_param( 'notify_state' ) ?? '',
-			'notify_zip'       => $request->get_param( 'notify_zip' ) ?? '',
-			'notify_country'   => $request->get_param( 'notify_country' ) ?? '',
-		];
+		if ( ! $tribute ) {
+			$tribute = new Tribute( [ 'transaction_id' => $transaction_id ] );
+		}
+
+		// Only touch what was sent: "Mark as sent" sends just the timestamp.
+		foreach ( self::EDITABLE_FIELDS as $field ) {
+			$value = $request->get_param( $field );
+			if ( null !== $value ) {
+				$tribute->$field = $value;
+			}
+		}
 
 		$sent_at = $request->get_param( 'notification_sent_at' );
 		if ( $sent_at ) {
-			$data['notification_sent_at'] = $sent_at;
+			$tribute->notification_sent_at = $sent_at;
 		}
 
-		if ( $tribute ) {
-			foreach ( $data as $key => $value ) {
-				$tribute->$key = $value;
-			}
-			$tribute->save();
-		} else {
-			$tribute = new Tribute( $data );
-			$tribute->save();
-		}
+		$tribute->save();
 
 		return new WP_REST_Response( $this->prepare_tribute( $tribute ), 200 );
 	}

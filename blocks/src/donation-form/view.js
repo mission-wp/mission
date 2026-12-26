@@ -24,11 +24,7 @@ import {
   TIP_GUARD_OPTS,
 } from './utils';
 import { isTrustedEvent, watchTipVisibility } from '@shared/tip-guard';
-import {
-  getCurrencyDecimals,
-  majorToMinor,
-  minorToMajor,
-} from '@shared/currencies';
+import { amountFieldValue, majorToMinor } from '@shared/currencies';
 import { PLATFORM_FEE_RATE } from '@shared/fees';
 import {
   PRE_CHARGE_DEADLINE_MS,
@@ -103,6 +99,89 @@ function getStripeState( el ) {
     stripeStateByForm.set( root, state );
   }
   return state;
+}
+
+/**
+ * Get the total the donor will be charged: donation, covered fees and tip.
+ *
+ * @param {Object} ctx Interactivity context.
+ * @return {number} Total in minor units.
+ */
+function getChargeTotal( ctx ) {
+  const amount = getEffectiveAmount( ctx );
+  const { rate, fixed } = getFeeParams( ctx );
+  const fee = ctx.feeRecoveryChecked
+    ? calculateFee(
+        amount,
+        rate,
+        fixed,
+        getPlatformRate( ctx ),
+        ctx.settings.currency
+      )
+    : 0;
+  return amount + fee + getTipAmount( ctx, amount );
+}
+
+/**
+ * Create the Stripe Elements for a form and mount its payment and address
+ * fields, replacing any that are already there.
+ *
+ * @param {Object}  ctx         Interactivity context.
+ * @param {Object}  stripeState Stripe state from getStripeState().
+ * @param {Element} container   Payment Element container.
+ * @param {number}  total       Amount to charge in minor units.
+ */
+function createElements( ctx, stripeState, container, total ) {
+  const { collectAddress, currency } = ctx.settings;
+
+  stripeState.isRecurring = ctx.selectedFrequency !== 'one_time';
+  stripeState.elements = stripeState.stripe.elements(
+    buildElementsOptions( {
+      amount: total,
+      currency,
+      appearance: stripeState.appearance,
+      recurring: stripeState.isRecurring,
+    } )
+  );
+
+  const paymentElement = stripeState.elements.create(
+    'payment',
+    buildPaymentElementOptions( { address: collectAddress ? 'never' : 'auto' } )
+  );
+  container.replaceChildren();
+  paymentElement.mount( container );
+  paymentElement.on( 'change', ( event ) => {
+    ctx.paymentError = event.error ? event.error.message : '';
+  } );
+
+  const addressContainer = collectAddress
+    ? document.getElementById(
+        container.id.replace( 'payment-element', 'address-element' )
+      )
+    : null;
+  if ( ! addressContainer ) {
+    return;
+  }
+
+  const addressElement = stripeState.elements.create( 'address', {
+    mode: 'billing',
+    display: { name: 'split' },
+  } );
+  addressContainer.replaceChildren();
+  addressElement.mount( addressContainer );
+  addressElement.on( 'change', ( event ) => {
+    if ( event.value ) {
+      ctx.firstName = event.value.firstName || '';
+      ctx.lastName = event.value.lastName || '';
+      const addr = event.value.address || {};
+      ctx.addressLine1 = addr.line1 || '';
+      ctx.addressLine2 = addr.line2 || '';
+      ctx.addressCity = addr.city || '';
+      ctx.addressState = addr.state || '';
+      ctx.addressZip = addr.postal_code || '';
+      ctx.addressCountry = addr.country || '';
+    }
+  } );
 }
 
 /**
@@ -505,10 +584,14 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
       }
       const ctx = getContext();
       const value = parseFloat( event.target.value ) || 0;
+      ctx.customTipInput = event.target.value;
       ctx.customTipAmount = majorToMinor(
         value,
         ctx.settings.currency || 'USD'
       );
+    },
+    formatCustomTip() {
+      getContext().customTipInput = null;
     },
     tipCustomUp( event ) {
       if ( ! isTrustedEvent( event ) ) {
@@ -713,6 +796,9 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
         if ( hasOwnErrors || submitError ) {
           if ( hasOwnErrors ) {
             formRoot?.querySelector( '[aria-invalid="true"]' )?.focus();
+          } else {
+            ctx.paymentError = submitError.message;
+            focusPaymentError( getElement().ref );
           }
           return;
         }
@@ -751,7 +837,6 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-WP-Nonce': ctx.restNonce,
             },
             body: JSON.stringify( {
               donation_amount: donationAmount + feeAmount,
@@ -916,7 +1001,6 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                'X-WP-Nonce': ctx.restNonce,
               },
               body: JSON.stringify( confirmBody ),
             } ),
@@ -1059,9 +1143,10 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
     },
     customTipDisplayValue() {
       const ctx = getContext();
-      const currency = ctx.settings.currency || 'USD';
-      return minorToMajor( ctx.customTipAmount, currency ).toFixed(
-        getCurrencyDecimals( currency )
+      return amountFieldValue(
+        ctx.customTipInput,
+        ctx.customTipAmount,
+        ctx.settings.currency || 'USD'
       );
     },
     notifyLinkLabel() {
@@ -1203,7 +1288,10 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
         return;
       }
 
-      const configData = yield getPaymentConfig( ctx.restUrl );
+      const configData = yield getPaymentConfig(
+        ctx.restUrl,
+        ctx.stripeAccountId
+      );
 
       if ( ! configData ) {
         ctx.paymentError = t(
@@ -1230,166 +1318,32 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
         locale: ctx.locale || 'auto',
       } );
 
-      const amount = getEffectiveAmount( ctx );
-      const tip = calculateTip(
-        amount,
-        ctx.selectedTipPercent,
-        ctx.settings.currency
-      );
-      const { rate: feeRate, fixed: feeFixed } = getFeeParams( ctx );
-      const fee = ctx.feeRecoveryChecked
-        ? calculateFee(
-            amount,
-            feeRate,
-            feeFixed,
-            getPlatformRate( ctx ),
-            ctx.settings.currency
-          )
-        : 0;
-
       stripeState.appearance = buildAppearance(
         ctx.primaryColor,
         ctx.stripeAppearance || {}
       );
 
-      stripeState.elements = stripeState.stripe.elements(
-        buildElementsOptions( {
-          amount: amount + fee + tip,
-          currency: ctx.settings.currency,
-          appearance: stripeState.appearance,
-        } )
-      );
-
-      const paymentElement = stripeState.elements.create(
-        'payment',
-        buildPaymentElementOptions( {
-          address: ctx.settings.collectAddress ? 'never' : 'auto',
-        } )
-      );
-
-      paymentElement.mount( ref );
-
-      if ( ctx.settings.collectAddress ) {
-        const addressContainer = document.getElementById(
-          ref.id.replace( 'payment-element', 'address-element' )
-        );
-        if ( addressContainer ) {
-          const addressElement = stripeState.elements.create( 'address', {
-            mode: 'billing',
-            display: { name: 'split' },
-          } );
-          addressElement.mount( addressContainer );
-
-          addressElement.on( 'change', ( event ) => {
-            if ( event.value ) {
-              ctx.firstName = event.value.firstName || '';
-              ctx.lastName = event.value.lastName || '';
-              const addr = event.value.address || {};
-              ctx.addressLine1 = addr.line1 || '';
-              ctx.addressLine2 = addr.line2 || '';
-              ctx.addressCity = addr.city || '';
-              ctx.addressState = addr.state || '';
-              ctx.addressZip = addr.postal_code || '';
-              ctx.addressCountry = addr.country || '';
-            }
-          } );
-        }
-      }
-
-      paymentElement.on( 'change', ( event ) => {
-        ctx.paymentError = event.error ? event.error.message : '';
-      } );
+      createElements( ctx, stripeState, ref, getChargeTotal( ctx ) );
     },
     watchAmounts() {
       const ctx = getContext();
-      // Read reactive properties before any early return so the
-      // Interactivity API tracks them as dependencies of this watcher.
-      void ctx.selectedFrequency;
-      void ctx.selectedAmount;
-      void ctx.customAmount;
-      void ctx.selectedTipPercent;
-      void ctx.feeRecoveryChecked;
-      void ctx.isCustomTip;
-      void ctx.customTipAmount;
+      // Read before the early return so the Interactivity API tracks every
+      // value the total depends on.
+      const total = getChargeTotal( ctx );
+      const isRecurring = ctx.selectedFrequency !== 'one_time';
 
       const container = getElement().ref;
       const stripeState = getStripeState( container );
 
-      if ( ! stripeState?.elements ) {
+      if ( ! stripeState?.elements || total <= 0 ) {
         return;
       }
-      const amount = getEffectiveAmount( ctx );
-      const tip = getTipAmount( ctx, amount );
-      const { rate: feeRate, fixed: feeFixed } = getFeeParams( ctx );
-      const fee = ctx.feeRecoveryChecked
-        ? calculateFee(
-            amount,
-            feeRate,
-            feeFixed,
-            getPlatformRate( ctx ),
-            ctx.settings.currency
-          )
-        : 0;
-      const total = amount + fee + tip;
-      const isRecurring = ctx.selectedFrequency !== 'one_time';
 
-      // Recreate Elements when switching between one-time and recurring
-      // because setupFutureUsage can only be set at creation time.
+      // setupFutureUsage can only be set at creation time, so switching
+      // between one-time and recurring needs new Elements.
       if ( isRecurring !== stripeState.isRecurring ) {
-        stripeState.isRecurring = isRecurring;
-        if ( container && total > 0 ) {
-          stripeState.elements = stripeState.stripe.elements(
-            buildElementsOptions( {
-              amount: total,
-              currency: ctx.settings.currency,
-              appearance: stripeState.appearance,
-              recurring: isRecurring,
-            } )
-          );
-          const paymentElement = stripeState.elements.create(
-            'payment',
-            buildPaymentElementOptions( {
-              address: ctx.settings.collectAddress ? 'never' : 'auto',
-            } )
-          );
-          container.replaceChildren();
-          paymentElement.mount( container );
-
-          paymentElement.on( 'change', ( event ) => {
-            ctx.paymentError = event.error ? event.error.message : '';
-          } );
-
-          // Recreate Address Element if address collection is enabled,
-          // since it belongs to the old Elements instance.
-          if ( ctx.settings.collectAddress ) {
-            const addressContainer = document.getElementById(
-              container.id.replace( 'payment-element', 'address-element' )
-            );
-            if ( addressContainer ) {
-              const addressElement = stripeState.elements.create( 'address', {
-                mode: 'billing',
-                display: { name: 'split' },
-              } );
-              addressContainer.replaceChildren();
-              addressElement.mount( addressContainer );
-
-              addressElement.on( 'change', ( event ) => {
-                if ( event.value ) {
-                  ctx.firstName = event.value.firstName || '';
-                  ctx.lastName = event.value.lastName || '';
-                  const addr = event.value.address || {};
-                  ctx.addressLine1 = addr.line1 || '';
-                  ctx.addressLine2 = addr.line2 || '';
-                  ctx.addressCity = addr.city || '';
-                  ctx.addressState = addr.state || '';
-                  ctx.addressZip = addr.postal_code || '';
-                  ctx.addressCountry = addr.country || '';
-                }
-              } );
-            }
-          }
-        }
-      } else if ( total > 0 ) {
+        createElements( ctx, stripeState, container, total );
+      } else {
         stripeState.elements.update( { amount: total } );
       }
     },

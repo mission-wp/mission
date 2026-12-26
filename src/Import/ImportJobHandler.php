@@ -74,6 +74,7 @@ class ImportJobHandler {
 			// Do NOT rethrow — AS would retry, and a retry would re-process rows
 			// we already committed. Mark the job failed and let the user re-upload.
 			$job->mark_failed( $e->getMessage() );
+			$this->import->run_post_import_recompute( $job );
 			$this->import->delete_job_file( $job );
 
 			/**
@@ -112,6 +113,8 @@ class ImportJobHandler {
 		}
 
 		if ( ImportJob::STATUS_CANCELLED === $fresh->status ) {
+			// Cancelled while this batch ran, so its rows aren't in the totals yet.
+			$this->import->run_post_import_recompute( $fresh );
 			$this->import->delete_job_file( $fresh );
 			return;
 		}

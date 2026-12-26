@@ -91,7 +91,22 @@ class CsvFormatter implements FormatterInterface {
 				''
 			),
 			'bool'   => $value ? '1' : '0',
-			default  => (string) $value,
+			default  => $this->escape_formula( (string) $value ),
 		};
+	}
+
+	/**
+	 * Stop spreadsheets from running donor-supplied text as a formula.
+	 *
+	 * Plain numbers and phone numbers are left alone. ImportFileReader removes
+	 * the quote again.
+	 *
+	 * @param string $value Cell text.
+	 * @return string
+	 */
+	private function escape_formula( string $value ): string {
+		$is_formula = preg_match( '/^[=+\-@\t\r]/', $value ) && ! preg_match( '/^[+\-][\d\s().,\-]+$/', $value );
+
+		return $is_formula ? "'" . $value : $value;
 	}
 }

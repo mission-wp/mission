@@ -7,6 +7,8 @@
 
 namespace MissionDP\Export\Formatters;
 
+use MissionDP\Currency\Currency;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -26,7 +28,7 @@ class JsonFormatter implements FormatterInterface {
 
 			foreach ( $columns as $col ) {
 				$value               = $row[ $col['key'] ] ?? null;
-				$item[ $col['key'] ] = $this->cast_value( $value, $col['type'] );
+				$item[ $col['key'] ] = $this->cast_value( $value, $col['type'], $row['_currency'] ?? 'USD' );
 			}
 
 			$data[] = $item;
@@ -63,10 +65,11 @@ class JsonFormatter implements FormatterInterface {
 	 *
 	 * @param mixed  $value    The raw value.
 	 * @param string $col_type Column type.
+	 * @param string $currency Currency code for amounts.
 	 *
 	 * @return mixed
 	 */
-	private function cast_value( mixed $value, string $col_type ): mixed {
+	private function cast_value( mixed $value, string $col_type, string $currency ): mixed {
 		if ( null === $value || '' === $value ) {
 			return null;
 		}
@@ -76,9 +79,10 @@ class JsonFormatter implements FormatterInterface {
 		}
 
 		return match ( $col_type ) {
-			'int', 'amount' => (int) $value,
-			'bool'          => (bool) $value,
-			default         => (string) $value,
+			'amount' => Currency::minor_to_major( (int) $value, strtoupper( $currency ) ),
+			'int'    => (int) $value,
+			'bool'   => (bool) $value,
+			default  => (string) $value,
 		};
 	}
 }

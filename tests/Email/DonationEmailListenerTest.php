@@ -525,4 +525,54 @@ class DonationEmailListenerTest extends WP_UnitTestCase {
 
 		$this->assertCount( 1, $this->sent_emails() );
 	}
+
+	/**
+	 * Test a tribute on an unpaid donation waits for the payment, then sends once.
+	 *
+	 * @dataProvider frequencies
+	 */
+	public function test_tribute_notification_waits_for_payment( string $type ): void {
+		$transaction = $this->create_transaction( [ 'status' => 'pending', 'type' => $type, 'date_completed' => null ] );
+
+		( new Tribute( [
+			'transaction_id' => $transaction->id,
+			'honoree_name'   => 'Grandpa Joe',
+			'notify_method'  => 'email',
+			'notify_email'   => 'family@example.com',
+		] ) )->save();
+
+		$this->assertCount( 0, $this->sent_emails(), 'Nothing is sent while the payment is pending.' );
+
+		$transaction->status = Transaction::STATUS_COMPLETED;
+		$transaction->save();
+
+		$this->assertCount( 1, $this->sent_emails() );
+		$this->assertSame( 'family@example.com', $this->sent_emails()[0]['to'][0][0] );
+		$this->assertNotNull( Tribute::find_by_transaction_id( $transaction->id )->notification_sent_at );
+	}
+
+	/**
+	 * One-time and recurring first payments.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public function frequencies(): array {
+		return [
+			'one-time' => [ 'one_time' ],
+			'monthly'  => [ 'monthly' ],
+		];
+	}
+
+	/**
+	 * Test a failed payment never notifies the honoree's family.
+	 */
+	public function test_no_tribute_notification_when_payment_fails(): void {
+		$transaction = $this->create_transaction( [ 'status' => 'pending' ] );
+		$this->create_tribute( [ 'transaction_id' => $transaction->id ] );
+
+		$transaction->status = Transaction::STATUS_FAILED;
+		$transaction->save();
+
+		$this->assertCount( 0, $this->sent_emails() );
+	}
 }

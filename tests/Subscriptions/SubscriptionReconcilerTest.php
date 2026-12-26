@@ -8,7 +8,9 @@
 namespace MissionDP\Tests\Subscriptions;
 
 use MissionDP\Database\DatabaseModule;
+use MissionDP\Models\Donor;
 use MissionDP\Models\Subscription;
+use MissionDP\Models\Transaction;
 use MissionDP\Settings\SettingsService;
 use MissionDP\Subscriptions\SubscriptionReconciler;
 use WP_UnitTestCase;
@@ -67,8 +69,11 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_transactionmeta" );
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_transactions" );
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_subscriptionmeta" );
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_subscriptions" );
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_donors" );
 		// phpcs:enable
 
 		delete_option( SettingsService::OPTION_NAME );
@@ -215,13 +220,12 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test non-active subscriptions are never checked, however stale.
+	 * Test cancelled and paused subscriptions are never checked, however stale.
 	 */
-	public function test_non_active_subscriptions_not_checked(): void {
+	public function test_ended_and_paused_subscriptions_not_checked(): void {
 		$this->connect_stripe();
 		$this->mock_api( [ 'status' => 'canceled' ] );
 		$this->create_subscription( [ 'status' => Subscription::STATUS_CANCELLED ] );
-		$this->create_subscription( [ 'status' => Subscription::STATUS_PAST_DUE ] );
 		$this->create_subscription( [ 'status' => Subscription::STATUS_PAUSED ] );
 
 		$this->reconciler->reconcile();
@@ -351,6 +355,240 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 		$saved = Subscription::find( $subscription->id );
 		$this->assertSame( Subscription::STATUS_ACTIVE, $saved->status );
 		$this->assertNull( $saved->date_cancelled );
+	}
+
+	// -------------------------------------------------------------------------
+	// Missed renewal tests.
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Build a payment as the API reports it.
+	 *
+	 * @param string $id        PaymentIntent ID.
+	 * @param int    $days_ago  When it was paid.
+	 * @param array  $overrides Field overrides.
+	 * @return array<string, mixed>
+	 */
+	private function payment( string $id, int $days_ago, array $overrides = [] ): array {
+		return array_merge(
+			[
+				'payment_intent_id' => $id,
+				'invoice_id'        => "in_{$id}",
+				'billing_reason'    => 'subscription_cycle',
+				'amount_paid'       => 2500,
+				'currency'          => 'usd',
+				'paid_at'           => time() - $days_ago * DAY_IN_SECONDS,
+				'customer_id'       => 'cus_1',
+				'payment_method'    => [
+					'brand' => 'visa',
+					'last4' => '4242',
+				],
+			],
+			$overrides
+		);
+	}
+
+	/**
+	 * PaymentIntent IDs recorded for a subscription, oldest first.
+	 *
+	 * @param Subscription $subscription The subscription.
+	 * @return string[]
+	 */
+	private function recorded( Subscription $subscription ): array {
+		$ids = array_map(
+			static fn( Transaction $transaction ) => $transaction->gateway_transaction_id,
+			Transaction::query( [ 'subscription_id' => $subscription->id ] )
+		);
+		sort( $ids );
+
+		return $ids;
+	}
+
+	/**
+	 * Test missed renewals are recorded on the day they were paid, once.
+	 */
+	public function test_missed_renewals_are_recorded_once(): void {
+		$this->connect_stripe();
+		$subscription = $this->create_subscription( [ 'date_next_renewal' => gmdate( 'Y-m-d H:i:s', time() - 40 * DAY_IN_SECONDS ) ] );
+		$first        = $this->payment( 'pi_1', 40 );
+		$this->mock_api(
+			[
+				'status'   => 'active',
+				'payments' => [
+					$this->payment( 'pi_0', 70, [ 'billing_reason' => 'subscription_create' ] ),
+					$first,
+					$this->payment( 'pi_2', 10, [ 'payment_method' => null ] ),
+				],
+			]
+		);
+
+		$this->reconciler->reconcile();
+		$this->reconciler->reconcile();
+
+		$this->assertSame( [ 'pi_1', 'pi_2' ], $this->recorded( $subscription ) );
+
+		$transaction = Transaction::query( [ 'gateway_transaction_id' => 'pi_1' ] )[0];
+		$this->assertSame( gmdate( 'Y-m-d H:i:s', $first['paid_at'] ), $transaction->date_completed );
+		$this->assertSame( '4242', $transaction->get_meta( 'payment_method_last4' ) );
+
+		$saved = Subscription::find( $subscription->id );
+		$this->assertSame( 2, $saved->renewal_count );
+		$this->assertSame( 5000, $saved->total_renewed );
+		$this->assertGreaterThan( gmdate( 'Y-m-d H:i:s' ), $saved->date_next_renewal );
+	}
+
+	/**
+	 * Test the request reaches one billing period back, so a renewal missed just
+	 * before one that did arrive is still found.
+	 */
+	public function test_request_covers_the_previous_period(): void {
+		$this->connect_stripe();
+		$this->mock_api( [ 'status' => 'active' ] );
+		$subscription = $this->create_subscription();
+
+		$this->reconciler->reconcile();
+
+		parse_str( (string) wp_parse_url( $this->http_requests[0]['url'], PHP_URL_QUERY ), $query );
+		$due = strtotime( $subscription->date_next_renewal . ' UTC' );
+		$this->assertLessThan( $due - 27 * DAY_IN_SECONDS, (int) $query['since'] );
+		$this->assertGreaterThan( $due - 35 * DAY_IN_SECONDS, (int) $query['since'] );
+	}
+
+	/**
+	 * Test the amount Stripe collected is what gets recorded.
+	 */
+	public function test_recorded_amount_is_what_was_paid(): void {
+		$this->connect_stripe();
+		reset_phpmailer_instance();
+		$donor = new Donor( [ 'email' => 'renewal@example.com' ] );
+		$donor->save();
+		$subscription = $this->create_subscription(
+			[
+				'donor_id'     => $donor->id,
+				'amount'       => 2500,
+				'tip_amount'   => 500,
+				'total_amount' => 3000,
+			]
+		);
+		$this->mock_api(
+			[
+				'status'   => 'active',
+				'payments' => [ $this->payment( 'pi_old_price', 5, [ 'amount_paid' => 2000 ] ) ],
+			]
+		);
+
+		$this->reconciler->reconcile();
+
+		$transaction = Transaction::query( [ 'subscription_id' => $subscription->id ] )[0];
+		$this->assertSame( [ 1500, 500, 2000 ], [ $transaction->amount, $transaction->tip_amount, $transaction->total_amount ] );
+		$this->assertSame( 2000, Subscription::find( $subscription->id )->total_renewed );
+
+		$receipts = array_filter(
+			tests_retrieve_phpmailer_instance()->mock_sent,
+			static fn( array $mail ) => 'renewal@example.com' === $mail['to'][0][0]
+		);
+		$this->assertCount( 1, $receipts );
+		$this->assertStringContainsString( '$20.00', quoted_printable_decode( reset( $receipts )['body'] ) );
+	}
+
+	/**
+	 * Test payments imported from another plugin under other IDs are not repeated.
+	 */
+	public function test_imported_payment_is_not_repeated(): void {
+		$this->connect_stripe();
+		$subscription = $this->create_subscription();
+		( new Transaction(
+			[
+				'status'                 => 'completed',
+				'subscription_id'        => $subscription->id,
+				'amount'                 => 2500,
+				'total_amount'           => 2500,
+				'gateway_transaction_id' => 'ch_imported',
+				'date_completed'         => gmdate( 'Y-m-d H:i:s', time() - 35 * DAY_IN_SECONDS ),
+			]
+		) )->save();
+		$this->mock_api(
+			[
+				'status'   => 'active',
+				'payments' => [ $this->payment( 'pi_same', 35 ), $this->payment( 'pi_missed', 5 ) ],
+			]
+		);
+
+		$this->reconciler->reconcile();
+
+		$this->assertSame( [ 'ch_imported', 'pi_missed' ], $this->recorded( $subscription ) );
+	}
+
+	/**
+	 * Test a payment made before the subscription ended is still recorded.
+	 */
+	public function test_payment_is_recorded_before_a_cancellation(): void {
+		$this->connect_stripe();
+		$subscription = $this->create_subscription();
+		$this->mock_api(
+			[
+				'status'   => 'canceled',
+				'payments' => [ $this->payment( 'pi_last', 5 ) ],
+			]
+		);
+
+		$this->reconciler->reconcile();
+
+		$saved = Subscription::find( $subscription->id );
+		$this->assertSame( [ 'pi_last' ], $this->recorded( $subscription ) );
+		$this->assertSame( 1, $saved->renewal_count );
+		$this->assertSame( Subscription::STATUS_CANCELLED, $saved->status );
+	}
+
+	/**
+	 * Test a past-due subscription recovers when its payment went through.
+	 */
+	public function test_past_due_subscription_recovers(): void {
+		$this->connect_stripe();
+		$subscription = $this->create_subscription( [ 'status' => Subscription::STATUS_PAST_DUE ] );
+		$this->mock_api(
+			[
+				'status'   => 'active',
+				'payments' => [ $this->payment( 'pi_retry', 3 ) ],
+			]
+		);
+
+		$this->reconciler->reconcile();
+
+		$this->assertSame( [ 'pi_retry' ], $this->recorded( $subscription ) );
+		$this->assertSame( Subscription::STATUS_ACTIVE, Subscription::find( $subscription->id )->status );
+	}
+
+	/**
+	 * Test the next renewal moves on only when Stripe confirms nothing is missing.
+	 */
+	public function test_unknown_payments_keep_the_subscription_overdue(): void {
+		$this->connect_stripe();
+		$this->mock_api( [ 'status' => 'active' ] );
+		$subscription = $this->create_subscription();
+
+		$this->reconciler->reconcile();
+
+		$this->assertSame( $subscription->date_next_renewal, Subscription::find( $subscription->id )->date_next_renewal );
+	}
+
+	/**
+	 * Test subscriptions that cannot be settled do not block the ones behind them.
+	 */
+	public function test_unsettled_subscriptions_take_turns(): void {
+		global $wpdb;
+
+		$this->connect_stripe();
+		$this->mock_api( [ 'status' => 'active' ] );
+		for ( $i = 0; $i < 51; $i++ ) {
+			$this->create_subscription();
+		}
+		$wpdb->query( "UPDATE {$wpdb->prefix}missiondp_subscriptions SET date_modified = '2026-01-01 00:00:00'" );
+
+		$this->reconciler->reconcile();
+		$this->reconciler->reconcile();
+
+		$this->assertCount( 51, array_unique( array_column( $this->http_requests, 'url' ) ) );
 	}
 
 	// -------------------------------------------------------------------------

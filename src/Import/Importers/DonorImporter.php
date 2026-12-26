@@ -83,6 +83,7 @@ class DonorImporter extends RowImporter {
 							$existing->{$field} = $value;
 						}
 						$existing->save();
+						$existing->set_aggregates( $prepared );
 						$this->apply_meta( $existing, $meta_pairs );
 						++$updated;
 						continue;
