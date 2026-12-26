@@ -391,6 +391,7 @@ export const recurringState = {
 
 export const recurringActions = {
   *cancelSubscription() {
+    const ctx = getContext();
     // eslint-disable-next-line no-alert
     const confirmed = window.confirm(
       t(
@@ -404,7 +405,6 @@ export const recurringActions = {
       return;
     }
 
-    const ctx = getContext();
     const sub = ctx.sub;
     const subId = sub.id;
 
