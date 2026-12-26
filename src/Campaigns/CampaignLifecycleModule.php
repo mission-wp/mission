@@ -139,18 +139,24 @@ class CampaignLifecycleModule {
 			return;
 		}
 
-		if ( ! $campaign->get_meta( 'close_on_goal' ) ) {
-			return;
-		}
-
-		if ( $campaign->goal_amount <= 0 ) {
-			return;
-		}
-
-		// Only check live progress — test donations should not end a campaign.
-		if ( $campaign->get_goal_progress( false ) >= $campaign->goal_amount ) {
+		if ( $this->is_closed_by_goal( $campaign ) ) {
 			$this->transition_status( $campaign, Campaign::STATUS_ENDED, 'goal_reached' );
 		}
+	}
+
+	/**
+	 * Whether a campaign is set to close at its goal and has reached it.
+	 *
+	 * Only live progress counts; test donations never end a campaign.
+	 *
+	 * @param Campaign $campaign The campaign.
+	 *
+	 * @return bool
+	 */
+	private function is_closed_by_goal( Campaign $campaign ): bool {
+		return $campaign->get_meta( 'close_on_goal' )
+			&& $campaign->goal_amount > 0
+			&& $campaign->get_goal_progress( false ) >= $campaign->goal_amount;
 	}
 
 	/**
@@ -183,7 +189,7 @@ class CampaignLifecycleModule {
 				break;
 
 			case Campaign::STATUS_ENDED:
-				if ( ! $end || $end >= $today ) {
+				if ( ( ! $end || $end >= $today ) && ! $this->is_closed_by_goal( $campaign ) ) {
 					$new_status = ( $start && $start > $today ) ? Campaign::STATUS_SCHEDULED : Campaign::STATUS_ACTIVE;
 				}
 				break;

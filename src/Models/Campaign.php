@@ -346,6 +346,20 @@ class Campaign extends Model {
 	}
 
 	/**
+	 * Get the campaign's milestones.
+	 *
+	 * Campaigns with no test donations since 1.6.4 have only the shared list.
+	 *
+	 * @param bool $is_test Whether to read test-mode milestones.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function milestones( bool $is_test ): array {
+		$milestones = $is_test ? $this->get_meta( 'test_milestones' ) : null;
+
+		return ( $milestones ?: $this->get_meta( 'milestones' ) ) ?: [];
+	}
+
+	/**
 	 * Get the current progress toward the campaign goal.
 	 *
 	 * Returns the appropriate aggregate based on goal_type:

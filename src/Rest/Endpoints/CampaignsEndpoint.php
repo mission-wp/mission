@@ -282,8 +282,7 @@ class CampaignsEndpoint {
 			$meta[ $key ] = in_array( $key, self::BOOLEAN_META, true ) ? (bool) $all_meta[ $key ] : $all_meta[ $key ];
 		}
 
-		$milestones = $all_meta['milestones'] ?? [];
-		$is_test    = $this->is_test_mode();
+		$is_test = $this->is_test_mode();
 
 		return [
 			'id'                => $campaign->id,
@@ -312,7 +311,7 @@ class CampaignsEndpoint {
 			'date_start'        => $campaign->date_start,
 			'date_end'          => $campaign->date_end,
 			'meta'              => $meta,
-			'milestones'        => $milestones ?: [],
+			'milestones'        => $campaign->milestones( $is_test ),
 		];
 	}
 
@@ -535,11 +534,11 @@ class CampaignsEndpoint {
 			$campaign->goal_amount = $new_goal;
 		}
 
-		if ( null !== $request->get_param( 'date_start' ) ) {
+		if ( $request->has_param( 'date_start' ) ) {
 			$campaign->date_start = $request->get_param( 'date_start' ) ?: null;
 		}
 
-		if ( null !== $request->get_param( 'date_end' ) ) {
+		if ( $request->has_param( 'date_end' ) ) {
 			$campaign->date_end = $request->get_param( 'date_end' ) ?: null;
 		}
 

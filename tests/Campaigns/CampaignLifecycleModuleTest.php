@@ -577,4 +577,36 @@ class CampaignLifecycleModuleTest extends WP_UnitTestCase {
 
 		return $subscription;
 	}
+
+	/**
+	 * Test editing a campaign that closed at its goal leaves it closed.
+	 */
+	public function test_editing_goal_closed_campaign_keeps_it_ended(): void {
+		$campaign = $this->create_campaign( [ 'goal_amount' => 10000 ] );
+		$campaign->update_meta( 'close_on_goal', true );
+
+		( new \MissionDP\Models\Transaction( [
+			'status'       => 'completed',
+			'donor_id'     => 1,
+			'campaign_id'  => $campaign->id,
+			'amount'       => 10000,
+			'total_amount' => 10000,
+			'is_test'      => false,
+		] ) )->save();
+
+		$campaign = Campaign::find( $campaign->id );
+		$this->assertSame( Campaign::STATUS_ENDED, $campaign->status );
+
+		$campaign->description = 'Thank you!';
+		$campaign->save();
+		do_action( 'mission_campaign_updated', $campaign->id, $campaign );
+		$this->assertSame( Campaign::STATUS_ENDED, Campaign::find( $campaign->id )->status );
+
+		// Raising the goal opens it again.
+		$campaign              = Campaign::find( $campaign->id );
+		$campaign->goal_amount = 20000;
+		$campaign->save();
+		do_action( 'mission_campaign_updated', $campaign->id, $campaign );
+		$this->assertSame( Campaign::STATUS_ACTIVE, Campaign::find( $campaign->id )->status );
+	}
 }

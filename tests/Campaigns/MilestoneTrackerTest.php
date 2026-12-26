@@ -413,4 +413,37 @@ class MilestoneTrackerTest extends WP_UnitTestCase {
 
 		$this->assertNull( Campaign::find( 99999 ) );
 	}
+
+	/**
+	 * Test donations leave live milestones alone, and the other way around.
+	 */
+	public function test_test_donations_do_not_use_up_live_milestones(): void {
+		$campaign = new Campaign( [ 'title' => 'Two modes', 'goal_amount' => 10000 ] );
+		$campaign->save();
+		$donor = $this->create_donor();
+		$fired = [];
+		$track = static function ( $campaign, $milestone, $is_test ) use ( &$fired ) {
+			$fired[] = [ $milestone, $is_test ];
+		};
+		add_action( 'mission_campaign_milestone_reached', $track, 10, 3 );
+
+		foreach ( [ true, false ] as $is_test ) {
+			( new Transaction( [
+				'status'         => 'completed',
+				'donor_id'       => $donor->id,
+				'campaign_id'    => $campaign->id,
+				'amount'         => 3000,
+				'total_amount'   => 3000,
+				'is_test'        => $is_test,
+				'date_completed' => '2026-01-10 10:00:00',
+			] ) )->save();
+
+			$reached = array_filter( Campaign::find( $campaign->id )->milestones( ! $is_test ), static fn( $m ) => $m['reached'] && 'created' !== $m['id'] );
+			$this->assertCount( $is_test ? 0 : 2, $reached );
+		}
+
+		remove_action( 'mission_campaign_milestone_reached', $track );
+
+		$this->assertSame( [ [ 'first-donation', true ], [ '25-pct', true ], [ 'first-donation', false ], [ '25-pct', false ] ], $fired );
+	}
 }

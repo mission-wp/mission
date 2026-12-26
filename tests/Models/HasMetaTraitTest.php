@@ -314,6 +314,7 @@ class HasMetaTraitTest extends WP_UnitTestCase {
 		// Campaign auto-creates milestones meta on save, so skip it.
 		if ( Campaign::class === $class ) {
 			$model->delete_meta( 'milestones' );
+			$model->delete_meta( 'test_milestones' );
 		}
 
 		$this->assertSame( [], $model->get_all_meta() );
@@ -432,6 +433,7 @@ class HasMetaTraitTest extends WP_UnitTestCase {
 		// Campaign auto-creates milestones meta on save, so remove it.
 		if ( Campaign::class === $class ) {
 			$model->delete_meta( 'milestones' );
+			$model->delete_meta( 'test_milestones' );
 		}
 
 		$model->add_meta( 'tag', 'alpha' );
