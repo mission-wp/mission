@@ -28,7 +28,6 @@ class DonorDashboardModule {
 		add_action( 'admin_init', [ $this, 'redirect_donor_from_admin' ] );
 		add_filter( 'login_redirect', [ $this, 'redirect_donor_after_login' ], 10, 3 );
 		add_action( 'delete_user', [ $this, 'unlink_donor_on_user_delete' ] );
-		add_action( 'mission_donor_profile_updated', [ $this, 'sync_donor_email_to_wp_user' ] );
 		add_action( 'profile_update', [ $this, 'sync_wp_user_email_to_donor' ], 10, 2 );
 		add_filter( 'retrieve_password_message', [ $this, 'filter_password_reset_url' ], 10, 4 );
 		add_filter( 'show_admin_bar', [ $this, 'hide_admin_bar_for_donors' ] );
@@ -137,33 +136,6 @@ class DonorDashboardModule {
 	}
 
 	/**
-	 * Sync a donor's email to their linked WordPress user.
-	 *
-	 * Fired when the donor profile is updated via REST.
-	 *
-	 * @param \MissionDP\Models\Donor $donor Updated donor.
-	 * @return void
-	 */
-	public function sync_donor_email_to_wp_user( \MissionDP\Models\Donor $donor ): void {
-		if ( ! $donor->user_id ) {
-			return;
-		}
-
-		$user = get_userdata( $donor->user_id );
-
-		if ( ! $user || $user->user_email === $donor->email ) {
-			return;
-		}
-
-		wp_update_user(
-			[
-				'ID'         => $user->ID,
-				'user_email' => $donor->email,
-			]
-		);
-	}
-
-	/**
 	 * Sync a WordPress user's email change to the linked donor record.
 	 *
 	 * Fired on the `profile_update` action for users with the missiondp_donor role.
@@ -211,8 +183,6 @@ class DonorDashboardModule {
 			return $message;
 		}
 
-		$wp_reset_url = network_site_url( "wp-login.php?action=rp&key=$key&login=" . rawurlencode( $user_login ), 'login' );
-
 		$dashboard_reset_url = add_query_arg(
 			[
 				'action' => 'reset-password',
@@ -222,7 +192,12 @@ class DonorDashboardModule {
 			$this->get_dashboard_url()
 		);
 
-		return str_replace( $wp_reset_url, $dashboard_reset_url, $message );
+		// Matched loosely: WordPress has reordered and extended this link between versions.
+		return (string) preg_replace_callback(
+			'#https?://[^\s<>"]*wp-login\.php\?[^\s<>"]*#',
+			static fn( array $link ): string => str_contains( $link[0], $key ) ? $dashboard_reset_url : $link[0],
+			$message
+		);
 	}
 
 	/**

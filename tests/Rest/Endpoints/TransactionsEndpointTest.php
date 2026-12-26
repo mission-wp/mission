@@ -1135,4 +1135,31 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 403, $response->get_status() );
 		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
 	}
+
+	/**
+	 * Leaving "send receipt" unticked means no receipt goes out.
+	 */
+	public function test_post_create_only_emails_a_receipt_when_asked(): void {
+		foreach ( [ false, true ] as $send_receipt ) {
+			reset_phpmailer_instance();
+
+			$response = $this->dispatch_post(
+				'/mission-donation-platform/v1/transactions',
+				[
+					'donor_email'      => 'receipt@example.com',
+					'donor_first_name' => 'Rae',
+					'donation_amount'  => 2500,
+					'send_receipt'     => $send_receipt,
+				]
+			);
+			$this->assertSame( 201, $response->get_status() );
+
+			$recipients = [];
+			foreach ( tests_retrieve_phpmailer_instance()->mock_sent as $sent ) {
+				$recipients[] = $sent['to'][0][0];
+			}
+
+			$this->assertSame( $send_receipt, in_array( 'receipt@example.com', $recipients, true ) );
+		}
+	}
 }

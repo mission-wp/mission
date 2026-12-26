@@ -177,14 +177,7 @@ class DonorAuthService {
 			$this->validate_password_length( $password );
 			$user_id = $donor->create_user_account( $password );
 
-			wp_signon(
-				[
-					'user_login'    => $email,
-					'user_password' => $password,
-					'remember'      => true,
-				],
-				is_ssl()
-			);
+			$this->sign_in( $email, $password, true );
 		}
 
 		$donor->delete_meta( 'activation_token' );
@@ -223,7 +216,11 @@ class DonorAuthService {
 	 * @return bool
 	 */
 	public function existing_password_matches( \WP_User $user, string $password ): bool {
-		$result = wp_authenticate( $user->user_login, $password );
+		$result = wp_authenticate( $user->user_login, wp_slash( $password ) );
+
+		if ( is_wp_error( $result ) && wp_slash( $password ) !== $password ) {
+			$result = wp_authenticate( $user->user_login, $password );
+		}
 
 		return ! is_wp_error( $result ) && $result->ID === $user->ID;
 	}
@@ -250,14 +247,7 @@ class DonorAuthService {
 
 		$this->persist_cookie_for_nonce();
 
-		$signed_in = wp_signon(
-			[
-				'user_login'    => $user->user_login,
-				'user_password' => $password,
-				'remember'      => true,
-			],
-			is_ssl()
-		);
+		$signed_in = $this->sign_in( $user->user_login, $password, true );
 
 		if ( is_wp_error( $signed_in ) ) {
 			throw new \RuntimeException( esc_html__( 'That password does not match the existing account for this email.', 'mission-donation-platform' ) );
@@ -267,6 +257,38 @@ class DonorAuthService {
 		$donor->link_user( $user->ID );
 
 		return $donor;
+	}
+
+	/**
+	 * Sign in to WordPress.
+	 *
+	 * WordPress adds slashes to the password typed on its own login page, so
+	 * that form is tried first. Earlier versions saved passwords without them.
+	 *
+	 * @param string $login    Username or email.
+	 * @param string $password Plain-text password.
+	 * @param bool   $remember Whether to persist the session.
+	 * @return \WP_User|\WP_Error
+	 */
+	private function sign_in( string $login, string $password, bool $remember ): \WP_User|\WP_Error {
+		$result = null;
+
+		foreach ( array_unique( [ wp_slash( $password ), $password ] ) as $candidate ) {
+			$result = wp_signon(
+				[
+					'user_login'    => $login,
+					'user_password' => $candidate,
+					'remember'      => $remember,
+				],
+				is_ssl()
+			);
+
+			if ( ! is_wp_error( $result ) ) {
+				break;
+			}
+		}
+
+		return $result;
 	}
 
 	/**
@@ -282,14 +304,9 @@ class DonorAuthService {
 	public function login( string $email, string $password, bool $remember = false ): Donor {
 		$this->persist_cookie_for_nonce();
 
-		$user = wp_signon(
-			[
-				'user_login'    => $email,
-				'user_password' => $password,
-				'remember'      => $remember,
-			],
-			is_ssl()
-		);
+		// The linked account may use a different email than the donor record.
+		$linked = get_userdata( (int) Donor::find_by_email( $email )?->user_id );
+		$user   = $this->sign_in( $linked ? $linked->user_login : $email, $password, $remember );
 
 		if ( is_wp_error( $user ) ) {
 			throw new \RuntimeException( esc_html__( 'Invalid email or password.', 'mission-donation-platform' ) );
@@ -424,7 +441,7 @@ class DonorAuthService {
 		}
 
 		// Destroys other sessions for the user, which is the intended behavior.
-		wp_set_password( $password, $user_id );
+		wp_set_password( wp_slash( $password ), $user_id );
 	}
 
 	/**
@@ -571,16 +588,9 @@ class DonorAuthService {
 		}
 
 		// wp_set_password() destroys all existing sessions, which is intended.
-		wp_set_password( $new_password, $user->ID );
+		wp_set_password( wp_slash( $new_password ), $user->ID );
 
-		wp_signon(
-			[
-				'user_login'    => $user->user_login,
-				'user_password' => $new_password,
-				'remember'      => true,
-			],
-			is_ssl()
-		);
+		$this->sign_in( $user->user_login, $new_password, true );
 
 		/**
 		 * Fires after a donor resets their password.

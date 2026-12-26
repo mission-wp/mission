@@ -19,6 +19,13 @@ class Donor extends Model {
 
 	use HasMeta;
 
+	/**
+	 * Fields that make up a postal address.
+	 *
+	 * @var string[]
+	 */
+	public const ADDRESS_FIELDS = [ 'address_1', 'address_2', 'city', 'state', 'zip', 'country' ];
+
 	public ?int $user_id;
 	public string $email;
 	public string $first_name;
@@ -134,6 +141,46 @@ class Donor extends Model {
 	}
 
 	/**
+	 * Find the donor behind a checkout, or create one.
+	 *
+	 * Anyone can type anyone's email, so an existing donor's details wait
+	 * for the payment; see DonorContactModule.
+	 *
+	 * @param array<string, string|null> $details Email, names, phone and address.
+	 * @return self
+	 */
+	public static function find_or_create_for_checkout( array $details ): self {
+		$donor = self::find_by_email( (string) $details['email'] );
+
+		if ( ! $donor ) {
+			$donor = new self( array_filter( $details ) );
+			$donor->save();
+		}
+
+		return $donor;
+	}
+
+	/**
+	 * Update the phone number and address.
+	 *
+	 * @param array<string, string> $details New values keyed by field; other keys are ignored.
+	 * @return void
+	 */
+	public function update_contact_details( array $details ): void {
+		$details = array_intersect_key( $details, array_flip( [ 'phone', ...self::ADDRESS_FIELDS ] ) );
+
+		if ( ! $details ) {
+			return;
+		}
+
+		foreach ( $details as $field => $value ) {
+			$this->$field = $value;
+		}
+
+		$this->save();
+	}
+
+	/**
 	 * Create a WordPress user account for this donor and link it.
 	 *
 	 * @param string $password Plain-text password.
@@ -150,7 +197,8 @@ class Donor extends Model {
 			[
 				'user_login' => $this->email,
 				'user_email' => $this->email,
-				'user_pass'  => $password,
+				// Slashed, because the WordPress login page checks a slashed password.
+				'user_pass'  => wp_slash( $password ),
 				'first_name' => $this->first_name,
 				'last_name'  => $this->last_name,
 				'role'       => 'missiondp_donor',

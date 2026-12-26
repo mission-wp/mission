@@ -294,4 +294,61 @@ class DonorAuthServiceTest extends WP_UnitTestCase {
 			$this->assertTrue( wp_check_password( 'adminpass99', get_userdata( $admin_id )->user_pass, $admin_id ) );
 		}
 	}
+
+	/**
+	 * Passwords with quotes or backslashes work both here and on the WordPress login page.
+	 */
+	public function test_quoted_password_works_in_both_places(): void {
+		$password = "it's a \"good\" pass\\word";
+		$service  = new DonorAuthService( $this->stub_email_module() );
+
+		$donor = new Donor( [ 'email' => 'quotes@example.com' ] );
+		$donor->save();
+		$service->create_account( $donor, $password );
+
+		// WordPress hands its login form's password on with slashes added.
+		$this->assertNotWPError( wp_authenticate( 'quotes@example.com', wp_slash( $password ) ) );
+		$this->assertSame( $donor->id, $service->login( 'quotes@example.com', $password )->id );
+
+		$service->set_password( $donor->user_id, "new o'password" );
+		$this->assertNotWPError( wp_authenticate( 'quotes@example.com', wp_slash( "new o'password" ) ) );
+		$this->assertSame( $donor->id, $service->login( 'quotes@example.com', "new o'password" )->id );
+	}
+
+	/**
+	 * Accounts whose quoted password was saved by an earlier version can still log in.
+	 */
+	public function test_quoted_password_saved_by_an_earlier_version_still_works(): void {
+		$service = new DonorAuthService( $this->stub_email_module() );
+		$donor   = new Donor( [ 'email' => 'older@example.com' ] );
+		$donor->save();
+		$service->create_account( $donor, 'placeholder1' );
+		wp_set_password( "old o'password", $donor->user_id );
+
+		$this->assertSame( $donor->id, $service->login( 'older@example.com', "old o'password" )->id );
+	}
+
+	/**
+	 * A donor whose WordPress account uses another email logs in with their donor email.
+	 */
+	public function test_login_with_donor_email_when_account_email_differs(): void {
+		$user_id = self::factory()->user->create(
+			[
+				'role'       => 'editor',
+				'user_email' => 'work@example.com',
+				'user_pass'  => 'password123',
+			]
+		);
+		$donor   = new Donor(
+			[
+				'email'   => 'home@example.com',
+				'user_id' => $user_id,
+			]
+		);
+		$donor->save();
+
+		$service = new DonorAuthService( $this->stub_email_module() );
+
+		$this->assertSame( $donor->id, $service->login( 'home@example.com', 'password123' )->id );
+	}
 }

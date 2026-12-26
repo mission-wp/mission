@@ -790,4 +790,29 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 'memory', $fundraiser->get_meta( 'tribute_type' ) );
 		$this->assertSame( 'Rex', $fundraiser->get_meta( 'tribute_name' ) );
 	}
+
+	/**
+	 * A site account that belongs to a donor under another email signs in as that donor.
+	 */
+	public function test_account_linked_under_another_email_signs_in(): void {
+		$user_id = self::factory()->user->create(
+			[
+				'role'       => 'editor',
+				'user_email' => 'work@example.com',
+				'user_pass'  => 'password123',
+			]
+		);
+		( new Donor(
+			[
+				'email'   => 'home@example.com',
+				'user_id' => $user_id,
+			]
+		) )->save();
+
+		$branch = $this->service()->resolve_account( 'work@example.com', 'password123' );
+
+		$this->assertSame( FundraiserRegistrationService::BRANCH_AUTHENTICATED, $branch );
+		$this->assertSame( $user_id, get_current_user_id() );
+		$this->assertNull( Donor::find_by_email( 'work@example.com' ) );
+	}
 }

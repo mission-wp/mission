@@ -229,21 +229,26 @@ class DonorDashboardModuleTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test a donor email change propagates to the linked WordPress user.
+	 * Saving a profile leaves a differing WordPress account email alone.
 	 */
-	public function test_donor_email_syncs_to_wp_user(): void {
-		[ $user_id, $donor ] = $this->create_donor_user();
-
-		$donor->email = 'new-address@example.com';
+	public function test_profile_save_keeps_the_wp_user_email(): void {
+		$admin_id = self::factory()->user->create(
+			[
+				'role'       => 'administrator',
+				'user_email' => 'admin-work@example.com',
+			]
+		);
+		$donor    = new Donor(
+			[
+				'email'   => 'admin-home@example.com',
+				'user_id' => $admin_id,
+			]
+		);
 		$donor->save();
 
-		$this->module->sync_donor_email_to_wp_user( $donor );
+		do_action( 'mission_donor_profile_updated', $donor );
 
-		$this->assertSame( 'new-address@example.com', get_userdata( $user_id )->user_email );
-
-		// The wp_update_user above fired profile_update, whose registered
-		// sync handler must settle without looping; donor email unchanged.
-		$this->assertSame( 'new-address@example.com', Donor::find( $donor->id )->email );
+		$this->assertSame( 'admin-work@example.com', get_userdata( $admin_id )->user_email );
 	}
 
 	/**
@@ -429,5 +434,22 @@ class DonorDashboardModuleTest extends WP_UnitTestCase {
 		DonorDashboardModule::create_dashboard_page();
 
 		$this->assertSame( $first_id, (int) get_option( 'missiondp_dashboard_page_id' ) );
+	}
+
+	/**
+	 * Test the email WordPress really sends points donors at the dashboard.
+	 */
+	public function test_real_password_reset_email_links_to_dashboard(): void {
+		$page_id     = $this->create_dashboard_page_fixture();
+		[ $user_id ] = $this->create_donor_user();
+		reset_phpmailer_instance();
+		add_filter( 'wp_mail_from', static fn() => 'site@example.com' );
+
+		$this->assertTrue( retrieve_password( get_userdata( $user_id )->user_login ) );
+
+		$body = tests_retrieve_phpmailer_instance()->get_sent()->body;
+		$this->assertStringNotContainsString( 'wp-login.php', $body );
+		$this->assertStringContainsString( get_permalink( $page_id ), $body );
+		$this->assertStringContainsString( 'action=reset-password', $body );
 	}
 }

@@ -1241,4 +1241,44 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( "With love\nAlways", $tribute->message );
 		$this->assertNull( $tribute->notification_sent_at );
 	}
+
+	/**
+	 * Knowing someone's email is not enough to change their contact details.
+	 */
+	public function test_existing_donor_details_change_only_after_payment(): void {
+		$donor = new Donor(
+			[
+				'email'     => 'known@example.com',
+				'phone'     => '555-0100',
+				'address_1' => '1 Old Road',
+				'address_2' => 'Flat 2',
+				'city'      => 'Oldtown',
+			]
+		);
+		$donor->save();
+
+		$response = $this->make_request(
+			[
+				'donor_email' => 'known@example.com',
+				'phone'       => '555-0199',
+				'address_1'   => '9 New Street',
+				'city'        => 'Newtown',
+				'country'     => 'US',
+			]
+		);
+
+		$unpaid = Donor::find( $donor->id );
+		$this->assertSame( '555-0100', $unpaid->phone );
+		$this->assertSame( '1 Old Road', $unpaid->address_1 );
+
+		$transaction         = Transaction::find( $response->get_data()['transaction_id'] );
+		$transaction->status = Transaction::STATUS_COMPLETED;
+		$transaction->save();
+
+		$paid = Donor::find( $donor->id );
+		$this->assertSame( '555-0199', $paid->phone );
+		$this->assertSame( '9 New Street', $paid->address_1 );
+		$this->assertSame( '', $paid->address_2 );
+		$this->assertSame( 'Newtown', $paid->city );
+	}
 }

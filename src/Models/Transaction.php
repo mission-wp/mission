@@ -111,6 +111,60 @@ class Transaction extends Model {
 	}
 
 	/**
+	 * Metadata to store with a new transaction, before its created hook fires.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $initial_meta = [];
+
+	/**
+	 * Save a new transaction with metadata that its created listeners can already read.
+	 *
+	 * @param array<string, mixed> $meta Metadata keyed by name.
+	 * @return int|bool New ID on insert, false on failure.
+	 */
+	public function save_with_meta( array $meta ): int|bool {
+		$this->initial_meta = $meta;
+
+		return $this->save();
+	}
+
+	/**
+	 * Write the metadata passed to save_with_meta(). Called by the data store.
+	 *
+	 * @return void
+	 */
+	public function store_initial_meta(): void {
+		foreach ( $this->initial_meta as $key => $value ) {
+			$this->add_meta( $key, $value );
+		}
+
+		$this->initial_meta = [];
+	}
+
+	/**
+	 * Contact details the donor gave at checkout, limited to those they filled in.
+	 *
+	 * @return array<string, string>
+	 */
+	public function contact_details(): array {
+		$details = [];
+
+		if ( $this->get_meta( 'phone' ) ) {
+			$details['phone'] = (string) $this->get_meta( 'phone' );
+		}
+
+		// An address replaces the old one whole, so blank parts count too.
+		if ( $this->get_meta( 'address_1' ) ) {
+			foreach ( Donor::ADDRESS_FIELDS as $field ) {
+				$details[ $field ] = (string) $this->get_meta( $field );
+			}
+		}
+
+		return $details;
+	}
+
+	/**
 	 * Save without firing side-effect hooks or per-row aggregate updates.
 	 *
 	 * For bulk backfill paths (import, migration) that recompute aggregates once

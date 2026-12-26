@@ -48,10 +48,16 @@ class PaymentIntentSucceededHandler {
 
 		$transaction = $transactions[0];
 
+		// Paid after all: reopen it first, so everything that follows a payment still runs.
+		if ( in_array( $transaction->status, [ Transaction::STATUS_CANCELLED, Transaction::STATUS_FAILED ], true ) ) {
+			$transaction->status = Transaction::STATUS_PENDING;
+			$transaction->save();
+		}
+
 		// Idempotent: webhooks can be redelivered, so only a pending status transitions.
 		if ( Transaction::STATUS_PENDING === $transaction->status ) {
 			$transaction->status         = Transaction::STATUS_COMPLETED;
-			$transaction->date_completed = current_time( 'mysql', true );
+			$transaction->date_completed = $data['date_completed'] ?? current_time( 'mysql', true );
 			$transaction->save();
 		}
 

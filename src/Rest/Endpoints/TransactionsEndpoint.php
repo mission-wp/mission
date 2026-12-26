@@ -326,7 +326,7 @@ class TransactionsEndpoint {
 		$amount      = (int) $request->get_param( 'donation_amount' );
 		$campaign_id = $request->get_param( 'campaign_id' ) ? (int) $request->get_param( 'campaign_id' ) : null;
 		$frequency   = $request->get_param( 'frequency' ) ?? Frequency::ONE_TIME;
-		$now         = current_time( 'mysql', true );
+		$date        = $this->resolve_date( $request->get_param( 'date_created' ), current_time( 'mysql', true ) );
 
 		$transaction = new Transaction(
 			[
@@ -341,33 +341,25 @@ class TransactionsEndpoint {
 				'currency'        => strtolower( (string) $this->settings->get( 'currency', 'USD' ) ),
 				'payment_gateway' => 'manual',
 				'is_test'         => (bool) $request->get_param( 'is_test' ),
-				'date_created'    => $this->resolve_date_created( $request->get_param( 'date_created' ), $now ),
-				'date_completed'  => $now,
+				'date_created'    => $date,
+				'date_completed'  => $date,
 			]
 		);
 
-		$transaction->save();
+		$meta = [ 'notes' => $request->get_param( 'notes' ) ];
 
-		$notes = $request->get_param( 'notes' );
-		if ( $notes ) {
-			$transaction->add_meta( 'notes', $notes );
+		foreach ( Donor::ADDRESS_FIELDS as $field ) {
+			$meta[ $field ] = $request->get_param( $field );
 		}
 
 		if ( ! $request->get_param( 'send_receipt' ) ) {
-			$transaction->add_meta( 'skip_receipt', '1' );
+			$meta['skip_receipt'] = '1';
 		}
 
-		$address_fields = [ 'address_1', 'address_2', 'city', 'state', 'zip', 'country' ];
-
-		foreach ( $address_fields as $field ) {
-			$value = $request->get_param( $field );
-			if ( $value ) {
-				$transaction->add_meta( $field, $value );
-			}
-		}
+		$transaction->save_with_meta( array_filter( $meta ) );
 
 		$has_address = false;
-		foreach ( $address_fields as $field ) {
+		foreach ( Donor::ADDRESS_FIELDS as $field ) {
 			$value = $request->get_param( $field );
 			if ( $value ) {
 				$donor->$field = $value;
@@ -389,15 +381,21 @@ class TransactionsEndpoint {
 	}
 
 	/**
-	 * If date_created is a bare date (YYYY-MM-DD), append the current time.
+	 * Resolve the date an admin picked to a UTC datetime.
+	 *
+	 * A bare date (YYYY-MM-DD) is a day in the site's timezone and takes the current time.
+	 *
+	 * @param string|null $date     Date from the request.
+	 * @param string      $fallback UTC datetime to use when no date was picked.
+	 * @return string
 	 */
-	private function resolve_date_created( ?string $date, string $fallback ): string {
+	private function resolve_date( ?string $date, string $fallback ): string {
 		if ( ! $date ) {
 			return $fallback;
 		}
 
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
-			return $date . ' ' . gmdate( 'H:i:s' );
+			return get_gmt_from_date( $date . ' ' . current_time( 'H:i:s' ) );
 		}
 
 		return $date;

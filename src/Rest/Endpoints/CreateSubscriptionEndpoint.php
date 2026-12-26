@@ -435,34 +435,20 @@ class CreateSubscriptionEndpoint {
 
 		$connected_account_id = (string) $body['connected_account_id'];
 
-		$donor = Donor::find_by_email( $email );
-
-		if ( ! $donor ) {
-			$donor = new Donor(
-				[
-					'email'      => $email,
-					'first_name' => $request->get_param( 'donor_first_name' ),
-					'last_name'  => $request->get_param( 'donor_last_name' ),
-				]
-			);
-		}
-
-		$phone = $request->get_param( 'phone' );
-		if ( $phone ) {
-			$donor->phone = $phone;
-		}
-
-		$address_1 = $request->get_param( 'address_1' );
-		if ( $address_1 ) {
-			$donor->address_1 = $address_1;
-			$donor->address_2 = $request->get_param( 'address_2' );
-			$donor->city      = $request->get_param( 'city' );
-			$donor->state     = $request->get_param( 'state' );
-			$donor->zip       = $request->get_param( 'zip' );
-			$donor->country   = $request->get_param( 'country' );
-		}
-
-		$donor->save();
+		$donor = Donor::find_or_create_for_checkout(
+			[
+				'email'      => $email,
+				'first_name' => $request->get_param( 'donor_first_name' ),
+				'last_name'  => $request->get_param( 'donor_last_name' ),
+				'phone'      => $request->get_param( 'phone' ),
+				'address_1'  => $request->get_param( 'address_1' ),
+				'address_2'  => $request->get_param( 'address_2' ),
+				'city'       => $request->get_param( 'city' ),
+				'state'      => $request->get_param( 'state' ),
+				'zip'        => $request->get_param( 'zip' ),
+				'country'    => $request->get_param( 'country' ),
+			]
+		);
 
 		$payment_intent_id = explode( '_secret_', $body['client_secret'] )[0];
 
@@ -569,7 +555,8 @@ class CreateSubscriptionEndpoint {
 			$transaction->add_meta( 'donor_comment', $comment );
 		}
 
-		$address_meta = [
+		$contact_meta = [
+			'phone'     => $request->get_param( 'phone' ),
 			'address_1' => $request->get_param( 'address_1' ),
 			'address_2' => $request->get_param( 'address_2' ),
 			'city'      => $request->get_param( 'city' ),
@@ -578,7 +565,7 @@ class CreateSubscriptionEndpoint {
 			'country'   => $request->get_param( 'country' ),
 		];
 
-		foreach ( $address_meta as $key => $value ) {
+		foreach ( $contact_meta as $key => $value ) {
 			if ( ! empty( $value ) ) {
 				$transaction->add_meta( $key, $value );
 			}
