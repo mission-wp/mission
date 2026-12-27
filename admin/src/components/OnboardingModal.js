@@ -195,7 +195,7 @@ export default function OnboardingModal( { onComplete } ) {
       .then( ( result ) => {
         setStripeConnected( true );
         setStripeDisplayName( result.stripe_display_name || '' );
-        if ( ! result.stripe_charges_enabled ) {
+        if ( chargesEnabled !== '1' ) {
           setConnectError(
             __(
               'Stripe connected, but your account isn\u2019t ready to accept payments yet. Finish setting up your account on the Stripe Dashboard.',

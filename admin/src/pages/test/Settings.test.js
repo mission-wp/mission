@@ -73,3 +73,24 @@ it( 'proves the Stripe connection was started here', async () => {
   } );
   expect( window.location.search ).toBe( '?page=settings' );
 } );
+
+it.each( [
+  [ '0', /isn’t ready to accept payments yet/ ],
+  [ '1', /Stripe connected successfully!/ ],
+] )(
+  'reports on the new account, not the default one (charges_enabled=%s)',
+  async ( chargesEnabled, message ) => {
+    window.history.replaceState(
+      {},
+      '',
+      `/?setup_code=a&site_id=b&charges_enabled=${ chargesEnabled }`
+    );
+    apiFetch.mockResolvedValue( {
+      stripe_charges_enabled: chargesEnabled === '0',
+    } );
+
+    await act( async () => render( <Settings /> ) );
+
+    expect( screen.getByText( message ) ).toBeTruthy();
+  }
+);

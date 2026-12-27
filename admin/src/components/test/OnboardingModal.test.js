@@ -152,4 +152,22 @@ describe( 'OnboardingModal', () => {
     ).toMatchObject( { setup_code: 'a', site_id: 'b', connect_nonce: 'c' } );
     expect( window.location.search ).toBe( '?page=mission' );
   } );
+
+  it( 'warns when the new Stripe account cannot take payments', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/?setup_code=a&site_id=b&charges_enabled=0'
+    );
+    apiFetch.mockImplementation( ( { method } ) =>
+      Promise.resolve(
+        method === 'POST' ? { stripe_charges_enabled: true } : STORED
+      )
+    );
+    await open();
+
+    expect(
+      screen.getByText( /isn’t ready to accept payments yet/ )
+    ).toBeTruthy();
+  } );
 } );

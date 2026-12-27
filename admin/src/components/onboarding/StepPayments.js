@@ -28,6 +28,10 @@ export default function StepPayments( {
         ) }
       </p>
 
+      { connectError && (
+        <p className="mission-onboarding-stripe-error">{ connectError }</p>
+      ) }
+
       { stripeConnected ? (
         <div className="mission-onboarding-stripe-btn is-connected">
           <svg
@@ -51,10 +55,6 @@ export default function StepPayments( {
         </div>
       ) : (
         <>
-          { connectError && (
-            <p className="mission-onboarding-stripe-error">{ connectError }</p>
-          ) }
-
           { connectUrl && (
             <a href={ connectUrl } className="mission-onboarding-stripe-btn">
               <svg

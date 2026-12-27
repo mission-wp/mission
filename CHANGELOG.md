@@ -3,6 +3,7 @@
 ## 1.6.5 (Unreleased)
 
 * Security: Stripe accounts can now only be connected by the admin who started the connection
+* Fix: Settings and the setup wizard now tell you when a newly connected Stripe account still needs setup before it can accept payments
 
 ## 1.6.4 (2026-12-26)
 

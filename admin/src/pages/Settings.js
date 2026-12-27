@@ -208,7 +208,7 @@ export default function Settings() {
         applyStripeChange( data );
         setToastKey( ( k ) => k + 1 );
 
-        if ( ! data.stripe_charges_enabled ) {
+        if ( chargesEnabled !== '1' ) {
           setToast( {
             type: 'error',
             message: __(
