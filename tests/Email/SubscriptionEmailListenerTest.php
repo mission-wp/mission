@@ -417,4 +417,42 @@ class SubscriptionEmailListenerTest extends WP_UnitTestCase {
 			$this->assertSame( $donor->email, $email['to'][0][0] );
 		}
 	}
+
+	/**
+	 * Donors hear about a cancellation whatever state the gift was in, unless it never started.
+	 *
+	 * @dataProvider statuses_before_cancellation
+	 *
+	 * @param string $status  Status before the cancellation.
+	 * @param bool   $emailed Whether the donor is emailed.
+	 */
+	public function test_donor_is_told_when_a_started_gift_is_cancelled( string $status, bool $emailed ): void {
+		$donor        = $this->create_donor();
+		$subscription = $this->create_subscription( [ 'donor_id' => $donor->id, 'status' => $status ] );
+		reset_phpmailer_instance();
+
+		$subscription->status = Subscription::STATUS_CANCELLED;
+		$subscription->save();
+
+		$to_donor = array_filter( $this->sent_emails(), static fn( $email ): bool => $email['to'][0][0] === $donor->email );
+
+		$this->assertSame( $emailed, [] !== $to_donor );
+		foreach ( $to_donor as $email ) {
+			$this->assertSame( 'Your recurring donation has ended', $email['subject'] );
+		}
+	}
+
+	/**
+	 * Statuses a gift can be cancelled from.
+	 *
+	 * @return array<string, array{string, bool}>
+	 */
+	public function statuses_before_cancellation(): array {
+		return [
+			'active'   => [ 'active', true ],
+			'paused'   => [ 'paused', true ],
+			'past due' => [ 'past_due', true ],
+			'pending'  => [ 'pending', false ],
+		];
+	}
 }

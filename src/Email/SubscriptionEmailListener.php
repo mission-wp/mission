@@ -50,6 +50,8 @@ class SubscriptionEmailListener {
 		add_action( 'mission_subscription_renewed', [ $this, 'on_subscription_renewed' ], 10, 2 );
 		add_action( 'mission_subscription_payment_failed', [ $this, 'on_payment_failed' ] );
 		add_action( 'mission_subscription_status_active_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
+		add_action( 'mission_subscription_status_paused_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
+		add_action( 'mission_subscription_status_past_due_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
 	}
 
 	/**
