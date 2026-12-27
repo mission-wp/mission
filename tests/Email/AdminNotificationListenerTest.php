@@ -450,4 +450,27 @@ class AdminNotificationListenerTest extends WP_UnitTestCase {
 		$this->listener->on_transaction_status_transition( $transaction, 'pending', 'completed' );
 		$this->assert_single_admin_email( 'Mail dedication pending: Grandma Rose (from Jane Doe)' );
 	}
+
+	/**
+	 * A refund is full only once the tip and fee are returned too.
+	 */
+	public function test_refund_of_the_donation_but_not_the_tip_is_partial(): void {
+		$donor       = $this->create_donor();
+		$transaction = $this->create_transaction( [
+			'donor_id'        => $donor->id,
+			'amount'          => 5000,
+			'tip_amount'      => 500,
+			'total_amount'    => 5500,
+			'amount_refunded' => 5000,
+		] );
+
+		$this->listener->on_refund_applied( $transaction, 5000 );
+		$transaction->amount_refunded = 5500;
+		$this->listener->on_refund_applied( $transaction, 500 );
+
+		$sent = array_map( static fn( $email ): array => [ $email['subject'], $email['body'] ], $this->sent_emails() );
+		$this->assertSame( 'Partial refund: $50.00 to Jane Doe', $sent[0][0] );
+		$this->assertStringContainsString( '(of $55.00)', $sent[0][1] );
+		$this->assertSame( 'Full refund: $5.00 to Jane Doe', $sent[1][0] );
+	}
 }

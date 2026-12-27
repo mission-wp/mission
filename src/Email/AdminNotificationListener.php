@@ -260,14 +260,14 @@ class AdminNotificationListener {
 		$campaign         = $transaction->campaign();
 		$donor_name       = trim( $donor->first_name . ' ' . $donor->last_name ) ?: $donor->email;
 		$refund_formatted = $this->email->format_amount( $refund_delta, $transaction->currency );
-		$is_full_refund   = $transaction->amount_refunded >= $transaction->amount;
+		$is_full_refund   = $transaction->amount_refunded >= $transaction->total_amount;
 
 		$data = [
 			'transaction'        => $transaction,
 			'donor'              => $donor,
 			'donor_name'         => $donor_name,
 			'refund_formatted'   => $refund_formatted,
-			'amount_formatted'   => $this->email->format_amount( $transaction->amount, $transaction->currency ),
+			'amount_formatted'   => $this->email->format_amount( $transaction->total_amount, $transaction->currency ),
 			'refunded_formatted' => $this->email->format_amount( $transaction->amount_refunded, $transaction->currency ),
 			'date_formatted'     => wp_date( get_option( 'date_format' ) ),
 			'campaign_name'      => $campaign?->title,
