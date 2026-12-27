@@ -642,4 +642,29 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 		$this->assertFalse( $context['overview']['isFundraiserVariant'] );
 		$this->assertNotNull( $context['overview']['spotlight'] );
 	}
+
+	/**
+	 * Changing the amount of a gift does not change what was already given.
+	 */
+	public function test_total_contributed_survives_an_amount_change(): void {
+		$donor   = $this->create_donor();
+		$initial = $this->create_transaction( [ 'donor_id' => $donor->id, 'amount' => 2500, 'total_amount' => 2500 ] );
+
+		foreach ( [ Subscription::STATUS_ACTIVE, Subscription::STATUS_CANCELLED ] as $status ) {
+			$this->create_subscription( [
+				'donor_id'               => $donor->id,
+				'status'                 => $status,
+				'initial_transaction_id' => $initial->id,
+				'amount'                 => 10000,
+				'total_amount'           => 10000,
+				'renewal_count'          => 1,
+				'total_renewed'          => 2500,
+			] );
+		}
+
+		$recurring = $this->build( $donor )['context']['recurring'];
+
+		$this->assertSame( '$50.00', $recurring['activeSubscriptions'][0]['totalContributed'] );
+		$this->assertSame( '$50.00', $recurring['cancelledSubscriptions'][0]['totalContributed'] );
+	}
 }

@@ -478,7 +478,7 @@ class DashboardContextBuilder {
 			'frequencyLabel'           => $this->frequency_labels[ $sub->frequency ] ?? ucfirst( $sub->frequency ),
 			'campaignName'             => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'paymentsMade'             => (string) ( 1 + $sub->renewal_count ),
-			'totalContributed'         => Currency::format_amount( $sub->total_amount + $sub->total_renewed, $this->currency ),
+			'totalContributed'         => Currency::format_amount( $sub->total_contributed(), $this->currency ),
 			'started'                  => wp_date( 'M j, Y', strtotime( $sub->date_created ) ),
 			'nextPayment'              => $sub->date_next_renewal
 				? wp_date( 'M j, Y', strtotime( $sub->date_next_renewal ) )
@@ -528,7 +528,7 @@ class DashboardContextBuilder {
 			'frequencyLabel'   => $this->frequency_labels[ $sub->frequency ] ?? ucfirst( $sub->frequency ),
 			'campaignName'     => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'paymentsMade'     => (string) ( 1 + $sub->renewal_count ),
-			'totalContributed' => Currency::format_amount( $sub->total_amount + $sub->total_renewed, $this->currency ),
+			'totalContributed' => Currency::format_amount( $sub->total_contributed(), $this->currency ),
 			'period'           => $period,
 			'cancelled'        => $sub->date_cancelled
 				? wp_date( 'M j, Y', strtotime( $sub->date_cancelled ) )

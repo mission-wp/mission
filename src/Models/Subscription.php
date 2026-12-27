@@ -253,6 +253,19 @@ class Subscription extends Model {
 	}
 
 	/**
+	 * Total paid so far, including fees and tips.
+	 *
+	 * The first payment is read from its transaction, because the recurring amount can change later.
+	 *
+	 * @return int Amount in minor units.
+	 */
+	public function total_contributed(): int {
+		$initial = $this->initial_transaction_id ? Transaction::find( $this->initial_transaction_id ) : null;
+
+		return ( $initial->total_amount ?? $this->total_amount ) + $this->total_renewed;
+	}
+
+	/**
 	 * Whether a payment went through in the last few days and the next one is not due yet.
 	 *
 	 * Three days is how long Stripe keeps trying to deliver an event.
