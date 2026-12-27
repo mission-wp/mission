@@ -61,7 +61,7 @@ class ReportingService {
 	}
 
 	/**
-	 * Get transaction summary stats.
+	 * Get transaction summary stats. Revenue is net of refunds.
 	 *
 	 * @param string $currency Currency code (lowercase).
 	 * @return array{total_revenue: int, total_donations: int, average_donation: int, total_refunded: int}
@@ -75,9 +75,9 @@ class ReportingService {
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
 				'SELECT
-					COALESCE(SUM(amount), 0) AS total_revenue,
+					COALESCE(SUM(amount - LEAST(amount_refunded, amount)), 0) AS total_revenue,
 					COUNT(*) AS total_donations,
-					COALESCE(AVG(amount), 0) AS average_donation
+					COALESCE(AVG(amount - LEAST(amount_refunded, amount)), 0) AS average_donation
 				FROM %i
 				WHERE status = \'completed\' AND is_test = %d AND currency = %s',
 				$table,
@@ -89,9 +89,11 @@ class ReportingService {
 
 		$refund_row = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT COUNT(*) AS refund_count, COALESCE(SUM(amount), 0) AS refund_amount
+				'SELECT COUNT(*) AS refund_count,
+					COALESCE(SUM(CASE WHEN status = \'refunded\' THEN amount ELSE LEAST(amount_refunded, amount) END), 0) AS refund_amount
 				FROM %i
-				WHERE status = \'refunded\' AND is_test = %d AND currency = %s',
+				WHERE ( status = \'refunded\' OR ( status = \'completed\' AND amount_refunded > 0 ) )
+					AND is_test = %d AND currency = %s',
 				$table,
 				$is_test,
 				$currency
@@ -104,7 +106,7 @@ class ReportingService {
 		$prev_end       = $now->modify( 'first day of this month' )->format( 'Y-m-d 00:00:00' );
 		$previous_stats = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT COALESCE(SUM(amount), 0) AS previous_revenue,
+				'SELECT COALESCE(SUM(amount - LEAST(amount_refunded, amount)), 0) AS previous_revenue,
 						COUNT(*) AS previous_donations
 				FROM %i
 				WHERE status = \'completed\' AND is_test = %d AND currency = %s
@@ -335,7 +337,7 @@ class ReportingService {
 
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT COALESCE(SUM(amount), 0) AS total_raised, COUNT(*) AS donation_count
+				'SELECT COALESCE(SUM(amount - LEAST(amount_refunded, amount)), 0) AS total_raised, COUNT(*) AS donation_count
 				 FROM %i
 				 WHERE status = \'completed\' AND is_test = 0 AND import_job_id = 0',
 				$transactions_table
@@ -350,7 +352,7 @@ class ReportingService {
 	}
 
 	/**
-	 * Get aggregate stats for a date range (dashboard).
+	 * Get aggregate stats, net of refunds, for a date range (dashboard).
 	 *
 	 * @param string $start Start date (Y-m-d H:i:s).
 	 * @param string $end   End date (Y-m-d H:i:s).
@@ -365,9 +367,9 @@ class ReportingService {
 		$result = $wpdb->get_row(
 			$wpdb->prepare(
 				'SELECT
-					COALESCE( SUM( amount ), 0 ) AS total_amount,
+					COALESCE( SUM( amount - LEAST(amount_refunded, amount) ), 0 ) AS total_amount,
 					COUNT( DISTINCT donor_id ) AS donor_count,
-					COALESCE( AVG( amount ), 0 ) AS avg_amount
+					COALESCE( AVG( amount - LEAST(amount_refunded, amount) ), 0 ) AS avg_amount
 				FROM %i
 				WHERE status = \'completed\'
 					AND is_test = %d
@@ -408,7 +410,7 @@ class ReportingService {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT DATE( date_completed ) AS day, SUM( amount ) AS amount
+				'SELECT DATE( date_completed ) AS day, SUM( amount - LEAST(amount_refunded, amount) ) AS amount
 				FROM %i
 				WHERE status = \'completed\'
 					AND is_test = %d
@@ -939,7 +941,7 @@ class ReportingService {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT HOUR( date_completed ) AS hr, SUM( amount ) AS amount
+				'SELECT HOUR( date_completed ) AS hr, SUM( amount - LEAST(amount_refunded, amount) ) AS amount
 				FROM %i
 				WHERE status = \'completed\'
 					AND is_test = %d
@@ -990,7 +992,7 @@ class ReportingService {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT t.donor_id, d.first_name, d.last_name, d.email,
-					SUM(t.amount) AS total, MAX(t.is_anonymous) AS is_anonymous
+					SUM(t.amount - LEAST(t.amount_refunded, t.amount)) AS total, MAX(t.is_anonymous) AS is_anonymous
 				FROM %i AS t
 				INNER JOIN %i AS d ON t.donor_id = d.id
 				WHERE t.campaign_id = %d AND t.status = \'completed\' AND t.is_test = %d

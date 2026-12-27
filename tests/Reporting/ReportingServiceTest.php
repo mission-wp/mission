@@ -1147,4 +1147,25 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertNull( $result['items'][0]['last_name'] );
 		$this->assertSame( 'Jane', $result['items'][1]['first_name'] );
 	}
+
+	/**
+	 * Partial refunds come out of every dashboard total.
+	 */
+	public function test_dashboard_totals_subtract_partial_refunds(): void {
+		$this->create_transaction( [ 'amount' => 5000, 'amount_refunded' => 2000, 'date_completed' => '2025-03-10 00:10:00' ] );
+		$this->create_transaction( [ 'amount' => 1000, 'date_completed' => '2025-03-10 00:20:00' ] );
+
+		$service = $this->make_service();
+		$start   = '2025-03-10 00:00:00';
+		$end     = '2025-03-10 23:59:59';
+
+		$stats = $service->period_stats( $start, $end );
+		$this->assertSame( 4000, (int) $stats['total_amount'] );
+		$this->assertSame( 2000, (int) $stats['avg_amount'] );
+
+		$this->assertSame( 4000, $service->chart_data( $start, $end, 'week' )[0]['amount'] );
+		$this->assertSame( 4000, $service->chart_data( $start, $end, 'today' )[0]['amount'] );
+		$this->assertSame( 4000, $service->review_banner_stats()['total_raised'] );
+		$this->assertSame( 4000, $service->top_donors_for_campaign( $this->campaign->id )[0]['total'] );
+	}
 }

@@ -924,6 +924,7 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 		$this->create_transaction( [ 'amount' => 3000, 'total_amount' => 3000, 'status' => 'completed' ] );
 		$this->create_transaction( [ 'amount' => 7000, 'total_amount' => 7000, 'status' => 'completed' ] );
 		$this->create_transaction( [ 'amount' => 2000, 'total_amount' => 2000, 'status' => 'refunded' ] );
+		$this->create_transaction( [ 'amount' => 9000, 'total_amount' => 9000, 'status' => 'refunded', 'is_test' => true ] );
 
 		$response = $this->dispatch_get( '/mission-donation-platform/v1/transactions/summary' );
 		$data     = $response->get_data();
@@ -1107,5 +1108,30 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 
 			$this->assertSame( $send_receipt, in_array( 'receipt@example.com', $recipients, true ) );
 		}
+	}
+
+	/**
+	 * Partial refunds come out of revenue and count as refunds.
+	 */
+	public function test_get_summary_subtracts_partial_refunds(): void {
+		// Refunding the $55 paid takes back at most the $50 donation, not the tip.
+		$this->create_transaction( [ 'amount' => 5000, 'tip_amount' => 500, 'total_amount' => 5500, 'amount_refunded' => 5200 ] );
+		$this->create_transaction( [ 'amount' => 5000, 'total_amount' => 5000, 'amount_refunded' => 2000 ] );
+		$this->create_transaction( [ 'amount' => 6000, 'total_amount' => 6000 ] );
+		$this->create_transaction( [
+			'amount'          => 4000,
+			'total_amount'    => 4000,
+			'amount_refunded' => 1000,
+			'date_created'    => ( new \DateTimeImmutable( 'first day of last month', wp_timezone() ) )->format( 'Y-m-15 12:00:00' ),
+		] );
+
+		$data = $this->dispatch_get( '/mission-donation-platform/v1/transactions/summary' )->get_data();
+
+		$this->assertSame( 12000, $data['total_revenue'] );
+		$this->assertSame( 4, $data['total_donations'] );
+		$this->assertSame( 3000, $data['average_donation'] );
+		$this->assertSame( 3, $data['total_refunded'] );
+		$this->assertSame( 8000, $data['total_refunded_amount'] );
+		$this->assertSame( 3000, $data['previous_revenue'] );
 	}
 }
