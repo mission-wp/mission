@@ -457,6 +457,39 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test disconnect says which site is asking, so a clone cannot disconnect the live site.
+	 *
+	 * @dataProvider provide_disconnect_params
+	 *
+	 * @param array<string, string> $params Request parameters.
+	 */
+	public function test_disconnect_sends_this_sites_webhook_url( array $params ): void {
+		( new SettingsService() )->add_stripe_account( [
+			'account_id' => 'acct_test',
+			'site_token' => 'tok_test',
+		] );
+
+		$this->dispatch_post( $this->disconnect_route, $params );
+
+		$this->assertSame(
+			[ 'webhook_url' => rest_url( 'mission-donation-platform/v1/webhooks/stripe' ) ],
+			json_decode( $this->captured_requests['disconnect']['args']['body'] ?? '', true )
+		);
+	}
+
+	/**
+	 * Ways to disconnect.
+	 *
+	 * @return array<string, array{array<string, string>}>
+	 */
+	public function provide_disconnect_params(): array {
+		return [
+			'one account'  => [ [ 'account_id' => 'acct_test' ] ],
+			'all accounts' => [ [] ],
+		];
+	}
+
+	/**
 	 * Test disconnect rejects subscribers (non-admin).
 	 */
 	public function test_disconnect_rejects_subscriber(): void {

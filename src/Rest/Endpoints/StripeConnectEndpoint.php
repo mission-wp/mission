@@ -231,8 +231,6 @@ class StripeConnectEndpoint {
 	 * @return string|WP_Error Webhook secret on success, WP_Error on failure.
 	 */
 	private function fetch_webhook_secret( string $site_token ): string|WP_Error {
-		$webhook_url = rest_url( RestModule::NAMESPACE . '/webhooks/stripe' );
-
 		$response = wp_remote_post(
 			self::API_BASE . '/register-webhook',
 			[
@@ -240,7 +238,7 @@ class StripeConnectEndpoint {
 					'Authorization' => 'Bearer ' . $site_token,
 					'Content-Type'  => 'application/json',
 				],
-				'body'    => wp_json_encode( [ 'webhook_url' => $webhook_url ] ),
+				'body'    => wp_json_encode( [ 'webhook_url' => $this->webhook_url() ] ),
 				'timeout' => 15,
 			]
 		);
@@ -332,9 +330,20 @@ class StripeConnectEndpoint {
 					'Authorization' => 'Bearer ' . $site_token,
 					'Content-Type'  => 'application/json',
 				],
+				// A cloned site shares the live site's token, so say which one is asking.
+				'body'    => wp_json_encode( [ 'webhook_url' => $this->webhook_url() ] ),
 				'timeout' => 15,
 			]
 		);
+	}
+
+	/**
+	 * Get the URL where this site receives Stripe webhooks.
+	 *
+	 * @return string
+	 */
+	private function webhook_url(): string {
+		return rest_url( RestModule::NAMESPACE . '/webhooks/stripe' );
 	}
 
 	/**
