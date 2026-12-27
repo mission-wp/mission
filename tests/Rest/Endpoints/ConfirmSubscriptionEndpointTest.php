@@ -319,4 +319,21 @@ class ConfirmSubscriptionEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 403, $response->get_status() );
 		$this->assertSame( 'subscription_mismatch', $response->as_error()->get_error_code() );
 	}
+
+	public function test_confirming_again_after_a_refund_changes_nothing(): void {
+		[ $subscription, $transaction ] = $this->create_subscription_and_transaction( 'completed', 'active' );
+		$transaction->status          = 'refunded';
+		$transaction->amount_refunded = 5000;
+		$transaction->save();
+
+		// Stripe still calls a refunded PaymentIntent succeeded.
+		$this->mock_api_response( 200, [ 'status' => 'succeeded' ] );
+
+		$response = $this->dispatch_confirm( $transaction->id, $subscription->id, 'pi_test_123' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'completed', $response->get_data()['status'] );
+		$this->assertSame( 'refunded', Transaction::find( $transaction->id )->status );
+		$this->assertSame( 0, Donor::find( $this->donor->id )->transaction_count );
+	}
 }

@@ -427,4 +427,30 @@ class ConfirmDonationEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'pending', $after->status );
 		$this->assertNull( $after->initial_transaction_id );
 	}
+
+	/**
+	 * Repeating the confirm request after a refund leaves the gift refunded.
+	 */
+	public function test_confirming_again_after_a_refund_changes_nothing(): void {
+		$transaction = $this->create_transaction( [
+			'status'         => 'completed',
+			'date_completed' => '2026-03-01 12:00:00',
+		] );
+		$transaction->status          = 'refunded';
+		$transaction->amount_refunded = 5000;
+		$transaction->save();
+
+		// Stripe still calls a refunded PaymentIntent succeeded.
+		$this->mock_api_response( 200, [ 'status' => 'succeeded' ] );
+
+		$response = $this->dispatch_confirm( $transaction->id, 'pi_test_123' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'completed', $response->get_data()['status'] );
+
+		$after = Transaction::find( $transaction->id );
+		$this->assertSame( 'refunded', $after->status );
+		$this->assertSame( '2026-03-01 12:00:00', $after->date_completed );
+		$this->assertSame( 0, Donor::find( $this->donor->id )->transaction_count );
+	}
 }
