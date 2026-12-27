@@ -440,4 +440,33 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'acct_live', $settings->get( 'stripe_account_id' ) );
 		$this->assertEquals( 2.2, $settings->get( 'stripe_fee_percent' ) );
 	}
+
+	/**
+	 * Test POST without a settings object is refused.
+	 *
+	 * @dataProvider bodies_without_settings
+	 *
+	 * @param string $body Request body.
+	 */
+	public function test_post_without_settings_is_refused( string $body ): void {
+		wp_set_current_user( $this->admin_id );
+
+		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body( $body );
+
+		$this->assertSame( 400, $this->server->dispatch( $request )->get_status() );
+	}
+
+	/**
+	 * Request bodies with no settings in them.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public function bodies_without_settings(): array {
+		return [
+			'empty'     => [ '' ],
+			'a number'  => [ '5' ],
+		];
+	}
 }
