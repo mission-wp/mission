@@ -594,4 +594,35 @@ class DonationEmailListenerTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $this->sent_emails() );
 		$this->assertNotNull( Tribute::find( $tribute->id )->notification_sent_at );
 	}
+
+	/**
+	 * A tribute notification from a donor without a name still names someone.
+	 *
+	 * @dataProvider tribute_bodies
+	 *
+	 * @param string $body     Custom email body, or empty for the built-in one.
+	 * @param string $expected Text the email must contain.
+	 */
+	public function test_tribute_notification_from_a_nameless_donor( string $body, string $expected ): void {
+		update_option( SettingsService::OPTION_NAME, [ 'emails' => [ 'tribute_notification' => [ 'body' => $body ] ] ] );
+
+		$donor       = $this->create_donor( [ 'first_name' => '', 'last_name' => '' ] );
+		$transaction = $this->create_transaction( [ 'donor_id' => $donor->id ] );
+
+		$this->listener->on_tribute_saved( $this->create_tribute( [ 'transaction_id' => $transaction->id ] ) );
+
+		$this->assertStringContainsString( $expected, $this->sent_emails()[0]['body'] );
+	}
+
+	/**
+	 * Email bodies.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public function tribute_bodies(): array {
+		return [
+			'built-in' => [ '', 'Someone has dedicated a donation to' ],
+			'custom'   => [ '<p>From {donor_name}.</p>', 'From Someone.' ],
+		];
+	}
 }

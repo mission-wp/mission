@@ -457,4 +457,17 @@ class EmailModuleTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '<b>Rose O&#039;Hara &amp; Sons</b>', $html );
 		$this->assertStringContainsString( '<a href="' . home_url() . '">Visit</a>', $html );
 	}
+
+	/**
+	 * Name tags fall back to a greeting when the donor has no name.
+	 */
+	public function test_name_tags_fall_back_for_a_nameless_donor(): void {
+		$email = new EmailModule();
+		$email->init();
+
+		$tags = $email->build_merge_tags( [ 'donor' => new Donor( [ 'email' => 'a@example.com', 'first_name' => '' ] ) ] );
+
+		$this->assertSame( 'Friend', $tags['{donor_name}'] );
+		$this->assertSame( 'Captain', $tags['{captain_name}'] );
+	}
 }

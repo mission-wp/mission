@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 	$settings      = new \MissionDP\Settings\SettingsService();
 	$primary_color = $settings->get( 'primary_color', '#2fa36b' );
 	$org_name      = $data['organization'] ?? get_bloginfo( 'name' );
-	$donor_name    = $data['donor']->first_name ?? __( 'Someone', 'mission-donation-platform' );
+	$donor_name    = $data['donor']?->first_name ?: __( 'Someone', 'mission-donation-platform' );
 	$type_label    = $data['tribute_type_label'] ?? __( 'in honor of', 'mission-donation-platform' );
 	$honoree_name  = $data['honoree_name'] ?? '';
 	$message       = $data['message'] ?? '';
