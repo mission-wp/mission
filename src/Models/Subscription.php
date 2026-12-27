@@ -832,13 +832,24 @@ class Subscription extends Model {
 		$base = $from ?? $this->date_next_renewal ?? current_time( 'mysql', true );
 		$date = new DateTime( $base, new DateTimeZone( 'UTC' ) );
 
-		match ( $this->frequency ) {
-			Frequency::WEEKLY    => $date->modify( '+1 week' ),
-			Frequency::MONTHLY   => $date->modify( '+1 month' ),
-			Frequency::QUARTERLY => $date->modify( '+3 months' ),
-			Frequency::ANNUALLY  => $date->modify( '+1 year' ),
-			default              => $date->modify( '+1 month' ),
+		if ( Frequency::WEEKLY === $this->frequency ) {
+			return $date->modify( '+1 week' )->format( 'Y-m-d H:i:s' );
+		}
+
+		$months = match ( $this->frequency ) {
+			Frequency::QUARTERLY => 3,
+			Frequency::ANNUALLY  => 12,
+			default              => 1,
 		};
+
+		// Like Stripe, bill on the last day of a shorter month, then go back to the original day.
+		$day = (int) $date->format( 'j' );
+		if ( $date->format( 'j' ) === $date->format( 't' ) ) {
+			$day = max( $day, (int) gmdate( 'j', strtotime( $this->date_created . ' UTC' ) ) );
+		}
+
+		$date->modify( "first day of +{$months} months" );
+		$date->setDate( (int) $date->format( 'Y' ), (int) $date->format( 'n' ), min( $day, (int) $date->format( 't' ) ) );
 
 		return $date->format( 'Y-m-d H:i:s' );
 	}

@@ -683,4 +683,41 @@ class SubscriptionTest extends WP_UnitTestCase {
 		$this->assertNull( $sub->campaign_id );
 		$this->assertNull( $sub->fundraiser_id );
 	}
+
+	/**
+	 * Renewals stay on the day the gift started, or the month's last day when it is shorter.
+	 *
+	 * @dataProvider month_end_renewals
+	 *
+	 * @param string $frequency Frequency.
+	 * @param string $started   Date the gift started.
+	 * @param string $current   Current renewal date.
+	 * @param string $expected  Next renewal date.
+	 */
+	public function test_next_renewal_at_the_end_of_a_month( string $frequency, string $started, string $current, string $expected ): void {
+		$subscription = new Subscription( [
+			'frequency'         => $frequency,
+			'date_created'      => "{$started} 10:00:00",
+			'date_next_renewal' => "{$current} 10:00:00",
+		] );
+
+		$this->assertSame( "{$expected} 10:00:00", $subscription->calculate_next_renewal_date() );
+	}
+
+	/**
+	 * Renewal dates around short months.
+	 *
+	 * @return array<string, array{string, string, string, string}>
+	 */
+	public function month_end_renewals(): array {
+		return [
+			'monthly into February'     => [ 'monthly', '2027-01-31', '2027-01-31', '2027-02-28' ],
+			'monthly out of February'   => [ 'monthly', '2027-01-31', '2027-02-28', '2027-03-31' ],
+			'monthly into a 30-day one' => [ 'monthly', '2027-01-31', '2027-03-31', '2027-04-30' ],
+			'started on the 28th'       => [ 'monthly', '2027-01-28', '2027-02-28', '2027-03-28' ],
+			'quarterly'                 => [ 'quarterly', '2026-11-30', '2026-11-30', '2027-02-28' ],
+			'annual from a leap day'    => [ 'annually', '2028-02-29', '2028-02-29', '2029-02-28' ],
+			'weekly is unaffected'      => [ 'weekly', '2027-01-31', '2027-02-28', '2027-03-07' ],
+		];
+	}
 }
