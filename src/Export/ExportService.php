@@ -434,12 +434,8 @@ class ExportService {
 			$query_args['id__in'] = [ (int) $params['id'] ];
 		}
 
-		if ( empty( $params['id'] ) && in_array( $type, [ 'transactions', 'subscriptions' ], true ) ) {
+		if ( empty( $params['id'] ) && 'campaigns' !== $type ) {
 			$query_args['is_test'] = $is_test;
-		}
-
-		if ( 'donors' === $type ) {
-			$query_args['has_transactions'] = $is_test ? 'test_transaction_count' : 'transaction_count';
 		}
 
 		if ( ! empty( $params['date_from'] ) ) {

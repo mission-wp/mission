@@ -334,21 +334,7 @@ class DonorDataStore implements DataStoreInterface {
 	public function query( array $args = [] ): array {
 		global $wpdb;
 
-		$search_clause = SearchClauseBuilder::build_like_clause(
-			(string) ( $args['search'] ?? '' ),
-			[ 'email', 'first_name', 'last_name' ]
-		);
-
-		$clauses      = $search_clause ? [ $search_clause['sql'] ] : [];
-		$where_params = $search_clause ? $search_clause['params'] : [];
-
-		if ( ! empty( $args['id__in'] ) && is_array( $args['id__in'] ) ) {
-			$placeholders = implode( ', ', array_fill( 0, count( $args['id__in'] ), '%d' ) );
-			$clauses[]    = "id IN ( {$placeholders} )";
-			$where_params = array_merge( $where_params, array_map( 'intval', $args['id__in'] ) );
-		}
-
-		$where_sql = $clauses ? ' WHERE ' . implode( ' AND ', $clauses ) : '';
+		[ $where_sql, $where_params ] = $this->build_where( $args );
 
 		$allowed_orderby = [ 'id', 'date_created', 'total_donated', 'transaction_count', 'last_transaction', 'test_total_donated', 'test_transaction_count', 'test_last_transaction' ];
 		$orderby         = in_array( $args['orderby'] ?? '', $allowed_orderby, true ) ? $args['orderby'] : 'date_created';
@@ -358,7 +344,7 @@ class DonorDataStore implements DataStoreInterface {
 		$page     = max( 1, (int) ( $args['page'] ?? 1 ) );
 		$offset   = ( $page - 1 ) * $per_page;
 
-		$sql = 'SELECT * FROM %i' . $where_sql . " ORDER BY %i {$direction}, id {$direction} LIMIT %d OFFSET %d";
+		$sql = 'SELECT * FROM %i AS d' . $where_sql . " ORDER BY %i {$direction}, id {$direction} LIMIT %d OFFSET %d";
 
 		$prepare_args = array_merge(
 			[ $this->get_table_name() ],
@@ -384,17 +370,46 @@ class DonorDataStore implements DataStoreInterface {
 	public function count( array $args = [] ): int {
 		global $wpdb;
 
+		[ $where_sql, $where_params ] = $this->build_where( $args );
+
+		$sql          = 'SELECT COUNT(*) FROM %i AS d' . $where_sql;
+		$prepare_args = array_merge( [ $this->get_table_name() ], $where_params );
+
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $prepare_args ) );
+	}
+
+	/**
+	 * Build the WHERE clause shared by query() and count().
+	 *
+	 * @param array<string, mixed> $args Query arguments.
+	 * @return array{0: string, 1: array} SQL for a donors table aliased `d`, and its prepare() args.
+	 */
+	private function build_where( array $args ): array {
+		global $wpdb;
+
 		$search_clause = SearchClauseBuilder::build_like_clause(
 			(string) ( $args['search'] ?? '' ),
 			[ 'email', 'first_name', 'last_name' ]
 		);
-		$where_sql     = $search_clause ? ' WHERE ' . $search_clause['sql'] : '';
-		$search_params = $search_clause ? $search_clause['params'] : [];
 
-		$sql          = 'SELECT COUNT(*) FROM %i' . $where_sql;
-		$prepare_args = array_merge( [ $this->get_table_name() ], $search_params );
+		$clauses = $search_clause ? [ $search_clause['sql'] ] : [];
+		$params  = $search_clause ? $search_clause['params'] : [];
 
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $prepare_args ) );
+		if ( ! empty( $args['id__in'] ) && is_array( $args['id__in'] ) ) {
+			$placeholders = implode( ', ', array_fill( 0, count( $args['id__in'] ), '%d' ) );
+			$clauses[]    = "d.id IN ( {$placeholders} )";
+			$params       = array_merge( $params, array_map( 'intval', $args['id__in'] ) );
+		}
+
+		// Leaves out donors whose every transaction is in the other mode. Donors with none are kept.
+		if ( isset( $args['is_test'] ) ) {
+			$table     = $wpdb->prefix . 'missiondp_transactions';
+			$clauses[] = '( EXISTS ( SELECT 1 FROM %i AS tm WHERE tm.donor_id = d.id AND tm.is_test = %d )
+				OR NOT EXISTS ( SELECT 1 FROM %i AS ta WHERE ta.donor_id = d.id ) )';
+			$params    = array_merge( $params, [ $table, (int) $args['is_test'], $table ] );
+		}
+
+		return [ $clauses ? ' WHERE ' . implode( ' AND ', $clauses ) : '', $params ];
 	}
 
 	/**

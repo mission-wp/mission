@@ -227,6 +227,7 @@ class TributeDataStore implements DataStoreInterface {
 				'SELECT * FROM %i
 				 WHERE ( %d = 0 OR id = %d )
 				   AND ( %d = 0 OR transaction_id = %d )
+				   AND NOT EXISTS ( SELECT 1 FROM %i AS tx WHERE tx.id = transaction_id AND tx.is_test = %d )
 				   AND ( %s = \'\' OR notify_method = %s )
 				   AND ( %d = 0 OR ( notify_method <> \'\' AND notification_sent_at IS NULL ) )
 				   AND ( %d = 0 OR notification_sent_at IS NOT NULL )
@@ -239,6 +240,8 @@ class TributeDataStore implements DataStoreInterface {
 				$filters['id'],
 				$filters['transaction_id'],
 				$filters['transaction_id'],
+				$wpdb->prefix . 'missiondp_transactions',
+				$filters['excluded_mode'],
 				$filters['method'],
 				$filters['method'],
 				$filters['pending'],
@@ -273,6 +276,7 @@ class TributeDataStore implements DataStoreInterface {
 				'SELECT COUNT(*) FROM %i
 				 WHERE ( %d = 0 OR id = %d )
 				   AND ( %d = 0 OR transaction_id = %d )
+				   AND NOT EXISTS ( SELECT 1 FROM %i AS tx WHERE tx.id = transaction_id AND tx.is_test = %d )
 				   AND ( %s = \'\' OR notify_method = %s )
 				   AND ( %d = 0 OR ( notify_method <> \'\' AND notification_sent_at IS NULL ) )
 				   AND ( %d = 0 OR notification_sent_at IS NOT NULL )
@@ -283,6 +287,8 @@ class TributeDataStore implements DataStoreInterface {
 				$filters['id'],
 				$filters['transaction_id'],
 				$filters['transaction_id'],
+				$wpdb->prefix . 'missiondp_transactions',
+				$filters['excluded_mode'],
 				$filters['method'],
 				$filters['method'],
 				$filters['pending'],
@@ -308,6 +314,8 @@ class TributeDataStore implements DataStoreInterface {
 		return [
 			'id'             => (int) ( $args['id'] ?? 0 ),
 			'transaction_id' => (int) ( $args['transaction_id'] ?? 0 ),
+			// is_test of the donations to leave out: the other mode, or -1 to leave out none.
+			'excluded_mode'  => isset( $args['is_test'] ) ? (int) ! $args['is_test'] : -1,
 			'method'         => (string) ( $args['notify_method'] ?? '' ),
 			'pending'        => 'pending' === $status ? 1 : 0,
 			'sent'           => 'sent' === $status ? 1 : 0,
