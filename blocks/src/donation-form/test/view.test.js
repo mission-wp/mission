@@ -241,6 +241,15 @@ describe( 'tip dropdown', () => {
     expect( ctx.customTipAmount ).toBe( 0 );
   } );
 
+  it( 'the stepper moves by one whole unit in currencies without cents', () => {
+    ctx.settings = { ...ctx.settings, currency: 'JPY' };
+    ctx.customTipAmount = 500;
+    storeDef.actions.tipCustomUp();
+    expect( ctx.customTipAmount ).toBe( 501 );
+    storeDef.actions.tipCustomDown();
+    expect( ctx.customTipAmount ).toBe( 500 );
+  } );
+
   it( 'closeTipMenu sets tipMenuOpen to false', () => {
     ctx.tipMenuOpen = true;
     storeDef.actions.closeTipMenu();

@@ -595,14 +595,17 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
         return;
       }
       const ctx = getContext();
-      ctx.customTipAmount += 100;
+      ctx.customTipAmount += majorToMinor( 1, ctx.settings.currency || 'USD' );
     },
     tipCustomDown( event ) {
       if ( ! isTrustedEvent( event ) ) {
         return;
       }
       const ctx = getContext();
-      ctx.customTipAmount = Math.max( 0, ctx.customTipAmount - 100 );
+      ctx.customTipAmount = Math.max(
+        0,
+        ctx.customTipAmount - majorToMinor( 1, ctx.settings.currency || 'USD' )
+      );
     },
     toggleTribute() {
       const ctx = getContext();

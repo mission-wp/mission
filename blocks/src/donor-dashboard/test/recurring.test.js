@@ -107,6 +107,16 @@ describe( 'typing a custom tip', () => {
   } );
 } );
 
+describe( 'custom tip stepper', () => {
+  it( 'moves by one whole unit in currencies without cents', () => {
+    Object.assign( ctx.sub, { currency: 'JPY', changeCustomTipAmount: 500 } );
+    recurringActions.changeTipCustomUp();
+    expect( ctx.sub.changeCustomTipAmount ).toBe( 501 );
+    recurringActions.changeTipCustomDown();
+    expect( ctx.sub.changeCustomTipAmount ).toBe( 500 );
+  } );
+} );
+
 describe( 'changing the amount with the fee covered', () => {
   beforeEach( () => {
     ctx.restUrl = 'https://example.test/wp-json/';
