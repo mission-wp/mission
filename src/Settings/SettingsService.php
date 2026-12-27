@@ -179,13 +179,16 @@ class SettingsService {
 	}
 
 	/**
-	 * Append a connected Stripe account. Marks it default if it is the first.
+	 * Append a connected Stripe account, replacing any record it already has.
+	 *
+	 * It becomes the default if it is the first, and stays the default if it was.
 	 *
 	 * @param array<string, mixed> $account Account record.
 	 * @return void
 	 */
 	public function add_stripe_account( array $account ): void {
-		$accounts = $this->get_stripe_accounts();
+		$accounts    = $this->get_stripe_accounts();
+		$was_default = ( $this->get_default_stripe_account()['account_id'] ?? null ) === ( $account['account_id'] ?? '' );
 
 		$accounts = array_values(
 			array_filter(
@@ -194,7 +197,7 @@ class SettingsService {
 			)
 		);
 
-		$account['is_default'] = empty( $accounts ) ? true : ! empty( $account['is_default'] );
+		$account['is_default'] = empty( $accounts ) || $was_default || ! empty( $account['is_default'] );
 
 		$accounts[] = $account;
 

@@ -594,4 +594,32 @@ class SettingsServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 'Thanks!', $settings->get( 'emails' )['donation_receipt']['subject'] );
 		$this->assertFalse( $settings->get( 'emails' )['donor_note']['enabled'] );
 	}
+
+	/**
+	 * Reconnecting an account does not change which account is the default.
+	 *
+	 * @dataProvider reconnected_accounts
+	 *
+	 * @param string $account_id Account that is reconnected.
+	 */
+	public function test_reconnecting_an_account_keeps_the_default( string $account_id ): void {
+		$this->service->add_stripe_account( $this->make_account( array( 'account_id' => 'acct_a' ) ) );
+		$this->service->add_stripe_account( $this->make_account( array( 'account_id' => 'acct_b', 'site_token' => 'tok_b' ) ) );
+
+		$this->service->add_stripe_account( $this->make_account( array( 'account_id' => $account_id, 'site_token' => 'tok_new' ) ) );
+
+		$defaults = array_filter( $this->service->get_stripe_accounts(), static fn( $account ) => $account['is_default'] );
+		$this->assertSame( array( 'acct_a' ), array_column( $defaults, 'account_id' ) );
+		$this->assertSame( 'tok_new', $this->service->get_stripe_account_by_id( $account_id )['site_token'] );
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public function reconnected_accounts(): array {
+		return array(
+			'the default account' => array( 'acct_a' ),
+			'another account'     => array( 'acct_b' ),
+		);
+	}
 }
