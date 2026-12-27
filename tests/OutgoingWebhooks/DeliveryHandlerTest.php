@@ -400,6 +400,7 @@ class DeliveryHandlerTest extends WP_UnitTestCase {
 		$this->assertNotEmpty( $unscheduled );
 		$this->assertSame( 'missiondp_deliver_webhook', $unscheduled[0]['hook'] );
 		$this->assertSame( 'mission-webhook-' . $webhook->id, $unscheduled[0]['group'] );
+		$this->assertSame( [], $GLOBALS['missiondp_as_stub_calls']['schedule_single'] );
 	}
 
 	/**

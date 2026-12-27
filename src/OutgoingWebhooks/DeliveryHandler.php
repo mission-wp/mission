@@ -210,7 +210,9 @@ class DeliveryHandler {
 		/** @see handle_success() for hook documentation. */
 		do_action( 'mission_outgoing_webhook_delivered', $delivery, $webhook, false );
 
-		$this->maybe_retry( $delivery, $webhook );
+		if ( 'paused' !== $webhook->status ) {
+			$this->maybe_retry( $delivery, $webhook );
+		}
 	}
 
 	/**
