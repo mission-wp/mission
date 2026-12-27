@@ -20,6 +20,7 @@ use MissionDP\Constants\Frequency;
 use MissionDP\Import\ImportService;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\ImportJob;
+use MissionDP\Rest\Endpoints\StripeConnectEndpoint;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -187,8 +188,6 @@ class AdminModule {
 		$settings_service = new \MissionDP\Settings\SettingsService();
 		$stripe_accounts  = $settings_service->get_stripe_accounts_public();
 
-		$domain = wp_parse_url( home_url(), PHP_URL_HOST );
-
 		wp_localize_script(
 			'mission-admin',
 			'missiondpAdmin',
@@ -204,18 +203,8 @@ class AdminModule {
 				'testMode'                  => ! empty( $settings['test_mode'] ),
 				'stripeAccounts'            => $stripe_accounts,
 				'stripeConnected'           => ! empty( $stripe_accounts ),
-				'stripeConnectUrl'          => 'https://api.missionwp.com/connect/start?' . http_build_query(
-					[
-						'domain'     => $domain,
-						'return_url' => admin_url( 'admin.php?page=mission-donation-platform-settings' ),
-					]
-				),
-				'stripeConnectUrlDashboard' => 'https://api.missionwp.com/connect/start?' . http_build_query(
-					[
-						'domain'     => $domain,
-						'return_url' => admin_url( 'admin.php?page=mission-donation-platform' ),
-					]
-				),
+				'stripeConnectUrl'          => StripeConnectEndpoint::get_connect_url( 'mission-donation-platform-settings' ),
+				'stripeConnectUrlDashboard' => StripeConnectEndpoint::get_connect_url( 'mission-donation-platform' ),
 				'onboardingCompleted'       => ! empty( $settings['onboarding_completed'] ),
 				'orgName'                   => $settings['org_name'] ?? get_bloginfo( 'name' ),
 				'orgCountry'                => $settings['org_country'] ?? 'US',

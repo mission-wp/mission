@@ -99,7 +99,10 @@ test.describe( 'Settings — Stripe Connection', () => {
       const href = await connectButton.getAttribute( 'href' );
 
       expect( href ).toContain( 'api.missionwp.com/connect/start' );
-      expect( href ).toContain( 'return_url=' );
+      const returnUrl = new URL( href ).searchParams.get( 'return_url' );
+      expect(
+        new URL( returnUrl ).searchParams.get( 'connect_nonce' )
+      ).toMatch( /^[a-z0-9]{10}$/ );
     } );
 
     test( 'does not show a connected account or Disconnect button', async ( {
@@ -153,6 +156,27 @@ test.describe( 'Settings — Stripe Connection', () => {
       // URL should be cleaned (no setup_code/site_id).
       expect( page.url() ).not.toContain( 'setup_code' );
       expect( page.url() ).not.toContain( 'site_id' );
+    } );
+
+    test( 'refuses a return link that was not started here', async ( {
+      admin,
+      page,
+    } ) => {
+      await mockSettingsGet( page, DISCONNECTED_SETTINGS );
+
+      // The connect request is not mocked: the site itself must refuse it.
+      await admin.visitAdminPage(
+        `${ SETTINGS_PATH }&setup_code=sc_other&site_id=site_other&charges_enabled=1`
+      );
+
+      await expect(
+        page.locator( '.mission-toast', {
+          hasText: 'was not started from your account',
+        } )
+      ).toBeVisible();
+      await expect(
+        page.getByRole( 'link', { name: 'Connect with Stripe' } )
+      ).toBeVisible();
     } );
 
     test( 'shows error when connect API call fails', async ( {

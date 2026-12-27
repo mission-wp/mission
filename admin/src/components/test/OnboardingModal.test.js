@@ -138,4 +138,18 @@ describe( 'OnboardingModal', () => {
 
     expect( screen.getByText( 'The code has expired.' ) ).toBeTruthy();
   } );
+
+  it( 'proves the Stripe connection was started here', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/?page=mission&setup_code=a&site_id=b&connect_nonce=c'
+    );
+    await open();
+
+    expect(
+      posts.find( ( { path } ) => path.endsWith( '/stripe/connect' ) ).data
+    ).toMatchObject( { setup_code: 'a', site_id: 'b', connect_nonce: 'c' } );
+    expect( window.location.search ).toBe( '?page=mission' );
+  } );
 } );

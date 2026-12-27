@@ -125,6 +125,7 @@ export default function Settings() {
     if ( params.get( 'stripe_error' ) === 'access_denied' ) {
       const cleanUrl = new URL( window.location.href );
       cleanUrl.searchParams.delete( 'stripe_error' );
+      cleanUrl.searchParams.delete( 'connect_nonce' );
       window.history.replaceState( {}, '', cleanUrl.toString() );
       return {
         type: 'error',
@@ -181,12 +182,14 @@ export default function Settings() {
     }
 
     const chargesEnabled = params.get( 'charges_enabled' );
+    const connectNonce = params.get( 'connect_nonce' ) || '';
 
     // Clean the URL immediately so a refresh doesn't re-trigger.
     const cleanUrl = new URL( window.location.href );
     cleanUrl.searchParams.delete( 'setup_code' );
     cleanUrl.searchParams.delete( 'site_id' );
     cleanUrl.searchParams.delete( 'charges_enabled' );
+    cleanUrl.searchParams.delete( 'connect_nonce' );
     window.history.replaceState( {}, '', cleanUrl.toString() );
 
     setConnecting( true );
@@ -197,6 +200,7 @@ export default function Settings() {
       data: {
         setup_code: setupCode,
         site_id: siteId,
+        connect_nonce: connectNonce,
         charges_enabled: chargesEnabled === '1',
       },
     } )

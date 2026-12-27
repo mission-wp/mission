@@ -28,11 +28,11 @@ msgid "The free donation plugin for nonprofits. Powerful features, modern forms,
 msgstr "El plugin de donaciones gratuito para organizaciones sin ánimo de lucro. Funciones potentes, formularios modernos y sin necesidad de extensiones."
 
 #. Author of the plugin
-#: src/Admin/AdminModule.php:348
-#: src/Admin/AdminModule.php:349
+#: src/Admin/AdminModule.php:337
+#: src/Admin/AdminModule.php:338
 #: src/Blocks/BlocksModule.php:283
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:476
+#: admin/src/components/OnboardingModal.js:480
 msgid "Mission"
 msgstr "Mission"
 
@@ -660,7 +660,7 @@ msgstr "Deja un mensaje (opcional)"
 #: src/P2P/templates/signup-modal.php:115
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:600
+#: admin/src/components/OnboardingModal.js:604
 #: admin/src/pages/campaigns/CampaignCreateModal.js:215
 #: blocks/build/donation-form/index.js:1
 #: blocks/build/donation-form/index.js:3
@@ -678,7 +678,7 @@ msgstr "Continuar"
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:310
-#: admin/src/components/OnboardingModal.js:585
+#: admin/src/components/OnboardingModal.js:589
 #: admin/src/pages/campaigns/CampaignCreateModal.js:191
 #: admin/src/pages/tools/migration/ScanResults.js:221
 msgid "Back"
@@ -1232,8 +1232,8 @@ msgstr "Tu página está pendiente de aprobación. Puedes editarla ahora y se pu
 msgid "Raised"
 msgstr "Recaudado"
 
-#: src/Admin/AdminModule.php:386
-#: src/Admin/AdminModule.php:387
+#: src/Admin/AdminModule.php:375
+#: src/Admin/AdminModule.php:376
 #: src/Export/ExportService.php:171
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
@@ -1919,8 +1919,8 @@ msgstr "Verificación enviada a"
 #: admin/src/pages/donors/EditDonorDrawer.js:189
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:119
 #: admin/src/pages/fundraisers/FundraiserDetail.js:466
-#: admin/src/pages/Settings.js:470
-#: admin/src/pages/Settings.js:537
+#: admin/src/pages/Settings.js:474
+#: admin/src/pages/Settings.js:541
 #: admin/src/pages/teams/EditTeamDrawer.js:100
 #: admin/src/pages/teams/TeamDetail.js:499
 #: admin/src/pages/teams/TeamMembersCard.js:196
@@ -2457,7 +2457,7 @@ msgstr "Tu página está activa. Compártela con amigos y familiares para empeza
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
 #: admin/src/components/Drawer.js:26
-#: admin/src/components/OnboardingModal.js:486
+#: admin/src/components/OnboardingModal.js:490
 #: admin/src/pages/settings/EmailEditor.js:130
 msgid "Close"
 msgstr "Cerrar"
@@ -2798,13 +2798,13 @@ msgstr "Mission Donation Platform requiere WordPress 6.7 o superior."
 msgid "Mission Donor"
 msgstr "Donante de Mission"
 
-#: src/Admin/AdminModule.php:359
-#: src/Admin/AdminModule.php:360
+#: src/Admin/AdminModule.php:348
+#: src/Admin/AdminModule.php:349
 msgid "Dashboard"
 msgstr "Panel"
 
-#: src/Admin/AdminModule.php:368
-#: src/Admin/AdminModule.php:369
+#: src/Admin/AdminModule.php:357
+#: src/Admin/AdminModule.php:358
 #: src/Campaigns/CampaignPostType.php:113
 #: src/Campaigns/CampaignPostType.php:230
 #: src/Campaigns/CampaignPostType.php:240
@@ -2824,8 +2824,8 @@ msgstr "Panel"
 msgid "Campaigns"
 msgstr "Campañas"
 
-#: src/Admin/AdminModule.php:377
-#: src/Admin/AdminModule.php:378
+#: src/Admin/AdminModule.php:366
+#: src/Admin/AdminModule.php:367
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
@@ -2844,24 +2844,24 @@ msgstr "Campañas"
 msgid "Transactions"
 msgstr "Transacciones"
 
-#: src/Admin/AdminModule.php:396
-#: src/Admin/AdminModule.php:397
+#: src/Admin/AdminModule.php:385
+#: src/Admin/AdminModule.php:386
 #: src/P2P/FundraiserPostType.php:72
 #: admin/build/mission-admin.js:236
 #: admin/src/pages/fundraisers/FundraiserList.js:191
 msgid "Fundraisers"
 msgstr "Recaudadores"
 
-#: src/Admin/AdminModule.php:405
-#: src/Admin/AdminModule.php:406
+#: src/Admin/AdminModule.php:394
+#: src/Admin/AdminModule.php:395
 #: src/P2P/TeamPostType.php:69
 #: admin/build/mission-admin.js:250
 #: admin/src/pages/teams/TeamList.js:201
 msgid "Teams"
 msgstr "Equipos"
 
-#: src/Admin/AdminModule.php:415
-#: src/Admin/AdminModule.php:416
+#: src/Admin/AdminModule.php:404
+#: src/Admin/AdminModule.php:405
 #: admin/build/mission-admin.js:234
 #: admin/build/mission-admin.js:246
 #: admin/build/mission-admin.js:248
@@ -2881,13 +2881,13 @@ msgstr "Equipos"
 msgid "Subscriptions"
 msgstr "Suscripciones"
 
-#: src/Admin/AdminModule.php:424
-#: src/Admin/AdminModule.php:425
-#: src/Admin/AdminModule.php:452
+#: src/Admin/AdminModule.php:413
+#: src/Admin/AdminModule.php:414
+#: src/Admin/AdminModule.php:441
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:328
 #: admin/src/pages/campaigns/CampaignTabNav.js:6
-#: admin/src/pages/Settings.js:382
+#: admin/src/pages/Settings.js:386
 #: assets/shared/ImageBlockEdit.js:64
 #: blocks/build/campaign-description/index.js:1
 #: blocks/build/campaign-image/index.js:1
@@ -2926,14 +2926,14 @@ msgstr "Suscripciones"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: src/Admin/AdminModule.php:433
-#: src/Admin/AdminModule.php:434
+#: src/Admin/AdminModule.php:422
+#: src/Admin/AdminModule.php:423
 #: admin/build/mission-admin.js:328
 #: admin/src/pages/Tools.js:206
 msgid "Tools"
 msgstr "Herramientas"
 
-#: src/Admin/AdminModule.php:521
+#: src/Admin/AdminModule.php:510
 msgid "Mission Test Mode Active"
 msgstr "Modo de pruebas de Mission activo"
 
@@ -3293,7 +3293,7 @@ msgstr "Verifica tu correo electrónico para activar tu cuenta de donante"
 #: src/Email/FundraiserEmailListener.php:120
 #: src/Email/FundraiserEmailListener.php:161
 #: src/Email/FundraiserEmailListener.php:227
-#: src/Email/SubscriptionEmailListener.php:166
+#: src/Email/SubscriptionEmailListener.php:167
 #: src/Email/templates/account-activation.php:12
 #: src/Email/templates/donation-receipt.php:12
 #: src/Email/templates/email-change-verification.php:12
@@ -3506,7 +3506,7 @@ msgstr "Acción necesaria: actualiza el pago de tu donación recurrente"
 msgid "Your recurring donation has ended"
 msgstr "Tu donación recurrente ha finalizado"
 
-#: src/Email/SubscriptionEmailListener.php:184
+#: src/Email/SubscriptionEmailListener.php:185
 msgid "N/A"
 msgstr "N/D"
 
@@ -4983,7 +4983,7 @@ msgstr "Stripe no está conectado. Conecta Stripe en los ajustes del plugin."
 
 #: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:411
 #: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:420
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:133
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:178
 msgid "Could not reach the Mission API."
 msgstr "No se ha podido conectar con la API de Mission."
 
@@ -5316,7 +5316,7 @@ msgid "Registration for this campaign is closed."
 msgstr "El registro para esta campaña está cerrado."
 
 #: src/Rest/Endpoints/SettingsEndpoint.php:92
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:102
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:138
 msgid "You do not have permission to manage settings."
 msgstr "No tienes permiso para gestionar los ajustes."
 
@@ -5334,12 +5334,12 @@ msgstr "«%s» está reservado por WordPress y no puede usarse como slug de URL 
 msgid "The URL slug \"%1$s\" is already used by \"%2$s\". Choose a different slug."
 msgstr "El slug de URL «%1$s» ya lo usa «%2$s». Elige un slug diferente."
 
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:144
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:189
 msgid "Stripe connection failed."
 msgstr "Error en la conexión con Stripe."
 
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:206
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:216
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:251
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:261
 msgid "Stripe connected but webhook registration failed. Please try reconnecting."
 msgstr "Stripe se ha conectado, pero el registro del webhook ha fallado. Inténtalo de nuevo volviendo a conectar."
 
@@ -6942,40 +6942,40 @@ msgstr "Ir al panel"
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:328
-#: admin/src/components/OnboardingModal.js:155
-#: admin/src/pages/Settings.js:131
+#: admin/src/components/OnboardingModal.js:156
+#: admin/src/pages/Settings.js:132
 msgid "Stripe connection was cancelled. You can try again whenever you’re ready."
 msgstr "Se canceló la conexión con Stripe. Puedes volver a intentarlo cuando quieras."
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:328
-#: admin/src/components/OnboardingModal.js:196
-#: admin/src/pages/Settings.js:210
+#: admin/src/components/OnboardingModal.js:200
+#: admin/src/pages/Settings.js:214
 msgid "Stripe connected, but your account isn’t ready to accept payments yet. Finish setting up your account on the Stripe Dashboard."
 msgstr "Stripe se conectó, pero tu cuenta aún no está lista para aceptar pagos. Termina de configurar tu cuenta en el panel de Stripe."
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:479
+#: admin/src/components/OnboardingModal.js:483
 msgid "Setup"
 msgstr "Configuración"
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:593
+#: admin/src/components/OnboardingModal.js:597
 msgid "Skip step"
 msgstr "Omitir paso"
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:242
+#: admin/src/components/OnboardingModal.js:246
 msgid "Organization name is required."
 msgstr "El nombre de la organización es obligatorio."
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:251
+#: admin/src/components/OnboardingModal.js:255
 msgid "Campaign name is required."
 msgstr "El nombre de la campaña es obligatorio."
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:260
+#: admin/src/components/OnboardingModal.js:264
 msgid "Goal amount is required."
 msgstr "El importe de la meta es obligatorio."
 
@@ -7297,7 +7297,7 @@ msgstr "Establecer como predeterminada"
 
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:548
+#: admin/src/pages/Settings.js:552
 #: admin/src/pages/settings/GeneralPanel.js:109
 msgid "Disconnect"
 msgstr "Desconectar"
@@ -10752,82 +10752,82 @@ msgid "Fundraisers appear here once supporters sign up for a peer-to-peer campai
 msgstr "Los recaudadores aparecen aquí cuando los colaboradores se registran en una campaña entre pares."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:218
+#: admin/src/pages/Settings.js:222
 msgid "Stripe connected successfully!"
 msgstr "¡Stripe conectado correctamente!"
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:328
-#: admin/src/components/OnboardingModal.js:209
-#: admin/src/pages/Settings.js:231
+#: admin/src/components/OnboardingModal.js:213
+#: admin/src/pages/Settings.js:235
 msgid "Failed to connect Stripe."
 msgstr "No se ha podido conectar con Stripe."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:277
+#: admin/src/pages/Settings.js:281
 msgid "Settings saved."
 msgstr "Ajustes guardados."
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:328
-#: admin/src/components/OnboardingModal.js:431
-#: admin/src/pages/Settings.js:292
+#: admin/src/components/OnboardingModal.js:435
+#: admin/src/pages/Settings.js:296
 msgid "Failed to save settings."
 msgstr "No se han podido guardar los ajustes."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:385
+#: admin/src/pages/Settings.js:389
 msgid "Configure your Mission plugin"
 msgstr "Configura tu plugin Mission"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:394
+#: admin/src/pages/Settings.js:398
 msgid "Connecting to Stripe…"
 msgstr "Conectando con Stripe…"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:339
+#: admin/src/pages/Settings.js:343
 msgid "Default Stripe account updated."
 msgstr "Cuenta de Stripe predeterminada actualizada."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:350
+#: admin/src/pages/Settings.js:354
 msgid "Failed to update the default account."
 msgstr "No se ha podido actualizar la cuenta predeterminada."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:448
-#: admin/src/pages/Settings.js:487
+#: admin/src/pages/Settings.js:452
+#: admin/src/pages/Settings.js:491
 msgid "Change Currency"
 msgstr "Cambiar moneda"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:453
+#: admin/src/pages/Settings.js:457
 msgid "Make sure this matches the default currency on your Stripe account. Mismatched currencies may cause payment failures."
 msgstr "Asegúrate de que coincide con la moneda predeterminada de tu cuenta de Stripe. Las monedas que no coinciden pueden provocar fallos en los pagos."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:496
+#: admin/src/pages/Settings.js:500
 msgid "Disconnect Stripe"
 msgstr "Desconectar Stripe"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:502
+#: admin/src/pages/Settings.js:506
 msgid "This is your default Stripe account. Disconnecting it will route donations through another connected account, or block new donations if no accounts remain."
 msgstr "Esta es tu cuenta de Stripe predeterminada. Al desconectarla, las donaciones se enrutarán a través de otra cuenta conectada, o se bloquearán las nuevas donaciones si no queda ninguna cuenta."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:506
+#: admin/src/pages/Settings.js:510
 msgid "Donation forms set to use this account will fall back to your default account once it’s disconnected."
 msgstr "Los formularios de donación configurados para usar esta cuenta recurrirán a tu cuenta predeterminada una vez que se desconecte."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:312
+#: admin/src/pages/Settings.js:316
 msgid "Stripe disconnected."
 msgstr "Stripe desconectado."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:320
+#: admin/src/pages/Settings.js:324
 msgid "Failed to disconnect Stripe."
 msgstr "No se ha podido desconectar Stripe."
 
@@ -14182,6 +14182,10 @@ msgid "This subscription could not be changed because its Stripe account is not 
 msgstr "No se ha podido modificar esta suscripción porque su cuenta de Stripe no está conectada."
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:555
+#: admin/src/components/OnboardingModal.js:559
 msgid "Close without saving"
 msgstr "Cerrar sin guardar"
+
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:153
+msgid "This Stripe connection was not started from your account, or it has expired. Please connect with Stripe again."
+msgstr "Esta conexión con Stripe no se inició desde tu cuenta o ha caducado. Vuelve a conectar con Stripe."

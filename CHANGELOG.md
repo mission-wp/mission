@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.5 (Unreleased)
+
+* Security: Stripe accounts can now only be connected by the admin who started the connection
+
 ## 1.6.4 (2026-12-26)
 
 * Security: Text from donors, such as names, dedications, stories and messages, can no longer run code on your site, in emails or in spreadsheet exports

@@ -149,6 +149,7 @@ export default function OnboardingModal( { onComplete } ) {
     if ( params.get( 'stripe_error' ) === 'access_denied' ) {
       const url = new URL( window.location.href );
       url.searchParams.delete( 'stripe_error' );
+      url.searchParams.delete( 'connect_nonce' );
       window.history.replaceState( {}, '', url.toString() );
 
       setConnectError(
@@ -171,11 +172,13 @@ export default function OnboardingModal( { onComplete } ) {
     }
 
     const chargesEnabled = params.get( 'charges_enabled' );
+    const connectNonce = params.get( 'connect_nonce' ) || '';
 
     const url = new URL( window.location.href );
     url.searchParams.delete( 'setup_code' );
     url.searchParams.delete( 'site_id' );
     url.searchParams.delete( 'charges_enabled' );
+    url.searchParams.delete( 'connect_nonce' );
     window.history.replaceState( {}, '', url.toString() );
 
     apiFetch( {
@@ -185,6 +188,7 @@ export default function OnboardingModal( { onComplete } ) {
       data: {
         setup_code: setupCode,
         site_id: siteId,
+        connect_nonce: connectNonce,
         charges_enabled: chargesEnabled === '1',
       },
     } )

@@ -7,6 +7,7 @@
 
 namespace MissionDP\Tests\Rest\Endpoints;
 
+use MissionDP\Rest\Endpoints\StripeConnectEndpoint;
 use MissionDP\Settings\SettingsService;
 use WP_REST_Request;
 use WP_UnitTestCase;
@@ -160,11 +161,74 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 	private function dispatch_post( string $route, array $params = [] ): \WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', $route );
 
+		if ( $route === $this->connect_route ) {
+			$params += [ 'connect_nonce' => $this->connect_nonce_from_url() ];
+		}
+
 		foreach ( $params as $key => $value ) {
 			$request->set_param( $key, $value );
 		}
 
 		return $this->server->dispatch( $request );
+	}
+
+	/**
+	 * Get the nonce the current user's Connect link carries back from Stripe.
+	 *
+	 * @return string
+	 */
+	private function connect_nonce_from_url(): string {
+		$url = StripeConnectEndpoint::get_connect_url( 'mission-donation-platform-settings' );
+
+		wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		wp_parse_str( (string) wp_parse_url( $query['return_url'], PHP_URL_QUERY ), $return_query );
+
+		$this->assertSame( 'mission-donation-platform-settings', $return_query['page'] );
+
+		return $return_query['connect_nonce'];
+	}
+
+	/**
+	 * Test a return link this admin did not start is refused before the code is redeemed.
+	 *
+	 * @dataProvider provide_foreign_nonces
+	 *
+	 * @param string $source Where the nonce comes from.
+	 */
+	public function test_connect_refuses_a_return_the_admin_did_not_start( string $source ): void {
+		$nonce = '';
+
+		if ( 'forged' === $source ) {
+			$nonce = 'abcdef1234';
+		} elseif ( 'other_admin' === $source ) {
+			wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+			$nonce = $this->connect_nonce_from_url();
+			wp_set_current_user( $this->admin_id );
+		}
+
+		$response = $this->dispatch_post( $this->connect_route, [
+			'setup_code'    => 'sc_attacker',
+			'site_id'       => 'site_attacker',
+			'connect_nonce' => $nonce,
+		] );
+
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'missiondp_connect_not_started_here', $response->as_error()->get_error_code() );
+		$this->assertSame( [], $this->captured_requests );
+		$this->assertSame( [], ( new SettingsService() )->get_stripe_accounts() );
+	}
+
+	/**
+	 * Nonces that do not belong to the current admin.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public function provide_foreign_nonces(): array {
+		return [
+			'missing'       => [ 'missing' ],
+			'forged'        => [ 'forged' ],
+			'another admin' => [ 'other_admin' ],
+		];
 	}
 
 	// =========================================================================

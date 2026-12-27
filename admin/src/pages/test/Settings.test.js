@@ -52,3 +52,24 @@ it( 'keeps unsaved edits when a Stripe account changes', async () => {
   expect( screen.getByLabelText( 'Name' ).value ).toBe( 'New name' );
   expect( screen.getByText( 'acct_2 true' ) ).toBeTruthy();
 } );
+
+it( 'proves the Stripe connection was started here', async () => {
+  window.history.replaceState(
+    {},
+    '',
+    '/?page=settings&setup_code=a&site_id=b&connect_nonce=c'
+  );
+  apiFetch.mockResolvedValue( {} );
+
+  await act( async () => render( <Settings /> ) );
+
+  const [ { data } ] = apiFetch.mock.calls.find( ( [ { path } ] ) =>
+    path.endsWith( '/stripe/connect' )
+  );
+  expect( data ).toMatchObject( {
+    setup_code: 'a',
+    site_id: 'b',
+    connect_nonce: 'c',
+  } );
+  expect( window.location.search ).toBe( '?page=settings' );
+} );
