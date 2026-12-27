@@ -2155,7 +2155,8 @@ class ReportingService {
 		$raised_col = $is_test ? 'test_total_raised' : 'total_raised';
 		$net        = self::TX_NET_AMOUNT_SQL;
 
-		$sql = "LEFT JOIN ( SELECT team_id, SUM(%i) AS raised, COUNT(*) AS member_count
+		$sql = "LEFT JOIN ( SELECT team_id, SUM(%i) AS raised,
+					SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS member_count
 				FROM %i WHERE team_id IN ( SELECT id FROM %i WHERE campaign_id = %d )
 				GROUP BY team_id ) AS f ON f.team_id = t.id
 			 LEFT JOIN ( SELECT team_id, SUM({$net}) AS raised
@@ -2171,6 +2172,8 @@ class ReportingService {
 
 	/**
 	 * Live totals for a single team page (member fundraisers + direct gifts).
+	 *
+	 * Money counts every member; member_count is active members only.
 	 *
 	 * Memoized per instance: dashboard context builders resolve the same
 	 * team's totals several times in one request.
@@ -2201,7 +2204,7 @@ class ReportingService {
 					{$raised_sql} AS raised,
 					( SELECT COALESCE(SUM(m2.%i), 0) FROM %i AS m2 WHERE m2.team_id = %d )
 					+ ( SELECT COUNT(*) FROM %i AS tx2 WHERE tx2.team_id = %d AND tx2.status = 'completed' AND tx2.is_test = %d ) AS donations,
-					( SELECT COUNT(*) FROM %i AS m3 WHERE m3.team_id = %d ) AS member_count",
+					( SELECT COUNT(*) FROM %i AS m3 WHERE m3.team_id = %d AND m3.status = 'active' ) AS member_count",
 				array_merge(
 					$raised_args,
 					[

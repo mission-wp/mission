@@ -687,4 +687,24 @@ class AttributionTest extends WP_UnitTestCase {
 		$this->assertCount( 2, $items );
 		$this->assertSame( 4000, $items[0]['amount'] );
 	}
+
+	/**
+	 * Public team sizes count active members, while the money counts everyone.
+	 */
+	public function test_public_team_sizes_count_active_members_only(): void {
+		$team = new Team( [ 'campaign_id' => 1, 'name' => 'Rangers', 'status' => 'active' ] );
+		$team->save();
+		$this->make_fundraiser( 1, 1, [ 'team_id' => $team->id ] );
+		$this->make_fundraiser( 1, 2, [ 'team_id' => $team->id, 'status' => 'pending' ] );
+		$former = $this->make_fundraiser( 1, 3, [ 'team_id' => $team->id, 'status' => 'inactive' ] );
+		$this->make_completed( [ 'fundraiser_id' => $former->id, 'amount' => 6000 ] );
+
+		$totals = ( new ReportingService() )->team_totals( $team->id );
+		$this->assertSame( 1, $totals['member_count'] );
+		$this->assertSame( 6000, $totals['raised'] );
+
+		$top = ( new ReportingService() )->top_teams( 1 );
+		$this->assertSame( 1, $top[0]['member_count'] );
+		$this->assertSame( 6000, $top[0]['raised'] );
+	}
 }

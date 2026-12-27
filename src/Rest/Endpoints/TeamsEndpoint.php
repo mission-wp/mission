@@ -312,7 +312,7 @@ class TeamsEndpoint extends AbstractP2PAdminEndpoint {
 			'access'             => $item->access,
 			'captain_id'         => $item->captain_id,
 			'captain_name'       => $captain?->donor()?->full_name() ?? '',
-			'member_count'       => $totals['member_count'],
+			'member_count'       => $item->member_count(),
 			'raised'             => $totals['raised'],
 			'donation_count'     => $totals['donations'],
 			'progress'           => $progress,
