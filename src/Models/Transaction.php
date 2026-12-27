@@ -324,6 +324,15 @@ class Transaction extends Model {
 	}
 
 	/**
+	 * Get how much of the donation, not counting fees and tip, was refunded.
+	 *
+	 * @return int Amount in minor units.
+	 */
+	public function donation_refunded(): int {
+		return self::STATUS_REFUNDED === $this->status ? $this->amount : min( $this->amount_refunded, $this->amount );
+	}
+
+	/**
 	 * Get notes for this transaction.
 	 *
 	 * @param string|null $type Optional note type filter ('internal' or 'donor').

@@ -1142,4 +1142,28 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( '2028', $fresh->get_meta( 'payment_method_exp_year' ) );
 		$this->assertSame( $sub->id, $fired_for );
 	}
+
+	/**
+	 * A donor's own receipt takes a partial refund off the total.
+	 */
+	public function test_transaction_receipt_takes_refunds_off_the_total(): void {
+		$transaction = $this->create_transaction( [ 'amount' => 5000, 'total_amount' => 5000, 'amount_refunded' => 2000 ] );
+
+		// Stop before the PDF is sent, because sending it ends the request.
+		$data     = [];
+		$callback = static function ( $html, $receipt ) use ( &$data ) {
+			$data = $receipt;
+			throw new \RuntimeException( 'rendered' );
+		};
+		$this->add_tracked_action( 'mission_receipt_html', $callback, 10, 2 );
+
+		try {
+			$this->dispatch_get( "/mission-donation-platform/v1/donor-dashboard/transactions/{$transaction->id}/receipt" );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 'rendered', $e->getMessage() );
+		}
+
+		$this->assertSame( '-$20.00', $data['refunded'] );
+		$this->assertSame( '$30.00', $data['total'] );
+	}
 }

@@ -53,6 +53,7 @@ class ReceiptPdfGenerator {
 				/* translators: %d: calendar year */
 				: sprintf( __( 'Annual Donation Receipt — %d', 'mission-donation-platform' ), $year ),
 			'transactions' => $this->format_transactions( $receipt_data['transactions'], $currency ),
+			'refunded'     => null,
 			'total'        => Currency::format_amount( $receipt_data['total'], $currency ),
 			'count'        => $receipt_data['count'],
 			'disclaimer'   => $this->get_disclaimer(),
@@ -66,11 +67,14 @@ class ReceiptPdfGenerator {
 	 * Generate a single-transaction receipt PDF.
 	 *
 	 * @param Donor $donor            Donor model.
-	 * @param array $transaction_data Single transaction data array (same shape as one element of receipt_data['transactions']).
+	 * @param array $transaction_data Single transaction data array (same shape as one element of receipt_data['transactions'],
+	 *                                plus an optional amount_refunded to take off the total).
 	 * @return string Raw PDF binary content.
 	 */
 	public function generate_single( Donor $donor, array $transaction_data ): string {
 		$currency = strtoupper( $transaction_data['currency'] ?: $this->settings->get( 'currency', 'USD' ) );
+		$amount   = (int) $transaction_data['amount'];
+		$refunded = (int) ( $transaction_data['amount_refunded'] ?? 0 );
 
 		$data = [
 			'is_single'    => true,
@@ -79,7 +83,8 @@ class ReceiptPdfGenerator {
 			'year'         => null,
 			'year_label'   => __( 'Donation Receipt', 'mission-donation-platform' ),
 			'transactions' => $this->format_transactions( [ $transaction_data ], $currency ),
-			'total'        => Currency::format_amount( (int) $transaction_data['amount'], $currency ),
+			'refunded'     => $refunded > 0 ? '-' . Currency::format_amount( $refunded, $currency ) : null,
+			'total'        => Currency::format_amount( $amount - $refunded, $currency ),
 			'count'        => 1,
 			'disclaimer'   => $this->get_disclaimer(),
 			'generated_on' => wp_date( 'F j, Y' ),

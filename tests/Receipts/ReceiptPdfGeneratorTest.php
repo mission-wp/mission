@@ -313,4 +313,29 @@ class ReceiptPdfGeneratorTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '$125.00', $html );
 		$this->assertStringContainsString( 'Stripe', $html );
 	}
+
+	/**
+	 * Test a partly refunded gift shows the donation, the refund and the remainder.
+	 */
+	public function test_single_receipt_shows_a_partial_refund(): void {
+		$html = null;
+		$this->capture_html( $html );
+
+		$receipt = [
+			'id'              => 42,
+			'date_completed'  => '2026-01-05 10:00:00',
+			'amount'          => 5000,
+			'amount_refunded' => 2000,
+			'currency'        => 'USD',
+			'campaign_name'   => 'General Fund',
+			'payment_gateway' => 'stripe',
+		];
+		$this->generator->generate_single( $this->make_donor(), $receipt );
+
+		$this->assertMatchesRegularExpression( '/\$50\.00.*Refunded.*-\$20\.00.*Total.*\$30\.00/s', $html );
+
+		$this->generator->generate_single( $this->make_donor(), array_merge( $receipt, [ 'amount_refunded' => 0 ] ) );
+
+		$this->assertStringNotContainsString( 'Refunded', $html );
+	}
 }

@@ -1200,4 +1200,52 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 			'recorded before 1.6.5'     => [ false ],
 		];
 	}
+
+	// =========================================================================
+	// GET /transactions/{id}/receipt-pdf
+	// =========================================================================
+
+	/**
+	 * The receipt shows what the organization kept.
+	 *
+	 * @dataProvider refunded_gifts
+	 *
+	 * @param array       $gift     Column overrides.
+	 * @param string|null $refunded Amount shown as refunded.
+	 * @param string      $total    Total shown.
+	 */
+	public function test_receipt_pdf_takes_refunds_off_the_total( array $gift, ?string $refunded, string $total ): void {
+		$transaction = $this->create_transaction( array_merge( [ 'tip_amount' => 500, 'total_amount' => 5500 ], $gift ) );
+
+		// Stop before the PDF is sent, because sending it ends the request.
+		$data     = [];
+		$callback = static function ( $html, $receipt ) use ( &$data ) {
+			$data = $receipt;
+			throw new \RuntimeException( 'rendered' );
+		};
+		add_filter( 'mission_receipt_html', $callback, 10, 2 );
+		$this->hooks_to_remove[] = [ 'mission_receipt_html', $callback, 10 ];
+
+		try {
+			$this->dispatch_get( "/mission-donation-platform/v1/transactions/{$transaction->id}/receipt-pdf" );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 'rendered', $e->getMessage() );
+		}
+
+		$this->assertSame( '$50.00', $data['transactions'][0]['amount'] );
+		$this->assertSame( $refunded, $data['refunded'] );
+		$this->assertSame( $total, $data['total'] );
+	}
+
+	/**
+	 * @return array<string, array{array, ?string, string}>
+	 */
+	public function refunded_gifts(): array {
+		return [
+			'no refund'              => [ [], null, '$50.00' ],
+			'partial refund'         => [ [ 'amount_refunded' => 2000 ], '-$20.00', '$30.00' ],
+			'full refund, tip too'   => [ [ 'status' => 'refunded', 'amount_refunded' => 5500 ], '-$50.00', '$0.00' ],
+			'marked refunded by hand' => [ [ 'status' => 'refunded' ], '-$50.00', '$0.00' ],
+		];
+	}
 }
