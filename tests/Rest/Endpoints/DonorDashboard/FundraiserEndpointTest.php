@@ -542,4 +542,17 @@ class FundraiserEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 400, $response->get_status() );
 		$this->assertSame( 'not_on_team', $response->get_data()['code'] );
 	}
+
+	/**
+	 * Goals are saved in the currency the dashboard shows them in.
+	 */
+	public function test_goal_is_saved_in_the_site_currency(): void {
+		$fundraiser = $this->create_fundraiser();
+		update_option( SettingsService::OPTION_NAME, [ 'currency' => 'JPY' ] );
+
+		$response = $this->put( "/mission-donation-platform/v1/donor-dashboard/fundraisers/{$fundraiser->id}", [ 'goal' => 50000 ] );
+
+		$this->assertSame( 50000, Fundraiser::find( $fundraiser->id )->goal );
+		$this->assertSame( '50000', $response->get_data()['goal_major'] );
+	}
 }

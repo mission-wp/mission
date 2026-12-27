@@ -425,4 +425,20 @@ class RegisterFundraiserEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 30000, $fundraiser->goal );
 		$this->assertSame( $donor->id, $fundraiser->donor_id );
 	}
+
+	/**
+	 * Goals are saved in the site's currency, which is what the sign-up form shows.
+	 */
+	public function test_register_saves_the_goal_in_the_site_currency(): void {
+		update_option( \MissionDP\Settings\SettingsService::OPTION_NAME, [ 'currency' => 'JPY' ] );
+
+		$campaign = $this->create_campaign();
+		$donor    = new Donor( [ 'email' => 'yen@example.com', 'first_name' => 'Yen', 'last_name' => 'Donor' ] );
+		$donor->save();
+		wp_set_current_user( $donor->create_user_account( 'longenough1' ) );
+
+		$data = $this->post( 'p2p/register', [ 'campaign_id' => $campaign->id, 'goal' => 50000 ] )->get_data();
+
+		$this->assertSame( 50000, Fundraiser::find( $data['fundraiser']['id'] )->goal );
+	}
 }

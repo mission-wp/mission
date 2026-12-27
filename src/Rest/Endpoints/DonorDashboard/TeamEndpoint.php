@@ -184,8 +184,7 @@ class TeamEndpoint {
 		}
 
 		if ( null !== $request->get_param( 'goal' ) ) {
-			$currency   = $team->campaign()?->currency ?: 'USD';
-			$team->goal = Currency::major_to_minor( max( 0, (float) $request->get_param( 'goal' ) ), $currency );
+			$team->goal = Currency::major_to_minor( max( 0, (float) $request->get_param( 'goal' ) ), $this->dashboard_currency() );
 		}
 
 		$access = $request->get_param( 'access' );

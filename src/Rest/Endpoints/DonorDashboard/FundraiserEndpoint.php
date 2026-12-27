@@ -126,8 +126,7 @@ class FundraiserEndpoint {
 		}
 
 		if ( null !== $request->get_param( 'goal' ) ) {
-			$currency         = $fundraiser->campaign()?->currency ?: 'USD';
-			$fundraiser->goal = Currency::major_to_minor( max( 0, (float) $request->get_param( 'goal' ) ), $currency );
+			$fundraiser->goal = Currency::major_to_minor( max( 0, (float) $request->get_param( 'goal' ) ), $this->dashboard_currency() );
 		}
 
 		if ( null !== $request->get_param( 'headline' ) ) {

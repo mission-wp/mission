@@ -388,9 +388,9 @@ class SignupModalTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The first donation is shown in the currency it will be charged in.
+	 * The goal and the first donation use the site's currency, which is what donors are charged in.
 	 */
-	public function test_payload_uses_the_site_currency_for_the_first_donation(): void {
+	public function test_payload_uses_the_site_currency(): void {
 		update_option( SettingsService::OPTION_NAME, [ 'currency' => 'EUR' ] );
 
 		$campaign = new Campaign(
@@ -407,7 +407,6 @@ class SignupModalTest extends WP_UnitTestCase {
 		delete_option( SettingsService::OPTION_NAME );
 
 		$this->assertSame( 'EUR', $payload['currency'] );
-		$this->assertSame( '€', $payload['giftCurrencySymbol'] );
-		$this->assertSame( '$', $payload['currencySymbol'] );
+		$this->assertSame( '€', $payload['currencySymbol'] );
 	}
 }

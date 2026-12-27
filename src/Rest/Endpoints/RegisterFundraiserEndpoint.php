@@ -19,6 +19,7 @@ use MissionDP\Models\Campaign;
 use MissionDP\P2P\FundraiserRegistrationService;
 use MissionDP\Rest\RestModule;
 use MissionDP\Rest\Traits\RateLimitTrait;
+use MissionDP\Settings\SettingsService;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
@@ -376,7 +377,7 @@ class RegisterFundraiserEndpoint {
 				'team_id'      => (int) $request->get_param( 'team_id' ),
 				'team_name'    => (string) $request->get_param( 'team_name' ),
 				'team_access'  => (string) $request->get_param( 'team_access' ),
-				'goal'         => Currency::major_to_minor( (float) $request->get_param( 'goal' ), $campaign->currency ),
+				'goal'         => Currency::major_to_minor( (float) $request->get_param( 'goal' ), (string) ( new SettingsService() )->get( 'currency', 'USD' ) ),
 				'story'        => (string) $request->get_param( 'story' ),
 				'dedicate'     => (bool) $request->get_param( 'dedicate' ),
 				'tribute_type' => $request->get_param( 'tribute_type' ),

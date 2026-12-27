@@ -661,4 +661,20 @@ class TeamEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( '25%', $row['barWidth'] );
 		$this->assertSame( '$250.00 of $1,000.00', $row['raisedOfGoalLabel'] );
 	}
+
+	/**
+	 * Goals are saved in the currency the dashboard shows them in.
+	 */
+	public function test_goal_is_saved_in_the_site_currency(): void {
+		update_option( SettingsService::OPTION_NAME, [ 'currency' => 'JPY' ] );
+
+		$response = $this->dispatch(
+			'PUT',
+			"/mission-donation-platform/v1/donor-dashboard/teams/{$this->team->id}",
+			[ 'goal' => 50000 ]
+		);
+
+		$this->assertSame( 50000, Team::find( $this->team->id )->goal );
+		$this->assertSame( '50000', $response->get_data()['goal_major'] );
+	}
 }
