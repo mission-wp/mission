@@ -207,7 +207,9 @@ class DonationEmailListener {
 		);
 
 		$html = $this->email->render_template( 'tribute-notification', array_merge( $data, [ 'subject' => $subject ] ) );
-		$this->email->send( $tribute->notify_email, $subject, $html );
+		if ( ! $this->email->send( $tribute->notify_email, $subject, $html ) ) {
+			return;
+		}
 
 		$tribute->notification_sent_at = current_time( 'mysql', true );
 		$tribute->save();

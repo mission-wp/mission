@@ -384,4 +384,18 @@ class TeamEmailListenerTest extends WP_UnitTestCase {
 		$this->assertCount( 2, $email->sent );
 		$this->assertSame( 'Your team Runners has been approved', $email->sent[1]['subject'] );
 	}
+
+	/**
+	 * An invitation whose email failed is not marked sent, so the captain can send it again at once.
+	 */
+	public function test_failed_invitation_is_not_marked_sent(): void {
+		$team = $this->create_team_with_captain();
+
+		add_filter( 'pre_wp_mail', '__return_false' );
+		$invite = new TeamInvitation( [ 'team_id' => $team->id, 'email' => 'invitee@example.com', 'token' => 'tok123' ] );
+		$invite->save();
+		remove_filter( 'pre_wp_mail', '__return_false' );
+
+		$this->assertNull( TeamInvitation::find( $invite->id )->sent_at );
+	}
 }

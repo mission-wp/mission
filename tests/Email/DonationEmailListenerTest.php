@@ -575,4 +575,23 @@ class DonationEmailListenerTest extends WP_UnitTestCase {
 
 		$this->assertCount( 0, $this->sent_emails() );
 	}
+
+	/**
+	 * A tribute notification that could not be sent goes out on the next save.
+	 */
+	public function test_failed_tribute_notification_is_not_marked_sent(): void {
+		$donor       = $this->create_donor();
+		$transaction = $this->create_transaction( [ 'donor_id' => $donor->id ] );
+		$tribute     = $this->create_tribute( [ 'transaction_id' => $transaction->id ] );
+
+		add_filter( 'pre_wp_mail', '__return_false' );
+		$this->listener->on_tribute_saved( $tribute );
+		remove_filter( 'pre_wp_mail', '__return_false' );
+
+		$this->assertNull( Tribute::find( $tribute->id )->notification_sent_at );
+
+		$this->listener->on_tribute_saved( $tribute );
+		$this->assertCount( 1, $this->sent_emails() );
+		$this->assertNotNull( Tribute::find( $tribute->id )->notification_sent_at );
+	}
 }
