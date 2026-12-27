@@ -1,11 +1,28 @@
 # Changelog
 
-## 1.6.5 (Unreleased)
+## 1.6.5 (2026-12-27)
 
 * Security: Stripe accounts can now only be connected by the admin who started the connection
 * Enhancement: The Stripe disconnect message now explains what happens to new and recurring donations
+* Enhancement: Receipts for partly refunded donations now show the refund and the remaining amount
 * Fix: Settings and the setup wizard now tell you when a newly connected Stripe account still needs setup before it can accept payments
 * Fix: Disconnecting Stripe on a staging copy of your site now leaves the live site connected
+* Fix: Reconnecting your default Stripe account now keeps it as the default
+* Fix: Refunds of recurring donations now always go through the Stripe account that was paid
+* Fix: Refunded donations now stay refunded if the donor's browser repeats its confirmation
+* Fix: Dashboard and donation totals now subtract partial refunds
+* Fix: The donation form now keeps its message on screen when a card is declined
+* Fix: Donor and dedication exports now leave out test donations
+* Fix: Dashboard and monthly comparisons now cover matching periods and follow your site's time zone
+* Fix: Donors now get an email when their paused or past-due recurring donation is canceled
+* Fix: Recurring donations now stay active when an old failed-payment notice arrives after the donor has paid
+* Fix: Renewal dates for donations started at the end of a month now match Stripe, and "Total Contributed" stays right after an amount change
+* Fix: Refund emails to admins now say "full" only when the whole payment, including any tip and fee, was returned
+* Fix: Dedication and team invitation emails that fail to send are no longer marked as sent
+* Fix: Emails to donors without a name no longer have a gap where the name should be
+* Fix: Fundraiser and team goals now use your site's currency, and the tip buttons now move by one unit in currencies without cents
+* Fix: Screen readers and keyboards are now taken to the donation form's message when a payment fails
+* Tweak: Public team sizes now count active members only
 
 ## 1.6.4 (2026-12-26)
 
