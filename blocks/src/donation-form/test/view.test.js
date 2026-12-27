@@ -452,7 +452,14 @@ describe( 'Stripe Elements', () => {
   async function run( generator ) {
     let step = generator.next();
     while ( ! step.done ) {
-      step = generator.next( await step.value );
+      let value;
+      try {
+        value = await step.value;
+      } catch ( err ) {
+        step = generator.throw( err );
+        continue;
+      }
+      step = generator.next( value );
     }
   }
 
@@ -599,6 +606,26 @@ describe( 'Stripe Elements', () => {
 
     afterEach( () => {
       document.body.innerHTML = '';
+    } );
+
+    it( 'focuses the message once it is shown', async () => {
+      error.hidden = true;
+      stripe.submit.mockResolvedValue( { error: { message: 'Declined.' } } );
+      await run( storeDef.actions.submit() );
+      expect( document.activeElement ).not.toBe( error );
+
+      // The page shows the message a moment after the state changes.
+      error.hidden = false;
+      await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+      expect( document.activeElement ).toBe( error );
+    } );
+
+    it( 'focuses the message after an unexpected error', async () => {
+      stripe.submit.mockRejectedValue( new Error( 'Stripe is down.' ) );
+      await run( storeDef.actions.submit() );
+
+      expect( ctx.paymentError ).toBe( 'Stripe is down.' );
+      expect( document.activeElement ).toBe( error );
     } );
 
     it( 'says why the card could not be submitted', async () => {

@@ -261,5 +261,6 @@ test.describe( 'Donation Form: Payment', () => {
     // The message must outlast the change event Stripe sends with a decline.
     await page.waitForTimeout( 500 );
     await form.expectPaymentError( 'declined', expect );
+    await expect( form.form.locator( '.mission-df-card-error' ) ).toBeFocused();
   } );
 } );
