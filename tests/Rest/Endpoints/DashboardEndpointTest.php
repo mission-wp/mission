@@ -320,4 +320,54 @@ class DashboardEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 403, $response->get_status() );
 		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
 	}
+
+	/**
+	 * Each period follows the site's days and is compared with the whole period before it.
+	 *
+	 * @dataProvider period_edges
+	 *
+	 * @param string $period Period parameter.
+	 * @param int    $days   Days in the period, counting today.
+	 */
+	public function test_periods_follow_site_days_and_compare_with_the_period_before( string $period, int $days ): void {
+		// Far enough from UTC that the two calendars disagree for most of the day.
+		update_option( 'timezone_string', 'Pacific/Kiritimati' );
+
+		$donor = new Donor( [ 'email' => 'a@example.com', 'first_name' => 'A' ] );
+		$donor->save();
+
+		$start    = ( new \DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-' . ( $days - 1 ) . ' days' );
+		$previous = $start->modify( "-{$days} days" );
+		$gifts    = [
+			[ 1000, $start ],
+			[ 2000, $start->modify( '-1 second' ) ],
+			[ 4000, $previous ],
+			[ 8000, $previous->modify( '-1 second' ) ],
+		];
+
+		foreach ( $gifts as [ $amount, $when ] ) {
+			$this->create_transaction( $amount, $donor->id, [ 'date_completed' => gmdate( 'Y-m-d H:i:s', $when->getTimestamp() ) ] );
+		}
+
+		$data = $this->dispatch_get( '/mission-donation-platform/v1/dashboard', [ 'period' => $period ] )->get_data();
+
+		$this->assertSame( 1000, $data['stats']['total_donations'] );
+		$this->assertSame( 6000, $data['stats']['total_donations_previous'] );
+		$this->assertSame( 1000, $data['chart'][0]['amount'] );
+		$this->assertSame( 'today' === $period ? '00:00' : $start->format( 'Y-m-d' ), $data['chart'][0]['date'] );
+		$this->assertCount( 'today' === $period ? (int) wp_date( 'G' ) + 1 : $days, $data['chart'] );
+	}
+
+	/**
+	 * Periods with their length in days.
+	 *
+	 * @return array<string, array{string, int}>
+	 */
+	public function period_edges(): array {
+		return [
+			'today' => [ 'today', 1 ],
+			'week'  => [ 'week', 7 ],
+			'month' => [ 'month', 30 ],
+		];
+	}
 }

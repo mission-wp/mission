@@ -77,8 +77,7 @@ class DashboardEndpoint {
 	public function get_dashboard( WP_REST_Request $request ): WP_REST_Response {
 		$period = $request->get_param( 'period' ) ?? 'month';
 
-		[ $current_start, $current_end ]   = $this->get_date_range( $period );
-		[ $previous_start, $previous_end ] = $this->get_previous_date_range( $period );
+		[ [ $current_start, $current_end ], [ $previous_start, $previous_end ] ] = $this->get_date_ranges( $period );
 
 		$data = [
 			'stats'            => $this->get_stats( $current_start, $current_end, $previous_start, $previous_end ),
@@ -279,43 +278,34 @@ class DashboardEndpoint {
 	}
 
 	/**
-	 * Get the date range for the requested period.
+	 * Get the current period and the equally long period before it, in the site's days.
 	 *
 	 * @param string $period Period identifier (today, week, month).
-	 * @return array{0: string, 1: string} Start and end dates.
+	 * @return array{0: array{0: string, 1: string}, 1: array{0: string, 1: string}} Current and previous start and end (UTC).
 	 */
-	private function get_date_range( string $period ): array {
-		$now = current_time( 'mysql', true );
-		$end = $now;
-
-		$start = match ( $period ) {
-			'today' => gmdate( 'Y-m-d 00:00:00' ),
-			'week'  => gmdate( 'Y-m-d 00:00:00', strtotime( '-6 days' ) ),
-			default => gmdate( 'Y-m-d 00:00:00', strtotime( '-29 days' ) ),
+	private function get_date_ranges( string $period ): array {
+		$days = match ( $period ) {
+			'today' => 1,
+			'week'  => 7,
+			default => 30,
 		};
 
-		return [ $start, $end ];
+		$start    = ( new \DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-' . ( $days - 1 ) . ' days' );
+		$previous = $start->modify( "-{$days} days" );
+
+		return [
+			[ $this->to_utc( $start ), current_time( 'mysql', true ) ],
+			[ $this->to_utc( $previous ), $this->to_utc( $start->modify( '-1 second' ) ) ],
+		];
 	}
 
 	/**
-	 * Get the previous comparison date range.
+	 * Format a date the way it is stored.
 	 *
-	 * @param string $period Period identifier (today, week, month).
-	 * @return array{0: string, 1: string} Start and end dates.
+	 * @param \DateTimeImmutable $date Date in any timezone.
+	 * @return string UTC date (Y-m-d H:i:s).
 	 */
-	private function get_previous_date_range( string $period ): array {
-		$end = match ( $period ) {
-			'today' => gmdate( 'Y-m-d 00:00:00', strtotime( '-1 day' ) ),
-			'week'  => gmdate( 'Y-m-d 00:00:00', strtotime( '-7 days' ) ),
-			default => gmdate( 'Y-m-d 00:00:00', strtotime( '-30 days' ) ),
-		};
-
-		$start = match ( $period ) {
-			'today' => gmdate( 'Y-m-d 00:00:00', strtotime( '-1 day' ) ),
-			'week'  => gmdate( 'Y-m-d 00:00:00', strtotime( '-13 days' ) ),
-			default => gmdate( 'Y-m-d 00:00:00', strtotime( '-59 days' ) ),
-		};
-
-		return [ $start, $end ];
+	private function to_utc( \DateTimeImmutable $date ): string {
+		return gmdate( 'Y-m-d H:i:s', $date->getTimestamp() );
 	}
 }

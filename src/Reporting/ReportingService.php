@@ -101,9 +101,8 @@ class ReportingService {
 			ARRAY_A
 		);
 
-		$now            = new \DateTimeImmutable( 'now', wp_timezone() );
-		$prev_start     = $now->modify( 'first day of last month' )->format( 'Y-m-d 00:00:00' );
-		$prev_end       = $now->modify( 'first day of this month' )->format( 'Y-m-d 00:00:00' );
+		$prev_start     = $this->month_start( 'last' );
+		$prev_end       = $this->month_start( 'this' );
 		$previous_stats = $wpdb->get_row(
 			$wpdb->prepare(
 				'SELECT COALESCE(SUM(amount - LEAST(amount_refunded, amount)), 0) AS previous_revenue,
@@ -408,40 +407,17 @@ class ReportingService {
 			return $this->get_hourly_chart_data( $table, $start, $end, $is_test );
 		}
 
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT DATE( date_completed ) AS day, SUM( amount - LEAST(amount_refunded, amount) ) AS amount
-				FROM %i
-				WHERE status = \'completed\'
-					AND is_test = %d
-					AND date_completed >= %s
-					AND date_completed <= %s
-				GROUP BY day
-				ORDER BY day ASC',
-				$table,
-				$is_test,
-				$start,
-				$end
-			),
-			ARRAY_A
-		);
+		$data_map = $this->local_totals( $table, $start, $end, $is_test, 'Y-m-d' );
+		$chart    = [];
+		$cursor   = get_date_from_gmt( $start, 'Y-m-d' );
+		$last_day = get_date_from_gmt( $end, 'Y-m-d' );
 
-		$data_map = [];
-		foreach ( $rows as $row ) {
-			$data_map[ $row['day'] ] = (int) $row['amount'];
-		}
-
-		$chart  = [];
-		$cursor = new \DateTimeImmutable( $start );
-		$end_dt = new \DateTimeImmutable( $end );
-
-		while ( $cursor <= $end_dt ) {
-			$day     = $cursor->format( 'Y-m-d' );
+		while ( $cursor <= $last_day ) {
 			$chart[] = [
-				'date'   => $day,
-				'amount' => $data_map[ $day ] ?? 0,
+				'date'   => $cursor,
+				'amount' => $data_map[ $cursor ] ?? 0,
 			];
-			$cursor  = $cursor->modify( '+1 day' );
+			$cursor  = gmdate( 'Y-m-d', strtotime( $cursor . ' +1 day UTC' ) );
 		}
 
 		return $chart;
@@ -830,8 +806,7 @@ class ReportingService {
 
 		$table       = $wpdb->prefix . 'missiondp_subscriptions';
 		$is_test     = (int) $this->is_test_mode();
-		$now         = new \DateTimeImmutable( 'now', wp_timezone() );
-		$month_start = $now->modify( 'first day of this month' )->format( 'Y-m-d 00:00:00' );
+		$month_start = $this->month_start( 'this' );
 
 		$mrr = (int) $wpdb->get_var(
 			$wpdb->prepare(
@@ -937,32 +912,8 @@ class ReportingService {
 	 * @return array<int, array{date: string, amount: int}>
 	 */
 	private function get_hourly_chart_data( string $table, string $start, string $end, int $is_test ): array {
-		global $wpdb;
-
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT HOUR( date_completed ) AS hr, SUM( amount - LEAST(amount_refunded, amount) ) AS amount
-				FROM %i
-				WHERE status = \'completed\'
-					AND is_test = %d
-					AND date_completed >= %s
-					AND date_completed <= %s
-				GROUP BY hr
-				ORDER BY hr ASC',
-				$table,
-				$is_test,
-				$start,
-				$end
-			),
-			ARRAY_A
-		);
-
-		$data_map = [];
-		foreach ( $rows as $row ) {
-			$data_map[ (int) $row['hr'] ] = (int) $row['amount'];
-		}
-
-		$current_hour = (int) gmdate( 'G' );
+		$data_map     = $this->local_totals( $table, $start, $end, $is_test, 'G' );
+		$current_hour = (int) wp_date( 'G' );
 		$chart        = [];
 
 		for ( $h = 0; $h <= $current_hour; $h++ ) {
@@ -973,6 +924,59 @@ class ReportingService {
 		}
 
 		return $chart;
+	}
+
+	/**
+	 * Total donations, less refunds, per day or hour in the site's timezone.
+	 *
+	 * Rows are grouped by UTC minute first, which every timezone offset lines up with.
+	 *
+	 * @param string $table   Table name.
+	 * @param string $start   Start date (UTC).
+	 * @param string $end     End date (UTC).
+	 * @param int    $is_test Whether to filter by test mode.
+	 * @param string $format  Date format to total by.
+	 * @return array<int|string, int> Totals keyed by formatted date.
+	 */
+	private function local_totals( string $table, string $start, string $end, int $is_test, string $format ): array {
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT SUBSTR( date_completed, 1, 16 ) AS minute, SUM( amount - LEAST(amount_refunded, amount) ) AS amount
+				FROM %i
+				WHERE status = \'completed\'
+					AND is_test = %d
+					AND date_completed >= %s
+					AND date_completed <= %s
+				GROUP BY minute',
+				$table,
+				$is_test,
+				$start,
+				$end
+			),
+			ARRAY_A
+		);
+
+		$totals = [];
+		foreach ( $rows as $row ) {
+			$key            = get_date_from_gmt( $row['minute'] . ':00', $format );
+			$totals[ $key ] = ( $totals[ $key ] ?? 0 ) + (int) $row['amount'];
+		}
+
+		return $totals;
+	}
+
+	/**
+	 * When a month starts in the site's timezone, as stored.
+	 *
+	 * @param string $which Which month: 'this' or 'last'.
+	 * @return string UTC date (Y-m-d H:i:s).
+	 */
+	private function month_start( string $which ): string {
+		$start = new \DateTimeImmutable( "first day of {$which} month midnight", wp_timezone() );
+
+		return gmdate( 'Y-m-d H:i:s', $start->getTimestamp() );
 	}
 
 	/**

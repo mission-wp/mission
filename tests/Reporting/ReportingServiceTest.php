@@ -1168,4 +1168,37 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 4000, $service->review_banner_stats()['total_raised'] );
 		$this->assertSame( 4000, $service->top_donors_for_campaign( $this->campaign->id )[0]['total'] );
 	}
+
+	/**
+	 * Months in the summaries start at midnight in the site's timezone.
+	 */
+	public function test_summary_months_follow_the_site_timezone(): void {
+		update_option( 'timezone_string', 'America/New_York' );
+
+		$this_month = new \DateTimeImmutable( 'first day of this month midnight', wp_timezone() );
+		$last_month = new \DateTimeImmutable( 'first day of last month midnight', wp_timezone() );
+		$to_utc     = static fn( \DateTimeImmutable $when ): string => gmdate( 'Y-m-d H:i:s', $when->getTimestamp() );
+
+		$gifts = [
+			[ 1000, $this_month ],
+			[ 2000, $this_month->modify( '-1 second' ) ],
+			[ 4000, $last_month ],
+			[ 8000, $last_month->modify( '-1 second' ) ],
+		];
+		foreach ( $gifts as [ $amount, $when ] ) {
+			$this->create_transaction( [
+				'amount'       => $amount,
+				'total_amount' => $amount,
+				'date_created' => $to_utc( $when ),
+			] );
+		}
+
+		$this->create_subscription( [ 'date_created' => $to_utc( $this_month->modify( '-1 second' ) ) ] );
+		$this->create_subscription( [ 'date_created' => $to_utc( $this_month ) ] );
+
+		$service = $this->make_service();
+
+		$this->assertSame( 6000, $service->transaction_summary( 'usd' )['previous_revenue'] );
+		$this->assertSame( 1, $service->subscription_summary()['new_this_month'] );
+	}
 }
