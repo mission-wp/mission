@@ -3264,12 +3264,6 @@
 			"Disconnect Stripe": [
 				"Desconectar Stripe"
 			],
-			"This is your default Stripe account. Disconnecting it will route donations through another connected account, or block new donations if no accounts remain.": [
-				"Esta es tu cuenta de Stripe predeterminada. Al desconectarla, las donaciones se enrutarán a través de otra cuenta conectada, o se bloquearán las nuevas donaciones si no queda ninguna cuenta."
-			],
-			"Donation forms set to use this account will fall back to your default account once it’s disconnected.": [
-				"Los formularios de donación configurados para usar esta cuenta recurrirán a tu cuenta predeterminada una vez que se desconecte."
-			],
 			"Stripe disconnected.": [
 				"Stripe desconectado."
 			],
@@ -3729,6 +3723,18 @@
 			],
 			"Close without saving": [
 				"Cerrar sin guardar"
+			],
+			"Donation forms that use this account will use your default account instead.": [
+				"Los formularios de donación que usan esta cuenta pasarán a usar tu cuenta predeterminada."
+			],
+			"New donations will go through another connected account instead.": [
+				"Las nuevas donaciones se procesarán a través de otra cuenta conectada."
+			],
+			"This site will stop taking donations until you connect Stripe again.": [
+				"Este sitio dejará de aceptar donaciones hasta que vuelvas a conectar Stripe."
+			],
+			"Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time.": [
+				"Las donaciones recurrentes continuarán en Stripe, donde puedes gestionarlas, pero los nuevos pagos no se registrarán aquí hasta que vuelvas a conectar la cuenta. Puedes volver a conectarla en cualquier momento."
 			]
 		}
 	}

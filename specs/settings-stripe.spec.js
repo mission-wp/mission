@@ -297,7 +297,7 @@ test.describe( 'Settings — Stripe Connection', () => {
       const modal = page.getByRole( 'dialog', { name: 'Disconnect Stripe' } );
       await expect( modal ).toBeVisible();
       await expect(
-        modal.getByText( 'This is your default Stripe account' )
+        modal.getByText( 'This site will stop taking donations' )
       ).toBeVisible();
       await expect(
         modal.getByText( 'Test Nonprofit (acct_1234567890)' )

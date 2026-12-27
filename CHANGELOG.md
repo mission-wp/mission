@@ -3,6 +3,7 @@
 ## 1.6.5 (Unreleased)
 
 * Security: Stripe accounts can now only be connected by the admin who started the connection
+* Enhancement: The Stripe disconnect message now explains what happens to new and recurring donations
 * Fix: Settings and the setup wizard now tell you when a newly connected Stripe account still needs setup before it can accept payments
 * Fix: Disconnecting Stripe on a staging copy of your site now leaves the live site connected
 

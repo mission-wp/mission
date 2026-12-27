@@ -2118,8 +2118,8 @@ msgstr "Vérification envoyée à"
 #: admin/src/pages/donors/EditDonorDrawer.js:189
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:119
 #: admin/src/pages/fundraisers/FundraiserDetail.js:466
-#: admin/src/pages/Settings.js:474
-#: admin/src/pages/Settings.js:541
+#: admin/src/pages/Settings.js:490
+#: admin/src/pages/Settings.js:553
 #: admin/src/pages/teams/EditTeamDrawer.js:100
 #: admin/src/pages/teams/TeamDetail.js:499
 #: admin/src/pages/teams/TeamMembersCard.js:196
@@ -3167,7 +3167,7 @@ msgstr "Abonnements"
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:328
 #: admin/src/pages/campaigns/CampaignTabNav.js:6
-#: admin/src/pages/Settings.js:386
+#: admin/src/pages/Settings.js:402
 #: assets/shared/ImageBlockEdit.js:64
 #: blocks/build/campaign-description/index.js:1
 #: blocks/build/campaign-image/index.js:1
@@ -6369,8 +6369,8 @@ msgstr "Le slug d’URL « %1$s » est déjà utilisé par « %2$s ». Chois
 msgid "Stripe connection failed."
 msgstr "La connexion à Stripe a échoué."
 
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:251
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:261
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:249
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:259
 msgid "Stripe connected but webhook registration failed. Please try reconnecting."
 msgstr "Stripe est connecté, mais l’enregistrement du webhook a échoué. Veuillez essayer de vous reconnecter."
 
@@ -7950,8 +7950,8 @@ msgstr "Stripe gère l’ensemble du traitement des paiements en toute sécurit�
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
-#: admin/src/components/onboarding/StepPayments.js:46
 #: admin/src/components/onboarding/StepPayments.js:50
+#: admin/src/components/onboarding/StepPayments.js:54
 #: admin/src/pages/settings/GeneralPanel.js:89
 msgid "Connected"
 msgstr "Connecté"
@@ -8718,7 +8718,7 @@ msgstr "Définir par défaut"
 
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:552
+#: admin/src/pages/Settings.js:564
 #: admin/src/pages/settings/GeneralPanel.js:109
 msgid "Disconnect"
 msgstr "Déconnecter"
@@ -12467,12 +12467,12 @@ msgid "Failed to save settings."
 msgstr "Échec de l’enregistrement des réglages."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:389
+#: admin/src/pages/Settings.js:405
 msgid "Configure your Mission plugin"
 msgstr "Configurez votre extension Mission"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:398
+#: admin/src/pages/Settings.js:414
 msgid "Connecting to Stripe…"
 msgstr "Connexion à Stripe…"
 
@@ -12487,30 +12487,20 @@ msgid "Failed to update the default account."
 msgstr "Échec de la mise à jour du compte par défaut."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:452
-#: admin/src/pages/Settings.js:491
+#: admin/src/pages/Settings.js:468
+#: admin/src/pages/Settings.js:507
 msgid "Change Currency"
 msgstr "Changer de devise"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:457
+#: admin/src/pages/Settings.js:473
 msgid "Make sure this matches the default currency on your Stripe account. Mismatched currencies may cause payment failures."
 msgstr "Assurez-vous qu’elle correspond à la devise par défaut de votre compte Stripe. Des devises différentes peuvent entraîner des échecs de paiement."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:500
+#: admin/src/pages/Settings.js:516
 msgid "Disconnect Stripe"
 msgstr "Déconnecter Stripe"
-
-#: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:506
-msgid "This is your default Stripe account. Disconnecting it will route donations through another connected account, or block new donations if no accounts remain."
-msgstr "Il s’agit de votre compte Stripe par défaut. Si vous le déconnectez, les dons passeront par un autre compte connecté, ou les nouveaux dons seront bloqués s’il ne reste aucun compte."
-
-#: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:510
-msgid "Donation forms set to use this account will fall back to your default account once it’s disconnected."
-msgstr "Les formulaires de don configurés pour utiliser ce compte basculeront sur votre compte par défaut une fois ce compte déconnecté."
 
 #: admin/build/mission-admin.js:328
 #: admin/src/pages/Settings.js:316
@@ -14189,3 +14179,23 @@ msgstr "Fermer sans enregistrer"
 #: src/Rest/Endpoints/StripeConnectEndpoint.php:153
 msgid "This Stripe connection was not started from your account, or it has expired. Please connect with Stripe again."
 msgstr "Cette connexion à Stripe n’a pas été lancée depuis votre compte ou a expiré. Veuillez vous connecter de nouveau à Stripe."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:373
+msgid "Donation forms that use this account will use your default account instead."
+msgstr "Les formulaires de don qui utilisent ce compte utiliseront votre compte par défaut à la place."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:383
+msgid "New donations will go through another connected account instead."
+msgstr "Les nouveaux dons passeront par un autre compte connecté."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:378
+msgid "This site will stop taking donations until you connect Stripe again."
+msgstr "Ce site n’acceptera plus de dons tant que vous n’aurez pas reconnecté Stripe."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:522
+msgid "Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time."
+msgstr "Les dons récurrents se poursuivront dans Stripe, où vous pouvez les gérer, mais les nouveaux paiements ne seront pas enregistrés ici tant que vous n’aurez pas reconnecté le compte. Vous pouvez le reconnecter à tout moment."

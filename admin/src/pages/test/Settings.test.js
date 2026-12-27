@@ -10,7 +10,7 @@ jest.mock(
   { virtual: true }
 );
 jest.mock( '@wordpress/components', () => ( {
-  Modal: () => null,
+  Modal: ( { children } ) => <div role="dialog">{ children }</div>,
   Notice: () => null,
 } ) );
 jest.mock( '../settings/EmailsPanel', () => () => null );
@@ -18,7 +18,13 @@ jest.mock( '../settings/DonorPortalPanel', () => () => null );
 jest.mock(
   '../settings/GeneralPanel',
   () =>
-    ( { settings, updateField, handleMakeDefault, isDirty } ) => (
+    ( {
+      settings,
+      updateField,
+      handleMakeDefault,
+      setDisconnectTarget,
+      isDirty,
+    } ) => (
       <div>
         <input
           aria-label="Name"
@@ -28,6 +34,14 @@ jest.mock(
         <button onClick={ () => handleMakeDefault( 'acct_2' ) }>
           Make default
         </button>
+        { settings.stripe_accounts?.map( ( account ) => (
+          <button
+            key={ account.account_id }
+            onClick={ () => setDisconnectTarget( account ) }
+          >
+            { `Disconnect ${ account.account_id }` }
+          </button>
+        ) ) }
         <output>{ `${ settings.stripe_account_id } ${ isDirty }` }</output>
       </div>
     )
@@ -94,3 +108,38 @@ it.each( [
     expect( screen.getByText( message ) ).toBeTruthy();
   }
 );
+
+describe( 'Disconnect dialog', () => {
+  const first = { account_id: 'acct_1', is_default: true };
+  const second = { account_id: 'acct_2', is_default: false };
+
+  it.each( [
+    [ 'the only account', [ first ], 'acct_1', /will stop taking donations/ ],
+    [
+      'the default account',
+      [ first, second ],
+      'acct_1',
+      /New donations will go through another connected account/,
+    ],
+    [
+      'an additional account',
+      [ first, second ],
+      'acct_2',
+      /will use your default account instead/,
+    ],
+  ] )(
+    'says what happens for %s and to recurring donations',
+    async ( _, accounts, target, message ) => {
+      window.history.replaceState( {}, '', '/' );
+      apiFetch.mockResolvedValue( { stripe_accounts: accounts } );
+      await act( async () => render( <Settings /> ) );
+
+      fireEvent.click( screen.getByText( `Disconnect ${ target }` ) );
+
+      const dialog = screen.getByRole( 'dialog' ).textContent;
+      expect( dialog ).toMatch( message );
+      expect( dialog ).toMatch( /Recurring donations will continue/ );
+      expect( dialog ).toMatch( /You can reconnect at any time/ );
+    }
+  );
+} );

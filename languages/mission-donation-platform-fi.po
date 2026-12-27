@@ -1608,8 +1608,8 @@ msgstr "Vahvistus lähetetty osoitteeseen"
 #: admin/src/pages/donors/EditDonorDrawer.js:189
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:119
 #: admin/src/pages/fundraisers/FundraiserDetail.js:466
-#: admin/src/pages/Settings.js:474
-#: admin/src/pages/Settings.js:541
+#: admin/src/pages/Settings.js:490
+#: admin/src/pages/Settings.js:553
 #: admin/src/pages/teams/EditTeamDrawer.js:100
 #: admin/src/pages/teams/TeamDetail.js:499
 #: admin/src/pages/teams/TeamMembersCard.js:196
@@ -2231,7 +2231,7 @@ msgstr "Tilaukset"
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:328
 #: admin/src/pages/campaigns/CampaignTabNav.js:6
-#: admin/src/pages/Settings.js:386
+#: admin/src/pages/Settings.js:402
 #: assets/shared/ImageBlockEdit.js:64
 #: blocks/build/campaign-description/index.js:1
 #: blocks/build/campaign-image/index.js:1
@@ -4295,8 +4295,8 @@ msgstr "URL-tunnus \"%1$s\" on jo käytössä kohteessa \"%2$s\". Valitse eri tu
 msgid "Stripe connection failed."
 msgstr "Stripe-yhteys epäonnistui."
 
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:251
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:261
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:249
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:259
 msgid "Stripe connected but webhook registration failed. Please try reconnecting."
 msgstr "Stripe yhdistettiin, mutta webhookin rekisteröinti epäonnistui. Yritä yhdistää uudelleen."
 
@@ -5686,8 +5686,8 @@ msgstr "Stripe hoitaa kaiken maksujen käsittelyn turvallisesti. Yhdistä olemas
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
-#: admin/src/components/onboarding/StepPayments.js:46
 #: admin/src/components/onboarding/StepPayments.js:50
+#: admin/src/components/onboarding/StepPayments.js:54
 #: admin/src/pages/settings/GeneralPanel.js:89
 msgid "Connected"
 msgstr "Yhdistetty"
@@ -6195,7 +6195,7 @@ msgstr "Aseta oletukseksi"
 
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:552
+#: admin/src/pages/Settings.js:564
 #: admin/src/pages/settings/GeneralPanel.js:109
 msgid "Disconnect"
 msgstr "Katkaise yhteys"
@@ -9563,12 +9563,12 @@ msgid "Failed to save settings."
 msgstr "Asetusten tallentaminen epäonnistui."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:389
+#: admin/src/pages/Settings.js:405
 msgid "Configure your Mission plugin"
 msgstr "Määritä Mission-liitännäisesi"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:398
+#: admin/src/pages/Settings.js:414
 msgid "Connecting to Stripe…"
 msgstr "Yhdistetään Stripeen…"
 
@@ -9583,30 +9583,20 @@ msgid "Failed to update the default account."
 msgstr "Oletustilin päivittäminen epäonnistui."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:452
-#: admin/src/pages/Settings.js:491
+#: admin/src/pages/Settings.js:468
+#: admin/src/pages/Settings.js:507
 msgid "Change Currency"
 msgstr "Vaihda valuutta"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:457
+#: admin/src/pages/Settings.js:473
 msgid "Make sure this matches the default currency on your Stripe account. Mismatched currencies may cause payment failures."
 msgstr "Varmista, että tämä vastaa Stripe-tilisi oletusvaluuttaa. Eri valuutat voivat aiheuttaa maksujen epäonnistumisia."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:500
+#: admin/src/pages/Settings.js:516
 msgid "Disconnect Stripe"
 msgstr "Katkaise Stripe-yhteys"
-
-#: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:506
-msgid "This is your default Stripe account. Disconnecting it will route donations through another connected account, or block new donations if no accounts remain."
-msgstr "Tämä on oletus-Stripe-tilisi. Sen yhteyden katkaiseminen ohjaa lahjoitukset toisen yhdistetyn tilin kautta tai estää uudet lahjoitukset, jos tilejä ei jää jäljelle."
-
-#: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:510
-msgid "Donation forms set to use this account will fall back to your default account once it’s disconnected."
-msgstr "Lahjoituslomakkeet, jotka on asetettu käyttämään tätä tiliä, palautuvat oletustilillesi, kun tämän yhteys katkaistaan."
 
 #: admin/build/mission-admin.js:328
 #: admin/src/pages/Settings.js:316
@@ -14189,3 +14179,23 @@ msgstr "Sulje tallentamatta"
 #: src/Rest/Endpoints/StripeConnectEndpoint.php:153
 msgid "This Stripe connection was not started from your account, or it has expired. Please connect with Stripe again."
 msgstr "Tätä Stripe-yhteyttä ei aloitettu omalta tililtäsi, tai se on vanhentunut. Yhdistä Stripe uudelleen."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:373
+msgid "Donation forms that use this account will use your default account instead."
+msgstr "Tätä tiliä käyttävät lahjoituslomakkeet siirtyvät käyttämään oletustiliäsi."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:383
+msgid "New donations will go through another connected account instead."
+msgstr "Uudet lahjoitukset käsitellään toisen yhdistetyn tilin kautta."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:378
+msgid "This site will stop taking donations until you connect Stripe again."
+msgstr "Tämä sivusto lakkaa ottamasta vastaan lahjoituksia, kunnes yhdistät Stripen uudelleen."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:522
+msgid "Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time."
+msgstr "Toistuvat lahjoitukset jatkuvat Stripessä, jossa voit hallita niitä, mutta uusia maksuja ei kirjata tänne ennen kuin yhdistät tilin uudelleen. Voit yhdistää sen uudelleen milloin tahansa."

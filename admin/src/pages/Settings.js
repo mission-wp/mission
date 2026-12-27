@@ -370,6 +370,22 @@ export default function Settings() {
 
   const isLoading = ! settings;
 
+  let disconnectMessage = __(
+    'Donation forms that use this account will use your default account instead.',
+    'mission-donation-platform'
+  );
+  if ( ! ( settings?.stripe_accounts?.length > 1 ) ) {
+    disconnectMessage = __(
+      'This site will stop taking donations until you connect Stripe again.',
+      'mission-donation-platform'
+    );
+  } else if ( disconnectTarget?.is_default ) {
+    disconnectMessage = __(
+      'New donations will go through another connected account instead.',
+      'mission-donation-platform'
+    );
+  }
+
   const panelProps = {
     settings,
     setSettings,
@@ -502,15 +518,11 @@ export default function Settings() {
           size="small"
         >
           <p style={ { margin: '0 0 16px' } }>
-            { disconnectTarget.is_default
-              ? __(
-                  'This is your default Stripe account. Disconnecting it will route donations through another connected account, or block new donations if no accounts remain.',
-                  'mission-donation-platform'
-                )
-              : __(
-                  'Donation forms set to use this account will fall back to your default account once it’s disconnected.',
-                  'mission-donation-platform'
-                ) }
+            { disconnectMessage }{ ' ' }
+            { __(
+              'Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time.',
+              'mission-donation-platform'
+            ) }
           </p>
           { disconnectTarget.display_name && (
             <p
