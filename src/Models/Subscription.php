@@ -756,6 +756,11 @@ class Subscription extends Model {
 			$transaction->add_meta( 'fee_mode', $fee_mode );
 		}
 
+		$stripe_account_id = $this->get_meta( 'stripe_account_id' );
+		if ( $stripe_account_id ) {
+			$transaction->add_meta( 'stripe_account_id', $stripe_account_id );
+		}
+
 		$this->renewal_count    += 1;
 		$this->total_renewed    += $transaction->total_amount;
 		$this->date_next_renewal = $this->calculate_next_renewal_date();

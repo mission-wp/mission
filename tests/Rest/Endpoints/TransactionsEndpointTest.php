@@ -11,6 +11,7 @@ use MissionDP\Database\DatabaseModule;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Fundraiser;
+use MissionDP\Models\Subscription;
 use MissionDP\Models\Team;
 use MissionDP\Models\Transaction;
 use MissionDP\Settings\SettingsService;
@@ -1133,5 +1134,70 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 3, $data['total_refunded'] );
 		$this->assertSame( 8000, $data['total_refunded_amount'] );
 		$this->assertSame( 3000, $data['previous_revenue'] );
+	}
+
+	// =========================================================================
+	// POST /transactions/{id}/refund
+	// =========================================================================
+
+	/**
+	 * Refunding a renewal sends the exact amount through the account that was paid.
+	 *
+	 * @dataProvider renewal_accounts
+	 *
+	 * @param bool $recorded Whether the renewal itself has the account on record.
+	 */
+	public function test_refunding_a_renewal_uses_the_account_that_was_paid( bool $recorded ): void {
+		$settings = new SettingsService();
+		$settings->add_stripe_account( [ 'account_id' => 'acct_first', 'site_token' => 'tok_first' ] );
+		$settings->add_stripe_account( [ 'account_id' => 'acct_second', 'site_token' => 'tok_second' ] );
+
+		$subscription = new Subscription( [
+			'status'       => 'active',
+			'donor_id'     => $this->donor->id,
+			'campaign_id'  => $this->campaign->id,
+			'amount'       => 5000,
+			'total_amount' => 5000,
+			'frequency'    => 'monthly',
+		] );
+		$subscription->save();
+		$subscription->add_meta( 'stripe_account_id', 'acct_second' );
+
+		$renewal = $subscription->record_renewal( [ 'gateway_transaction_id' => 'pi_renewal' ] );
+		if ( $recorded ) {
+			$this->assertSame( 'acct_second', $renewal->get_meta( 'stripe_account_id' ) );
+		} else {
+			$renewal->delete_meta( 'stripe_account_id' );
+		}
+
+		$requests = [];
+		$callback = static function ( $preempt, $args, $url ) use ( &$requests ) {
+			if ( str_ends_with( $url, '/refund' ) ) {
+				$requests[] = $args;
+			}
+			return [ 'response' => [ 'code' => 200 ], 'body' => '{}', 'headers' => [], 'cookies' => [], 'filename' => null ];
+		};
+		add_filter( 'pre_http_request', $callback, 10, 3 );
+		$this->hooks_to_remove[] = [ 'pre_http_request', $callback, 10 ];
+
+		$response = $this->dispatch_post( "/mission-donation-platform/v1/transactions/{$renewal->id}/refund", [ 'amount' => 1000 ] );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertCount( 1, $requests );
+		$this->assertSame( 'Bearer tok_second', $requests[0]['headers']['Authorization'] );
+		$body = json_decode( $requests[0]['body'], true );
+		$this->assertSame( 'pi_renewal', $body['payment_intent_id'] );
+		$this->assertSame( 1000, $body['amount'] );
+		$this->assertSame( 1000, Transaction::find( $renewal->id )->amount_refunded );
+	}
+
+	/**
+	 * @return array<string, array{bool}>
+	 */
+	public function renewal_accounts(): array {
+		return [
+			'recorded with its account' => [ true ],
+			'recorded before 1.6.5'     => [ false ],
+		];
 	}
 }
