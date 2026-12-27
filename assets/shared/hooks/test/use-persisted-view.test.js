@@ -110,6 +110,22 @@ describe( 'usePersistedView', () => {
     expect( result.current.view.perPage ).toBe( DEFAULT_VIEW.perPage );
   } );
 
+  it( 'resetToDefault discards a change that was not saved yet', () => {
+    const { result } = renderHook( () =>
+      usePersistedView( STORAGE_KEY, DEFAULT_VIEW )
+    );
+
+    act( () => {
+      result.current.setView( { ...DEFAULT_VIEW, perPage: 50 } );
+    } );
+    act( () => {
+      result.current.resetToDefault();
+      jest.advanceTimersByTime( 300 );
+    } );
+
+    expect( window.localStorage.getItem( FULL_KEY ) ).toBeNull();
+  } );
+
   it( 'falls back to defaultView when window.localStorage contains invalid JSON', () => {
     window.localStorage.setItem( FULL_KEY, '{invalid' );
 
