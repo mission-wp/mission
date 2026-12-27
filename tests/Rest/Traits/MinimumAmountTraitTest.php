@@ -7,7 +7,6 @@
 
 namespace MissionDP\Tests\Rest\Traits;
 
-use MissionDP\Currency\Currency;
 use MissionDP\Rest\Traits\MinimumAmountTrait;
 use WP_UnitTestCase;
 
@@ -82,6 +81,7 @@ class MinimumAmountTraitTest extends WP_UnitTestCase {
 		$result = $this->validator->validate( 49, 0, '', 'jpy' );
 
 		$this->assertWPError( $result );
+		$this->assertSame( 'donation_below_minimum', $result->get_error_code() );
 
 		// ¥99 was rejected by the old flat 100-minor-unit floor; it is valid now.
 		$this->assertTrue( $this->validator->validate( 99, 0, '', 'jpy' ) );
@@ -95,6 +95,7 @@ class MinimumAmountTraitTest extends WP_UnitTestCase {
 		$result = $this->validator->validate( 17400, 0, '', 'huf' );
 
 		$this->assertWPError( $result );
+		$this->assertSame( 'donation_below_minimum', $result->get_error_code() );
 
 		$this->assertTrue( $this->validator->validate( 17500, 0, '', 'huf' ) );
 	}
@@ -125,6 +126,7 @@ class MinimumAmountTraitTest extends WP_UnitTestCase {
 		$result = $this->validator->validate( 999, 0, '', 'kwd' );
 
 		$this->assertWPError( $result );
+		$this->assertSame( 'donation_below_minimum', $result->get_error_code() );
 
 		$this->assertTrue( $this->validator->validate( 1000, 0, '', 'kwd' ) );
 	}
@@ -136,7 +138,7 @@ class MinimumAmountTraitTest extends WP_UnitTestCase {
 		$result = $this->validator->validate( 50, 0, '', 'usd' );
 
 		$this->assertStringContainsString(
-			Currency::format_amount( 100, 'USD' ),
+			'$1.00',
 			$result->get_error_message()
 		);
 	}
@@ -165,7 +167,7 @@ class MinimumAmountTraitTest extends WP_UnitTestCase {
 
 		$this->assertWPError( $result );
 		$this->assertStringContainsString(
-			Currency::format_amount( 2000, 'EUR' ),
+			'€20.00',
 			$result->get_error_message()
 		);
 	}
@@ -179,6 +181,7 @@ class MinimumAmountTraitTest extends WP_UnitTestCase {
 		$result = $this->validator->validate( 400, $post_id, 'f_default', 'usd' );
 
 		$this->assertWPError( $result );
+		$this->assertSame( 'donation_below_minimum', $result->get_error_code() );
 
 		$this->assertTrue( $this->validator->validate( 500, $post_id, 'f_default', 'usd' ) );
 	}

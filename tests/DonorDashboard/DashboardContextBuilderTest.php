@@ -174,20 +174,6 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test build returns the expected top-level structure.
-	 */
-	public function test_build_returns_context_and_state(): void {
-		$result = $this->build( $this->create_donor() );
-
-		$this->assertArrayHasKey( 'context', $result );
-		$this->assertArrayHasKey( 'state', $result );
-
-		foreach ( [ 'donor', 'profile', 'overview', 'recurring', 'history', 'receipts', 'validPanels', 'panelLabels' ] as $key ) {
-			$this->assertArrayHasKey( $key, $result['context'] );
-		}
-	}
-
-	/**
 	 * Test panel keys and labels pass through to the context.
 	 */
 	public function test_valid_panels_and_labels_passthrough(): void {
@@ -274,6 +260,8 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 			'renewal_count'  => 10,
 			'total_renewed'  => 25000,
 		] );
+		// Another donor's subscription must not show up.
+		$this->create_subscription( [ 'donor_id' => $this->create_donor()->id ] );
 
 		$result    = $this->build( $donor );
 		$recurring = $result['context']['recurring'];
@@ -332,12 +320,20 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 			] );
 		}
 
+		// Another donor's gift, newer than all of these, must not show up.
+		$this->create_transaction( [
+			'donor_id'     => $this->create_donor()->id,
+			'amount'       => 99900,
+			'date_created' => '2026-05-28 10:00:00',
+		] );
+
 		$result  = $this->build( $donor );
 		$history = $result['context']['history'];
 
 		$this->assertSame( 25, $history['total'] );
 		$this->assertSame( 2, $history['totalPages'] );
 		$this->assertCount( 20, $history['transactions'] );
+		$this->assertNotContains( '$999.00', array_column( $history['transactions'], 'formattedAmount' ) );
 		$this->assertFalse( $result['state']['historyHasOnePage'] );
 		$this->assertFalse( $result['state']['historyIsLastPage'] );
 		$this->assertSame( 'Page 1 of 2', $result['state']['historyPaginationLabel'] );
@@ -388,7 +384,11 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 			'donor_id'       => $donor->id,
 			'date_completed' => $current_year . '-01-15 10:00:00',
 		] );
-		// Pending transactions don't appear on receipts.
+		// Another donor's gifts and pending transactions don't appear on receipts.
+		$this->create_transaction( [
+			'donor_id'       => $this->create_donor()->id,
+			'date_completed' => '2024-05-01 10:00:00',
+		] );
 		$this->create_transaction( [
 			'donor_id'       => $donor->id,
 			'status'         => Transaction::STATUS_PENDING,

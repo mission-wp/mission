@@ -327,6 +327,8 @@ class AdminNotificationListenerTest extends WP_UnitTestCase {
 
 		$this->listener->on_donation_completed( $transaction );
 		$this->listener->on_first_recurring_donation( $subscription );
+		$this->listener->on_subscription_renewed( $subscription, $transaction );
+		$this->listener->on_refund_applied( $transaction, 1000 );
 		$this->listener->on_payment_failed( $subscription );
 		$this->listener->on_subscription_cancelled( $subscription );
 

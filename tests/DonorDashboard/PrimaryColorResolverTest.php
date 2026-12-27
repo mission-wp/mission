@@ -39,16 +39,6 @@ class PrimaryColorResolverTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test the hover color is the primary darkened by 12%.
-	 */
-	public function test_hover_color_is_darkened(): void {
-		$vars = PrimaryColorResolver::compute( '#2fa36b' );
-
-		// 0x2f -> 41, 0xa3 -> 143, 0x6b -> 94 after 12% darkening.
-		$this->assertSame( '#298f5e', $vars['--mission-primary-hover'] );
-	}
-
-	/**
 	 * Test the light variant is not emitted inline.
 	 *
 	 * kses strips function values (color-mix, rgba) from inline custom
@@ -79,6 +69,7 @@ class PrimaryColorResolverTest extends WP_UnitTestCase {
 		$style = PrimaryColorResolver::inline_style( '#2fa36b' );
 
 		$this->assertStringContainsString( '--mission-primary:#2fa36b', $style );
+		// The hover color is the primary darkened by 12%.
 		$this->assertStringContainsString( '--mission-primary-hover:#298f5e', $style );
 		$this->assertStringContainsString( '--mission-primary-text:#ffffff', $style );
 		// Four declarations joined by semicolons.

@@ -94,6 +94,8 @@ class CampaignTest extends WP_UnitTestCase {
 		$this->assertSame( 'usd', $campaign->currency );
 		$this->assertSame( 'active', $campaign->status );
 		$this->assertTrue( $campaign->show_in_listings );
+		$this->assertNull( $campaign->date_start );
+		$this->assertNull( $campaign->date_end );
 	}
 
 	/**
@@ -115,49 +117,9 @@ class CampaignTest extends WP_UnitTestCase {
 		$this->assertSame( 'eur', $campaign->currency );
 	}
 
-	/**
-	 * Test show_in_listings can be set to false.
-	 */
-	public function test_show_in_listings_can_be_set_false(): void {
-		$campaign = new Campaign( [ 'show_in_listings' => 0 ] );
-
-		$this->assertFalse( $campaign->show_in_listings );
-	}
-
-	/**
-	 * Test nullable fields are null when omitted.
-	 */
-	public function test_nullable_fields_are_null_when_omitted(): void {
-		$campaign = new Campaign();
-
-		$this->assertNull( $campaign->id );
-		$this->assertNull( $campaign->date_start );
-		$this->assertNull( $campaign->date_end );
-	}
-
 	// -------------------------------------------------------------------------
 	// Status property tests.
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Test status defaults to "active".
-	 */
-	public function test_status_defaults_to_active(): void {
-		$campaign = new Campaign();
-
-		$this->assertSame( 'active', $campaign->status );
-	}
-
-	/**
-	 * Test status is hydrated from data array.
-	 */
-	public function test_status_hydrated_from_data(): void {
-		$campaign = new Campaign( [ 'status' => 'scheduled' ] );
-		$this->assertSame( 'scheduled', $campaign->status );
-
-		$campaign = new Campaign( [ 'status' => 'ended' ] );
-		$this->assertSame( 'ended', $campaign->status );
-	}
 
 	/**
 	 * Test status persists through save and find.
@@ -220,12 +182,7 @@ class CampaignTest extends WP_UnitTestCase {
 	public function test_set_campaign_page_enabled_true_publishes_post(): void {
 		$campaign = $this->create_campaign();
 
-		// Draft the post first so we can verify the toggle.
-		wp_update_post( [
-			'ID'          => $campaign->post_id,
-			'post_status' => 'draft',
-		] );
-
+		$campaign->set_campaign_page_enabled( false );
 		$campaign->set_campaign_page_enabled( true );
 
 		$this->assertSame( 'publish', get_post_status( $campaign->post_id ) );
@@ -242,6 +199,7 @@ class CampaignTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'draft', get_post_status( $campaign->post_id ) );
 		$this->assertFalse( $campaign->has_campaign_page() );
+		$this->assertNull( $campaign->get_url() );
 	}
 
 	// -------------------------------------------------------------------------
@@ -428,35 +386,18 @@ class CampaignTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Hello world', $fresh->page_content );
 	}
 
-	/**
-	 * Test __get returns null for an unknown property.
-	 */
-	public function test_get_proxy_returns_null_for_unknown_property(): void {
-		$campaign = $this->create_campaign();
-
-		$this->assertNull( $campaign->nonexistent_property );
-	}
-
 	// -------------------------------------------------------------------------
 	// __isset() tests.
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test __isset returns true for mapped post properties.
+	 * Test __isset covers the mapped post properties and nothing else.
 	 */
-	public function test_isset_returns_true_for_post_properties(): void {
+	public function test_isset_covers_only_post_properties(): void {
 		$campaign = $this->create_campaign();
 
 		$this->assertTrue( isset( $campaign->slug ) );
 		$this->assertTrue( isset( $campaign->page_content ) );
-	}
-
-	/**
-	 * Test __isset returns false for unknown properties.
-	 */
-	public function test_isset_returns_false_for_unknown_properties(): void {
-		$campaign = $this->create_campaign();
-
 		$this->assertFalse( isset( $campaign->nonexistent_property ) );
 	}
 
@@ -489,15 +430,6 @@ class CampaignTest extends WP_UnitTestCase {
 		$campaign = $this->create_campaign();
 
 		$this->assertNull( $campaign->get_image_url() );
-	}
-
-	/**
-	 * Test get_image_id returns null when no image is set.
-	 */
-	public function test_get_image_id_returns_null_without_image(): void {
-		$campaign = $this->create_campaign();
-
-		$this->assertNull( $campaign->get_image_id() );
 	}
 
 	// -------------------------------------------------------------------------
@@ -568,18 +500,18 @@ class CampaignTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test mission_campaign_created action fires on insert.
+	 * Test mission_campaign_created fires once with the saved campaign.
 	 */
 	public function test_mission_campaign_created_action_fires(): void {
-		$fired = false;
+		$created = [];
 
-		add_action( 'mission_campaign_created', function () use ( &$fired ) {
-			$fired = true;
+		add_action( 'mission_campaign_created', function ( $campaign ) use ( &$created ) {
+			$created[] = $campaign->id;
 		} );
 
-		$this->create_campaign();
+		$campaign = $this->create_campaign();
 
-		$this->assertTrue( $fired );
+		$this->assertSame( [ $campaign->id ], $created );
 	}
 
 	// -------------------------------------------------------------------------
@@ -822,10 +754,13 @@ class CampaignTest extends WP_UnitTestCase {
 		// Records on another campaign must not leak in.
 		$other_fundraiser = new Fundraiser( [ 'campaign_id' => $other->id, 'donor_id' => 1 ] );
 		$other_fundraiser->save();
+		$other_team = new Team( [ 'campaign_id' => $other->id, 'name' => 'Team B' ] );
+		$other_team->save();
 
 		$this->assertCount( 1, $campaign->fundraisers() );
 		$this->assertCount( 1, $campaign->teams() );
 		$this->assertSame( $fundraiser->id, $campaign->fundraisers()[0]->id );
+		$this->assertSame( $team->id, $campaign->teams()[0]->id );
 	}
 
 	/**
@@ -843,6 +778,8 @@ class CampaignTest extends WP_UnitTestCase {
 
 		$other_fundraiser = new Fundraiser( [ 'campaign_id' => $survivor->id, 'donor_id' => 1 ] );
 		$other_fundraiser->save();
+		$other_team = new Team( [ 'campaign_id' => $survivor->id, 'name' => 'Team B' ] );
+		$other_team->save();
 
 		$fundraiser_post = $fundraiser->post_id;
 		$team_post       = $team->post_id;
@@ -856,6 +793,7 @@ class CampaignTest extends WP_UnitTestCase {
 
 		// Another campaign's records are untouched.
 		$this->assertNotNull( Fundraiser::find( $other_fundraiser->id ) );
+		$this->assertNotNull( Team::find( $other_team->id ) );
 	}
 
 	// -------------------------------------------------------------------------

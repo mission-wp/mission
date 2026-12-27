@@ -9,28 +9,13 @@ namespace MissionDP\Tests\DonorDashboard;
 
 use MissionDP\DonorDashboard\DashboardLabels;
 use MissionDP\DonorDashboard\DashboardStrings;
+use MissionDP\Models\Transaction;
 use WP_UnitTestCase;
 
 /**
  * DashboardStrings test class.
  */
 class DashboardStringsTest extends WP_UnitTestCase {
-
-	/**
-	 * Every entry is a non-empty string, or a map of non-empty strings.
-	 */
-	public function test_all_strings_are_filled(): void {
-		$strings = DashboardStrings::all();
-
-		$this->assertNotEmpty( $strings );
-
-		foreach ( $strings as $key => $value ) {
-			foreach ( (array) $value as $text ) {
-				$this->assertIsString( $text, "{$key} should hold strings." );
-				$this->assertNotSame( '', $text, "{$key} should not be empty." );
-			}
-		}
-	}
 
 	/**
 	 * The scripts fill these placeholders, so translations must keep them.
@@ -50,7 +35,7 @@ class DashboardStringsTest extends WP_UnitTestCase {
 	public function test_statuses_cover_transaction_statuses(): void {
 		$statuses = DashboardStrings::all()['statuses'];
 
-		foreach ( [ 'pending', 'completed', 'refunded', 'cancelled', 'failed' ] as $status ) {
+		foreach ( Transaction::STATUSES as $status ) {
 			$this->assertArrayHasKey( $status, $statuses );
 		}
 	}

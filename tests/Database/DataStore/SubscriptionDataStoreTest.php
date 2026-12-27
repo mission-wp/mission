@@ -79,7 +79,6 @@ class SubscriptionDataStoreTest extends WP_UnitTestCase {
 			array_merge(
 				array(
 					'donor_id'        => 1,
-					'form_id'         => 1,
 					'amount'          => 2500,
 					'total_amount'    => 2500,
 					'payment_gateway' => 'stripe',
@@ -137,14 +136,30 @@ class SubscriptionDataStoreTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test delete.
+	 * Test delete cascades to subscriptionmeta.
 	 */
-	public function test_delete(): void {
+	public function test_delete_removes_meta(): void {
 		$sub = $this->make_subscription();
 		$id  = $this->store->create( $sub );
 
+		$sub->update_meta( 'payment_method_brand', 'visa' );
+		$sub->update_meta( 'payment_method_last4', '4242' );
+
+		$this->assertSame( 'visa', $sub->get_meta( 'payment_method_brand' ) );
+
 		$this->assertTrue( $this->store->delete( $id ) );
 		$this->assertNull( $this->store->read( $id ) );
+
+		// Meta should be gone too.
+		global $wpdb;
+		$count = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->prefix}missiondp_subscriptionmeta WHERE missiondp_subscription_id = %d",
+				$id
+			)
+		);
+
+		$this->assertSame( 0, $count );
 	}
 
 	// -------------------------------------------------------------------------
@@ -241,32 +256,6 @@ class SubscriptionDataStoreTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 	// Renewals
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Test delete cascades to subscriptionmeta.
-	 */
-	public function test_delete_removes_meta(): void {
-		$sub = $this->make_subscription();
-		$id  = $this->store->create( $sub );
-
-		$sub->update_meta( 'payment_method_brand', 'visa' );
-		$sub->update_meta( 'payment_method_last4', '4242' );
-
-		$this->assertSame( 'visa', $sub->get_meta( 'payment_method_brand' ) );
-
-		$this->store->delete( $id );
-
-		// Meta should be gone too.
-		global $wpdb;
-		$count = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}missiondp_subscriptionmeta WHERE missiondp_subscription_id = %d",
-				$id
-			)
-		);
-
-		$this->assertSame( 0, $count );
-	}
 
 	/**
 	 * Test renewal updates count and total.

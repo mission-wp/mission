@@ -232,7 +232,7 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// POST /stripe/connect — 6 tests
+	// POST /stripe/connect
 	// =========================================================================
 
 	/**
@@ -246,6 +246,13 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 		$data = $response->get_data();
 
 		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame(
+			[
+				'setup_code' => 'sc_test',
+				'site_id'    => 'site_test',
+			],
+			json_decode( $this->captured_requests['finalize']['args']['body'], true )
+		);
 		$this->assertSame( 'acct_test_abc', $data['stripe_account_id'] );
 		$this->assertSame( 'Test Org', $data['stripe_display_name'] );
 		$this->assertSame( 'connected', $data['stripe_connection_status'] );
@@ -356,8 +363,11 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 		] );
 		$data = $response->get_data();
 
-		// Token must NOT appear in the REST response.
-		$this->assertArrayNotHasKey( 'stripe_site_token', $data );
+		// Credentials must not appear anywhere in the response, including the accounts list.
+		$json = wp_json_encode( $data );
+		$this->assertStringContainsString( 'acct_test_abc', $json );
+		$this->assertStringNotContainsString( 'tok_test_123', $json );
+		$this->assertStringNotContainsString( 'whsec_test_456', $json );
 
 		// But it IS stored in the database.
 		$stored = get_option( SettingsService::OPTION_NAME );
@@ -365,7 +375,7 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// POST /stripe/disconnect — 1 test
+	// POST /stripe/disconnect
 	// =========================================================================
 
 	/**
@@ -412,7 +422,7 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// Permissions — 4 tests
+	// Permissions
 	// =========================================================================
 
 	/**
@@ -442,6 +452,7 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 		] );
 
 		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
 	}
 
 	/**
@@ -498,10 +509,11 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 		$response = $this->dispatch_post( $this->disconnect_route );
 
 		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
 	}
 
 	// =========================================================================
-	// Edge cases — 4 tests
+	// Edge cases
 	// =========================================================================
 
 	/**
@@ -511,6 +523,7 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 		$response = $this->dispatch_post( $this->connect_route );
 
 		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'rest_missing_callback_param', $response->as_error()->get_error_code() );
 	}
 
 	/**
@@ -562,46 +575,7 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( [], $settings->get_stripe_accounts() );
 		$this->assertSame( '', $settings->get( 'stripe_site_token' ) );
 		$this->assertSame( '', $settings->get( 'stripe_account_id' ) );
-	}
-
-	/**
-	 * Test connect returns error when webhook registration fails.
-	 *
-	 * If the webhook secret isn't saved, subscriptions won't work —
-	 * we should not report a successful connection.
-	 */
-	public function test_connect_returns_error_when_webhook_registration_fails(): void {
-		$this->api_mock_override = function ( $preempt, $args, $url ) {
-			if ( str_contains( $url, '/connect/finalize' ) ) {
-				return [
-					'response' => [ 'code' => 200 ],
-					'body'     => wp_json_encode( [
-						'site_token'       => 'tok_test_123',
-						'account_id'       => 'acct_test_abc',
-						'display_name'     => 'Test Org',
-						'default_currency' => 'usd',
-					] ),
-				];
-			}
-
-			if ( str_contains( $url, '/register-webhook' ) ) {
-				return new \WP_Error( 'http_request_failed', 'Webhook registration timed out' );
-			}
-
-			return $preempt;
-		};
-
-		$response = $this->dispatch_post( $this->connect_route, [
-			'setup_code' => 'sc_test',
-			'site_id'    => 'site_test',
-		] );
-
-		// Connection should NOT be reported as successful.
-		$this->assertGreaterThanOrEqual( 400, $response->get_status() );
-
-		// Connection status should not be 'connected'.
-		$stored = get_option( SettingsService::OPTION_NAME );
-		$this->assertNotSame( 'connected', $stored['stripe_connection_status'] ?? '' );
+		$this->assertNotSame( 'connected', $settings->get( 'stripe_connection_status' ) );
 	}
 
 	/**
@@ -637,12 +611,9 @@ class StripeConnectEndpointTest extends WP_UnitTestCase {
 			'site_id'    => 'site_test',
 		] );
 
-		// Connection should NOT be reported as successful.
-		$this->assertGreaterThanOrEqual( 400, $response->get_status() );
-
-		// Connection status should not be 'connected'.
-		$stored = get_option( SettingsService::OPTION_NAME );
-		$this->assertNotSame( 'connected', $stored['stripe_connection_status'] ?? '' );
+		$this->assertSame( 502, $response->get_status() );
+		$this->assertSame( 'webhook_registration_failed', $response->as_error()->get_error_code() );
+		$this->assertSame( [], ( new SettingsService() )->get_stripe_accounts() );
 	}
 
 	/**

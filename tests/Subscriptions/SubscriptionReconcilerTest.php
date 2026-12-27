@@ -111,6 +111,10 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 						'charges_enabled'   => true,
 						'is_default'        => true,
 					],
+					[
+						'site_token' => '' === $site_token ? '' : 'tok_second',
+						'account_id' => 'acct_second',
+					],
 				],
 			]
 		);
@@ -190,21 +194,6 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test subscriptions renewing in the future are not checked.
-	 */
-	public function test_no_requests_when_no_stale_subscriptions(): void {
-		$this->connect_stripe();
-		$this->mock_api( [ 'status' => 'canceled' ] );
-		$this->create_subscription( [
-			'date_next_renewal' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
-		] );
-
-		$this->reconciler->reconcile();
-
-		$this->assertCount( 0, $this->http_requests );
-	}
-
-	/**
 	 * Test subscriptions within the two-day stale threshold are not checked.
 	 */
 	public function test_no_requests_for_subscription_within_threshold(): void {
@@ -269,9 +258,10 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 	 * Test a stale active subscription produces one authorized status request.
 	 */
 	public function test_stale_subscription_queried_with_auth(): void {
-		$this->connect_stripe( 'tok_test_abc123' );
+		$this->connect_stripe();
 		$this->mock_api( [ 'status' => 'active' ] );
 		$subscription = $this->create_subscription( [ 'is_test' => true ] );
+		$subscription->add_meta( 'stripe_account_id', 'acct_second' );
 
 		$this->reconciler->reconcile();
 
@@ -281,7 +271,7 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'api.missionwp.com/subscription-status', $request['url'] );
 		$this->assertStringContainsString( 'subscription_id=' . $subscription->gateway_subscription_id, $request['url'] );
 		$this->assertStringContainsString( 'test_mode=1', $request['url'] );
-		$this->assertSame( 'Bearer tok_test_abc123', $request['args']['headers']['Authorization'] );
+		$this->assertSame( 'Bearer tok_second', $request['args']['headers']['Authorization'] );
 	}
 
 	// -------------------------------------------------------------------------
@@ -304,42 +294,34 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test a past_due Stripe status maps to past_due.
+	 * Test a Stripe status is stored as the matching local status.
+	 *
+	 * @dataProvider provide_stripe_statuses
+	 *
+	 * @param string $stripe_status Status in Stripe.
+	 * @param string $expected      Expected local status.
 	 */
-	public function test_past_due_status_maps_to_past_due(): void {
+	public function test_stripe_status_is_mapped( string $stripe_status, string $expected ): void {
 		$this->connect_stripe();
-		$this->mock_api( [ 'status' => 'past_due' ] );
+		$this->mock_api( [ 'status' => $stripe_status ] );
 		$subscription = $this->create_subscription();
 
 		$this->reconciler->reconcile();
 
-		$this->assertSame( Subscription::STATUS_PAST_DUE, Subscription::find( $subscription->id )->status );
+		$this->assertSame( $expected, Subscription::find( $subscription->id )->status );
 	}
 
 	/**
-	 * Test an unpaid Stripe status also maps to past_due.
+	 * Stripe statuses and their local equivalents.
+	 *
+	 * @return array<string, array{string, string}>
 	 */
-	public function test_unpaid_status_maps_to_past_due(): void {
-		$this->connect_stripe();
-		$this->mock_api( [ 'status' => 'unpaid' ] );
-		$subscription = $this->create_subscription();
-
-		$this->reconciler->reconcile();
-
-		$this->assertSame( Subscription::STATUS_PAST_DUE, Subscription::find( $subscription->id )->status );
-	}
-
-	/**
-	 * Test a paused Stripe status maps to paused.
-	 */
-	public function test_paused_status_maps_to_paused(): void {
-		$this->connect_stripe();
-		$this->mock_api( [ 'status' => 'paused' ] );
-		$subscription = $this->create_subscription();
-
-		$this->reconciler->reconcile();
-
-		$this->assertSame( Subscription::STATUS_PAUSED, Subscription::find( $subscription->id )->status );
+	public function provide_stripe_statuses(): array {
+		return [
+			'past_due' => [ 'past_due', 'past_due' ],
+			'unpaid'   => [ 'unpaid', 'past_due' ],
+			'paused'   => [ 'paused', 'paused' ],
+		];
 	}
 
 	/**
@@ -596,11 +578,15 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test an HTTP error response leaves the subscription untouched.
+	 * Test an unusable answer leaves the subscription untouched.
+	 *
+	 * @dataProvider provide_unusable_responses
+	 *
+	 * @param array<string, mixed>|string|\WP_Error $response Mocked API response.
 	 */
-	public function test_wp_error_response_leaves_subscription_untouched(): void {
+	public function test_unusable_response_leaves_subscription_untouched( $response ): void {
 		$this->connect_stripe();
-		$this->mock_api( new \WP_Error( 'http_request_failed', 'Connection timed out' ) );
+		$this->mock_api( $response );
 		$subscription = $this->create_subscription();
 
 		$this->reconciler->reconcile();
@@ -610,29 +596,16 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test a response without a status field leaves the subscription untouched.
+	 * Answers that say nothing about the subscription.
+	 *
+	 * @return array<string, array{mixed}>
 	 */
-	public function test_missing_status_in_body_leaves_subscription_untouched(): void {
-		$this->connect_stripe();
-		$this->mock_api( [ 'other_field' => 'value' ] );
-		$subscription = $this->create_subscription();
-
-		$this->reconciler->reconcile();
-
-		$this->assertSame( Subscription::STATUS_ACTIVE, Subscription::find( $subscription->id )->status );
-	}
-
-	/**
-	 * Test a malformed JSON body leaves the subscription untouched.
-	 */
-	public function test_malformed_json_body_leaves_subscription_untouched(): void {
-		$this->connect_stripe();
-		$this->mock_api( 'not valid json {' );
-		$subscription = $this->create_subscription();
-
-		$this->reconciler->reconcile();
-
-		$this->assertSame( Subscription::STATUS_ACTIVE, Subscription::find( $subscription->id )->status );
+	public function provide_unusable_responses(): array {
+		return [
+			'network error'  => [ new \WP_Error( 'http_request_failed', 'Connection timed out' ) ],
+			'missing status' => [ [ 'other_field' => 'value' ] ],
+			'malformed JSON' => [ 'not valid json {' ],
+		];
 	}
 
 	// -------------------------------------------------------------------------

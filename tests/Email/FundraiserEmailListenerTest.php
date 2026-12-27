@@ -370,5 +370,22 @@ class FundraiserEmailListenerTest extends WP_UnitTestCase {
 		// The is_test arg must reach the handler; a test-mode milestone sends nothing.
 		do_action( 'mission_fundraiser_milestone_reached', $fundraiser, '50-pct', true );
 		$this->assertCount( 2, $email->sent );
+
+		// A real pending gift that completes reaches the received-donation handler.
+		$transaction = new Transaction(
+			[
+				'donor_id'      => $fundraiser->donor_id,
+				'campaign_id'   => $fundraiser->campaign_id,
+				'fundraiser_id' => $fundraiser->id,
+				'amount'        => 1000,
+				'currency'      => 'USD',
+				'status'        => Transaction::STATUS_PENDING,
+			]
+		);
+		$transaction->save();
+		$transaction->status = Transaction::STATUS_COMPLETED;
+		$transaction->save();
+
+		$this->assertContains( 'You received a $10.00 donation!', array_column( $email->sent, 'subject' ) );
 	}
 }

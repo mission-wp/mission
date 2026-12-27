@@ -76,16 +76,6 @@ async function mockSettingsGet( page, settings ) {
 
 test.describe( 'Settings — Stripe Connection', () => {
   test.describe( 'Disconnected state', () => {
-    test( 'shows Connect with Stripe button', async ( { admin, page } ) => {
-      await mockSettingsGet( page, DISCONNECTED_SETTINGS );
-      await admin.visitAdminPage( SETTINGS_PATH );
-
-      const connectButton = page.getByRole( 'link', {
-        name: 'Connect with Stripe',
-      } );
-      await expect( connectButton ).toBeVisible();
-    } );
-
     test( 'Connect with Stripe links to the API connect URL', async ( {
       admin,
       page,
@@ -96,6 +86,13 @@ test.describe( 'Settings — Stripe Connection', () => {
       const connectButton = page.getByRole( 'link', {
         name: 'Connect with Stripe',
       } );
+      await expect( connectButton ).toBeVisible();
+      await expect(
+        page.getByText( 'Connected', { exact: true } )
+      ).toBeHidden();
+      await expect(
+        page.getByRole( 'button', { name: 'Disconnect' } )
+      ).toBeHidden();
       const href = await connectButton.getAttribute( 'href' );
 
       expect( href ).toContain( 'api.missionwp.com/connect/start' );
@@ -103,21 +100,6 @@ test.describe( 'Settings — Stripe Connection', () => {
       expect(
         new URL( returnUrl ).searchParams.get( 'connect_nonce' )
       ).toMatch( /^[a-z0-9]{10}$/ );
-    } );
-
-    test( 'does not show a connected account or Disconnect button', async ( {
-      admin,
-      page,
-    } ) => {
-      await mockSettingsGet( page, DISCONNECTED_SETTINGS );
-      await admin.visitAdminPage( SETTINGS_PATH );
-
-      await expect(
-        page.getByText( 'Connected', { exact: true } )
-      ).not.toBeVisible();
-      await expect(
-        page.getByRole( 'button', { name: 'Disconnect' } )
-      ).not.toBeVisible();
     } );
   } );
 
@@ -285,7 +267,7 @@ test.describe( 'Settings — Stripe Connection', () => {
   } );
 
   test.describe( 'Disconnect flow', () => {
-    test( 'opens confirmation modal on Disconnect click', async ( {
+    test( 'asks before disconnecting, and Cancel keeps the account', async ( {
       admin,
       page,
     } ) => {
@@ -302,24 +284,9 @@ test.describe( 'Settings — Stripe Connection', () => {
       await expect(
         modal.getByText( 'Test Nonprofit (acct_1234567890)' )
       ).toBeVisible();
-    } );
-
-    test( 'closes modal on Cancel', async ( { admin, page } ) => {
-      await mockSettingsGet( page, CONNECTED_SETTINGS );
-      await admin.visitAdminPage( SETTINGS_PATH );
-
-      await page.getByRole( 'button', { name: 'Disconnect' } ).click();
-
-      const modal = page.getByRole( 'dialog', {
-        name: 'Disconnect Stripe',
-      } );
-      await expect( modal ).toBeVisible();
 
       await modal.getByRole( 'button', { name: 'Cancel' } ).click();
-
       await expect( modal ).not.toBeVisible();
-
-      // Should still be connected.
       await expect( page.getByText( 'Test Nonprofit' ) ).toBeVisible();
     } );
 

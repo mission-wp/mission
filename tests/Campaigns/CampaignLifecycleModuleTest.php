@@ -216,7 +216,8 @@ class CampaignLifecycleModuleTest extends WP_UnitTestCase {
 	 */
 	public function test_close_on_goal_ignores_non_active(): void {
 		$campaign = $this->create_campaign( [
-			'status'       => 'ended',
+			'status'       => 'scheduled',
+			'date_start'   => gmdate( 'Y-m-d H:i:s', strtotime( '+7 days' ) ),
 			'goal_amount'  => 10000,
 			'total_raised' => 10000,
 		] );
@@ -225,7 +226,7 @@ class CampaignLifecycleModuleTest extends WP_UnitTestCase {
 		$this->lifecycle->check_close_on_goal( $campaign->id );
 
 		$fresh = Campaign::find( $campaign->id );
-		$this->assertSame( 'ended', $fresh->status );
+		$this->assertSame( 'scheduled', $fresh->status );
 	}
 
 	// -------------------------------------------------------------------------

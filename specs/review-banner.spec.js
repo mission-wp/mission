@@ -1,19 +1,19 @@
 /**
  * E2E tests for the dashboard review banner.
  *
- * Sets up real data (activation date in the past, 26 live donations) so the
+ * Sets up real data (activation date in the past, 10 live donations) so the
  * server-side eligibility check returns the banner, then exercises every
  * interaction: star hover, 1-4 click, 5-star click, dismiss, close, and
  * persistence after page reload.
  */
 
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
-const { execSync } = require( 'child_process' );
+const { snapshotSettings, writeSettings } = require( './helpers/settings' );
+const { wpEval } = require( './helpers/wp-cli' );
 
 const DASHBOARD_PATH = 'admin.php?page=mission-donation-platform';
 const DONATION_AMOUNT = 50000; // $500 in cents.
-const DONATION_COUNT = 26;
-const TOTAL_RAISED = DONATION_AMOUNT * DONATION_COUNT; // 1,300,000 cents = $13,000.
+const DONATION_COUNT = 10;
 
 /**
  * Match a REST route in both pretty-permalink and query-string formats.
@@ -27,157 +27,68 @@ function restRoute( route ) {
 }
 
 /**
- * Run a SQL query inside the wp-env test container.
+ * Make the site eligible for the banner, in one PHP call because each WP-CLI
+ * process takes seconds to start.
  *
- * @param {string} sql SQL statement to execute.
- * @return {string} Query output.
+ * @return {{campaignId: number, installedAt: string|false, totalRaised: number}} The new campaign,
+ *         the previous install date and the live total of the whole site.
  */
-function dbQuery( sql ) {
-  return execSync(
-    `npx @wordpress/env run tests-cli -- wp db query "${ sql }" --quiet`,
-    { stdio: 'pipe' }
-  )
-    .toString()
-    .trim();
+function seedEligibleSite() {
+  const out = wpEval(
+    `global $wpdb;
+    $c = new \\MissionDP\\Models\\Campaign( [ "title" => "Review Banner Test" ] ); $c->save();
+    $now = gmdate( "Y-m-d H:i:s" );
+    for ( $i = 0; $i < ${ DONATION_COUNT }; $i++ ) {
+      $wpdb->insert( "{$wpdb->prefix}missiondp_transactions", [ "campaign_id" => $c->id, "amount" => ${ DONATION_AMOUNT }, "currency" => "USD", "status" => "completed", "is_test" => 0, "date_created" => $now, "date_completed" => $now, "date_modified" => $now ] );
+    }
+    $previous = get_option( "missiondp_installed_at" );
+    update_option( "missiondp_installed_at", gmdate( "Y-m-d H:i:s", time() - 30 * DAY_IN_SECONDS ) );
+    delete_user_meta( 1, "missiondp_review_banner_dismissed" );
+    $total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(amount) FROM {$wpdb->prefix}missiondp_transactions WHERE status = %s AND is_test = 0 AND import_job_id = 0", "completed" ) );
+    echo wp_json_encode( [ "campaignId" => $c->id, "installedAt" => $previous, "totalRaised" => $total ] );`
+  );
+  return JSON.parse( out.split( '\n' ).pop() );
 }
 
 /**
- * Run a WP-CLI command inside the wp-env test container.
+ * Undo seedEligibleSite().
  *
- * @param {string} command WP-CLI command (without the leading `wp`).
- * @return {string} Command output.
+ * @param {{campaignId: number, installedAt: string|false}} seed What it returned.
  */
-function wpCli( command ) {
-  return execSync( `npx @wordpress/env run tests-cli -- wp ${ command }`, {
-    stdio: 'pipe',
-  } )
-    .toString()
-    .trim();
-}
-
-/**
- * Clear the review banner dismissal for the default admin user (ID 1).
- */
-function resetDismissal() {
-  dbQuery(
-    "DELETE FROM wp_usermeta WHERE user_id = 1 AND meta_key = 'missiondp_review_banner_dismissed'"
+function cleanupSite( { campaignId, installedAt } ) {
+  const restoreInstallDate = installedAt
+    ? `update_option( "missiondp_installed_at", "${ installedAt }" );`
+    : 'delete_option( "missiondp_installed_at" );';
+  wpEval(
+    `global $wpdb;
+    $wpdb->delete( "{$wpdb->prefix}missiondp_transactions", [ "campaign_id" => ${ campaignId } ] );
+    $c = \\MissionDP\\Models\\Campaign::find( ${ campaignId } ); if ( $c ) { $c->delete(); }
+    delete_user_meta( 1, "missiondp_review_banner_dismissed" );
+    ${ restoreInstallDate }`
   );
 }
 
 test.describe( 'Review Banner', () => {
-  let campaignId;
-  let expectedTotalText;
+  let seed, settingsSnapshot;
 
-  test.beforeAll( async ( { requestUtils } ) => {
-    // Clean up any stale "Review Banner Test" campaigns left over from a
-    // previous interrupted run. Without this, the SUM(total_raised) the
-    // banner displays accumulates across runs.
-    dbQuery(
-      'DELETE t FROM wp_missiondp_transactions t' +
-        ' INNER JOIN wp_missiondp_campaigns c ON c.id = t.campaign_id' +
-        " WHERE c.title = 'Review Banner Test'"
-    );
-    dbQuery(
-      "DELETE FROM wp_missiondp_campaigns WHERE title = 'Review Banner Test'"
-    );
-
-    // The banner sums ALL live completed donations site-wide and floors the
-    // displayed figure to the nearest $100 (see DashboardEndpoint), so
-    // compute the expectation from whatever already exists plus our fixtures
-    // instead of hard-coding $13,000.
-    const preexisting = parseInt(
-      dbQuery(
-        'SELECT COALESCE(SUM(amount), 0) AS total FROM wp_missiondp_transactions' +
-          " WHERE status = 'completed' AND is_test = 0 AND import_job_id = 0"
-      )
-        .split( '\n' )
-        .pop(),
-      10
-    );
-    const displayedCents =
-      Math.floor( ( preexisting + TOTAL_RAISED ) / 10000 ) * 10000;
-    expectedTotalText = new Intl.NumberFormat( 'en-US', {
-      style: 'currency',
-      currency: 'USD',
-    } ).format( displayedCents / 100 );
-
-    // Set the install date to 30 days ago so the 14-day gate passes.
-    const thirtyDaysAgo = new Date( Date.now() - 30 * 24 * 60 * 60 * 1000 );
-    const dateStr = thirtyDaysAgo
-      .toISOString()
-      .slice( 0, 19 )
-      .replace( 'T', ' ' );
-    wpCli( `option update missiondp_installed_at "${ dateStr }"` );
-
-    // Disable test mode so transactions count as "live",
-    // and mark onboarding complete so the modal doesn't block tests.
-    await requestUtils.rest( {
-      path: '/mission-donation-platform/v1/settings',
-      method: 'POST',
-      data: { test_mode: false, onboarding_completed: true },
-    } );
-
-    // Create a campaign to associate donations with.
-    const campaign = await requestUtils.rest( {
-      path: '/mission-donation-platform/v1/campaigns',
-      method: 'POST',
-      data: { title: 'Review Banner Test', goal_amount: 5000000 },
-    } );
-    campaignId = campaign.id;
-
-    // Bulk-insert 26 completed live transactions ($500 each = $13,000 total).
-    const rows = [];
-    for ( let i = 0; i < DONATION_COUNT; i++ ) {
-      rows.push(
-        `(${ campaignId }, ${ DONATION_AMOUNT }, 'USD', 'completed', 0, NOW(), NOW(), NOW())`
-      );
-    }
-    dbQuery(
-      `INSERT INTO wp_missiondp_transactions (campaign_id, amount, currency, status, is_test, date_created, date_completed, date_modified) VALUES ${ rows.join(
-        ','
-      ) }`
-    );
-
-    // Set the campaign's total_raised to match.
-    dbQuery(
-      `UPDATE wp_missiondp_campaigns SET total_raised = ${ TOTAL_RAISED } WHERE id = ${ campaignId }`
-    );
-
-    // Ensure no stale dismissal from a previous run.
-    resetDismissal();
+  test.beforeAll( () => {
+    settingsSnapshot = snapshotSettings( [ 'test_mode' ] );
+    writeSettings( { test_mode: false } );
+    seed = seedEligibleSite();
   } );
 
-  test.beforeEach( () => {
-    resetDismissal();
-  } );
-
-  test.afterAll( async ( { requestUtils } ) => {
-    dbQuery(
-      `DELETE FROM wp_missiondp_transactions WHERE campaign_id = ${ campaignId }`
-    );
-
-    if ( campaignId ) {
-      await requestUtils.rest( {
-        path: `/mission-donation-platform/v1/campaigns/${ campaignId }`,
-        method: 'DELETE',
-      } );
+  test.afterAll( () => {
+    if ( seed ) {
+      cleanupSite( seed );
     }
-
-    await requestUtils.rest( {
-      path: '/mission-donation-platform/v1/settings',
-      method: 'POST',
-      data: { test_mode: true },
-    } );
-
-    resetDismissal();
-    wpCli( 'option delete missiondp_installed_at' );
+    settingsSnapshot.restore();
   } );
 
   // ---------------------------------------------------------------------------
   // Visibility & content
   // ---------------------------------------------------------------------------
 
-  test( 'appears when site has 25+ live donations and 14+ days since install', async ( {
+  test( 'appears once the site has enough live donations and days since install', async ( {
     admin,
     page,
   } ) => {
@@ -186,7 +97,13 @@ test.describe( 'Review Banner', () => {
     const banner = page.locator( '.mission-review-banner' );
     await expect( banner ).toBeVisible( { timeout: 10_000 } );
     await expect( banner.getByText( 'Enjoying Mission?' ) ).toBeVisible();
-    await expect( banner.getByText( expectedTotalText ) ).toBeVisible();
+
+    // The banner rounds the site's live total down to the nearest $100.
+    const shownTotal = new Intl.NumberFormat( 'en-US', {
+      style: 'currency',
+      currency: 'USD',
+    } ).format( Math.floor( seed.totalRaised / 10000 ) * 100 );
+    await expect( banner.getByText( shownTotal ) ).toBeVisible();
     await expect(
       banner.getByText( 'How would you rate your experience?' )
     ).toBeVisible();
@@ -196,62 +113,25 @@ test.describe( 'Review Banner', () => {
   // Star interactions
   // ---------------------------------------------------------------------------
 
-  test( 'displays all five stars filled by default', async ( {
-    admin,
-    page,
-  } ) => {
-    await admin.visitAdminPage( DASHBOARD_PATH );
-
-    const stars = page.locator( '.mission-review-banner__star' );
-    await expect( stars.first() ).toBeVisible( { timeout: 10_000 } );
-    await expect( stars ).toHaveCount( 5 );
-
-    for ( let i = 0; i < 5; i++ ) {
-      await expect( stars.nth( i ) ).toHaveClass( /is-filled/ );
-    }
-  } );
-
-  test( 'hovering a star fills up to that star and empties the rest', async ( {
+  test( 'stars fill up to the hovered one and refill on leaving', async ( {
     admin,
     page,
   } ) => {
     await admin.visitAdminPage( DASHBOARD_PATH );
 
     const banner = page.locator( '.mission-review-banner' );
-    await expect( banner ).toBeVisible( { timeout: 10_000 } );
-
     const stars = banner.locator( '.mission-review-banner__star' );
+    const filled = banner.locator( '.mission-review-banner__star.is-filled' );
+    await expect( stars ).toHaveCount( 5, { timeout: 10_000 } );
+    await expect( filled ).toHaveCount( 5 );
 
-    // Hover over the 3rd star (index 2).
     await stars.nth( 2 ).hover();
+    await expect( filled ).toHaveCount( 3 );
+    await expect( stars.nth( 2 ) ).toHaveClass( /is-filled/ );
+    await expect( stars.nth( 3 ) ).not.toHaveClass( /is-filled/ );
 
-    // Stars 1-3 should be filled, 4-5 should not.
-    for ( let i = 0; i < 3; i++ ) {
-      await expect( stars.nth( i ) ).toHaveClass( /is-filled/ );
-    }
-    for ( let i = 3; i < 5; i++ ) {
-      await expect( stars.nth( i ) ).not.toHaveClass( /is-filled/ );
-    }
-  } );
-
-  test( 'leaving the star row resets all stars to filled', async ( {
-    admin,
-    page,
-  } ) => {
-    await admin.visitAdminPage( DASHBOARD_PATH );
-
-    const banner = page.locator( '.mission-review-banner' );
-    await expect( banner ).toBeVisible( { timeout: 10_000 } );
-
-    const stars = banner.locator( '.mission-review-banner__star' );
-
-    // Hover, then move away.
-    await stars.nth( 1 ).hover();
     await banner.locator( '.mission-review-banner__title' ).hover();
-
-    for ( let i = 0; i < 5; i++ ) {
-      await expect( stars.nth( i ) ).toHaveClass( /is-filled/ );
-    }
+    await expect( filled ).toHaveCount( 5 );
   } );
 
   // ---------------------------------------------------------------------------
@@ -347,14 +227,17 @@ test.describe( 'Review Banner', () => {
     admin,
     page,
   } ) => {
-    let dismissCalled = false;
     let rateCalled = false;
 
     await page.route(
       restRoute( '/mission-donation-platform/v1/review-banner/dismiss' ),
       async ( route ) => {
-        dismissCalled = true;
-        await route.continue();
+        // Answered here so the dismissal isn't stored for the next test.
+        await route.fulfill( {
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify( { success: true } ),
+        } );
       }
     );
     await page.route(
@@ -378,32 +261,22 @@ test.describe( 'Review Banner', () => {
     // rather than a fixed timeout.
     const dismissRequest = page.waitForRequest(
       ( request ) =>
-        request.url().includes( 'review-banner/dismiss' ) &&
-        request.method() === 'POST'
+        decodeURIComponent( request.url() ).includes(
+          'review-banner/dismiss'
+        ) && request.method() === 'POST'
     );
     await banner.locator( '.mission-review-banner__dismiss-text' ).click();
     await expect( banner ).not.toBeVisible();
     await dismissRequest;
 
-    expect( dismissCalled ).toBe( true );
     expect( rateCalled ).toBe( false );
-  } );
-
-  test( 'close button (X) hides the banner', async ( { admin, page } ) => {
-    await admin.visitAdminPage( DASHBOARD_PATH );
-
-    const banner = page.locator( '.mission-review-banner' );
-    await expect( banner ).toBeVisible( { timeout: 10_000 } );
-
-    await banner.locator( '.mission-review-banner__close' ).click();
-    await expect( banner ).not.toBeVisible();
   } );
 
   // ---------------------------------------------------------------------------
   // Persistence
   // ---------------------------------------------------------------------------
 
-  test( 'banner stays hidden after dismissal and page reload', async ( {
+  test( 'the close button hides the banner for good', async ( {
     admin,
     page,
   } ) => {
@@ -413,8 +286,12 @@ test.describe( 'Review Banner', () => {
     await expect( banner ).toBeVisible( { timeout: 10_000 } );
 
     // Dismiss via close button (lets the real endpoint persist the user meta).
+    const stored = page.waitForResponse( ( response ) =>
+      decodeURIComponent( response.url() ).includes( 'review-banner/dismiss' )
+    );
     await banner.locator( '.mission-review-banner__close' ).click();
     await expect( banner ).not.toBeVisible();
+    await stored;
 
     // Reload the dashboard.
     await admin.visitAdminPage( DASHBOARD_PATH );

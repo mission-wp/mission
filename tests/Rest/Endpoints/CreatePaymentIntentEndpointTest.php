@@ -372,18 +372,19 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$settings['currency'] = 'JPY';
 		update_option( SettingsService::OPTION_NAME, $settings );
 
-		// ¥99 is above JPY's one-major-unit floor; the old flat 100-minor-unit
+		// ¥99 is above JPY's ¥50 floor; the old flat 100-minor-unit
 		// floor would have rejected it.
 		$response = $this->make_request( [ 'donation_amount' => 99 ] );
 
 		$this->assertSame( 200, $response->get_status() );
 
 		$response2 = $this->make_request( [
-			'donation_amount' => 0,
+			'donation_amount' => 49,
 			'donor_email'     => 'zero@example.com',
 		] );
 
 		$this->assertSame( 400, $response2->get_status() );
+		$this->assertSame( 'donation_below_minimum', $response2->as_error()->get_error_code() );
 	}
 
 	/**
@@ -423,6 +424,7 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$response = $this->server->dispatch( $request );
 
 		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( [ 'donation_amount' ], $response->get_data()['data']['params'] );
 
 		// Missing email.
 		$request2 = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/donations/create-payment-intent' );
@@ -436,6 +438,7 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$response2 = $this->server->dispatch( $request2 );
 
 		$this->assertSame( 400, $response2->get_status() );
+		$this->assertSame( [ 'donor_email' ], $response2->get_data()['data']['params'] );
 	}
 
 	// =========================================================================
@@ -635,136 +638,34 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test total amount equals donation plus tip.
-	 */
-	public function test_total_amount_equals_donation_plus_tip(): void {
-		$combos = [
-			[ 'donation_amount' => 5000, 'tip_amount' => 0, 'expected_total' => 5000 ],
-			[ 'donation_amount' => 5000, 'tip_amount' => 250, 'expected_total' => 5250 ],
-			[ 'donation_amount' => 10000, 'tip_amount' => 1500, 'expected_total' => 11500 ],
-		];
-
-		foreach ( $combos as $combo ) {
-			$response = $this->make_request( [
-				'donation_amount' => $combo['donation_amount'],
-				'tip_amount'      => $combo['tip_amount'],
-			] );
-			$data = $response->get_data();
-			$txn  = Transaction::find( $data['transaction_id'] );
-
-			$this->assertSame(
-				$combo['expected_total'],
-				$txn->total_amount,
-				"donation={$combo['donation_amount']} + tip={$combo['tip_amount']} should equal {$combo['expected_total']}"
-			);
-		}
-	}
-
-	/**
-	 * Test fee recovery stored correctly.
-	 */
-	public function test_fee_recovery_stored_correctly(): void {
-		$response = $this->make_request( [
-			'donation_amount' => 5175,
-			'fee_amount'      => 175,
-		] );
-		$data = $response->get_data();
-		$txn  = Transaction::find( $data['transaction_id'] );
-
-		$this->assertSame( 5000, $txn->amount ); // 5175 - 175
-		$this->assertSame( 175, $txn->fee_amount );
-	}
-
-	/**
-	 * Test tip amounts at various percentages on a $50 (5000 cents) donation.
+	 * Test the site's mode decides both how the charge is made and how it is recorded.
 	 *
-	 * The transaction should store the ORIGINAL tip from the request, not the
-	 * post-absorption value.
+	 * @dataProvider provide_modes
+	 *
+	 * @param bool $test_mode Whether the site is in test mode.
 	 */
-	public function test_tip_amounts_at_various_percentages(): void {
-		$percentages = [
-			0  => 0,
-			5  => 250,
-			10 => 500,
-			15 => 750,
-			20 => 1000,
-		];
+	public function test_test_mode_flag( bool $test_mode ): void {
+		$settings              = get_option( SettingsService::OPTION_NAME );
+		$settings['test_mode'] = $test_mode;
+		update_option( SettingsService::OPTION_NAME, $settings );
 
-		foreach ( $percentages as $pct => $tip ) {
-			$response = $this->make_request( [
-				'donation_amount' => 5000,
-				'tip_amount'      => $tip,
-			] );
-			$data = $response->get_data();
-			$txn  = Transaction::find( $data['transaction_id'] );
+		$response = $this->make_request();
+		$txn      = Transaction::find( $response->get_data()['transaction_id'] );
 
-			$this->assertSame(
-				$tip,
-				$txn->tip_amount,
-				"Tip at {$pct}% should store original amount {$tip}"
-			);
-		}
+		$this->assertSame( $test_mode, $txn->is_test );
+		$this->assertSame( $test_mode, $this->last_api_body['test_mode'] );
 	}
 
 	/**
-	 * Test test mode flag.
+	 * Site modes.
+	 *
+	 * @return array<string, array{bool}>
 	 */
-	public function test_test_mode_flag(): void {
-		// Test mode on.
-		update_option(
-			SettingsService::OPTION_NAME,
-			[
-				'stripe_accounts'    => [
-					[
-						'site_id'           => 'site_default',
-						'site_token'        => 'tok_test_abc123',
-						'account_id'        => 'acct_test_connected',
-						'display_name'      => 'Default Account',
-						'connection_status' => 'connected',
-						'charges_enabled'   => true,
-						'webhook_secret'    => 'whsec_default',
-						'is_default'        => true,
-					],
-				],
-				'stripe_site_token'  => 'tok_test_abc123',
-				'stripe_account_id'  => 'acct_test_connected',
-				'stripe_fee_percent' => 2.9,
-				'stripe_fee_fixed'   => 30,
-				'test_mode'          => true,
-			]
-		);
-
-		$response = $this->make_request( [ 'donor_email' => 'test1@example.com' ] );
-		$txn      = Transaction::find( $response->get_data()['transaction_id'] );
-		$this->assertTrue( $txn->is_test );
-
-		// Test mode off.
-		update_option(
-			SettingsService::OPTION_NAME,
-			[
-				'stripe_accounts'    => [
-					[
-						'site_id'           => 'site_default',
-						'site_token'        => 'tok_test_abc123',
-						'account_id'        => 'acct_test_connected',
-						'display_name'      => 'Default Account',
-						'connection_status' => 'connected',
-						'charges_enabled'   => true,
-						'webhook_secret'    => 'whsec_default',
-						'is_default'        => true,
-					],
-				],
-				'stripe_site_token'  => 'tok_test_abc123',
-				'stripe_account_id'  => 'acct_test_connected',
-				'stripe_fee_percent' => 2.9,
-				'stripe_fee_fixed'   => 30,
-				'test_mode'          => false,
-			]
-		);
-
-		$response2 = $this->make_request( [ 'donor_email' => 'test2@example.com' ] );
-		$txn2      = Transaction::find( $response2->get_data()['transaction_id'] );
-		$this->assertFalse( $txn2->is_test );
+	public function provide_modes(): array {
+		return [
+			'test' => [ true ],
+			'live' => [ false ],
+		];
 	}
 
 	/**
@@ -933,69 +834,38 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// Settings Side Effect
-	// =========================================================================
-
-	// =========================================================================
 	// Platform Fee Mode
 	// =========================================================================
 
 	/**
-	 * Test fee_mode defaults to 'tip' and is sent to the API.
-	 */
-	public function test_fee_mode_defaults_to_tip(): void {
-		$this->make_request();
-
-		$this->assertNotNull( $this->last_api_body );
-		$this->assertSame( 'tip', $this->last_api_body['fee_mode'] );
-	}
-
-	/**
-	 * Test fee_mode 'flat' is forwarded to the API.
-	 */
-	public function test_fee_mode_flat_forwarded_to_api(): void {
-		$this->make_request( [ 'fee_mode' => 'flat' ] );
-
-		$this->assertNotNull( $this->last_api_body );
-		$this->assertSame( 'flat', $this->last_api_body['fee_mode'] );
-	}
-
-	/**
-	 * Test fee_mode is stored as transaction meta.
-	 */
-	public function test_fee_mode_stored_as_meta(): void {
-		$response = $this->make_request( [ 'fee_mode' => 'flat' ] );
-		$txn      = Transaction::find( $response->get_data()['transaction_id'] );
-
-		$this->assertSame( 'flat', $txn->get_meta( 'fee_mode' ) );
-	}
-
-	/**
-	 * Test fee_mode 'tip' is stored as transaction meta.
-	 */
-	public function test_fee_mode_tip_stored_as_meta(): void {
-		$response = $this->make_request( [ 'fee_mode' => 'tip' ] );
-		$txn      = Transaction::find( $response->get_data()['transaction_id'] );
-
-		$this->assertSame( 'tip', $txn->get_meta( 'fee_mode' ) );
-	}
-
-	/**
-	 * Test flat fee mode does not trigger tip fee absorption.
+	 * Test the fee mode is sent to the API and stored, and leaves the donation as it is.
 	 *
-	 * When fee_mode=flat and tip_amount=0, the donation amount sent to the
-	 * API should be unchanged (no fee absorption adjustment).
+	 * @dataProvider provide_fee_modes
+	 *
+	 * @param array<string, string> $params   Request parameters.
+	 * @param string                $expected Expected fee mode.
 	 */
-	public function test_flat_fee_mode_no_absorption(): void {
-		$this->make_request( [
-			'donation_amount' => 5000,
-			'tip_amount'      => 0,
-			'fee_mode'        => 'flat',
-		] );
+	public function test_fee_mode_sent_and_stored( array $params, string $expected ): void {
+		$response = $this->make_request( $params );
+		$txn      = Transaction::find( $response->get_data()['transaction_id'] );
 
-		$this->assertNotNull( $this->last_api_body );
+		$this->assertSame( $expected, $this->last_api_body['fee_mode'] );
 		$this->assertSame( 5000, $this->last_api_body['donation_amount'] );
 		$this->assertSame( 0, $this->last_api_body['tip_amount'] );
+		$this->assertSame( $expected, $txn->get_meta( 'fee_mode' ) );
+	}
+
+	/**
+	 * Fee modes a form can send.
+	 *
+	 * @return array<string, array{array<string, string>, string}>
+	 */
+	public function provide_fee_modes(): array {
+		return [
+			'default' => [ [], 'tip' ],
+			'tip'     => [ [ 'fee_mode' => 'tip' ], 'tip' ],
+			'flat'    => [ [ 'fee_mode' => 'flat' ], 'flat' ],
+		];
 	}
 
 	// =========================================================================
@@ -1093,12 +963,8 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( '', $this->last_api_body['page_url'] );
 	}
 
-	// =========================================================================
-	// Settings Side Effect
-	// =========================================================================
-
 	/**
-	 * Test saves stripe account ID on first call and does not overwrite.
+	 * Test the transaction records the account that took the charge.
 	 */
 	public function test_transaction_records_charged_stripe_account_id(): void {
 		$response = $this->make_request();

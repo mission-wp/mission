@@ -110,7 +110,7 @@ class ExistingAccountLinkingTest extends WP_UnitTestCase {
 			$this->service()->activate( 'victim@example.com', 'victimguess1', 'tok' );
 			$this->fail( 'Expected a RuntimeException for the wrong password.' );
 		} catch ( \RuntimeException $e ) {
-			$this->assertStringNotContainsString( 'already used', $e->getMessage() );
+			$this->assertStringContainsString( 'password does not match', $e->getMessage() );
 		}
 
 		$this->assertNull( Donor::find( $donor->id )->user_id );
@@ -130,6 +130,7 @@ class ExistingAccountLinkingTest extends WP_UnitTestCase {
 		$donor = $this->create_donor_with_token( 'shared@example.com', 'tok' );
 
 		$this->expectException( \RuntimeException::class );
+		$this->expectExceptionMessage( 'already connected to a different donor' );
 
 		try {
 			$this->service()->activate( 'shared@example.com', 'sharedpw11', 'tok' );
@@ -184,8 +185,12 @@ class ExistingAccountLinkingTest extends WP_UnitTestCase {
 	public function test_login_rejects_unlinked_user(): void {
 		$this->create_user( 'administrator', 'plainadmin@example.com', 'adminpass99' );
 
-		$this->expectException( \RuntimeException::class );
-		$this->service()->login( 'plainadmin@example.com', 'adminpass99' );
+		try {
+			$this->service()->login( 'plainadmin@example.com', 'adminpass99' );
+			$this->fail( 'Expected a RuntimeException for a user with no donor record.' );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 0, get_current_user_id() );
+		}
 	}
 
 	/**

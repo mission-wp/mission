@@ -88,14 +88,14 @@ class DonorAuthServiceTest extends WP_UnitTestCase {
 			}
 
 			/**
-			 * Skip template rendering.
+			 * Return only the link, so tests can follow it.
 			 *
 			 * @param string $template Template name.
 			 * @param array  $data     Template data.
 			 * @return string
 			 */
 			public function render_template( string $template, array $data = [] ): string {
-				return '<html>' . $template . '</html>';
+				return (string) ( $data['verification_url'] ?? '' );
 			}
 
 			/**
@@ -119,10 +119,9 @@ class DonorAuthServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that send_activation_email stores a token and sends through the
-	 * injected module.
+	 * Test that the emailed activation link carries a token that works.
 	 */
-	public function test_send_activation_email_uses_injected_module(): void {
+	public function test_send_activation_email_sends_a_working_link(): void {
 		$donor = new Donor( [
 			'email'      => 'activate@example.com',
 			'first_name' => 'Acti',
@@ -139,9 +138,9 @@ class DonorAuthServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 'activate@example.com', $email->sent[0]['to'] );
 		$this->assertNotEmpty( $email->sent[0]['subject'] );
 
-		$donor = Donor::find( $donor->id );
-		$this->assertNotEmpty( $donor->get_meta( 'activation_token' ) );
-		$this->assertNotEmpty( $donor->get_meta( 'activation_token_expires' ) );
+		parse_str( (string) wp_parse_url( $email->sent[0]['message'], PHP_URL_QUERY ), $link );
+		$this->assertSame( 'activate@example.com', $link['email'] );
+		$this->assertSame( $donor->id, DonorAuthService::validate_activation_token( $link['email'], $link['activation_token'] )?->id );
 	}
 
 	/**
@@ -214,6 +213,7 @@ class DonorAuthServiceTest extends WP_UnitTestCase {
 			$this->fail( 'Expected a RuntimeException for a short password.' );
 		} catch ( \RuntimeException $e ) {
 			$this->assertNull( Donor::find( $donor->id )->user_id );
+			$this->assertFalse( email_exists( 'short@example.com' ) );
 		}
 	}
 
@@ -254,29 +254,21 @@ class DonorAuthServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test login_user() rejects a non-donor user.
+	 * Test login_user() rejects a non-donor user, even one linked to a donor.
+	 *
+	 * An emailed code must never be enough to sign in as an administrator.
 	 */
 	public function test_login_user_rejects_non_donor(): void {
 		$admin_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
-		$service  = new DonorAuthService( $this->stub_email_module() );
-
-		$this->expectException( \RuntimeException::class );
-		$service->login_user( $admin_id );
-	}
-
-	/**
-	 * Test set_password() changes the user's password.
-	 */
-	public function test_set_password_updates_credentials(): void {
-		$donor = new Donor( [ 'email' => 'pw@example.com', 'first_name' => 'P', 'last_name' => 'W' ] );
-		$donor->save();
-
+		( new Donor( [ 'email' => 'linked-admin@example.com', 'user_id' => $admin_id ] ) )->save();
 		$service = new DonorAuthService( $this->stub_email_module() );
-		$service->create_account( $donor, 'originalpw1' );
 
-		$service->set_password( $donor->user_id, 'brandnewpw2' );
-
-		$this->assertTrue( wp_check_password( 'brandnewpw2', get_userdata( $donor->user_id )->user_pass, $donor->user_id ) );
+		try {
+			$service->login_user( $admin_id );
+			$this->fail( 'Expected a RuntimeException for a non-donor user.' );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 0, get_current_user_id() );
+		}
 	}
 
 	/**

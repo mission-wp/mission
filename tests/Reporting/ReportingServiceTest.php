@@ -218,67 +218,21 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		return new ReportingService( new SettingsService() );
 	}
 
-	// =========================================================================
-	// 1. transaction_summary(): correct totals
-	// =========================================================================
-
 	/**
-	 * Test transaction_summary returns correct totals.
+	 * Test transaction_summary only counts transactions from the current mode.
 	 */
-	public function test_transaction_summary_correct_totals(): void {
-		$this->create_transaction( [ 'amount' => 3000, 'total_amount' => 3000 ] );
-		$this->create_transaction( [ 'amount' => 7000, 'total_amount' => 7000 ] );
-		$this->create_transaction( [ 'amount' => 2000, 'total_amount' => 2000, 'status' => 'refunded' ] );
-
-		$service = $this->make_service();
-		$result  = $service->transaction_summary( 'usd' );
-
-		$this->assertSame( 10000, $result['total_revenue'] );
-		$this->assertSame( 2, $result['total_donations'] );
-		$this->assertSame( 5000, $result['average_donation'] );
-		$this->assertSame( 1, $result['total_refunded'] );
-		$this->assertSame( 2000, $result['total_refunded_amount'] );
-	}
-
-	// =========================================================================
-	// 2. transaction_summary(): excludes test in live mode
-	// =========================================================================
-
-	/**
-	 * Test transaction_summary excludes test transactions in live mode.
-	 */
-	public function test_transaction_summary_excludes_test_in_live_mode(): void {
+	public function test_transaction_summary_separates_test_and_live(): void {
 		$this->create_transaction( [ 'amount' => 5000, 'total_amount' => 5000, 'is_test' => false ] );
 		$this->create_transaction( [ 'amount' => 3000, 'total_amount' => 3000, 'is_test' => true ] );
 
-		$service = $this->make_service( [ 'test_mode' => false ] );
-		$result  = $service->transaction_summary( 'usd' );
+		$live = $this->make_service( [ 'test_mode' => false ] )->transaction_summary( 'usd' );
+		$this->assertSame( 5000, $live['total_revenue'] );
+		$this->assertSame( 1, $live['total_donations'] );
 
-		$this->assertSame( 5000, $result['total_revenue'] );
-		$this->assertSame( 1, $result['total_donations'] );
+		$test = $this->make_service( [ 'test_mode' => true ] )->transaction_summary( 'usd' );
+		$this->assertSame( 3000, $test['total_revenue'] );
+		$this->assertSame( 1, $test['total_donations'] );
 	}
-
-	// =========================================================================
-	// 3. transaction_summary(): excludes live in test mode
-	// =========================================================================
-
-	/**
-	 * Test transaction_summary excludes live transactions in test mode.
-	 */
-	public function test_transaction_summary_excludes_live_in_test_mode(): void {
-		$this->create_transaction( [ 'amount' => 5000, 'total_amount' => 5000, 'is_test' => false ] );
-		$this->create_transaction( [ 'amount' => 3000, 'total_amount' => 3000, 'is_test' => true ] );
-
-		$service = $this->make_service( [ 'test_mode' => true ] );
-		$result  = $service->transaction_summary( 'usd' );
-
-		$this->assertSame( 3000, $result['total_revenue'] );
-		$this->assertSame( 1, $result['total_donations'] );
-	}
-
-	// =========================================================================
-	// 4. donor_summary(): correct unique donor count
-	// =========================================================================
 
 	/**
 	 * Test donor_summary returns correct counts.
@@ -315,10 +269,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $result['repeat_donors'] ); // Only Alice has >1 transaction.
 		$this->assertSame( 10000, $result['average_donated'] ); // (15000 + 5000) / 2.
 	}
-
-	// =========================================================================
-	// 5. campaign_summary(): correct per-campaign breakdown
-	// =========================================================================
 
 	/**
 	 * Test campaign_summary returns correct breakdown.
@@ -360,10 +310,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 10000, $result['top_campaign_raised'] );
 	}
 
-	// =========================================================================
-	// 6. period_stats(): current vs previous period comparison
-	// =========================================================================
-
 	/**
 	 * Test period_stats returns correct aggregates for a date range.
 	 */
@@ -393,6 +339,14 @@ class ReportingServiceTest extends WP_UnitTestCase {
 			'date_completed' => '2025-04-05 10:00:00',
 		] );
 
+		// A test gift inside the range is excluded too.
+		$this->create_transaction( [
+			'amount'         => 7000,
+			'total_amount'   => 7000,
+			'is_test'        => true,
+			'date_completed' => '2025-03-15 12:00:00',
+		] );
+
 		$service = $this->make_service();
 		$result  = $service->period_stats( $start, $end );
 
@@ -401,46 +355,11 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertEquals( 5000, (int) (float) $result['avg_amount'] );
 	}
 
-	// =========================================================================
-	// 7. period_stats(): month-over-month delta calculation
-	// =========================================================================
-
-	/**
-	 * Test period_stats returns different totals for different periods.
-	 */
-	public function test_period_stats_month_over_month(): void {
-		// March transactions.
-		$this->create_transaction( [
-			'amount'         => 8000,
-			'total_amount'   => 8000,
-			'date_completed' => '2025-03-15 12:00:00',
-		] );
-
-		// February transactions.
-		$this->create_transaction( [
-			'amount'         => 3000,
-			'total_amount'   => 3000,
-			'date_completed' => '2025-02-15 12:00:00',
-		] );
-
-		$service = $this->make_service();
-
-		$march = $service->period_stats( '2025-03-01 00:00:00', '2025-03-31 23:59:59' );
-		$feb   = $service->period_stats( '2025-02-01 00:00:00', '2025-02-28 23:59:59' );
-
-		$this->assertEquals( 8000, (int) $march['total_amount'] );
-		$this->assertEquals( 3000, (int) $feb['total_amount'] );
-	}
-
-	// =========================================================================
-	// 8. top_campaigns(): returns campaigns ordered by total raised
-	// =========================================================================
-
 	/**
 	 * Test top_campaigns returns campaigns ordered by total raised descending.
 	 */
 	public function test_top_campaigns_ordered_by_total_raised(): void {
-		$this->create_campaign( [ 'title' => 'Low',  'total_raised' => 5000 ] );
+		$this->create_campaign( [ 'title' => 'Low',  'total_raised' => 5000, 'test_total_raised' => 90000 ] );
 		$this->create_campaign( [ 'title' => 'High', 'total_raised' => 15000 ] );
 		$this->create_campaign( [ 'title' => 'Mid',  'total_raised' => 10000 ] );
 
@@ -453,11 +372,11 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 10000, $result[1]['total_raised'] );
 		$this->assertSame( 'Low', $result[2]['title'] );
 		$this->assertSame( 5000, $result[2]['total_raised'] );
-	}
 
-	// =========================================================================
-	// 9. top_campaigns(): respects limit parameter
-	// =========================================================================
+		$test_result = $this->make_service( [ 'test_mode' => true ] )->top_campaigns();
+		$this->assertSame( 'Low', $test_result[0]['title'] );
+		$this->assertSame( 90000, $test_result[0]['total_raised'] );
+	}
 
 	/**
 	 * Test top_campaigns respects the limit parameter.
@@ -472,10 +391,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 
 		$this->assertCount( 2, $result );
 	}
-
-	// =========================================================================
-	// 10. donor_detail_stats(): correct per-donor aggregate
-	// =========================================================================
 
 	/**
 	 * Test donor_detail_stats returns correct is_recurring and is_top_donor flags.
@@ -520,10 +435,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertFalse( $low_result['is_top_donor'] );
 	}
 
-	// =========================================================================
-	// 11. chart_data(): fills gaps for days with zero donations
-	// =========================================================================
-
 	/**
 	 * Test chart_data fills gaps for days with zero donations.
 	 */
@@ -542,6 +453,14 @@ class ReportingServiceTest extends WP_UnitTestCase {
 			'amount'         => 3000,
 			'total_amount'   => 3000,
 			'date_completed' => '2025-03-03 14:00:00',
+		] );
+
+		// Day 2 stays at zero despite a test gift.
+		$this->create_transaction( [
+			'amount'         => 7000,
+			'total_amount'   => 7000,
+			'is_test'        => true,
+			'date_completed' => '2025-03-02 10:00:00',
 		] );
 
 		$service = $this->make_service();
@@ -565,59 +484,36 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $result[4]['amount'] );
 	}
 
-	// =========================================================================
-	// 12. chart_data(): correct grouping by day and hourly
-	// =========================================================================
-
 	/**
-	 * Test chart_data groups correctly by day and hourly.
+	 * Test chart_data sums gifts made on the same day, or in the same hour for
+	 * today's chart.
 	 */
 	public function test_chart_data_grouping_by_day_and_hourly(): void {
-		// Daily grouping: 2 transactions on the same day should sum.
+		// Hour 0 is always charted. Later hours depend on the time of the run.
+		foreach ( [ 1000 => '00:10:00', 500 => '00:50:00', 2000 => '15:00:00' ] as $amount => $time ) {
+			$this->create_transaction( [
+				'amount'         => $amount,
+				'total_amount'   => $amount,
+				'date_completed' => "2025-03-10 {$time}",
+			] );
+		}
 		$this->create_transaction( [
-			'amount'         => 1000,
-			'total_amount'   => 1000,
-			'date_completed' => '2025-03-10 09:00:00',
-		] );
-		$this->create_transaction( [
-			'amount'         => 2000,
-			'total_amount'   => 2000,
-			'date_completed' => '2025-03-10 15:00:00',
+			'amount'         => 7000,
+			'total_amount'   => 7000,
+			'is_test'        => true,
+			'date_completed' => '2025-03-10 00:30:00',
 		] );
 
-		$service    = $this->make_service();
-		$day_result = $service->chart_data( '2025-03-10 00:00:00', '2025-03-10 23:59:59', 'week' );
+		$service = $this->make_service();
 
-		$this->assertCount( 1, $day_result );
-		$this->assertSame( 3000, $day_result[0]['amount'] );
+		$this->assertSame(
+			[ [ 'date' => '2025-03-10', 'amount' => 3500 ] ],
+			$service->chart_data( '2025-03-10 00:00:00', '2025-03-10 23:59:59', 'week' )
+		);
 
-		// Hourly grouping: period='today' splits by hour.
-		$hourly_result = $service->chart_data( '2025-03-10 00:00:00', '2025-03-10 23:59:59', 'today' );
-
-		// Hourly results should contain entries from hour 0 up to the current hour.
-		$this->assertNotEmpty( $hourly_result );
-
-		// Each entry should have a time-formatted date like "09:00".
-		$this->assertMatchesRegularExpression( '/^\d{2}:00$/', $hourly_result[0]['date'] );
-
-		// Check that hour 9 and 15 have the expected amounts (if current hour >= 15).
-		$hourly_map = [];
-		foreach ( $hourly_result as $entry ) {
-			$hourly_map[ $entry['date'] ] = $entry['amount'];
-		}
-
-		if ( isset( $hourly_map['09:00'] ) ) {
-			$this->assertSame( 1000, $hourly_map['09:00'] );
-		}
-
-		if ( isset( $hourly_map['15:00'] ) ) {
-			$this->assertSame( 2000, $hourly_map['15:00'] );
-		}
+		$hourly = $service->chart_data( '2025-03-10 00:00:00', '2025-03-10 23:59:59', 'today' );
+		$this->assertSame( [ 'date' => '00:00', 'amount' => 1500 ], $hourly[0] );
 	}
-
-	// =========================================================================
-	// 13. transactions_with_donors(): JOIN returns donor fields
-	// =========================================================================
 
 	/**
 	 * Test transactions_with_donors returns joined donor and campaign fields.
@@ -715,10 +611,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 'bob@example.com', $result['items'][0]['donor_email'] );
 	}
 
-	// =========================================================================
-	// 14. All methods: handle empty result sets gracefully
-	// =========================================================================
-
 	/**
 	 * Test all public methods handle empty results gracefully.
 	 */
@@ -773,11 +665,12 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$txn_donors = $service->transactions_with_donors();
 		$this->assertSame( 0, $txn_donors['total'] );
 		$this->assertSame( [], $txn_donors['items'] );
-	}
 
-	// =========================================================================
-	// 15. subscription_summary(): MRR normalizes mixed frequencies
-	// =========================================================================
+		// Per-donor history.
+		$this->assertSame( [], $service->donor_annual_summary( $this->donor->id ) );
+		$this->assertSame( [], $service->donor_transaction_years( $this->donor->id ) );
+		$this->assertSame( [], $service->donor_transaction_campaigns( $this->donor->id ) );
+	}
 
 	/**
 	 * Test MRR correctly normalizes weekly, monthly, quarterly, and annually.
@@ -797,10 +690,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 
 		$this->assertSame( 82000, $result['mrr'] );
 	}
-
-	// =========================================================================
-	// 16. subscription_summary(): previous MRR only subs active at month start
-	// =========================================================================
 
 	/**
 	 * Test previous_mrr includes only subscriptions that existed before month start.
@@ -831,10 +720,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 5000, $result['previous_mrr'] );
 		$this->assertSame( 13000, $result['mrr'] );
 	}
-
-	// =========================================================================
-	// 17. subscription_summary(): previous MRR includes recently churned
-	// =========================================================================
 
 	/**
 	 * Test previous_mrr includes subs cancelled this month but active at month start.
@@ -880,10 +765,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 10000, $result['previous_mrr'] );
 	}
 
-	// =========================================================================
-	// 18. subscription_summary(): active excludes non-active statuses
-	// =========================================================================
-
 	/**
 	 * Test active count excludes cancelled, pending, and paused subscriptions.
 	 */
@@ -899,10 +780,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 
 		$this->assertSame( 2, $result['active'] );
 	}
-
-	// =========================================================================
-	// 19. subscription_summary(): new this month
-	// =========================================================================
 
 	/**
 	 * Test new_this_month counts only active subs created since first of month.
@@ -939,10 +816,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $result['new_this_month'] );
 	}
 
-	// =========================================================================
-	// 20. subscription_summary(): churned only this month
-	// =========================================================================
-
 	/**
 	 * Test churned count only includes subs cancelled this month.
 	 */
@@ -975,10 +848,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 
 		$this->assertSame( 1, $result['churned'] );
 	}
-
-	// =========================================================================
-	// 21. subscription_summary(): churned MRR normalized
-	// =========================================================================
 
 	/**
 	 * Test churned_mrr is the normalized monthly amount from this month's cancellations.
@@ -1016,10 +885,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 62000, $result['churned_mrr'] );
 	}
 
-	// =========================================================================
-	// 22. subscription_summary(): average monthly
-	// =========================================================================
-
 	/**
 	 * Test average_monthly equals MRR divided by active count.
 	 */
@@ -1033,27 +898,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 
 		$this->assertSame( 5000, $result['average_monthly'] );
 	}
-
-	// =========================================================================
-	// 23. subscription_summary(): average monthly zero when no active
-	// =========================================================================
-
-	/**
-	 * Test average_monthly returns 0 when there are no active subscriptions.
-	 */
-	public function test_subscription_summary_average_monthly_zero_when_no_active(): void {
-		$this->create_subscription( [ 'status' => 'cancelled' ] );
-
-		$service = $this->make_service();
-		$result  = $service->subscription_summary();
-
-		$this->assertSame( 0, $result['average_monthly'] );
-		$this->assertSame( 0, $result['active'] );
-	}
-
-	// =========================================================================
-	// 24. subscription_summary(): all zeros when empty
-	// =========================================================================
 
 	/**
 	 * Test subscription_summary returns all zeros when no subscriptions exist.
@@ -1070,10 +914,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $result['churned'] );
 		$this->assertSame( 0, $result['churned_mrr'] );
 	}
-
-	// =========================================================================
-	// 25. subscription_summary(): excludes test subs in live mode
-	// =========================================================================
 
 	/**
 	 * Test subscription_summary filters by test mode.
@@ -1165,16 +1005,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $result[0]['count'] );
 	}
 
-	/**
-	 * Test donor_annual_summary returns empty for donor with no transactions.
-	 */
-	public function test_donor_annual_summary_empty_for_donor_with_no_transactions(): void {
-		$service = $this->make_service();
-		$result  = $service->donor_annual_summary( $this->donor->id );
-
-		$this->assertSame( [], $result );
-	}
-
 	// =========================================================================
 	// donor_transaction_years()
 	// =========================================================================
@@ -1205,16 +1035,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$result  = $service->donor_transaction_years( $this->donor->id );
 
 		$this->assertSame( [ 2025 ], $result );
-	}
-
-	/**
-	 * Test donor_transaction_years returns empty for no transactions.
-	 */
-	public function test_donor_transaction_years_empty(): void {
-		$service = $this->make_service();
-		$result  = $service->donor_transaction_years( $this->donor->id );
-
-		$this->assertSame( [], $result );
 	}
 
 	// =========================================================================
@@ -1257,16 +1077,6 @@ class ReportingServiceTest extends WP_UnitTestCase {
 
 		$this->assertCount( 1, $result );
 		$this->assertSame( $this->campaign->id, $result[0]['id'] );
-	}
-
-	/**
-	 * Test donor_transaction_campaigns returns empty for no transactions.
-	 */
-	public function test_donor_transaction_campaigns_empty(): void {
-		$service = $this->make_service();
-		$result  = $service->donor_transaction_campaigns( $this->donor->id );
-
-		$this->assertSame( [], $result );
 	}
 
 	// =========================================================================

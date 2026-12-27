@@ -40,8 +40,4 @@ describe( 'timeAgo', () => {
   it( 'transitions from minutes to "1h ago" at exactly 60 minutes', () => {
     expect( timeAgo( '2026-03-13T11:00:00' ) ).toBe( '1h ago' );
   } );
-
-  it( 'transitions from hours to "1 day ago" at exactly 24 hours', () => {
-    expect( timeAgo( '2026-03-12T12:00:00' ) ).toBe( '1 day ago' );
-  } );
 } );

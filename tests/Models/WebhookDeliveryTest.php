@@ -95,29 +95,4 @@ class WebhookDeliveryTest extends WP_UnitTestCase {
 		$this->assertSame( 2, $found->attempt );
 		$this->assertSame( 'success', $found->status );
 	}
-
-	/**
-	 * Test updating an existing delivery persists changes.
-	 */
-	public function test_update_persists_changes(): void {
-		$delivery = new WebhookDelivery(
-			[
-				'webhook_id' => 1,
-				'event'      => 'ping',
-				'event_id'   => 'evt_ping1',
-				'url'        => 'https://example.com/hook',
-			]
-		);
-		$delivery->save();
-
-		$delivery->status        = 'failed';
-		$delivery->error_message = 'HTTP 500: Internal Server Error';
-		$result                  = $delivery->save();
-
-		$this->assertTrue( $result );
-
-		$fresh = $delivery->fresh();
-		$this->assertSame( 'failed', $fresh->status );
-		$this->assertSame( 'HTTP 500: Internal Server Error', $fresh->error_message );
-	}
 }

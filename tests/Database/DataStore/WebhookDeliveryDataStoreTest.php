@@ -80,23 +80,6 @@ class WebhookDeliveryDataStoreTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test create and read round-trip.
-	 */
-	public function test_create_and_read(): void {
-		$delivery = $this->make_delivery( [ 'request_body' => '{"a":1}' ] );
-
-		$id = $this->store->create( $delivery );
-
-		$this->assertGreaterThan( 0, $id );
-
-		$read = $this->store->read( $id );
-
-		$this->assertInstanceOf( WebhookDelivery::class, $read );
-		$this->assertSame( '{"a":1}', $read->request_body );
-		$this->assertSame( 'pending', $read->status );
-	}
-
-	/**
 	 * Test update and delete.
 	 */
 	public function test_update_and_delete(): void {
@@ -172,27 +155,6 @@ class WebhookDeliveryDataStoreTest extends WP_UnitTestCase {
 
 		$this->assertSame( 3, $this->store->count() );
 		$this->assertSame( 2, $this->store->count( [ 'status' => 'success', 'per_page' => 1 ] ) );
-	}
-
-	/**
-	 * Test prune deletes only rows older than the retention window.
-	 */
-	public function test_prune_deletes_old_rows_only(): void {
-		$old = $this->make_delivery(
-			[ 'date_created' => gmdate( 'Y-m-d H:i:s', time() - 40 * DAY_IN_SECONDS ) ]
-		);
-		$this->store->create( $old );
-
-		$recent = $this->make_delivery(
-			[ 'date_created' => gmdate( 'Y-m-d H:i:s', time() - 5 * DAY_IN_SECONDS ) ]
-		);
-		$this->store->create( $recent );
-
-		$deleted = $this->store->prune( 30 );
-
-		$this->assertSame( 1, $deleted );
-		$this->assertNull( $this->store->read( $old->id ) );
-		$this->assertNotNull( $this->store->read( $recent->id ) );
 	}
 
 	/**

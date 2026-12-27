@@ -80,86 +80,35 @@ class AdminModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that the dashboard page renders expected content.
+	 * Test that each page renders the mount point its React app reads.
+	 *
+	 * @dataProvider page_provider
+	 *
+	 * @param string $page_class Page class name.
+	 * @param string $slug       Expected data-page value.
 	 */
-	public function test_dashboard_page_renders(): void {
-		$page = new DashboardPage();
-
+	public function test_page_renders_mount_point( string $page_class, string $slug ): void {
 		ob_start();
-		$page->render();
+		( new $page_class() )->render();
 		$output = ob_get_clean();
 
 		$this->assertStringContainsString( 'id="mission-admin"', $output );
-		$this->assertStringContainsString( 'data-page="dashboard"', $output );
+		$this->assertStringContainsString( 'data-page="' . $slug . '"', $output );
 	}
 
 	/**
-	 * Test that the transactions page renders expected content.
+	 * Admin pages and their data-page values.
+	 *
+	 * @return array<string, array{class-string, string}>
 	 */
-	public function test_transactions_page_renders(): void {
-		$page = new TransactionsPage();
-
-		ob_start();
-		$page->render();
-		$output = ob_get_clean();
-
-		$this->assertStringContainsString( 'id="mission-admin"', $output );
-		$this->assertStringContainsString( 'data-page="transactions"', $output );
-	}
-
-	/**
-	 * Test that the donors page renders expected content.
-	 */
-	public function test_donors_page_renders(): void {
-		$page = new DonorsPage();
-
-		ob_start();
-		$page->render();
-		$output = ob_get_clean();
-
-		$this->assertStringContainsString( 'id="mission-admin"', $output );
-		$this->assertStringContainsString( 'data-page="donors"', $output );
-	}
-
-	/**
-	 * Test that the campaigns page renders expected content.
-	 */
-	public function test_campaigns_page_renders(): void {
-		$page = new CampaignsPage();
-
-		ob_start();
-		$page->render();
-		$output = ob_get_clean();
-
-		$this->assertStringContainsString( 'id="mission-admin"', $output );
-		$this->assertStringContainsString( 'data-page="campaigns"', $output );
-	}
-
-	/**
-	 * Test that the settings page renders expected content.
-	 */
-	public function test_settings_page_renders(): void {
-		$page = new SettingsPage();
-
-		ob_start();
-		$page->render();
-		$output = ob_get_clean();
-
-		$this->assertStringContainsString( 'id="mission-admin"', $output );
-		$this->assertStringContainsString( 'data-page="settings"', $output );
-	}
-
-	/**
-	 * Test that the tools page renders expected content.
-	 */
-	public function test_tools_page_renders(): void {
-		$page = new ToolsPage();
-
-		ob_start();
-		$page->render();
-		$output = ob_get_clean();
-
-		$this->assertStringContainsString( 'id="mission-admin"', $output );
-		$this->assertStringContainsString( 'data-page="tools"', $output );
+	public function page_provider(): array {
+		return [
+			'dashboard'    => [ DashboardPage::class, 'dashboard' ],
+			'campaigns'    => [ CampaignsPage::class, 'campaigns' ],
+			'transactions' => [ TransactionsPage::class, 'transactions' ],
+			'donors'       => [ DonorsPage::class, 'donors' ],
+			'settings'     => [ SettingsPage::class, 'settings' ],
+			'tools'        => [ ToolsPage::class, 'tools' ],
+		];
 	}
 }

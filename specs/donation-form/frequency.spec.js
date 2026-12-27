@@ -77,38 +77,21 @@ test.describe( 'Donation Form: Frequency', () => {
     ).toBeVisible();
   } );
 
-  test( 'switching frequency updates the amount buttons', async ( {
-    page,
-  } ) => {
-    const form = new DonationFormPage( page );
-    await form.goto( url );
-
-    // One-time amounts: $10, $25, $50, $100.
-    await expect(
-      form.form.locator( '.mission-df-amount-btn' ).first()
-    ).toContainText( '$10' );
-
-    // Switch to ongoing (defaults to monthly).
-    await form.selectOngoing();
-
-    // Monthly amounts: $5, $10, $25, $50.
-    await expect(
-      form.form.locator( '.mission-df-amount-btn' ).first()
-    ).toContainText( '$5' );
-  } );
-
-  test( 'switching back to one-time restores original amounts', async ( {
+  test( 'switching frequency swaps the amount buttons, both ways', async ( {
     page,
   } ) => {
     const form = new DonationFormPage( page );
     await form.goto( url );
 
     await form.selectOngoing();
+    await expect(
+      form.form.locator( '.mission-df-amount-btn' ).first()
+    ).toHaveText( '$5.00' );
     await form.selectOneTime();
 
     // Should show one-time amounts again.
     await expect(
       form.form.locator( '.mission-df-amount-btn' ).first()
-    ).toContainText( '$10' );
+    ).toHaveText( '$10.00' );
   } );
 } );

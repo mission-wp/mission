@@ -117,12 +117,11 @@ class MilestoneTrackerTest extends WP_UnitTestCase {
 	}
 
 	// -------------------------------------------------------------------------
-	// Existing tests.
+	// Initial milestones.
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test that creating a campaign with a goal via create_from_input
-	 * produces milestones including percentage thresholds.
+	 * Test that creating a campaign with a goal produces percentage milestones.
 	 */
 	public function test_campaign_with_goal_includes_percentage_milestones(): void {
 		$campaign = new Campaign(
@@ -148,29 +147,6 @@ class MilestoneTrackerTest extends WP_UnitTestCase {
 		$this->assertContains( '50-pct', $ids, 'Should have 50% milestone.' );
 		$this->assertContains( '75-pct', $ids, 'Should have 75% milestone.' );
 		$this->assertContains( '100-pct', $ids, 'Should have 100% milestone.' );
-	}
-
-	/**
-	 * Test that creating a campaign without a goal does not include percentage milestones.
-	 */
-	public function test_campaign_without_goal_excludes_percentage_milestones(): void {
-		$campaign = new Campaign(
-			[
-				'title'       => 'No Goal Campaign',
-				'description' => 'A campaign without a goal',
-				'goal_amount' => 0,
-			]
-		);
-		$campaign->save();
-
-		$this->assertNotNull( $campaign->id );
-
-		$milestones = $campaign->get_meta( 'milestones' );
-		$ids        = array_column( $milestones, 'id' );
-
-		$this->assertContains( 'created', $ids );
-		$this->assertContains( 'first-donation', $ids );
-		$this->assertNotContains( '25-pct', $ids, 'Should not have percentage milestones without a goal.' );
 	}
 
 	// -------------------------------------------------------------------------
@@ -257,7 +233,7 @@ class MilestoneTrackerTest extends WP_UnitTestCase {
 		$milestones = $campaign->get_meta( 'milestones' );
 		$by_id      = array_column( $milestones, null, 'id' );
 		$this->assertFalse( $by_id['first-donation']['reached'] );
-		$this->assertCount( 2, $milestones, 'Only created and first-donation milestones.' );
+		$this->assertSame( [ 'created', 'first-donation' ], array_column( $milestones, 'id' ) );
 
 		// Create a transaction.
 		$donor          = $this->create_donor();
@@ -271,11 +247,7 @@ class MilestoneTrackerTest extends WP_UnitTestCase {
 		$this->assertSame( $donation_date, $by_id['first-donation']['date'] );
 
 		// Still no percentage milestones.
-		$ids = array_column( $milestones, 'id' );
-		$this->assertNotContains( '25-pct', $ids );
-		$this->assertNotContains( '50-pct', $ids );
-		$this->assertNotContains( '75-pct', $ids );
-		$this->assertNotContains( '100-pct', $ids );
+		$this->assertSame( [ 'created', 'first-donation' ], array_column( $milestones, 'id' ) );
 	}
 
 	/**

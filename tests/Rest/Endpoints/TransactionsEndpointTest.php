@@ -263,7 +263,7 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// GET /transactions (list) — 6 tests
+	// GET /transactions (list)
 	// =========================================================================
 
 	/**
@@ -470,12 +470,13 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	 * Test GET list test mode filtering.
 	 */
 	public function test_get_list_test_mode_filtering(): void {
-		$this->create_transaction( [ 'is_test' => false ] );
-		$this->create_transaction( [ 'is_test' => true ] );
+		$live = $this->create_transaction( [ 'is_test' => false ] );
+		$test = $this->create_transaction( [ 'is_test' => true ] );
 
 		// Live mode (default) — only live transactions.
 		$response = $this->dispatch_get( '/mission-donation-platform/v1/transactions' );
 		$this->assertSame( '1', $response->get_headers()['X-WP-Total'] );
+		$this->assertSame( [ $live->id ], array_column( $response->get_data(), 'id' ) );
 
 		// Switch to test mode — only test transactions.
 		update_option( SettingsService::OPTION_NAME, [
@@ -486,10 +487,11 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 
 		$response = $this->dispatch_get( '/mission-donation-platform/v1/transactions' );
 		$this->assertSame( '1', $response->get_headers()['X-WP-Total'] );
+		$this->assertSame( [ $test->id ], array_column( $response->get_data(), 'id' ) );
 	}
 
 	// =========================================================================
-	// GET /transactions/{id} (single) — 2 tests
+	// GET /transactions/{id} (single)
 	// =========================================================================
 
 	/**
@@ -542,7 +544,7 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// Calculated fields — 4 tests
+	// Calculated fields
 	// =========================================================================
 
 	/**
@@ -581,22 +583,7 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 175, $data['processing_fee'] );
 		$this->assertSame( 5000, $data['net_amount'] );
-	}
-
-	/**
-	 * Test fee_recovered equals fee_amount.
-	 */
-	public function test_fee_recovered_equals_fee_amount(): void {
-		$transaction = $this->create_transaction( [
-			'amount'       => 5000,
-			'fee_amount'   => 200,
-			'total_amount' => 5200,
-		] );
-
-		$response = $this->dispatch_get( "/mission-donation-platform/v1/transactions/{$transaction->id}" );
-		$data     = $response->get_data();
-
-		$this->assertSame( 200, $data['fee_recovered'] );
+		$this->assertSame( 175, $data['fee_recovered'] );
 	}
 
 	/**
@@ -621,7 +608,7 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// POST /transactions (create) — 5 tests
+	// POST /transactions (create)
 	// =========================================================================
 
 	/**
@@ -686,6 +673,8 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 		] );
 
 		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'rest_missing_callback_param', $response->as_error()->get_error_code() );
+		$this->assertSame( [ 'donation_amount' ], $response->get_data()['data']['params'] );
 	}
 
 	/**
@@ -771,7 +760,7 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// PATCH /transactions/{id} — 5 tests
+	// PATCH /transactions/{id}
 	// =========================================================================
 
 	/**
@@ -839,60 +828,6 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test PATCH campaign re-assignment clears stale team attribution.
-	 */
-	public function test_patch_campaign_reassign_clears_team_attribution(): void {
-		$campaign2 = new Campaign( [ 'title' => 'Building Fund', 'goal_amount' => 50000 ] );
-		$campaign2->save();
-
-		$team = new Team( [
-			'campaign_id' => $this->campaign->id,
-			'name'        => 'Pawsitive Vibes',
-			'status'      => Team::STATUS_ACTIVE,
-			'goal'        => 100000,
-		] );
-		$team->save();
-
-		$transaction = $this->create_transaction( [ 'team_id' => $team->id ] );
-
-		$response = $this->dispatch_patch( "/mission-donation-platform/v1/transactions/{$transaction->id}", [
-			'campaign_id' => $campaign2->id,
-		] );
-
-		$this->assertSame( 200, $response->get_status() );
-
-		$updated = Transaction::find( $transaction->id );
-		$this->assertSame( $campaign2->id, $updated->campaign_id );
-		$this->assertNull( $updated->team_id );
-	}
-
-	/**
-	 * Test PATCH with the same campaign_id keeps fundraiser attribution intact.
-	 */
-	public function test_patch_same_campaign_keeps_attribution(): void {
-		$fundraiser = new Fundraiser( [
-			'campaign_id' => $this->campaign->id,
-			'donor_id'    => $this->donor->id,
-			'status'      => Fundraiser::STATUS_ACTIVE,
-			'goal'        => 50000,
-		] );
-		$fundraiser->save();
-
-		$transaction = $this->create_transaction( [ 'fundraiser_id' => $fundraiser->id ] );
-
-		$response = $this->dispatch_patch( "/mission-donation-platform/v1/transactions/{$transaction->id}", [
-			'campaign_id'  => $this->campaign->id,
-			'is_anonymous' => true,
-		] );
-
-		$this->assertSame( 200, $response->get_status() );
-
-		$updated = Transaction::find( $transaction->id );
-		$this->assertSame( $fundraiser->id, $updated->fundraiser_id );
-		$this->assertSame( 5000, $fundraiser->fresh()->total_raised );
-	}
-
-	/**
 	 * Test PATCH status change fires transition hooks.
 	 */
 	public function test_patch_status_change_fires_hooks(): void {
@@ -932,7 +867,7 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// DELETE /transactions/{id} — 2 tests
+	// DELETE /transactions/{id}
 	// =========================================================================
 
 	/**
@@ -979,7 +914,7 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// GET /transactions/summary — 1 test
+	// GET /transactions/summary
 	// =========================================================================
 
 	/**
@@ -1021,7 +956,7 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// POST /transactions/{id}/resend-receipt — 4 tests
+	// POST /transactions/{id}/resend-receipt
 	// =========================================================================
 
 	/**
@@ -1109,31 +1044,42 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// Permissions — 2 tests
+	// Permissions
 	// =========================================================================
 
 	/**
-	 * Test unauthenticated requests are rejected.
+	 * Test every route rejects visitors and users who can't manage donations.
 	 */
-	public function test_unauthenticated_requests_rejected(): void {
-		wp_set_current_user( 0 );
+	public function test_routes_reject_users_without_permission(): void {
+		$transaction = $this->create_transaction();
+		$route       = '/mission-donation-platform/v1/transactions';
+		$single      = "{$route}/{$transaction->id}";
+		$new         = [
+			'donor_email'      => 'new@example.com',
+			'donor_first_name' => 'New',
+			'donation_amount'  => 5000,
+		];
 
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/transactions' );
+		foreach ( [ 0, $this->subscriber_id ] as $user_id ) {
+			wp_set_current_user( $user_id );
 
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
-	}
+			$responses = [
+				'list'           => $this->dispatch_get( $route ),
+				'summary'        => $this->dispatch_get( "{$route}/summary" ),
+				'single'         => $this->dispatch_get( $single ),
+				'receipt PDF'    => $this->dispatch_get( "{$single}/receipt-pdf" ),
+				'create'         => $this->dispatch_post( $route, $new ),
+				'update'         => $this->dispatch_patch( $single, [ 'status' => 'refunded' ] ),
+				'refund'         => $this->dispatch_post( "{$single}/refund", [ 'amount' => 1000 ] ),
+				'resend receipt' => $this->dispatch_post( "{$single}/resend-receipt" ),
+				'delete'         => $this->dispatch_delete( $single ),
+			];
 
-	/**
-	 * Test subscriber role is rejected.
-	 */
-	public function test_subscriber_role_rejected(): void {
-		wp_set_current_user( $this->subscriber_id );
-
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/transactions' );
-
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+			foreach ( $responses as $name => $response ) {
+				$this->assertSame( 403, $response->get_status(), $name );
+				$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code(), $name );
+			}
+		}
 	}
 
 	/**

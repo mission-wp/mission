@@ -135,50 +135,20 @@ class MigrationPhaseTest extends WP_UnitTestCase {
 	 * error_details append and cap at 25 entries.
 	 */
 	public function test_error_details_append_and_cap(): void {
-		$phase = $this->create_phase();
-
-		$first = [];
-		for ( $i = 1; $i <= 20; $i++ ) {
-			$first[] = [
-				'source_id' => $i,
-				'message'   => "error {$i}",
-			];
-		}
-		$phase->append_error_details( $first );
-
-		$fresh = $phase->fresh();
-		$this->assertCount( 20, $fresh->decode_error_details() );
-
-		$fresh->append_error_details(
-			[
-				[
-					'source_id' => 21,
-					'message'   => 'error 21',
-				],
-				[
-					'source_id' => 22,
-					'message'   => 'error 22',
-				],
-				[
-					'source_id' => 23,
-					'message'   => 'error 23',
-				],
-				[
-					'source_id' => 24,
-					'message'   => 'error 24',
-				],
-				[
-					'source_id' => 25,
-					'message'   => 'error 25',
-				],
-				[
-					'source_id' => 26,
-					'message'   => 'error 26',
-				],
-			]
+		$phase  = $this->create_phase();
+		$errors = array_map(
+			static fn( int $id ): array => [
+				'source_id' => $id,
+				'message'   => "error {$id}",
+			],
+			range( 1, 26 )
 		);
 
-		$this->assertCount( 25, $fresh->fresh()->decode_error_details() );
+		$phase->append_error_details( array_slice( $errors, 0, 20 ) );
+		$this->assertSame( array_slice( $errors, 0, 20 ), $phase->fresh()->decode_error_details() );
+
+		$phase->fresh()->append_error_details( array_slice( $errors, 20 ) );
+		$this->assertSame( array_slice( $errors, 0, 25 ), $phase->fresh()->decode_error_details() );
 	}
 
 	/**

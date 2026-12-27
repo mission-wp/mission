@@ -3,7 +3,7 @@
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
-let detailPath;
+let detailPath, campaignId;
 
 test.beforeAll( async ( { requestUtils } ) => {
   // Create a campaign for these tests.
@@ -13,26 +13,19 @@ test.beforeAll( async ( { requestUtils } ) => {
     data: { title: 'Block Editor Test' },
   } );
 
+  campaignId = campaign.id;
   detailPath = `admin.php?page=mission-donation-platform-campaigns&campaign=${ campaign.id }`;
 } );
 
-test.describe( 'Campaign Block Editor', () => {
-  test( 'embedded block editor loads on Edit Page tab', async ( {
-    admin,
-    page,
-  } ) => {
-    await admin.visitAdminPage( detailPath );
-    await page.getByRole( 'button', { name: 'Edit Page' } ).click();
-
-    // The block editor canvas should appear.
-    const canvas = page.locator( '.mission-block-editor__canvas' );
-    await expect( canvas ).toBeVisible( { timeout: 15000 } );
-
-    // The writing flow area should be present.
-    await expect( canvas.locator( '.editor-styles-wrapper' ) ).toBeVisible();
+test.afterAll( async ( { requestUtils } ) => {
+  await requestUtils.rest( {
+    path: `/mission-donation-platform/v1/campaigns/${ campaignId }`,
+    method: 'DELETE',
   } );
+} );
 
-  test( 'server-side block definitions are bootstrapped', async ( {
+test.describe( 'Campaign Block Editor', () => {
+  test( 'the embedded editor loads with server-side block definitions', async ( {
     admin,
     page,
   } ) => {
@@ -43,9 +36,9 @@ test.describe( 'Campaign Block Editor', () => {
     await admin.visitAdminPage( detailPath );
     await page.getByRole( 'button', { name: 'Edit Page' } ).click();
 
-    await expect( page.locator( '.mission-block-editor__canvas' ) ).toBeVisible(
-      { timeout: 15000 }
-    );
+    const canvas = page.locator( '.mission-block-editor__canvas' );
+    await expect( canvas ).toBeVisible( { timeout: 15000 } );
+    await expect( canvas.locator( '.editor-styles-wrapper' ) ).toBeVisible();
 
     // core/paragraph uses the block.json registration pattern.
     // If it's in the JS registry, the server-side block definitions

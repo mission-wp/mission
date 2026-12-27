@@ -141,10 +141,14 @@ class AccountUpdatedHandlerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Multi-account install with an empty account_id is a no-op: we cannot
-	 * tell which account to update and must not guess.
+	 * With several accounts connected, an event that names none of them is a
+	 * no-op: we cannot tell which account to update and must not guess.
+	 *
+	 * @dataProvider provide_unmatched_account_ids
+	 *
+	 * @param string $account_id Account ID on the event.
 	 */
-	public function test_multi_account_no_op_when_account_id_missing(): void {
+	public function test_multi_account_no_op_when_account_is_not_matched( string $account_id ): void {
 		$this->settings->add_stripe_account( $this->make_account( array(
 			'account_id'      => 'acct_a',
 			'site_token'      => 'tok_a',
@@ -158,7 +162,7 @@ class AccountUpdatedHandlerTest extends WP_UnitTestCase {
 
 		( new AccountUpdatedHandler() )->handle(
 			array( 'charges_enabled' => true ),
-			''
+			$account_id
 		);
 
 		$this->assertFalse( $this->settings->get_stripe_account_by_id( 'acct_a' )['charges_enabled'] );
@@ -166,28 +170,15 @@ class AccountUpdatedHandlerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Unknown account_id is a no-op (does NOT silently mis-update a different
-	 * account when more than one is connected).
+	 * Account IDs that match no connected account.
+	 *
+	 * @return array<string, array{string}>
 	 */
-	public function test_unknown_account_id_is_no_op_when_multiple_connected(): void {
-		$this->settings->add_stripe_account( $this->make_account( array(
-			'account_id'      => 'acct_a',
-			'site_token'      => 'tok_a',
-			'charges_enabled' => false,
-		) ) );
-		$this->settings->add_stripe_account( $this->make_account( array(
-			'account_id'      => 'acct_b',
-			'site_token'      => 'tok_b',
-			'charges_enabled' => false,
-		) ) );
-
-		( new AccountUpdatedHandler() )->handle(
-			array( 'charges_enabled' => true ),
-			'acct_does_not_exist'
+	public function provide_unmatched_account_ids(): array {
+		return array(
+			'missing' => array( '' ),
+			'unknown' => array( 'acct_does_not_exist' ),
 		);
-
-		$this->assertFalse( $this->settings->get_stripe_account_by_id( 'acct_a' )['charges_enabled'] );
-		$this->assertFalse( $this->settings->get_stripe_account_by_id( 'acct_b' )['charges_enabled'] );
 	}
 
 	/**

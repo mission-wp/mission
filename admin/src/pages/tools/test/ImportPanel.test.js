@@ -392,6 +392,10 @@ describe( 'ImportPanel', () => {
     await renderPanel();
 
     expect( screen.getByText( 'Importing your donors' ) ).toBeTruthy();
+    await act( async () => {
+      jest.advanceTimersByTime( 2000 );
+    } );
+    expect( callsTo( 'job_id=job_resumed' ) ).toBeGreaterThan( 0 );
   } );
 
   it( 'stops polling on unmount', async () => {

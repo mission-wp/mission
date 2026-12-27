@@ -48,21 +48,6 @@ test.describe( 'Donation Form: Amount Selection', () => {
     expect( selected ).toContain( '$50' );
   } );
 
-  test( 'clicking Other shows the custom amount input', async ( { page } ) => {
-    const form = new DonationFormPage( page );
-    await form.goto( url );
-
-    // Other button should be visible.
-    const otherBtn = form.form.locator( '.mission-df-amount-btn--other' );
-    await expect( otherBtn ).toBeVisible();
-
-    // Click it — input should appear.
-    await otherBtn.click();
-    await expect(
-      form.form.locator( '.mission-df-other-field' )
-    ).toBeVisible();
-  } );
-
   test( 'entering a custom amount updates the selection', async ( {
     page,
   } ) => {
@@ -83,6 +68,9 @@ test.describe( 'Donation Form: Amount Selection', () => {
     await expect(
       form.form.locator( '.mission-df-step-2.active' )
     ).toBeVisible();
+    await expect(
+      form.form.locator( '.mission-df-amount-display' )
+    ).toHaveText( '$75' );
   } );
 
   test( 'amount below minimum shows warning and blocks continue', async ( {
@@ -112,6 +100,6 @@ test.describe( 'Donation Form: Amount Selection', () => {
 
     // Default is $25 (2500 cents).
     const activeBtn = form.form.locator( '.mission-df-amount-btn.active' );
-    await expect( activeBtn ).toContainText( '$25' );
+    await expect( activeBtn ).toHaveText( '$25.00' );
   } );
 } );

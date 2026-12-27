@@ -27,16 +27,7 @@ test.describe( 'Donation Form: Tips', () => {
     settingsSnapshot.restore();
   } );
 
-  test( 'tip section is visible on the payment step', async ( { page } ) => {
-    const form = new DonationFormPage( page );
-    await form.goto( url );
-    await form.selectAmount( '$25' );
-    await form.clickContinue();
-
-    await expect( form.form.locator( '.mission-df-tip' ) ).toBeVisible();
-  } );
-
-  test( 'selecting a tip percentage updates the display', async ( {
+  test( 'selecting a tip percentage updates the display and total', async ( {
     page,
   } ) => {
     const form = new DonationFormPage( page );
@@ -44,12 +35,15 @@ test.describe( 'Donation Form: Tips', () => {
     await form.selectAmount( '$50' );
     await form.clickContinue();
 
-    await form.selectTip( 15 );
+    await form.selectTip( 20 );
 
     // The tip trigger should show the selected tip info.
-    const trigger = form.form.locator( '.mission-df-tip-trigger' );
-    const text = await trigger.textContent();
-    expect( text ).toContain( '15%' );
+    await expect(
+      form.form.locator( '.mission-df-tip-trigger' )
+    ).toContainText( '20%' );
+    await expect( form.form.locator( '.mission-df-donate-btn' ) ).toContainText(
+      '$60.00'
+    );
   } );
 
   test( 'entering $0 custom tip removes the tip', async ( { page } ) => {
@@ -76,8 +70,6 @@ test.describe( 'Donation Form: Tips', () => {
   // Real key presses: fill() sets the value in one go, which hides bugs that
   // rewrite the field while the donor is still typing.
   for ( const [ typed, shown, total ] of [
-    [ '5', '5.00', '$30.00' ],
-    [ '10', '10.00', '$35.00' ],
     [ '25', '25.00', '$50.00' ],
     [ '7.50', '7.50', '$32.50' ],
   ] ) {

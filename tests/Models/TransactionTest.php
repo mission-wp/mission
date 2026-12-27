@@ -100,68 +100,10 @@ class TransactionTest extends WP_UnitTestCase {
 		$this->assertSame( 'usd', $transaction->currency );
 		$this->assertFalse( $transaction->is_anonymous );
 		$this->assertFalse( $transaction->is_test );
-	}
 
-	/**
-	 * Test full construction from array.
-	 */
-	public function test_full_construction_from_array(): void {
-		$data = array(
-			'id'                      => 42,
-			'status'                  => 'completed',
-			'type'                    => 'recurring',
-			'donor_id'                => 5,
-			'subscription_id'         => 10,
-			'parent_id'               => 3,
-			'source_post_id'                 => 1,
-			'campaign_id'             => 7,
-			'amount'                  => 5000,
-			'fee_amount'              => 150,
-			'tip_amount'              => 500,
-			'total_amount'            => 5650,
-			'currency'                => 'eur',
-			'payment_gateway'         => 'stripe',
-			'gateway_transaction_id'  => 'txn_123',
-			'gateway_subscription_id' => 'sub_456',
-			'is_anonymous'            => true,
-			'is_test'                 => true,
-			'donor_ip'                => '127.0.0.1',
-			'date_created'            => '2025-01-01 00:00:00',
-			'date_completed'          => '2025-01-01 00:01:00',
-			'date_refunded'           => '2025-01-02 00:00:00',
-			'date_modified'           => '2025-01-02 00:00:00',
-		);
-
-		$transaction = new Transaction( $data );
-
-		$this->assertSame( 42, $transaction->id );
-		$this->assertSame( 'completed', $transaction->status );
-		$this->assertSame( 'recurring', $transaction->type );
-		$this->assertSame( 5, $transaction->donor_id );
-		$this->assertSame( 10, $transaction->subscription_id );
-		$this->assertSame( 3, $transaction->parent_id );
-		$this->assertSame( 7, $transaction->campaign_id );
-		$this->assertSame( 5000, $transaction->amount );
-		$this->assertSame( 5650, $transaction->total_amount );
-		$this->assertSame( 'stripe', $transaction->payment_gateway );
-		$this->assertTrue( $transaction->is_anonymous );
-		$this->assertTrue( $transaction->is_test );
-	}
-
-	/**
-	 * Test nullable fields are null when omitted.
-	 */
-	public function test_nullable_fields_are_null_when_omitted(): void {
-		$transaction = new Transaction( array( 'donor_id' => 1, 'form_id' => 1 ) );
-
-		$this->assertNull( $transaction->id );
-		$this->assertNull( $transaction->subscription_id );
-		$this->assertNull( $transaction->parent_id );
-		$this->assertNull( $transaction->campaign_id );
-		$this->assertNull( $transaction->gateway_transaction_id );
-		$this->assertNull( $transaction->gateway_subscription_id );
-		$this->assertNull( $transaction->date_completed );
-		$this->assertNull( $transaction->date_refunded );
+		foreach ( [ 'subscription_id', 'parent_id', 'campaign_id', 'fundraiser_id', 'team_id', 'gateway_transaction_id', 'gateway_subscription_id', 'date_completed', 'date_refunded' ] as $field ) {
+			$this->assertNull( $transaction->$field, $field );
+		}
 	}
 
 	// -------------------------------------------------------------------------
@@ -169,62 +111,51 @@ class TransactionTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test save() inserts a new transaction and returns an ID.
-	 */
-	public function test_save_inserts_new_transaction(): void {
-		$donor       = $this->create_donor();
-		$transaction = new Transaction( [
-			'status'         => 'completed',
-			'donor_id'       => $donor->id,
-			'source_post_id' => 1,
-			'amount'         => 2500,
-			'total_amount'   => 2500,
-		] );
-
-		$result = $transaction->save();
-
-		$this->assertIsInt( $result );
-		$this->assertGreaterThan( 0, $result );
-		$this->assertSame( $result, $transaction->id );
-	}
-
-	/**
-	 * Test save() round-trips through the database.
+	 * Test save() returns the new ID and stores every field.
 	 */
 	public function test_save_persists_all_fields(): void {
-		$donor       = $this->create_donor();
-		$transaction = $this->create_transaction( [
-			'donor_id'               => $donor->id,
-			'status'                 => 'completed',
-			'type'                   => 'recurring',
-			'amount'                 => 10000,
-			'fee_amount'             => 300,
-			'tip_amount'             => 500,
-			'total_amount'           => 10500,
-			'currency'               => 'eur',
-			'payment_gateway'        => 'stripe',
-			'gateway_transaction_id' => 'pi_abc123',
-			'is_anonymous'           => true,
-			'is_test'                => true,
-			'donor_ip'               => '192.168.1.1',
-		] );
+		$data = [
+			'status'                  => 'completed',
+			'type'                    => 'monthly',
+			'donor_id'                => $this->create_donor()->id,
+			'subscription_id'         => 10,
+			'parent_id'               => 3,
+			'source_post_id'          => 4,
+			'campaign_id'             => 7,
+			'fundraiser_id'           => 42,
+			'team_id'                 => 9,
+			'amount'                  => 10000,
+			'fee_amount'              => 300,
+			'tip_amount'              => 500,
+			'total_amount'            => 10800,
+			'amount_refunded'         => 250,
+			'currency'                => 'eur',
+			'payment_gateway'         => 'stripe',
+			'gateway_transaction_id'  => 'pi_abc123',
+			'gateway_subscription_id' => 'sub_456',
+			'gateway_customer_id'     => 'cus_789',
+			'is_anonymous'            => true,
+			'is_test'                 => true,
+			'import_job_id'           => 6,
+			'donor_ip'                => '192.168.1.1',
+			'date_created'            => '2025-01-01 00:00:00',
+			'date_completed'          => '2025-01-01 00:01:00',
+			'date_refunded'           => '2025-01-02 00:00:00',
+		];
 
-		$found = Transaction::find( $transaction->id );
+		$transaction = new Transaction( $data );
+		$id          = $transaction->save();
 
-		$this->assertInstanceOf( Transaction::class, $found );
-		$this->assertSame( 'completed', $found->status );
-		$this->assertSame( 'recurring', $found->type );
-		$this->assertSame( $donor->id, $found->donor_id );
-		$this->assertSame( 10000, $found->amount );
-		$this->assertSame( 300, $found->fee_amount );
-		$this->assertSame( 500, $found->tip_amount );
-		$this->assertSame( 10500, $found->total_amount );
-		$this->assertSame( 'eur', $found->currency );
-		$this->assertSame( 'stripe', $found->payment_gateway );
-		$this->assertSame( 'pi_abc123', $found->gateway_transaction_id );
-		$this->assertTrue( $found->is_anonymous );
-		$this->assertTrue( $found->is_test );
-		$this->assertSame( '192.168.1.1', $found->donor_ip );
+		$this->assertIsInt( $id );
+		$this->assertGreaterThan( 0, $id );
+		$this->assertSame( $id, $transaction->id );
+
+		$found = Transaction::find( $id );
+
+		$this->assertSame( $id, $found->id );
+		foreach ( $data as $field => $value ) {
+			$this->assertSame( $value, $found->$field, $field );
+		}
 	}
 
 	/**
@@ -252,19 +183,6 @@ class TransactionTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test find() returns a transaction by ID.
-	 */
-	public function test_find_returns_transaction_by_id(): void {
-		$donor       = $this->create_donor();
-		$transaction = $this->create_transaction( [ 'donor_id' => $donor->id ] );
-
-		$found = Transaction::find( $transaction->id );
-
-		$this->assertInstanceOf( Transaction::class, $found );
-		$this->assertSame( $transaction->id, $found->id );
-	}
-
-	/**
 	 * Test find() returns null for a non-existent ID.
 	 */
 	public function test_find_returns_null_for_missing_id(): void {
@@ -276,17 +194,19 @@ class TransactionTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test delete() removes the transaction from the database.
+	 * Test delete() removes the transaction and its metadata.
 	 */
 	public function test_delete_removes_transaction(): void {
 		$donor       = $this->create_donor();
 		$transaction = $this->create_transaction( [ 'donor_id' => $donor->id ] );
 		$id          = $transaction->id;
+		$transaction->add_meta( 'test_key', 'test_value' );
 
 		$result = $transaction->delete();
 
 		$this->assertTrue( $result );
 		$this->assertNull( Transaction::find( $id ) );
+		$this->assertSame( '', $transaction->get_meta( 'test_key' ) );
 	}
 
 	// -------------------------------------------------------------------------
@@ -314,32 +234,6 @@ class TransactionTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 	// query() and count() tests.
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Test query() returns all transactions.
-	 */
-	public function test_query_returns_all_transactions(): void {
-		$donor = $this->create_donor();
-		$this->create_transaction( [ 'donor_id' => $donor->id ] );
-		$this->create_transaction( [ 'donor_id' => $donor->id ] );
-		$this->create_transaction( [ 'donor_id' => $donor->id ] );
-
-		$transactions = Transaction::query();
-
-		$this->assertCount( 3, $transactions );
-		$this->assertContainsOnlyInstancesOf( Transaction::class, $transactions );
-	}
-
-	/**
-	 * Test count() returns the correct total.
-	 */
-	public function test_count_returns_total(): void {
-		$donor = $this->create_donor();
-		$this->create_transaction( [ 'donor_id' => $donor->id ] );
-		$this->create_transaction( [ 'donor_id' => $donor->id ] );
-
-		$this->assertSame( 2, Transaction::count() );
-	}
 
 	/**
 	 * Test query() filters by status.
@@ -389,6 +283,7 @@ class TransactionTest extends WP_UnitTestCase {
 		$this->create_transaction( [ 'donor_id' => $donor->id, 'status' => 'completed' ] );
 		$this->create_transaction( [ 'donor_id' => $donor->id, 'status' => 'pending' ] );
 
+		$this->assertSame( 2, Transaction::count() );
 		$this->assertSame( 1, Transaction::count( [ 'status' => 'completed' ] ) );
 	}
 
@@ -427,26 +322,6 @@ class TransactionTest extends WP_UnitTestCase {
 		$this->assertArrayHasKey( $first->id, $found );
 		$this->assertArrayHasKey( $third->id, $found );
 		$this->assertArrayNotHasKey( $second->id, $found );
-	}
-
-	// -------------------------------------------------------------------------
-	// Hook tests.
-	// -------------------------------------------------------------------------
-
-	/**
-	 * Test mission_transaction_created action fires on insert.
-	 */
-	public function test_mission_transaction_created_action_fires(): void {
-		$fired = false;
-
-		add_action( 'mission_transaction_created', function () use ( &$fired ) {
-			$fired = true;
-		} );
-
-		$donor = $this->create_donor();
-		$this->create_transaction( [ 'donor_id' => $donor->id ] );
-
-		$this->assertTrue( $fired );
 	}
 
 	// -------------------------------------------------------------------------
@@ -519,17 +394,6 @@ class TransactionTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test fundraiser_id defaults to null and persists when set.
-	 */
-	public function test_fundraiser_id_defaults_null_and_persists(): void {
-		$direct = new Transaction();
-		$this->assertNull( $direct->fundraiser_id );
-
-		$attributed = $this->create_transaction( [ 'fundraiser_id' => 42 ] );
-		$this->assertSame( 42, $attributed->fresh()->fundraiser_id );
-	}
-
-	/**
 	 * Test query() filters by fundraiser_id.
 	 */
 	public function test_query_filters_by_fundraiser_id(): void {
@@ -557,17 +421,6 @@ class TransactionTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 	// team_id attribution tests (direct-to-team donations).
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Test team_id defaults to null and persists when set.
-	 */
-	public function test_team_id_defaults_null_and_persists(): void {
-		$direct = new Transaction();
-		$this->assertNull( $direct->team_id );
-
-		$attributed = $this->create_transaction( [ 'team_id' => 9 ] );
-		$this->assertSame( 9, $attributed->fresh()->team_id );
-	}
 
 	/**
 	 * Test query() filters by team_id.

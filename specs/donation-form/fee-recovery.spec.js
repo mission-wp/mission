@@ -30,7 +30,7 @@ test.describe( 'Donation Form: Fee Recovery', () => {
     settingsSnapshot.restore();
   } );
 
-  test( 'fee recovery section is visible on the payment step', async ( {
+  test( 'the donor covers the fee by default and can opt out', async ( {
     page,
   } ) => {
     const form = new DonationFormPage( page );
@@ -38,46 +38,20 @@ test.describe( 'Donation Form: Fee Recovery', () => {
     await form.selectAmount( '$25' );
     await form.clickContinue();
 
-    // Should be on payment step with fee recovery visible.
+    // $25 + $1.06 fee + 15% tip.
+    const donate = form.form.locator( '.mission-df-donate-btn' );
     await expect(
-      form.form.locator( '.mission-df-fee-recovery' )
-    ).toBeVisible();
-  } );
+      form.form.locator( '.mission-df-fee-amount-text' )
+    ).toContainText( '$1.06' );
+    await expect( donate ).toContainText( '$29.81' );
 
-  test( 'toggling fee recovery updates the checkbox state', async ( {
-    page,
-  } ) => {
-    const form = new DonationFormPage( page );
-    await form.goto( url );
-    await form.selectAmount( '$25' );
-    await form.clickContinue();
-
-    // Fee amount text should be visible (fee is covered by default).
-    const feeText = form.form.locator( '.mission-df-fee-amount-text' );
-    await expect( feeText ).toBeVisible();
-
-    // Toggle off — expand details panel and uncheck.
+    // The checkbox lives in a panel that starts closed.
+    await expect( form.form.locator( '.mission-df-fee-details' ) ).toBeHidden();
     await form.toggleFeeRecovery();
 
-    const checkbox = form.form
-      .locator( '.mission-df-fee-details' )
-      .locator( 'input[type="checkbox"]' );
-    await expect( checkbox ).not.toBeChecked();
-  } );
-
-  test( 'fee details toggle shows breakdown', async ( { page } ) => {
-    const form = new DonationFormPage( page );
-    await form.goto( url );
-    await form.selectAmount( '$50' );
-    await form.clickContinue();
-
-    // Click the fee details toggle.
-    const detailsToggle = form.form.locator( '.mission-df-fee-edit' );
-    if ( await detailsToggle.isVisible() ) {
-      await detailsToggle.click();
-      await expect(
-        form.form.locator( '.mission-df-fee-details' )
-      ).toBeVisible();
-    }
+    await expect(
+      form.form.locator( '.mission-df-fee-details input[type="checkbox"]' )
+    ).not.toBeChecked();
+    await expect( donate ).toContainText( '$28.75' );
   } );
 } );

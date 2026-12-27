@@ -62,7 +62,7 @@ test.describe( 'Donation Form: Recurring only', () => {
     // Monthly amounts ($5, $10, $25, $50), not the one-time ones.
     await expect(
       form.form.locator( '.mission-df-amount-btn' ).first()
-    ).toContainText( '$5' );
+    ).toHaveText( '$5.00' );
   } );
 
   test( 'switching frequency updates the amount buttons', async ( {
@@ -82,6 +82,6 @@ test.describe( 'Donation Form: Recurring only', () => {
     ).toContainText( 'Annually' );
     await expect(
       form.form.locator( '.mission-df-amount-btn' ).first()
-    ).toContainText( '$100' );
+    ).toHaveText( '$100.00' );
   } );
 } );

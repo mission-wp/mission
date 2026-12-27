@@ -93,6 +93,8 @@ class ActivatorTest extends WP_UnitTestCase {
 
 		$this->assertIsArray( $settings );
 		$this->assertSame( 'USD', $settings['currency'] );
+		$this->assertTrue( $settings['test_mode'] );
+		$this->assertSame( 'campaigns', $settings['campaign_url_slug'] );
 		$this->assertSame( '', $settings['stripe_site_id'] );
 		$this->assertSame( '', $settings['stripe_site_token'] );
 		$this->assertSame( '', $settings['stripe_account_id'] );
@@ -100,17 +102,6 @@ class ActivatorTest extends WP_UnitTestCase {
 		$this->assertSame( '', $settings['stripe_display_name'] );
 		$this->assertArrayHasKey( 'email_from_name', $settings );
 		$this->assertArrayHasKey( 'email_from_address', $settings );
-	}
-
-	/**
-	 * Test that a fresh install with no conflicting content uses the default campaign slug.
-	 */
-	public function test_fresh_install_uses_default_campaign_slug(): void {
-		Activator::activate();
-
-		$settings = get_option( 'missiondp_settings' );
-
-		$this->assertSame( 'campaigns', $settings['campaign_url_slug'] );
 	}
 
 	/**
@@ -154,39 +145,20 @@ class ActivatorTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that reactivating an existing install does not add the slug setting,
-	 * and that it resolves to the default through the settings service.
+	 * Test that reactivating an existing install leaves its settings untouched,
+	 * and that the missing slug resolves to the default through the settings service.
 	 */
-	public function test_existing_install_keeps_resolving_default_slug(): void {
+	public function test_existing_install_keeps_its_settings(): void {
 		update_option( 'missiondp_settings', [ 'currency' => 'EUR' ] );
 		update_option( 'missiondp_version', '1.2.0' );
 
 		Activator::activate();
 
-		$stored = get_option( 'missiondp_settings' );
-
-		$this->assertArrayNotHasKey( 'campaign_url_slug', $stored );
+		$this->assertSame( [ 'currency' => 'EUR' ], get_option( 'missiondp_settings' ) );
 		$this->assertSame(
 			'campaigns',
 			( new \MissionDP\Settings\SettingsService() )->get( 'campaign_url_slug' )
 		);
-	}
-
-	/**
-	 * Test that activation does not overwrite existing settings.
-	 */
-	public function test_does_not_overwrite_existing_settings(): void {
-		$custom_settings = array(
-			'currency'    => 'EUR',
-			'tip_enabled' => false,
-		);
-		update_option( 'missiondp_settings', $custom_settings );
-
-		Activator::activate();
-
-		$settings = get_option( 'missiondp_settings' );
-		$this->assertSame( 'EUR', $settings['currency'] );
-		$this->assertFalse( $settings['tip_enabled'] );
 	}
 
 	/**

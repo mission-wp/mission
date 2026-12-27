@@ -9,7 +9,6 @@ namespace MissionDP\Tests\P2P;
 
 use MissionDP\Database\DatabaseModule;
 use MissionDP\DonorDashboard\DonorAuthService;
-use MissionDP\DonorDashboard\OtpException;
 use MissionDP\DonorDashboard\OtpService;
 use MissionDP\Email\EmailModule;
 use MissionDP\Models\Campaign;
@@ -180,12 +179,13 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 	 * Test an existing account with the correct password authenticates.
 	 */
 	public function test_resolve_account_existing_correct_password(): void {
-		$this->create_account( 'me@example.com', 'correcthorse' );
+		$donor = $this->create_account( 'me@example.com', 'correcthorse' );
 		wp_set_current_user( 0 );
 
 		$branch = $this->service()->resolve_account( 'me@example.com', 'correcthorse' );
 
 		$this->assertSame( FundraiserRegistrationService::BRANCH_AUTHENTICATED, $branch );
+		$this->assertSame( $donor->user_id, get_current_user_id() );
 	}
 
 	/**
@@ -198,6 +198,7 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 		$branch = $this->service()->resolve_account( 'me2@example.com', 'wrongpass' );
 
 		$this->assertSame( FundraiserRegistrationService::BRANCH_PASSWORD_MISMATCH, $branch );
+		$this->assertSame( 0, get_current_user_id() );
 		$this->assertSame( '', $this->last_code );
 	}
 
@@ -298,80 +299,6 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 		}
 	}
 
-	/**
-	 * Test a wrong code fails to complete signup.
-	 */
-	public function test_complete_signup_wrong_code_throws(): void {
-		$service = $this->service();
-		$service->resolve_account( 'badcode@example.com', 'longenough1' );
-
-		$bad = '000000' === $this->last_code ? '111111' : '000000';
-
-		$this->expectException( OtpException::class );
-		$service->complete_signup( 'badcode@example.com', $bad, 'A', 'B', 'longenough1' );
-	}
-
-	// -------------------------------------------------------------------------
-	// reset bridge
-	// -------------------------------------------------------------------------
-
-	/**
-	 * Test the reset code → grant → new password path logs the donor in.
-	 */
-	public function test_reset_bridge_sets_new_password(): void {
-		$this->create_account( 'reset@example.com', 'oldpassword1' );
-		wp_set_current_user( 0 );
-
-		$service = $this->service();
-		$service->send_code( 'reset@example.com', 'reset' );
-		$grant = $service->verify_reset_code( 'reset@example.com', $this->last_code );
-
-		$donor = $service->set_password( 'reset@example.com', $grant, 'newpassword2' );
-
-		$this->assertSame( $donor->user_id, get_current_user_id() );
-		$this->assertTrue( wp_check_password( 'newpassword2', get_userdata( $donor->user_id )->user_pass, $donor->user_id ) );
-	}
-
-	/**
-	 * Test set_password rejects a bad grant and leaves the password unchanged.
-	 */
-	public function test_set_password_rejects_bad_grant(): void {
-		$donor = $this->create_account( 'reset2@example.com', 'oldpassword1' );
-		wp_set_current_user( 0 );
-
-		try {
-			$this->service()->set_password( 'reset2@example.com', 'not-a-real-grant', 'newpassword2' );
-			$this->fail( 'Expected a RuntimeException for a bad grant.' );
-		} catch ( \RuntimeException $e ) {
-			$this->assertTrue( wp_check_password( 'oldpassword1', get_userdata( $donor->user_id )->user_pass, $donor->user_id ) );
-		}
-	}
-
-	/**
-	 * Test no reset code is mailed for a donor linked to a privileged user, and
-	 * the OTP reset path can never change that user's password.
-	 */
-	public function test_reset_refuses_privileged_accounts(): void {
-		$donor = new Donor( [ 'email' => 'admin-donor@example.com', 'first_name' => 'Ad', 'last_name' => 'Min' ] );
-		$donor->save();
-
-		$admin_id = self::factory()->user->create( [
-			'role'      => 'administrator',
-			'user_pass' => 'adminpass99',
-			'user_email' => 'admin-donor@example.com',
-		] );
-		$donor->user_id = $admin_id;
-		$donor->save();
-		wp_set_current_user( 0 );
-
-		$service = $this->service();
-		$service->send_code( 'admin-donor@example.com', 'reset' );
-
-		// No code mailed: silent no-op, indistinguishable from a missing account.
-		$this->assertSame( '', $this->last_code );
-		$this->assertTrue( wp_check_password( 'adminpass99', get_userdata( $admin_id )->user_pass, $admin_id ) );
-	}
-
 	// -------------------------------------------------------------------------
 	// register_fundraiser()
 	// -------------------------------------------------------------------------
@@ -404,6 +331,7 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 		$result = $this->service()->register_fundraiser( $donor, $campaign, [ 'goal' => 10000 ] );
 
 		$this->assertSame( 'pending', $result['fundraiser']['status'] );
+		$this->assertSame( 'pending', Fundraiser::find( $result['fundraiser']['id'] )->status );
 	}
 
 	/**
@@ -440,17 +368,34 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test creating a team honors the requested private access level.
+	 * Test a created team honors the requested access level, and an unknown one falls back to public.
+	 *
+	 * @dataProvider provide_team_access
+	 *
+	 * @param string $requested Submitted access level.
+	 * @param string $expected  Stored access level.
 	 */
-	public function test_register_fundraiser_creates_private_team(): void {
+	public function test_register_fundraiser_sets_team_access( string $requested, string $expected ): void {
 		$campaign = $this->create_campaign( [ 'teams_enabled' => true, 'team_creation_enabled' => true ] );
-		$donor    = new Donor( [ 'email' => 'private-captain@example.com' ] );
+		$donor    = new Donor( [ 'email' => 'captain@example.com' ] );
 		$donor->save();
 
-		$result = $this->service()->register_fundraiser( $donor, $campaign, [ 'team_mode' => 'create', 'team_name' => 'Secret Squad', 'goal' => 10000, 'team_access' => 'private' ] );
+		$result = $this->service()->register_fundraiser( $donor, $campaign, [ 'team_mode' => 'create', 'team_name' => 'Squad', 'goal' => 10000, 'team_access' => $requested ] );
 		$team   = Team::find( $result['team']['id'] );
 
-		$this->assertSame( Team::ACCESS_PRIVATE, $team->access );
+		$this->assertSame( $expected, $team->access );
+	}
+
+	/**
+	 * Submitted team access levels and what is stored for them.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public function provide_team_access(): array {
+		return [
+			'private' => [ 'private', Team::ACCESS_PRIVATE ],
+			'unknown' => [ 'sneaky', Team::ACCESS_PUBLIC ],
+		];
 	}
 
 	/**
@@ -523,20 +468,6 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test an unknown team access value falls back to a public team.
-	 */
-	public function test_register_fundraiser_rejects_unknown_team_access(): void {
-		$campaign = $this->create_campaign( [ 'teams_enabled' => true, 'team_creation_enabled' => true ] );
-		$donor    = new Donor( [ 'email' => 'sneaky-captain@example.com' ] );
-		$donor->save();
-
-		$result = $this->service()->register_fundraiser( $donor, $campaign, [ 'team_mode' => 'create', 'team_name' => 'Sneaky Squad', 'goal' => 10000, 'team_access' => 'sneaky' ] );
-		$team   = Team::find( $result['team']['id'] );
-
-		$this->assertSame( Team::ACCESS_PUBLIC, $team->access );
-	}
-
-	/**
 	 * Test team creation errors when creation is disabled, without creating a
 	 * solo page the user didn't ask for.
 	 */
@@ -601,6 +532,7 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'teams_disabled', $result->get_error_code() );
+		$this->assertSame( 0, Fundraiser::count( [ 'campaign_id' => $campaign->id ] ) );
 	}
 
 	/**
@@ -680,6 +612,7 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'invitation_email_mismatch', $result->get_error_code() );
+		$this->assertSame( 0, Fundraiser::count( [ 'campaign_id' => $campaign->id ] ) );
 	}
 
 	/**
@@ -702,6 +635,7 @@ class FundraiserRegistrationServiceTest extends WP_UnitTestCase {
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'invitation_invalid', $result->get_error_code() );
+		$this->assertSame( 0, Fundraiser::count( [ 'campaign_id' => $campaign->id ] ) );
 	}
 
 	/**

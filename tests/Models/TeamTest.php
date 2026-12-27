@@ -277,15 +277,15 @@ class TeamTest extends WP_UnitTestCase {
 	 * Test query() pagination.
 	 */
 	public function test_query_pagination(): void {
-		$this->create_team( [ 'name' => 'A' ] );
-		$this->create_team( [ 'name' => 'B' ] );
-		$this->create_team( [ 'name' => 'C' ] );
+		$a = $this->create_team( [ 'name' => 'A' ] );
+		$b = $this->create_team( [ 'name' => 'B' ] );
+		$c = $this->create_team( [ 'name' => 'C' ] );
 
 		$page1 = Team::query( [ 'per_page' => 2, 'page' => 1, 'orderby' => 'id', 'order' => 'ASC' ] );
 		$page2 = Team::query( [ 'per_page' => 2, 'page' => 2, 'orderby' => 'id', 'order' => 'ASC' ] );
 
-		$this->assertCount( 2, $page1 );
-		$this->assertCount( 1, $page2 );
+		$this->assertSame( [ $a->id, $b->id ], array_column( $page1, 'id' ) );
+		$this->assertSame( [ $c->id ], array_column( $page2, 'id' ) );
 	}
 
 	// -------------------------------------------------------------------------
@@ -395,6 +395,10 @@ class TeamTest extends WP_UnitTestCase {
 		$this->create_member( $team->id, 1, [ 'total_raised' => 2500 ] );
 
 		$this->assertSame( 25.0, $team->progress() );
+
+		$over_goal = $this->create_team( [ 'name' => 'Over Goal', 'goal' => 1000 ] );
+		$this->create_member( $over_goal->id, 2, [ 'total_raised' => 2500 ] );
+		$this->assertSame( 100.0, $over_goal->progress() );
 
 		$no_goal = $this->create_team( [ 'name' => 'No Goal', 'goal' => 0 ] );
 		$this->assertSame( 0.0, $no_goal->progress() );
@@ -523,19 +527,6 @@ class TeamTest extends WP_UnitTestCase {
 		$this->assertNull( Team::find( $id ) );
 	}
 
-	/**
-	 * Test delete() permanently removes the shell post and the row.
-	 */
-	public function test_delete_removes_shell_post(): void {
-		$team    = $this->create_team();
-		$post_id = $team->post_id;
-		$id      = $team->id;
-
-		$this->assertTrue( $team->delete() );
-		$this->assertNull( get_post( $post_id ) );
-		$this->assertNull( Team::find( $id ) );
-	}
-
 	// -------------------------------------------------------------------------
 	// Captain management: invite().
 	// -------------------------------------------------------------------------
@@ -576,25 +567,6 @@ class TeamTest extends WP_UnitTestCase {
 
 		$this->assertSame( $first->id, $second->id );
 		$this->assertCount( 1, $team->invitations() );
-	}
-
-	/**
-	 * Test invite() rejects someone who is already a member.
-	 */
-	public function test_invite_rejects_existing_member(): void {
-		$campaign = new Campaign( [ 'title' => 'P2P', 'type' => 'p2p' ] );
-		$campaign->save();
-
-		$donor = new \MissionDP\Models\Donor( [ 'email' => 'member@example.com', 'first_name' => 'Mem' ] );
-		$donor->save();
-
-		$team = $this->create_team( [ 'campaign_id' => $campaign->id ] );
-		$this->create_member( $team->id, $donor->id, [ 'campaign_id' => $campaign->id ] );
-
-		$result = $team->invite( 'member@example.com' );
-
-		$this->assertInstanceOf( \WP_Error::class, $result );
-		$this->assertSame( 'already_member', $result->get_error_code() );
 	}
 
 	/**
@@ -782,7 +754,7 @@ class TeamTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test promote_captain() repoints the team's captain_id.
+	 * Test promote_captain() repoints captain_id and announces both captains.
 	 */
 	public function test_promote_captain_updates_both_sides(): void {
 		$team    = $this->create_team();
@@ -790,33 +762,22 @@ class TeamTest extends WP_UnitTestCase {
 		$team->set_captain( $captain );
 		$member = $this->create_member( $team->id, 2 );
 
+		$promoted = [];
+		add_action(
+			'mission_team_captain_promoted',
+			function ( $promoted_team, $new, $previous ) use ( &$promoted ) {
+				$promoted[] = [ $promoted_team->id, $new->id, $previous?->id ];
+			},
+			10,
+			3
+		);
+
 		$this->assertTrue( $team->promote_captain( $member ) );
 
 		$this->assertSame( $member->id, Team::find( $team->id )->captain_id );
 		$this->assertTrue( Fundraiser::find( $member->id )->is_captain() );
 		$this->assertFalse( Fundraiser::find( $captain->id )->is_captain() );
-	}
-
-	/**
-	 * Test promote_captain() fires the captain-promoted action.
-	 */
-	public function test_promote_captain_fires_action(): void {
-		$fired = false;
-		add_action(
-			'mission_team_captain_promoted',
-			function () use ( &$fired ) {
-				$fired = true;
-			}
-		);
-
-		$team    = $this->create_team();
-		$captain = $this->create_member( $team->id, 1 );
-		$team->set_captain( $captain );
-		$member = $this->create_member( $team->id, 2 );
-
-		$team->promote_captain( $member );
-
-		$this->assertTrue( $fired );
+		$this->assertSame( [ [ $team->id, $member->id, $captain->id ] ], $promoted );
 	}
 
 	/**

@@ -59,19 +59,6 @@ class TeamInvitationTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test default values on empty construction.
-	 */
-	public function test_defaults_on_empty_construction(): void {
-		$invitation = new TeamInvitation();
-
-		$this->assertNull( $invitation->id );
-		$this->assertSame( 0, $invitation->team_id );
-		$this->assertSame( '', $invitation->email );
-		$this->assertSame( 'pending', $invitation->status );
-		$this->assertNull( $invitation->sent_at );
-	}
-
-	/**
 	 * Test save() and find() round-trip; date_created is stamped.
 	 */
 	public function test_save_and_find_round_trip(): void {
@@ -141,16 +128,6 @@ class TeamInvitationTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test the token round-trips through save and find.
-	 */
-	public function test_token_round_trip(): void {
-		$invitation = $this->create_invitation( [ 'token' => 'abc123token' ] );
-
-		$found = TeamInvitation::find( $invitation->id );
-		$this->assertSame( 'abc123token', $found->token );
-	}
-
-	/**
 	 * Test find_by_token() locates the invitation, or returns null.
 	 */
 	public function test_find_by_token(): void {
@@ -159,6 +136,7 @@ class TeamInvitationTest extends WP_UnitTestCase {
 		$found = TeamInvitation::find_by_token( 'lookup-token' );
 		$this->assertNotNull( $found );
 		$this->assertSame( $invitation->id, $found->id );
+		$this->assertSame( 'lookup-token', $found->token );
 
 		$this->assertNull( TeamInvitation::find_by_token( 'missing' ) );
 		$this->assertNull( TeamInvitation::find_by_token( '' ) );

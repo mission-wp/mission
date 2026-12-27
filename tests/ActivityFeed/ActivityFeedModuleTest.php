@@ -356,66 +356,57 @@ class ActivityFeedModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that subscription_amount_increased is logged when amount goes up.
+	 * Test that an amount change is logged under the matching direction.
+	 *
+	 * @dataProvider amount_change_provider
+	 *
+	 * @param int    $old_amount Old amount in minor units.
+	 * @param int    $new_amount New amount in minor units.
+	 * @param string $event      Expected event name.
 	 */
-	public function test_logs_subscription_amount_increased(): void {
+	public function test_logs_subscription_amount_change( int $old_amount, int $new_amount, string $event ): void {
 		$donor = $this->create_donor();
 
 		$subscription = new Subscription( [
 			'status'          => 'active',
 			'donor_id'        => $donor->id,
-			'amount'          => 2500,
-			'total_amount'    => 2500,
-			'frequency'       => 'monthly',
-			'payment_gateway' => 'stripe',
-		] );
-		$subscription->save();
-
-		// Fire the hook directly (update_amount calls an external API).
-		do_action( 'mission_subscription_amount_changed', $subscription, 2500, 5000 );
-
-		$entries = ActivityLog::query( [ 'event' => 'subscription_amount_increased' ] );
-		$this->assertCount( 1, $entries );
-		$this->assertSame( 'subscription', $entries[0]->object_type );
-		$this->assertSame( $subscription->id, $entries[0]->object_id );
-
-		$data = json_decode( $entries[0]->data, true );
-		$this->assertSame( 2500, $data['old_amount'] );
-		$this->assertSame( 5000, $data['new_amount'] );
-		$this->assertSame( 'monthly', $data['frequency'] );
-	}
-
-	/**
-	 * Test that subscription_amount_decreased is logged when amount goes down.
-	 */
-	public function test_logs_subscription_amount_decreased(): void {
-		$donor = $this->create_donor();
-
-		$subscription = new Subscription( [
-			'status'          => 'active',
-			'donor_id'        => $donor->id,
-			'amount'          => 5000,
-			'total_amount'    => 5000,
+			'amount'          => $old_amount,
+			'total_amount'    => $old_amount,
 			'frequency'       => 'weekly',
 			'payment_gateway' => 'stripe',
 		] );
 		$subscription->save();
 
-		do_action( 'mission_subscription_amount_changed', $subscription, 5000, 2500 );
+		// Fire the hook directly (update_amount calls an external API).
+		do_action( 'mission_subscription_amount_changed', $subscription, $old_amount, $new_amount );
 
-		$entries = ActivityLog::query( [ 'event' => 'subscription_amount_decreased' ] );
+		$entries = ActivityLog::query( [ 'event' => $event ] );
 		$this->assertCount( 1, $entries );
+		$this->assertSame( 'subscription', $entries[0]->object_type );
+		$this->assertSame( $subscription->id, $entries[0]->object_id );
 
 		$data = json_decode( $entries[0]->data, true );
-		$this->assertSame( 5000, $data['old_amount'] );
-		$this->assertSame( 2500, $data['new_amount'] );
+		$this->assertSame( $old_amount, $data['old_amount'] );
+		$this->assertSame( $new_amount, $data['new_amount'] );
 		$this->assertSame( 'weekly', $data['frequency'] );
 	}
 
 	/**
-	 * Test that donor events are no longer logged.
+	 * Amount changes in each direction.
+	 *
+	 * @return array<string, array{int, int, string}>
 	 */
-	public function test_donor_events_are_not_logged(): void {
+	public function amount_change_provider(): array {
+		return [
+			'increase' => [ 2500, 5000, 'subscription_amount_increased' ],
+			'decrease' => [ 5000, 2500, 'subscription_amount_decreased' ],
+		];
+	}
+
+	/**
+	 * Test that creating a donor is not logged.
+	 */
+	public function test_donor_creation_is_not_logged(): void {
 		$this->create_donor();
 
 		$entries = ActivityLog::query( [ 'object_type' => 'donor' ] );

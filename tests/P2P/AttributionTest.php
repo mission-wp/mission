@@ -360,14 +360,16 @@ class AttributionTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test a fundraiser ID derives the campaign and drops any team.
+	 * Test a fundraiser's own campaign wins over the submitted one, and any team is dropped.
 	 */
 	public function test_resolve_fundraiser_derives_campaign(): void {
 		$campaign   = new Campaign( [ 'title' => 'Drive', 'type' => 'p2p' ] );
 		$campaign->save();
+		$other      = new Campaign( [ 'title' => 'Other drive', 'type' => 'p2p' ] );
+		$other->save();
 		$fundraiser = $this->make_fundraiser( $campaign->id, 1 );
 
-		$result = DonationAttribution::resolve( 0, $fundraiser->id, 999 );
+		$result = DonationAttribution::resolve( $other->id, $fundraiser->id, 999 );
 
 		$this->assertSame( $campaign->id, $result['campaign_id'] );
 		$this->assertSame( $fundraiser->id, $result['fundraiser_id'] );
@@ -375,15 +377,17 @@ class AttributionTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test a team ID derives the campaign.
+	 * Test a team's own campaign wins over the submitted one.
 	 */
 	public function test_resolve_team_derives_campaign(): void {
 		$campaign = new Campaign( [ 'title' => 'Drive', 'type' => 'p2p' ] );
 		$campaign->save();
+		$other    = new Campaign( [ 'title' => 'Other drive', 'type' => 'p2p' ] );
+		$other->save();
 		$team     = new Team( [ 'campaign_id' => $campaign->id, 'name' => 'Rangers', 'status' => 'active' ] );
 		$team->save();
 
-		$result = DonationAttribution::resolve( 0, 0, $team->id );
+		$result = DonationAttribution::resolve( $other->id, 0, $team->id );
 
 		$this->assertSame( $campaign->id, $result['campaign_id'] );
 		$this->assertSame( $team->id, $result['team_id'] );
@@ -525,7 +529,8 @@ class AttributionTest extends WP_UnitTestCase {
 
 		$members = ( new ReportingService() )->team_members( $team->id );
 
-		$this->assertSame( $member->id, $members[0]['id'] );
+		$this->assertSame( [ $member->id, $captain->id ], array_column( $members, 'id' ) );
+		$this->assertFalse( $members[0]['is_captain'] );
 		$this->assertTrue( $members[1]['is_captain'] );
 	}
 

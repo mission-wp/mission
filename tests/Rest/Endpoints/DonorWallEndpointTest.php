@@ -42,10 +42,10 @@ class DonorWallEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Items carry a server-formatted relative date so the front end never
-	 * has to build one in English.
+	 * Items carry a server-formatted relative date so the front end never has
+	 * to build one in English, and this public route keeps contact details out.
 	 */
-	public function test_items_include_formatted_date(): void {
+	public function test_items_are_formatted_and_hide_private_details(): void {
 		$campaign = new Campaign( [ 'title' => 'Wall' ] );
 		$campaign->save();
 		$donor = new Donor( [ 'email' => 'wall@example.com', 'first_name' => 'Wanda', 'last_name' => 'Wall' ] );
@@ -69,5 +69,7 @@ class DonorWallEndpointTest extends WP_UnitTestCase {
 		$items = $response->get_data()['items'];
 		$this->assertCount( 1, $items );
 		$this->assertSame( '2 hours ago', $items[0]['formatted_date'] );
+		$this->assertSame( 'Wanda W.', $items[0]['name'] );
+		$this->assertStringNotContainsString( 'wall@example.com', wp_json_encode( $items ) );
 	}
 }

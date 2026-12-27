@@ -2,9 +2,9 @@
 /**
  * Tests for the RegisterFundraiserEndpoint routing and guards.
  *
- * The OTP/account choreography is covered by FundraiserRegistrationServiceTest;
- * these tests exercise the REST wiring: route registration, campaign validation,
- * the session requirement on register, and the dollars-to-cents conversion.
+ * Account branches and team rules are covered by FundraiserRegistrationServiceTest;
+ * these tests cover the OTP signup and reset flows, campaign validation, the
+ * session requirement on register, and the dollars-to-cents conversion.
  *
  * @package MissionDP
  */
@@ -126,17 +126,6 @@ class RegisterFundraiserEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test all five P2P routes are registered.
-	 */
-	public function test_routes_are_registered(): void {
-		$routes = $this->server->get_routes( 'mission-donation-platform/v1' );
-
-		foreach ( [ 'account-lookup', 'send-code', 'verify-code', 'set-password', 'register' ] as $route ) {
-			$this->assertArrayHasKey( '/mission-donation-platform/v1/p2p/' . $route, $routes );
-		}
-	}
-
-	/**
 	 * Test account-lookup of a brand-new email returns verify_required.
 	 */
 	public function test_account_lookup_new_email(): void {
@@ -164,6 +153,7 @@ class RegisterFundraiserEndpointTest extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( 404, $response->get_status() );
+		$this->assertSame( 'invalid_campaign', $response->get_data()['code'] );
 	}
 
 	/**
@@ -178,6 +168,7 @@ class RegisterFundraiserEndpointTest extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'registration_closed', $response->get_data()['code'] );
 	}
 
 	/**
@@ -200,6 +191,7 @@ class RegisterFundraiserEndpointTest extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'registration_closed', $response->get_data()['code'] );
 	}
 
 	/**
@@ -241,7 +233,7 @@ class RegisterFundraiserEndpointTest extends WP_UnitTestCase {
 	public function test_reset_flow_sets_new_password(): void {
 		$donor = new Donor( [ 'email' => 'reset@example.com', 'first_name' => 'Re', 'last_name' => 'Set' ] );
 		$donor->save();
-		$donor->create_user_account( 'oldpassword1' );
+		$user_id = $donor->create_user_account( 'oldpassword1' );
 
 		$response = $this->post( 'p2p/send-code', [ 'email' => 'reset@example.com', 'purpose' => 'reset' ] );
 		$this->assertSame( 200, $response->get_status() );
@@ -269,6 +261,7 @@ class RegisterFundraiserEndpointTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertTrue( $response->get_data()['authenticated'] );
+		$this->assertSame( $user_id, get_current_user_id() );
 
 		$user = wp_authenticate( 'reset@example.com', 'brandnewpw22' );
 		$this->assertNotWPError( $user );
@@ -360,6 +353,9 @@ class RegisterFundraiserEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 400, $expired->get_status() );
 		$this->assertSame( 'otp_invalid', $invalid->get_data()['code'] );
 		$this->assertSame( $invalid->get_data()['code'], $expired->get_data()['code'] );
+
+		$this->assertNull( Donor::find_by_email( 'has-code@example.com' ) );
+		$this->assertSame( 0, get_current_user_id() );
 	}
 
 	/**
@@ -405,6 +401,7 @@ class RegisterFundraiserEndpointTest extends WP_UnitTestCase {
 		$response = $this->post( 'p2p/register', [ 'campaign_id' => $campaign->id, 'goal' => 300 ] );
 
 		$this->assertSame( 401, $response->get_status() );
+		$this->assertSame( 'not_authenticated', $response->get_data()['code'] );
 	}
 
 	/**

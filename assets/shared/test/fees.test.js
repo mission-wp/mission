@@ -53,52 +53,60 @@ describe( 'maxFixedFee', () => {
 // ── calculateFee ──
 
 describe( 'calculateFee', () => {
-  it( 'covers the Stripe fee on the grossed-up charge', () => {
-    const fee = calculateFee( 5000, 0.029, 30 );
-    expect( fee ).toBe( Math.round( ( 5000 + fee ) * 0.029 + 30 ) );
+  it.each( [
+    [ '$0 donation', 0, 31 ],
+    [ '$25 donation', 2500, 106 ],
+    [ '$50 donation', 5000, 180 ],
+    [ '$100 donation', 10000, 330 ],
+    [ '$10,000 donation', 1000000, 29897 ],
+  ] )( 'covers the Stripe fee on a %s', ( name, amount, fee ) => {
+    expect( calculateFee( amount, 0.029, 30 ) ).toBe( fee );
   } );
 
-  it( 'includes the platform rate when provided', () => {
-    const fee = calculateFee( 5000, 0.029, 30, PLATFORM_FEE_RATE );
-    const combined = 0.029 + PLATFORM_FEE_RATE;
-    expect( fee ).toBe( Math.round( ( 5000 + fee ) * combined + 30 ) );
-  } );
+  it.each( [
+    [ '$50', 5000, 345 ],
+    [ '$100', 10000, 659 ],
+  ] )(
+    'covers Stripe and the 3%% platform fee so the nonprofit nets %s',
+    ( name, amount, fee ) => {
+      expect( calculateFee( amount, 0.029, 30, PLATFORM_FEE_RATE ) ).toBe(
+        fee
+      );
+
+      const total = amount + fee;
+      const stripeFee = Math.round( total * 0.029 + 30 );
+      const platformFee = Math.round( total * 0.03 );
+      expect( total - stripeFee - platformFee ).toBe( amount );
+    }
+  );
 
   it( 'works with a zero fixed fee (zero-decimal currency default)', () => {
-    const fee = calculateFee( 5000, 0.036, defaultFixedFee( 'JPY' ) );
-    expect( fee ).toBe( Math.round( ( 5000 + fee ) * 0.036 ) );
+    expect( calculateFee( 5000, 0.036, 0, 0, 'JPY' ) ).toBe( 187 );
+  } );
+
+  it( 'rounds to whole units for ISK and UGX', () => {
+    expect( calculateFee( 50000, 0.029, 30, 0, 'ISK' ) ).toBe( 1500 );
+    expect( calculateFee( 50000, 0.029, 30, PLATFORM_FEE_RATE, 'UGX' ) ).toBe(
+      3200
+    );
   } );
 } );
 
 // ── calculateTip ──
 
 describe( 'calculateTip', () => {
-  it( 'calculates a percentage tip in minor units', () => {
-    expect( calculateTip( 5000, 15 ) ).toBe( 750 );
-  } );
-
-  it( 'rounds to the nearest minor unit', () => {
-    expect( calculateTip( 333, 15 ) ).toBe( 50 );
-  } );
-
-  it( 'returns 0 for a 0% tip', () => {
-    expect( calculateTip( 5000, 0 ) ).toBe( 0 );
+  it.each( [
+    [ '15% of $50', 5000, 15, 750 ],
+    [ '20% of $50', 5000, 20, 1000 ],
+    [ '0% of $50', 5000, 0, 0 ],
+    [ '15% of $3.33, rounded up', 333, 15, 50 ],
+    [ '10% of $10,000', 1000000, 10, 100000 ],
+  ] )( 'calculates %s', ( name, amount, percent, tip ) => {
+    expect( calculateTip( amount, percent ) ).toBe( tip );
   } );
 
   it( 'rounds to whole units for ISK and UGX', () => {
-    expect( calculateTip( 50000, 15 ) % 1 ).toBe( 0 );
-    expect( calculateTip( 555, 15, 'ISK' ) % 100 ).toBe( 0 );
-    expect( calculateTip( 33333, 10, 'UGX' ) % 100 ).toBe( 0 );
-  } );
-} );
-
-// ── whole-unit fee rounding ──
-
-describe( 'calculateFee with whole-unit currencies', () => {
-  it( 'returns a multiple of 100 minor units for ISK and UGX', () => {
-    expect( calculateFee( 50000, 0.029, 30, 0, 'ISK' ) % 100 ).toBe( 0 );
-    expect(
-      calculateFee( 50000, 0.029, 30, PLATFORM_FEE_RATE, 'UGX' ) % 100
-    ).toBe( 0 );
+    expect( calculateTip( 555, 15, 'ISK' ) ).toBe( 100 );
+    expect( calculateTip( 33333, 10, 'UGX' ) ).toBe( 3300 );
   } );
 } );

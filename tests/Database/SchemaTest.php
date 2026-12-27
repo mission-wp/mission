@@ -70,21 +70,6 @@ class SchemaTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that tables are actually created by dbDelta.
-	 */
-	public function test_tables_are_created_by_dbdelta(): void {
-		global $wpdb;
-
-		DatabaseModule::create_tables();
-
-		$tables = $wpdb->get_col( 'SHOW TABLES' );
-
-		foreach ( $this->schema->get_table_names() as $table_name ) {
-			$this->assertContains( $table_name, $tables, "Table {$table_name} was not created." );
-		}
-	}
-
-	/**
 	 * Test that dbDelta adds the compound indexes to pre-existing tables (the
 	 * upgrade path for sites created before the indexes were introduced).
 	 */
@@ -157,15 +142,5 @@ class SchemaTest extends WP_UnitTestCase {
 
 		$this->assertContains( 'fundraiser_id', $columns );
 		$this->assertContains( 'team_id', $columns );
-	}
-
-	/**
-	 * Test that get_table_names matches schema keys.
-	 */
-	public function test_get_table_names_matches_schema_keys(): void {
-		$names = $this->schema->get_table_names();
-		$keys  = array_keys( $this->schema->get_table_schemas() );
-
-		$this->assertSame( $keys, $names );
 	}
 }

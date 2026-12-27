@@ -58,7 +58,7 @@ class ButtonTextTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Render a block, failing on CI (skipping locally) when it is not built.
+	 * Render a block, failing when it is not built.
 	 *
 	 * @param string               $block      Block slug without the namespace.
 	 * @param array<string, mixed> $attributes Block attributes.
@@ -67,13 +67,10 @@ class ButtonTextTest extends WP_UnitTestCase {
 	private function render( string $block, array $attributes ): string {
 		$name = 'mission-donation-platform/' . $block;
 
-		if ( ! \WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
-			if ( getenv( 'CI' ) ) {
-				$this->fail( "{$name} is not registered. Run npm run build before the PHP suite in CI." );
-			}
-
-			$this->markTestSkipped( "{$name} is not built/registered in this environment." );
-		}
+		$this->assertTrue(
+			\WP_Block_Type_Registry::get_instance()->is_registered( $name ),
+			"{$name} is not registered. Run npm run build before the PHP suite."
+		);
 
 		return do_blocks( sprintf( '<!-- wp:%s %s /-->', $name, wp_json_encode( $attributes ) ) );
 	}
@@ -241,10 +238,6 @@ class ButtonTextTest extends WP_UnitTestCase {
 	 */
 	public function test_shortcode_accepts_button_text(): void {
 		$campaign = $this->create_p2p_campaign();
-
-		if ( ! shortcode_exists( 'mission_campaign_progress' ) ) {
-			$this->markTestSkipped( 'Shortcodes are not registered in this environment.' );
-		}
 
 		$html = do_shortcode( sprintf( '[mission_campaign_progress campaign_id="%d" donate_button_text="Je donne"]', $campaign->id ) );
 

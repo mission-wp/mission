@@ -84,6 +84,10 @@ class PaymentIntentVerifierTest extends WP_UnitTestCase {
 						'charges_enabled'   => true,
 						'is_default'        => true,
 					],
+					[
+						'site_token' => 'tok_second',
+						'account_id' => 'acct_second',
+					],
 				],
 			]
 		);
@@ -179,6 +183,10 @@ class PaymentIntentVerifierTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'api.missionwp.com/confirm-payment-intent', $request['url'] );
 		$this->assertSame( 'Bearer tok_test_abc123', $request['args']['headers']['Authorization'] );
 
+		// The account that took the payment is the one asked about it.
+		$this->verifier->verify( 'pi_test_456', true, 'acct_second' );
+		$this->assertSame( 'Bearer tok_second', $this->http_requests[1]['args']['headers']['Authorization'] );
+
 		$body = json_decode( $request['args']['body'], true );
 		$this->assertSame( 'pi_test_456', $body['payment_intent_id'] );
 		$this->assertTrue( $body['test_mode'] );
@@ -201,62 +209,36 @@ class PaymentIntentVerifierTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test a network error maps to api_unreachable.
+	 * Test a lookup that gives no usable answer is unverified, with the reason.
+	 *
+	 * @dataProvider provide_failed_lookups
+	 *
+	 * @param array<string, mixed>|string|\WP_Error $response Mocked API response.
+	 * @param int                                   $code     HTTP status code.
+	 * @param string                                $reason   Expected reason.
 	 */
-	public function test_network_error_maps_to_api_unreachable(): void {
+	public function test_failed_lookup_is_not_verified( $response, int $code, string $reason ): void {
 		$this->connect_stripe();
-		$this->mock_api( new \WP_Error( 'http_request_failed', 'Connection timed out' ) );
+		$this->mock_api( $response, $code );
 
 		$result = $this->verifier->verify( 'pi_test_123', false );
 
-		$this->assertSame( [ 'verified' => false, 'reason' => 'api_unreachable' ], $result );
+		$this->assertSame( [ 'verified' => false, 'reason' => $reason ], $result );
+		$this->assertCount( 1, $this->http_requests );
 	}
 
 	/**
-	 * Test a 404 maps to api_not_deployed.
+	 * Failed lookups and the reason each one maps to.
+	 *
+	 * @return array<string, array{mixed, int, string}>
 	 */
-	public function test_404_maps_to_api_not_deployed(): void {
-		$this->connect_stripe();
-		$this->mock_api( [ 'error' => 'not found' ], 404 );
-
-		$result = $this->verifier->verify( 'pi_test_123', false );
-
-		$this->assertSame( [ 'verified' => false, 'reason' => 'api_not_deployed' ], $result );
-	}
-
-	/**
-	 * Test a server error maps to api_error.
-	 */
-	public function test_500_maps_to_api_error(): void {
-		$this->connect_stripe();
-		$this->mock_api( [ 'error' => 'boom' ], 500 );
-
-		$result = $this->verifier->verify( 'pi_test_123', false );
-
-		$this->assertSame( [ 'verified' => false, 'reason' => 'api_error' ], $result );
-	}
-
-	/**
-	 * Test a 200 without a status field maps to api_error.
-	 */
-	public function test_missing_status_maps_to_api_error(): void {
-		$this->connect_stripe();
-		$this->mock_api( [ 'amount_received' => 5000 ] );
-
-		$result = $this->verifier->verify( 'pi_test_123', false );
-
-		$this->assertSame( [ 'verified' => false, 'reason' => 'api_error' ], $result );
-	}
-
-	/**
-	 * Test a malformed JSON body maps to api_error.
-	 */
-	public function test_malformed_json_maps_to_api_error(): void {
-		$this->connect_stripe();
-		$this->mock_api( 'not valid json {' );
-
-		$result = $this->verifier->verify( 'pi_test_123', false );
-
-		$this->assertSame( [ 'verified' => false, 'reason' => 'api_error' ], $result );
+	public function provide_failed_lookups(): array {
+		return [
+			'network error'  => [ new \WP_Error( 'http_request_failed', 'Connection timed out' ), 0, 'api_unreachable' ],
+			'not deployed'   => [ [ 'error' => 'not found' ], 404, 'api_not_deployed' ],
+			'server error'   => [ [ 'status' => 'succeeded' ], 500, 'api_error' ],
+			'missing status' => [ [ 'amount_received' => 5000 ], 200, 'api_error' ],
+			'malformed JSON' => [ 'not valid json {', 200, 'api_error' ],
+		];
 	}
 }

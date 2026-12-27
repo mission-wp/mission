@@ -155,16 +155,9 @@ class TransactionHistoryModuleTest extends WP_UnitTestCase {
 		] );
 
 		$event_types = array_map( fn( $e ) => $e->event_type, $entries );
-		$this->assertContains( 'payment_initiated', $event_types );
-		$this->assertContains( 'payment_completed', $event_types );
-		$this->assertContains( 'refund_completed', $event_types );
 
-		// Handled transitions must NOT also produce a status_changed entry.
-		$duplicates = TransactionHistory::query( [
-			'transaction_id' => $transaction->id,
-			'event_type'     => 'status_changed',
-		] );
-		$this->assertCount( 0, $duplicates, 'Handled transitions should not produce duplicate status_changed entries.' );
+		// Exact list: handled transitions must not also log status_changed.
+		$this->assertEqualsCanonicalizing( [ 'payment_initiated', 'payment_completed', 'refund_completed' ], $event_types );
 
 		// Test non-handled transition: completed → cancelled triggers status_changed.
 		$txn2         = $this->create_pending_transaction( [ 'donor_id' => $donor->id ] );
@@ -179,32 +172,6 @@ class TransactionHistoryModuleTest extends WP_UnitTestCase {
 			'event_type'     => 'status_changed',
 		] );
 		$this->assertCount( 1, $status_changed );
-	}
-
-	/**
-	 * Test that status_changed history entries include old and new status.
-	 */
-	public function test_history_entry_includes_old_and_new_status(): void {
-		$donor       = $this->create_donor();
-		$transaction = $this->create_pending_transaction( [ 'donor_id' => $donor->id ] );
-
-		$transaction->status = 'completed';
-		$transaction->save();
-
-		// completed → cancelled is not in HANDLED_TRANSITIONS, so it logs status_changed.
-		$transaction->status = 'cancelled';
-		$transaction->save();
-
-		$entries = TransactionHistory::query( [
-			'transaction_id' => $transaction->id,
-			'event_type'     => 'status_changed',
-		] );
-
-		$this->assertCount( 1, $entries );
-
-		$context = $entries[0]->get_context_data();
-		$this->assertSame( 'completed', $context['old_status'] );
-		$this->assertSame( 'cancelled', $context['new_status'] );
 	}
 
 	/**

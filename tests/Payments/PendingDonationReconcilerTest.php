@@ -37,6 +37,13 @@ class PendingDonationReconcilerTest extends WP_UnitTestCase {
 	private array $checked = [];
 
 	/**
+	 * Authorization header and mode of each lookup, by PaymentIntent ID.
+	 *
+	 * @var array<string, array{string, bool}>
+	 */
+	private array $asked_as = [];
+
+	/**
 	 * Create tables once before any tests run.
 	 */
 	public static function set_up_before_class(): void {
@@ -62,6 +69,10 @@ class PendingDonationReconcilerTest extends WP_UnitTestCase {
 						'account_id' => 'acct_1',
 						'site_token' => 'tok_1',
 						'is_default' => true,
+					],
+					[
+						'account_id' => 'acct_2',
+						'site_token' => 'tok_2',
 					],
 				],
 			]
@@ -99,8 +110,10 @@ class PendingDonationReconcilerTest extends WP_UnitTestCase {
 			return $preempt;
 		}
 
-		$id              = json_decode( $args['body'], true )['payment_intent_id'];
-		$this->checked[] = $id;
+		$body                  = json_decode( $args['body'], true );
+		$id                    = $body['payment_intent_id'];
+		$this->checked[]       = $id;
+		$this->asked_as[ $id ] = [ $args['headers']['Authorization'], $body['test_mode'] ];
 
 		return [
 			'response' => [ 'code' => isset( $this->stripe[ $id ] ) ? 200 : 500 ],
@@ -173,12 +186,15 @@ class PendingDonationReconcilerTest extends WP_UnitTestCase {
 			]
 		);
 		$subscription->save();
-		$this->pending( 'pi_sub', 3, [ 'subscription_id' => $subscription->id, 'type' => 'monthly' ] );
+		$this->pending( 'pi_sub', 3, [ 'subscription_id' => $subscription->id, 'type' => 'monthly', 'is_test' => true ] )
+			->update_meta( 'stripe_account_id', 'acct_2' );
 		$this->stripe['pi_sub'] = 'succeeded';
 
 		$this->reconcile();
 
 		$this->assertSame( 'active', Subscription::find( $subscription->id )->status );
+		// Asked with the account and mode the donation was made with.
+		$this->assertSame( [ 'Bearer tok_2', true ], $this->asked_as['pi_sub'] );
 	}
 
 	/**

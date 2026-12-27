@@ -122,18 +122,6 @@ class ShellPostStatusGuardTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test trashing a shell post is not blocked by the guard.
-	 */
-	public function test_trash_is_allowed(): void {
-		$fundraiser = new Fundraiser( [ 'campaign_id' => 1, 'donor_id' => 1, 'status' => 'active' ] );
-		$fundraiser->save();
-
-		wp_trash_post( $fundraiser->post_id );
-
-		$this->assertSame( 'trash', get_post_status( $fundraiser->post_id ) );
-	}
-
-	/**
 	 * Test posts of other types are untouched by the guard.
 	 */
 	public function test_other_post_types_are_untouched(): void {

@@ -212,8 +212,9 @@ class DeliveryHandlerTest extends WP_UnitTestCase {
 
 		$webhook = $this->create_webhook(
 			[
-				'failure_count' => 3,
-				'health'        => 'healthy',
+				'failure_count' => 16,
+				'health'        => 'failing',
+				'failing_since' => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
 			]
 		);
 		$delivery = $this->create_delivery( $webhook );
@@ -242,6 +243,7 @@ class DeliveryHandlerTest extends WP_UnitTestCase {
 		$webhook = $webhook->fresh();
 		$this->assertSame( 0, $webhook->failure_count );
 		$this->assertSame( 'healthy', $webhook->health );
+		$this->assertNull( $webhook->failing_since );
 		$this->assertSame( 200, $webhook->last_response_code );
 		$this->assertNotNull( $webhook->last_delivery_at );
 
@@ -290,6 +292,7 @@ class DeliveryHandlerTest extends WP_UnitTestCase {
 
 		$webhook = $webhook->fresh();
 		$this->assertSame( 1, $webhook->failure_count );
+		$this->assertSame( 'healthy', $webhook->health );
 
 		// A retry row was created for attempt 2 with the same event ID.
 		$retries = WebhookDelivery::query(

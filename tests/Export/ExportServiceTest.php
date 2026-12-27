@@ -111,6 +111,8 @@ class ExportServiceTest extends WP_UnitTestCase {
 		$first = $this->transaction( [ 'date_created' => '2026-03-02 05:30:00' ] );
 		$last  = $this->transaction( [ 'date_created' => '2026-03-04 04:30:00' ] ); // March 3, 11:30 PM.
 		$this->transaction( [ 'date_created' => '2026-03-04 05:30:00' ] );
+		// Inside the range, but a test donation never belongs in a live export.
+		$this->transaction( [ 'date_created' => '2026-03-03 12:00:00', 'is_test' => true ] );
 
 		$ids = $this->exported_ids(
 			'transactions',

@@ -212,7 +212,7 @@ class ReceiptPdfGeneratorTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'School Fund', $html );
 		$this->assertStringContainsString( '$50.00', $html );
 		$this->assertStringContainsString( '$25.00', $html );
-		$this->assertStringContainsString( date_i18n( 'F j, Y', strtotime( '2025-03-01 10:00:00' ) ), $html );
+		$this->assertStringContainsString( 'March 1, 2025', $html );
 
 		// Year total.
 		$this->assertStringContainsString( '$75.00', $html );
@@ -284,8 +284,8 @@ class ReceiptPdfGeneratorTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'Jane Doe', $html );
 		$this->assertStringNotContainsString( 'Springfield', $html );
-		// The donor address block collapses to nothing rather than ", " noise.
-		$this->assertStringNotContainsString( ', ,', $html );
+		// Nothing follows the name in the donor block, not even a separator.
+		$this->assertMatchesRegularExpression( '/Jane Doe\s*<\/div>/', $html );
 	}
 
 	/**
@@ -308,6 +308,7 @@ class ReceiptPdfGeneratorTest extends WP_UnitTestCase {
 		);
 
 		$this->assertStringContainsString( 'Donation Receipt', $html );
+		$this->assertStringNotContainsString( 'Annual Donation Receipt', $html );
 		$this->assertStringContainsString( 'General Fund', $html );
 		$this->assertStringContainsString( '$125.00', $html );
 		$this->assertStringContainsString( 'Stripe', $html );

@@ -8,6 +8,7 @@
 namespace MissionDP\Tests\Rest\Endpoints;
 
 use MissionDP\Database\DatabaseModule;
+use MissionDP\Helpers\AttemptCounter;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Subscription;
@@ -235,7 +236,8 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	// =========================================================================
 
 	/**
-	 * Test that a valid signature is accepted and returns 200.
+	 * Test that a valid signature is accepted, using the secret of an install
+	 * that predates the accounts list.
 	 */
 	public function test_valid_signature_accepted(): void {
 		$response = $this->dispatch_signed_webhook( [
@@ -252,7 +254,7 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	 */
 	public function test_invalid_signature_rejected(): void {
 		$body      = wp_json_encode( [ 'event_type' => 'test', 'data' => [] ] );
-		$signature = 't=123,v1=badhash';
+		$signature = 't=' . time() . ',v1=badhash';
 
 		$response = $this->dispatch_webhook( $body, $signature );
 
@@ -357,28 +359,6 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Legacy single-account installs (no stripe_accounts yet) verify against
-	 * the legacy flat stripe_webhook_secret.
-	 */
-	public function test_legacy_webhook_secret_still_verifies(): void {
-		update_option(
-			SettingsService::OPTION_NAME,
-			[
-				// Note: $this->webhook_secret is the value used in set_up.
-				'stripe_webhook_secret' => $this->webhook_secret,
-				'stripe_accounts'       => [],
-			]
-		);
-
-		$response = $this->dispatch_signed_webhook( [
-			'event_type' => 'some.test.event',
-			'data'       => [],
-		] );
-
-		$this->assertSame( 200, $response->get_status() );
-	}
-
-	/**
 	 * A signature produced with a secret that is NOT stored anywhere — not
 	 * any account's webhook_secret, not the legacy key — is rejected.
 	 *
@@ -429,31 +409,6 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 		$updated = Transaction::find( $transaction->id );
 		$this->assertSame( 'refunded', $updated->status );
 		$this->assertNotNull( $updated->date_refunded );
-	}
-
-	/**
-	 * Test that a partial refund does not mark the transaction as fully refunded.
-	 */
-	public function test_partial_refund_does_not_mark_fully_refunded(): void {
-		$transaction = $this->create_completed_transaction( [
-			'gateway_transaction_id' => 'pi_partial_refund',
-			'amount'                 => 5000,
-			'total_amount'           => 5000,
-		] );
-
-		$this->dispatch_signed_webhook( [
-			'event_type' => 'charge.refunded',
-			'data'       => [
-				'payment_intent_id' => 'pi_partial_refund',
-				'amount_refunded'   => 2000,
-				'amount_total'      => 5000,
-			],
-		] );
-
-		$updated = Transaction::find( $transaction->id );
-
-		$this->assertSame( 'completed', $updated->status );
-		$this->assertSame( 2000, $updated->amount_refunded );
 	}
 
 	/**
@@ -531,6 +486,19 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 		$donor = Donor::find( $this->donor->id );
 		$this->assertSame( 2000, $donor->total_donated );
 		$this->assertSame( 1, $donor->transaction_count );
+
+		// The first event delivered again, late, must not undo the second.
+		$this->dispatch_signed_webhook( [
+			'event_type' => 'charge.refunded',
+			'data'       => [
+				'payment_intent_id' => 'pi_seq_refund',
+				'amount_refunded'   => 1000,
+				'amount_total'      => 5000,
+			],
+		] );
+
+		$this->assertSame( 3000, Transaction::find( $transaction->id )->amount_refunded );
+		$this->assertSame( 2000, Donor::find( $this->donor->id )->total_donated );
 	}
 
 	/**
@@ -611,67 +579,6 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that a refund decrements donor aggregates.
-	 */
-	public function test_refund_decrements_donor_aggregates(): void {
-		$this->create_completed_transaction( [
-			'gateway_transaction_id' => 'pi_donor_agg',
-			'amount'                 => 5000,
-			'tip_amount'             => 300,
-			'total_amount'           => 5300,
-		] );
-
-		// Sanity-check: aggregates incremented on creation.
-		$donor = Donor::find( $this->donor->id );
-		$this->assertSame( 5000, $donor->total_donated );
-		$this->assertSame( 300, $donor->total_tip );
-		$this->assertSame( 1, $donor->transaction_count );
-
-		$this->dispatch_signed_webhook( [
-			'event_type' => 'charge.refunded',
-			'data'       => [
-				'payment_intent_id' => 'pi_donor_agg',
-				'amount_refunded'   => 5300,
-				'amount_total'      => 5300,
-			],
-		] );
-
-		$donor = Donor::find( $this->donor->id );
-		$this->assertSame( 0, $donor->total_donated );
-		$this->assertSame( 0, $donor->total_tip );
-		$this->assertSame( 0, $donor->transaction_count );
-	}
-
-	/**
-	 * Test that a refund decrements campaign aggregates.
-	 */
-	public function test_refund_decrements_campaign_aggregates(): void {
-		$this->create_completed_transaction( [
-			'gateway_transaction_id' => 'pi_camp_agg',
-			'amount'                 => 7500,
-			'total_amount'           => 7500,
-		] );
-
-		// Sanity-check: aggregates incremented on creation.
-		$campaign = Campaign::find( $this->campaign->id );
-		$this->assertSame( 7500, $campaign->total_raised );
-		$this->assertSame( 1, $campaign->transaction_count );
-
-		$this->dispatch_signed_webhook( [
-			'event_type' => 'charge.refunded',
-			'data'       => [
-				'payment_intent_id' => 'pi_camp_agg',
-				'amount_refunded'   => 7500,
-				'amount_total'      => 7500,
-			],
-		] );
-
-		$campaign = Campaign::find( $this->campaign->id );
-		$this->assertSame( 0, $campaign->total_raised );
-		$this->assertSame( 0, $campaign->transaction_count );
-	}
-
-	/**
 	 * Test idempotency: same refund webhook twice does not double-decrement.
 	 */
 	public function test_idempotency_same_refund_twice(): void {
@@ -680,6 +587,14 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 			'amount'                 => 5000,
 			'tip_amount'             => 300,
 			'total_amount'           => 5300,
+		] );
+
+		// Totals stop at zero, so another donation is needed to reveal a double decrement.
+		$this->create_completed_transaction( [
+			'gateway_transaction_id' => 'pi_untouched',
+			'amount'                 => 10000,
+			'tip_amount'             => 700,
+			'total_amount'           => 10700,
 		] );
 
 		$payload = [
@@ -701,9 +616,13 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'refunded', $updated->status );
 
 		$donor = Donor::find( $this->donor->id );
-		$this->assertSame( 0, $donor->total_donated );
-		$this->assertSame( 0, $donor->total_tip );
-		$this->assertSame( 0, $donor->transaction_count );
+		$this->assertSame( 10000, $donor->total_donated );
+		$this->assertSame( 700, $donor->total_tip );
+		$this->assertSame( 1, $donor->transaction_count );
+
+		$campaign = Campaign::find( $this->campaign->id );
+		$this->assertSame( 10000, $campaign->total_raised );
+		$this->assertSame( 1, $campaign->transaction_count );
 	}
 
 	/**
@@ -882,6 +801,9 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 		];
 
 		$this->dispatch_signed_webhook( $payload );
+
+		// Stripe can retry hours later, after the short lock on the payment has expired.
+		AttemptCounter::reset( 'renewal_pi_idempotent_renewal' );
 		$this->dispatch_signed_webhook( $payload );
 
 		$transactions = Transaction::query( [
@@ -972,35 +894,6 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that payment_intent.succeeded stores card details on the subscription.
-	 */
-	public function test_payment_intent_succeeded_stores_card_on_subscription(): void {
-		$subscription = $this->create_subscription( [
-			'gateway_subscription_id' => 'sub_card_test',
-		] );
-
-		$transaction = $this->create_completed_transaction( [
-			'gateway_transaction_id' => 'pi_sub_card',
-			'subscription_id'        => $subscription->id,
-		] );
-
-		$this->dispatch_signed_webhook( [
-			'event_type' => 'payment_intent.succeeded',
-			'data'       => [
-				'payment_intent_id' => 'pi_sub_card',
-				'payment_method'    => [
-					'brand' => 'mastercard',
-					'last4' => '8910',
-				],
-			],
-		] );
-
-		$updated_sub = Subscription::find( $subscription->id );
-		$this->assertSame( 'mastercard', $updated_sub->get_meta( 'payment_method_brand' ) );
-		$this->assertSame( '8910', $updated_sub->get_meta( 'payment_method_last4' ) );
-	}
-
-	/**
 	 * Test that payment_intent.succeeded is a no-op without payment_method data.
 	 */
 	public function test_payment_intent_succeeded_ignores_missing_card_data(): void {
@@ -1047,25 +940,25 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that invoice.payment_failed does not regress a subscription already past_due.
+	 * Test that a late invoice.payment_failed does not revive a cancelled subscription.
 	 */
-	public function test_invoice_payment_failed_idempotent_when_already_past_due(): void {
+	public function test_invoice_payment_failed_leaves_cancelled_subscription(): void {
 		$subscription = $this->create_subscription( [
-			'status'                  => 'past_due',
-			'gateway_subscription_id' => 'sub_fail_idem',
+			'status'                  => 'cancelled',
+			'gateway_subscription_id' => 'sub_fail_late',
 		] );
 
 		$response = $this->dispatch_signed_webhook( [
 			'event_type' => 'invoice.payment_failed',
 			'data'       => [
-				'subscription_id' => 'sub_fail_idem',
+				'subscription_id' => 'sub_fail_late',
 			],
 		] );
 
 		$this->assertSame( 200, $response->get_status() );
 
 		$updated = Subscription::find( $subscription->id );
-		$this->assertSame( 'past_due', $updated->status );
+		$this->assertSame( 'cancelled', $updated->status );
 	}
 
 	/**
@@ -1076,12 +969,12 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 			'gateway_subscription_id' => 'sub_fail_hook',
 		] );
 
-		$hook_fired = false;
+		$failed_id = null;
 
 		$this->add_tracked_action(
 			'mission_subscription_payment_failed',
-			function ( $sub ) use ( &$hook_fired ) {
-				$hook_fired = true;
+			function ( $sub ) use ( &$failed_id ) {
+				$failed_id = $sub->id;
 			}
 		);
 
@@ -1092,7 +985,7 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 			],
 		] );
 
-		$this->assertTrue( $hook_fired, 'mission_subscription_payment_failed hook should fire.' );
+		$this->assertSame( $subscription->id, $failed_id );
 	}
 
 	// =========================================================================

@@ -173,11 +173,10 @@ class FundraiserMilestoneTrackerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Saving a real donation fires milestones through the wired hooks, not just
-	 * via a direct recompile() call.
+	 * Saving a real donation fires milestones through the plugin's own hooks,
+	 * not just via a direct recompile() call.
 	 */
 	public function test_transaction_save_fires_milestones_through_hooks(): void {
-		$this->tracker->init();
 		$fundraiser = $this->create_fundraiser( 10000, 0 );
 
 		( new Transaction( [
@@ -188,8 +187,7 @@ class FundraiserMilestoneTrackerTest extends WP_UnitTestCase {
 			'amount'        => 5000,
 		] ) )->save();
 
-		$this->assertContains( '25-pct', $this->fired );
-		$this->assertContains( '50-pct', $this->fired );
+		$this->assertSame( [ '25-pct', '50-pct' ], $this->fired );
 	}
 
 	/**
@@ -197,7 +195,6 @@ class FundraiserMilestoneTrackerTest extends WP_UnitTestCase {
 	 * live arm untouched.
 	 */
 	public function test_test_transaction_tracks_test_milestones_through_hooks(): void {
-		$this->tracker->init();
 		$fundraiser = $this->create_fundraiser( 10000, 0 );
 
 		( new Transaction( [

@@ -49,6 +49,13 @@ async function globalSetup( config ) {
     } );
   }
 
+  // The onboarding overlay covers the dashboard until it is completed.
+  await requestUtils.rest( {
+    path: '/mission-donation-platform/v1/settings',
+    method: 'POST',
+    data: { onboarding_completed: true },
+  } );
+
   const { execSync } = require( 'child_process' );
 
   // Ensure a real theme is active. The REST activateTheme path can silently

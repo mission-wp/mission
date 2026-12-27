@@ -196,7 +196,10 @@ class CreateSubscriptionEndpointTest extends WP_UnitTestCase {
 	 * Test a subscription and its first transaction are created as pending.
 	 */
 	public function test_creates_pending_subscription_and_transaction(): void {
-		$response = $this->make_request( [ 'tip_amount' => 750 ] );
+		$response = $this->make_request( [
+			'tip_amount' => 750,
+			'fee_amount' => 175,
+		] );
 		$data     = $response->get_data();
 
 		$this->assertSame( 200, $response->get_status() );
@@ -207,7 +210,24 @@ class CreateSubscriptionEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'pending', $subscription->status );
 		$this->assertSame( 'monthly', $subscription->frequency );
-		$this->assertSame( 750, $subscription->tip_amount );
+		$this->assertSame( 'sub_test123', $subscription->gateway_subscription_id );
+		$this->assertSame( 'cus_test123', $subscription->gateway_customer_id );
+		$this->assertSame( 'pending', $transaction->status );
+		$this->assertSame( 'pi_test123', $transaction->gateway_transaction_id );
+
+		foreach ( [ $subscription, $transaction ] as $record ) {
+			$this->assertSame( 4825, $record->amount );
+			$this->assertSame( 175, $record->fee_amount );
+			$this->assertSame( 750, $record->tip_amount );
+			$this->assertSame( 5750, $record->total_amount );
+			$this->assertFalse( $record->is_test );
+			$this->assertSame( 'acct_test_connected', $record->get_meta( 'stripe_account_id' ) );
+		}
+
+		// The tip pays its own processing fee: round( 196.75 ) - round( 175 ) = 22.
+		$this->assertSame( 5022, $this->last_api_body['donation_amount'] );
+		$this->assertSame( 728, $this->last_api_body['tip_amount'] );
+		$this->assertFalse( $this->last_api_body['test_mode'] );
 		$this->assertSame( $subscription->id, $transaction->subscription_id );
 		$this->assertSame( 'tip', $this->last_api_body['fee_mode'] );
 		$this->assertFalse( $this->last_api_body['tip_hidden'] );

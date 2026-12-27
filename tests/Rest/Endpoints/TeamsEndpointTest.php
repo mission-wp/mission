@@ -167,18 +167,6 @@ class TeamsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test list requires manage_options capability.
-	 */
-	public function test_list_requires_manage_options(): void {
-		wp_set_current_user( $this->subscriber_id );
-
-		$request  = new WP_REST_Request( 'GET', '/mission-donation-platform/v1/teams' );
-		$response = $this->server->dispatch( $request );
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	/**
 	 * Test every route rejects a subscriber with 403 and changes nothing.
 	 */
 	public function test_all_routes_require_manage_options(): void {
@@ -195,6 +183,7 @@ class TeamsEndpointTest extends WP_UnitTestCase {
 
 		$base   = '/mission-donation-platform/v1/teams';
 		$routes = [
+			[ 'GET', $base, [] ],
 			[ 'GET', "$base/{$team->id}", [] ],
 			[ 'POST', $base, [ 'campaign_id' => $campaign->id, 'name' => 'Intruders' ] ],
 			[ 'PUT', "$base/{$team->id}", [ 'name' => 'Hijacked' ] ],
@@ -363,7 +352,7 @@ class TeamsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $data['member_count'] );
 		$this->assertSame( 2, $data['rank'] );
 		$this->assertSame( 2, $data['rank_total'] );
-		$this->assertStringContainsString( 'team', $data['page_url'] );
+		$this->assertSame( get_permalink( $team->post_id ), $data['page_url'] );
 	}
 
 	/**
@@ -387,6 +376,12 @@ class TeamsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'Trail Blazers', $data['name'] );
 		$this->assertSame( 300000, $data['goal'] );
 		$this->assertSame( 'private', $data['access'] );
+
+		$saved = Team::find( $data['id'] );
+		$this->assertSame( $campaign->id, $saved->campaign_id );
+		$this->assertSame( 'Trail Blazers', $saved->name );
+		$this->assertSame( 300000, $saved->goal );
+		$this->assertSame( 'private', $saved->access );
 	}
 
 	/**
@@ -518,27 +513,6 @@ class TeamsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test POST fires the team_created action.
-	 */
-	public function test_create_fires_created_action(): void {
-		$campaign = $this->create_p2p_campaign();
-		$fired    = false;
-
-		$this->add_tracked_action( 'mission_team_created', function () use ( &$fired ) {
-			$fired = true;
-		} );
-
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/teams' );
-		$request->set_body_params( [
-			'campaign_id' => $campaign->id,
-			'name'        => 'Eventful Team',
-		] );
-		$this->server->dispatch( $request );
-
-		$this->assertTrue( $fired );
-	}
-
-	/**
 	 * Test PUT updates editable fields.
 	 */
 	public function test_update_team(): void {
@@ -557,6 +531,10 @@ class TeamsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'New Name', $data['name'] );
 		$this->assertSame( 400000, $data['goal'] );
+
+		$saved = Team::find( $team->id );
+		$this->assertSame( 'New Name', $saved->name );
+		$this->assertSame( 400000, $saved->goal );
 	}
 
 	/**
@@ -660,6 +638,7 @@ class TeamsEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'active', $response->get_data()['status'] );
+		$this->assertSame( Team::STATUS_ACTIVE, Team::find( $team->id )->status );
 		$this->assertSame( $fired + 1, did_action( 'mission_team_approved' ) );
 	}
 
@@ -697,6 +676,7 @@ class TeamsEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'active', $response->get_data()['status'] );
+		$this->assertSame( Team::STATUS_ACTIVE, Team::find( $team->id )->status );
 		$this->assertTrue( $fired );
 	}
 

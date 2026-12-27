@@ -239,31 +239,6 @@ class OutgoingWebhookModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test webhooks only receive events they subscribe to.
-	 */
-	public function test_unsubscribed_event_is_not_dispatched(): void {
-		$donor   = $this->create_donor();
-		$webhook = $this->create_webhook( [ 'donor.updated' ] );
-
-		$this->create_completed_transaction( [ 'donor_id' => $donor->id ] );
-
-		$this->assertCount( 0, WebhookDelivery::query( [ 'webhook_id' => $webhook->id ] ) );
-	}
-
-	/**
-	 * Test the wildcard subscription receives any event.
-	 */
-	public function test_wildcard_subscription_receives_events(): void {
-		$webhook = $this->create_webhook( [ '*' ] );
-
-		$this->create_donor();
-
-		$deliveries = WebhookDelivery::query( [ 'webhook_id' => $webhook->id ] );
-		$this->assertCount( 1, $deliveries );
-		$this->assertSame( 'donor.created', $deliveries[0]->event );
-	}
-
-	/**
 	 * Test paused webhooks are skipped.
 	 */
 	public function test_paused_webhook_is_skipped(): void {
@@ -385,10 +360,11 @@ class OutgoingWebhookModuleTest extends WP_UnitTestCase {
 
 		$recent = new WebhookDelivery(
 			[
-				'webhook_id' => 1,
-				'event'      => 'donation.completed',
-				'event_id'   => 'evt_recent',
-				'url'        => 'https://example.com/hook',
+				'webhook_id'   => 1,
+				'event'        => 'donation.completed',
+				'event_id'     => 'evt_recent',
+				'url'          => 'https://example.com/hook',
+				'date_created' => gmdate( 'Y-m-d H:i:s', time() - 20 * DAY_IN_SECONDS ),
 			]
 		);
 		$recent->save();

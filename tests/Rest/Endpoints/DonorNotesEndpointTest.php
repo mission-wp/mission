@@ -153,7 +153,7 @@ class DonorNotesEndpointTest extends WP_UnitTestCase {
 	 * Create a donor note with sensible defaults.
 	 *
 	 * @param array $overrides Column values to override.
-	 * @return DonorNote
+	 * @return Note
 	 */
 	private function create_note( array $overrides = [] ): Note {
 		$defaults = [
@@ -214,7 +214,7 @@ class DonorNotesEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// GET /donors/{id}/notes — 2 tests
+	// GET /donors/{id}/notes
 	// =========================================================================
 
 	/**
@@ -223,12 +223,15 @@ class DonorNotesEndpointTest extends WP_UnitTestCase {
 	public function test_get_returns_notes_for_donor(): void {
 		$note1 = $this->create_note( [ 'content' => 'First note.' ] );
 		$note2 = $this->create_note( [ 'content' => 'Second note.' ] );
+		// Notes on another donor, or on a transaction with this donor's ID, stay out.
+		$this->create_note( [ 'object_id' => $this->create_donor()->id ] );
+		$this->create_note( [ 'object_type' => 'transaction' ] );
 
 		$response = $this->dispatch_get( "/mission-donation-platform/v1/donors/{$this->donor->id}/notes" );
 		$data     = $response->get_data();
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertCount( 2, $data );
+		$this->assertEqualsCanonicalizing( [ $note1->id, $note2->id ], array_column( $data, 'id' ) );
 
 		// Verify expected fields on each note.
 		$item = $data[0];
@@ -256,7 +259,7 @@ class DonorNotesEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// POST /donors/{id}/notes — 3 tests
+	// POST /donors/{id}/notes
 	// =========================================================================
 
 	/**
@@ -305,7 +308,7 @@ class DonorNotesEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// DELETE /donors/{id}/notes/{note_id} — 2 tests
+	// DELETE /donors/{id}/notes/{note_id}
 	// =========================================================================
 
 	/**
@@ -325,35 +328,47 @@ class DonorNotesEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test DELETE returns 404 for nonexistent note.
+	 * Test DELETE returns 404 for a note that does not exist or belongs to another donor.
 	 */
-	public function test_delete_404_for_nonexistent_note(): void {
+	public function test_delete_404_for_missing_or_other_donors_note(): void {
 		$response = $this->dispatch_delete( "/mission-donation-platform/v1/donors/{$this->donor->id}/notes/999999" );
 
 		$this->assertSame( 404, $response->get_status() );
 		$this->assertSame( 'note_not_found', $response->as_error()->get_error_code() );
+
+		$other_note = $this->create_note( [ 'object_id' => $this->create_donor()->id ] );
+		$response   = $this->dispatch_delete( "/mission-donation-platform/v1/donors/{$this->donor->id}/notes/{$other_note->id}" );
+
+		$this->assertSame( 404, $response->get_status() );
+		$this->assertNotNull( Note::find( $other_note->id ) );
 	}
 
 	// =========================================================================
-	// Permissions — 1 test
+	// Permissions
 	// =========================================================================
 
 	/**
-	 * Test unauthenticated and subscriber requests are rejected.
+	 * Test logged-out visitors and subscribers cannot read, write or delete notes.
 	 */
-	public function test_permissions_unauthenticated_rejected(): void {
-		// Unauthenticated (user 0).
-		wp_set_current_user( 0 );
-		$response = $this->dispatch_get( "/mission-donation-platform/v1/donors/{$this->donor->id}/notes" );
+	public function test_routes_require_an_admin(): void {
+		$note  = $this->create_note();
+		$route = "/mission-donation-platform/v1/donors/{$this->donor->id}/notes";
 
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+		foreach ( [ 0, $this->subscriber_id ] as $user_id ) {
+			wp_set_current_user( $user_id );
 
-		// Subscriber role.
-		wp_set_current_user( $this->subscriber_id );
-		$response = $this->dispatch_get( "/mission-donation-platform/v1/donors/{$this->donor->id}/notes" );
+			$responses = [
+				'GET'    => $this->dispatch_get( $route ),
+				'POST'   => $this->dispatch_post( $route, [ 'content' => 'Not allowed.' ] ),
+				'DELETE' => $this->dispatch_delete( "{$route}/{$note->id}" ),
+			];
 
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+			foreach ( $responses as $method => $response ) {
+				$this->assertSame( 403, $response->get_status(), "{$method} as user {$user_id}" );
+				$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+			}
+		}
+
+		$this->assertNotNull( Note::find( $note->id ) );
 	}
 }

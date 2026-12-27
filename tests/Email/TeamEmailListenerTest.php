@@ -148,6 +148,10 @@ class TeamEmailListenerTest extends WP_UnitTestCase {
 		$invite = new TeamInvitation( [ 'team_id' => $team->id, 'email' => 'invitee@example.com', 'token' => 'tok123' ] );
 		$invite->save();
 
+		// The plugin's own listener stamped it on save; start again from unsent.
+		$invite->sent_at = null;
+		$invite->save();
+
 		$email    = $this->stub_email_module();
 		$listener = new TeamEmailListener();
 		$listener->init( $email );
@@ -162,7 +166,7 @@ class TeamEmailListenerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test the invitation email is skipped in test mode.
+	 * Test the invitation email still sends in test mode.
 	 */
 	public function test_invitation_sends_in_test_mode(): void {
 		// Team lifecycle emails are human-initiated and independent of payment
@@ -257,12 +261,17 @@ class TeamEmailListenerTest extends WP_UnitTestCase {
 		$invite = new TeamInvitation( [ 'team_id' => $team->id, 'email' => 'invitee@example.com', 'token' => 'tok123' ] );
 		$invite->save();
 
+		// The plugin's own listener stamped it on save; start again from unsent.
+		$invite->sent_at = null;
+		$invite->save();
+
 		$email    = $this->stub_email_module( false );
 		$listener = new TeamEmailListener();
 		$listener->init( $email );
 		$listener->on_invitation_created( $invite );
 
 		$this->assertCount( 0, $email->sent );
+		$this->assertNull( TeamInvitation::find( $invite->id )->sent_at );
 	}
 
 	/**

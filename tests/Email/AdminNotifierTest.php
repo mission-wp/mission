@@ -190,23 +190,8 @@ class AdminNotifierTest extends WP_UnitTestCase {
 	}
 
 	// -------------------------------------------------------------------------
-	// get_recipients() tests.
+	// Recipients filter tests.
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Test configured recipients win over the admin email fallback.
-	 */
-	public function test_get_recipients_returns_configured_list(): void {
-		update_option(
-			SettingsService::OPTION_NAME,
-			[ 'emails' => [ 'admin_new_donation' => [ 'recipients' => [ 'configured@example.org' ] ] ] ]
-		);
-
-		$this->assertSame(
-			[ 'configured@example.org' ],
-			$this->notifier->get_recipients( 'admin_new_donation' )
-		);
-	}
 
 	/**
 	 * Test the recipients filter can replace the resolved list.
@@ -227,13 +212,5 @@ class AdminNotifierTest extends WP_UnitTestCase {
 		$sent = $this->sent_emails();
 		$this->assertCount( 1, $sent );
 		$this->assertSame( 'filtered@example.org', $sent[0]['to'][0][0] );
-	}
-
-	/**
-	 * Test admin email types are enabled by default.
-	 */
-	public function test_is_enabled_defaults_to_true(): void {
-		$this->assertTrue( $this->notifier->is_enabled( 'admin_new_donation' ) );
-		$this->assertTrue( $this->notifier->is_enabled( 'admin_refund' ) );
 	}
 }

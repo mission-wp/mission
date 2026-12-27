@@ -45,6 +45,13 @@ class ConfirmSubscriptionEndpointTest extends WP_UnitTestCase {
 	 */
 	private array $hooks_to_remove = [];
 
+	/**
+	 * Arguments of the last Mission API request.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $last_request = [];
+
 	public static function set_up_before_class(): void {
 		parent::set_up_before_class();
 
@@ -148,6 +155,8 @@ class ConfirmSubscriptionEndpointTest extends WP_UnitTestCase {
 				return $preempt;
 			}
 
+			$this->last_request = $args;
+
 			return [
 				'response' => [ 'code' => $code ],
 				'body'     => wp_json_encode( $body ),
@@ -180,6 +189,13 @@ class ConfirmSubscriptionEndpointTest extends WP_UnitTestCase {
 	public function test_transitions_and_activates_when_stripe_reports_succeeded(): void {
 		[ $subscription, $transaction ] = $this->create_subscription_and_transaction();
 
+		$settings = new SettingsService();
+		$settings->add_stripe_account( [ 'account_id' => 'acct_first', 'site_token' => 'tok_first' ] );
+		$settings->add_stripe_account( [ 'account_id' => 'acct_second', 'site_token' => 'tok_second' ] );
+		$transaction->is_test = true;
+		$transaction->save();
+		$transaction->add_meta( 'stripe_account_id', 'acct_second' );
+
 		$this->mock_api_response( 200, [
 			'status'         => 'succeeded',
 			'payment_method' => [ 'brand' => 'visa', 'last4' => '4242' ],
@@ -202,6 +218,10 @@ class ConfirmSubscriptionEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( $transaction->id, $sub_after->initial_transaction_id );
 		$this->assertSame( 'visa', $sub_after->get_meta( 'payment_method_brand' ) );
 		$this->assertSame( '4242', $sub_after->get_meta( 'payment_method_last4' ) );
+
+		// Asked with the account and mode the donation was made with, not the site's defaults.
+		$this->assertSame( 'Bearer tok_second', $this->last_request['headers']['Authorization'] );
+		$this->assertTrue( json_decode( $this->last_request['body'], true )['test_mode'] );
 	}
 
 	public function test_returns_completed_when_webhook_has_transitioned(): void {

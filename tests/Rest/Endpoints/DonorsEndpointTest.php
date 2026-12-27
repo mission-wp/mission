@@ -56,20 +56,6 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 	private Campaign $campaign;
 
 	/**
-	 * Hooks added during tests that need cleanup.
-	 *
-	 * @var array<array{string, callable, int}>
-	 */
-	private array $hooks_to_remove = [];
-
-	/**
-	 * Filters added during tests that need cleanup.
-	 *
-	 * @var array<array{string, callable, int}>
-	 */
-	private array $filters_to_remove = [];
-
-	/**
 	 * Create tables once for all tests in this class.
 	 */
 	public static function set_up_before_class(): void {
@@ -155,16 +141,6 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_campaigns" );
 
 		delete_option( SettingsService::OPTION_NAME );
-
-		foreach ( $this->hooks_to_remove as [ $hook, $callback, $priority ] ) {
-			remove_action( $hook, $callback, $priority );
-		}
-		$this->hooks_to_remove = [];
-
-		foreach ( $this->filters_to_remove as [ $hook, $callback, $priority ] ) {
-			remove_filter( $hook, $callback, $priority );
-		}
-		$this->filters_to_remove = [];
 
 		parent::tear_down();
 	}
@@ -271,20 +247,8 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 		return $this->server->dispatch( $request );
 	}
 
-	/**
-	 * Register a filter and track it for automatic cleanup.
-	 *
-	 * @param string   $hook     Hook name.
-	 * @param callable $callback Callback.
-	 * @param int      $priority Priority.
-	 */
-	private function add_tracked_filter( string $hook, callable $callback, int $priority = 10 ): void {
-		add_filter( $hook, $callback, $priority, 10 );
-		$this->filters_to_remove[] = [ $hook, $callback, $priority ];
-	}
-
 	// =========================================================================
-	// GET /donors (list) — 4 tests
+	// GET /donors (list)
 	// =========================================================================
 
 	/**
@@ -449,7 +413,7 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// GET /donors/{id} (single) — 2 tests
+	// GET /donors/{id} (single)
 	// =========================================================================
 
 	/**
@@ -504,7 +468,7 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// POST /donors (create) — 3 tests
+	// POST /donors (create)
 	// =========================================================================
 
 	/**
@@ -542,6 +506,7 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 409, $response->get_status() );
 		$this->assertSame( 'duplicate_donor', $response->as_error()->get_error_code() );
+		$this->assertSame( 1, Donor::count() );
 	}
 
 	/**
@@ -558,7 +523,7 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// PUT /donors/{id} (update) — 2 tests
+	// PUT /donors/{id} (update)
 	// =========================================================================
 
 	/**
@@ -598,7 +563,7 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 	 * Test PUT update email uniqueness.
 	 */
 	public function test_put_update_email_uniqueness(): void {
-		$other = $this->create_donor( [
+		$this->create_donor( [
 			'email'      => 'other@example.com',
 			'first_name' => 'Other',
 		] );
@@ -610,52 +575,60 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 409, $response->get_status() );
 		$this->assertSame( 'duplicate_donor', $response->as_error()->get_error_code() );
+		$this->assertSame( 'jane@example.com', Donor::find( $this->donor->id )->email );
 	}
 
 	// =========================================================================
-	// GET /donors/summary — 1 test
+	// GET /donors/summary
 	// =========================================================================
 
 	/**
 	 * Test GET summary returns donor stats.
 	 */
 	public function test_get_summary_returns_donor_stats(): void {
+		$this->create_transaction( [ 'amount' => 1000 ] );
+		$this->create_transaction( [ 'amount' => 4000 ] );
+		$this->create_transaction( [ 'donor_id' => $this->create_donor()->id, 'amount' => 3000 ] );
+
 		$response = $this->dispatch_get( '/mission-donation-platform/v1/donors/summary' );
 		$data     = $response->get_data();
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertArrayHasKey( 'total_donors', $data );
-		$this->assertArrayHasKey( 'top_donor_name', $data );
-		$this->assertArrayHasKey( 'top_donor_total', $data );
-		$this->assertArrayHasKey( 'average_donated', $data );
-		$this->assertArrayHasKey( 'repeat_donors', $data );
+		$this->assertSame( 2, $data['total_donors'] );
+		$this->assertSame( 'Jane Doe', $data['top_donor_name'] );
+		$this->assertSame( 5000, $data['top_donor_total'] );
+		$this->assertSame( 4000, $data['average_donated'] );
+		$this->assertSame( 1, $data['repeat_donors'] );
 	}
 
 	// =========================================================================
-	// Permissions — 2 tests
+	// Permissions
 	// =========================================================================
 
 	/**
-	 * Test unauthenticated requests are rejected.
+	 * Test logged-out visitors and subscribers cannot read or change donors.
 	 */
-	public function test_unauthenticated_requests_rejected(): void {
-		wp_set_current_user( 0 );
+	public function test_routes_require_an_admin(): void {
+		$route = '/mission-donation-platform/v1/donors';
 
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/donors' );
+		foreach ( [ 0, $this->subscriber_id ] as $user_id ) {
+			wp_set_current_user( $user_id );
 
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
-	}
+			$responses = [
+				'list'    => $this->dispatch_get( $route ),
+				'summary' => $this->dispatch_get( "{$route}/summary" ),
+				'single'  => $this->dispatch_get( "{$route}/{$this->donor->id}" ),
+				'create'  => $this->dispatch_post( $route, [ 'email' => 'new@example.com', 'first_name' => 'New' ] ),
+				'update'  => $this->dispatch_put( "{$route}/{$this->donor->id}", [ 'first_name' => 'Mallory' ] ),
+			];
 
-	/**
-	 * Test subscriber role is rejected.
-	 */
-	public function test_subscriber_role_rejected(): void {
-		wp_set_current_user( $this->subscriber_id );
+			foreach ( $responses as $name => $response ) {
+				$this->assertSame( 403, $response->get_status(), "{$name} as user {$user_id}" );
+				$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+			}
+		}
 
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/donors' );
-
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+		$this->assertSame( 1, Donor::count() );
+		$this->assertSame( 'Jane', Donor::find( $this->donor->id )->first_name );
 	}
 }

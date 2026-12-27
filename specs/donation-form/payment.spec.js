@@ -94,24 +94,26 @@ test.describe( 'Donation Form: Payment', () => {
         recurringDefault: 'one_time',
       } );
 
-    const form = new DonationFormPage( page );
-    await form.goto( recurringUrl );
+    try {
+      const form = new DonationFormPage( page );
+      await form.goto( recurringUrl );
 
-    await form.selectOngoing();
-    await form.selectAmount( '$25' );
-    await form.clickContinue();
+      await form.selectOngoing();
+      await form.selectAmount( '$25' );
+      await form.clickContinue();
 
-    await form.fillDonorInfo( {
-      firstName: 'Recurring',
-      lastName: 'Donor',
-      email: 'recurring-e2e@example.com',
-    } );
+      await form.fillDonorInfo( {
+        firstName: 'Recurring',
+        lastName: 'Donor',
+        email: 'recurring-e2e@example.com',
+      } );
 
-    await form.fillStripeCard( '4242424242424242' );
-    await form.clickDonate();
-    await form.expectSuccess( expect );
-
-    await deleteCampaign( requestUtils, recurringCampaign.id );
+      await form.fillStripeCard( '4242424242424242' );
+      await form.clickDonate();
+      await form.expectSuccess( expect );
+    } finally {
+      await deleteCampaign( requestUtils, recurringCampaign.id );
+    }
   } );
 
   test( 'recurring-only form takes a payment, keeping the card when the tip changes', async ( {
@@ -175,34 +177,37 @@ test.describe( 'Donation Form: Payment', () => {
         tipEnabled: false,
       } );
 
-    const form = new DonationFormPage( page );
-    await form.goto( noTipUrl );
+    try {
+      const form = new DonationFormPage( page );
+      await form.goto( noTipUrl );
 
-    await form.selectAmount( '$25' );
-    await form.clickContinue();
+      await form.selectAmount( '$25' );
+      await form.clickContinue();
 
-    // Tip section should not be visible.
-    expect( await form.isTipVisible() ).toBe( false );
+      // Tip section should not be visible.
+      expect( await form.isTipVisible() ).toBe( false );
 
-    await form.fillDonorInfo( {
-      firstName: 'NoTip',
-      lastName: 'Donor',
-      email: 'notip-e2e@example.com',
-    } );
+      await form.fillDonorInfo( {
+        firstName: 'NoTip',
+        lastName: 'Donor',
+        email: 'notip-e2e@example.com',
+      } );
 
-    await form.fillStripeCard( '4242424242424242' );
-    await form.clickDonate();
-    await form.expectSuccess( expect );
-
-    await deleteCampaign( requestUtils, noTipCampaign.id );
+      await form.fillStripeCard( '4242424242424242' );
+      await form.clickDonate();
+      await form.expectSuccess( expect );
+    } finally {
+      await deleteCampaign( requestUtils, noTipCampaign.id );
+    }
   } );
 
-  test( 'declined card shows error message', async ( { page } ) => {
-    test.skip(
-      ! stripeReady,
-      'Set MISSIONDP_STRIPE_TEST_TOKEN to run payment tests'
-    );
-
+  /**
+   * Try to donate with a card that Stripe declines.
+   *
+   * @param {import('@playwright/test').Page} page Playwright page.
+   * @return {Promise<DonationFormPage>} The form, once Stripe has declined.
+   */
+  async function donateWithDeclinedCard( page ) {
     const form = new DonationFormPage( page );
     await form.goto( url );
 
@@ -218,9 +223,43 @@ test.describe( 'Donation Form: Payment', () => {
     await form.fillStripeCard( '4000000000000002' );
     await form.clickDonate();
 
-    // The decline error may appear in our error div or within the Stripe
-    // iframe. Either way, the form should NOT reach the success state.
-    await form.page.waitForTimeout( 5000 );
+    // Stripe's own message, inside its card fields.
+    await expect(
+      form.form
+        .locator( '.mission-df-payment-element' )
+        .frameLocator( 'iframe[name*="__privateStripeFrame"]' )
+        .first()
+        .getByText( 'Your card was declined.' )
+    ).toBeVisible( { timeout: 15000 } );
+    return form;
+  }
+
+  test( 'a declined card is reported and can be retried', async ( {
+    page,
+  } ) => {
+    test.skip(
+      ! stripeReady,
+      'Set MISSIONDP_STRIPE_TEST_TOKEN to run payment tests'
+    );
+
+    const form = await donateWithDeclinedCard( page );
+
     await expect( form.form.locator( '.mission-df-success' ) ).toBeHidden();
+    await expect( form.form.locator( '.mission-df-donate-btn' ) ).toBeEnabled();
+  } );
+
+  test( "the form's own error message stays after a decline", async ( {
+    page,
+  } ) => {
+    test.skip(
+      ! stripeReady,
+      'Set MISSIONDP_STRIPE_TEST_TOKEN to run payment tests'
+    );
+
+    const form = await donateWithDeclinedCard( page );
+
+    // The message must outlast the change event Stripe sends with a decline.
+    await page.waitForTimeout( 500 );
+    await form.expectPaymentError( 'declined', expect );
   } );
 } );
