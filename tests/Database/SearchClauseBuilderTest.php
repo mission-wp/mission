@@ -15,16 +15,29 @@ use WP_UnitTestCase;
  */
 class SearchClauseBuilderTest extends WP_UnitTestCase {
 
-	public function test_empty_search_returns_null(): void {
-		$this->assertNull( SearchClauseBuilder::build_like_clause( '', [ 'first_name' ] ) );
+	/**
+	 * Nothing to search for, or nowhere to search, adds no clause.
+	 *
+	 * @dataProvider empty_searches
+	 *
+	 * @param string   $search  Search text.
+	 * @param string[] $columns Columns to search.
+	 */
+	public function test_empty_search_returns_null( string $search, array $columns ): void {
+		$this->assertNull( SearchClauseBuilder::build_like_clause( $search, $columns ) );
 	}
 
-	public function test_whitespace_only_search_returns_null(): void {
-		$this->assertNull( SearchClauseBuilder::build_like_clause( "   \t\n", [ 'first_name' ] ) );
-	}
-
-	public function test_empty_columns_returns_null(): void {
-		$this->assertNull( SearchClauseBuilder::build_like_clause( 'alice', [] ) );
+	/**
+	 * Searches that produce no clause.
+	 *
+	 * @return array<string, array{string, string[]}>
+	 */
+	public function empty_searches(): array {
+		return [
+			'empty text'      => [ '', [ 'first_name' ] ],
+			'whitespace only' => [ "   \t\n", [ 'first_name' ] ],
+			'no columns'      => [ 'alice', [] ],
+		];
 	}
 
 	public function test_single_token_builds_or_across_columns(): void {
@@ -66,15 +79,5 @@ class SearchClauseBuilderTest extends WP_UnitTestCase {
 		$this->assertNotNull( $result );
 		// esc_like escapes both `%` and `_`. Each escaped char is preceded by a backslash.
 		$this->assertSame( [ '%50\\%\\_off%' ], $result['params'] );
-	}
-
-	public function test_preserves_table_qualified_column_names(): void {
-		$result = SearchClauseBuilder::build_like_clause( 'jane', [ 'd.first_name', 'd.last_name' ] );
-
-		$this->assertNotNull( $result );
-		$this->assertSame(
-			'((d.first_name LIKE %s OR d.last_name LIKE %s))',
-			$result['sql']
-		);
 	}
 }

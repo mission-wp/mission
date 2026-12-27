@@ -112,8 +112,8 @@ class ConfirmDonationEndpoint {
 		$transaction       = Transaction::find( $request->get_param( 'transaction_id' ) );
 		$payment_intent_id = (string) $request->get_param( 'payment_intent_id' );
 
-		// Happy path: the webhook arrived before the client's confirm call.
-		if ( Transaction::STATUS_COMPLETED === $transaction->status ) {
+		// Already recorded, usually because the webhook arrived first. A refund must not be undone.
+		if ( in_array( $transaction->status, [ Transaction::STATUS_COMPLETED, Transaction::STATUS_REFUNDED ], true ) ) {
 			return new WP_REST_Response(
 				[
 					'status'         => 'completed',

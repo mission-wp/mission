@@ -196,24 +196,6 @@ class TeamEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The update response carries the captain's full team payload with members.
-	 */
-	public function test_update_response_includes_members(): void {
-		$this->add_member( 'm1@example.com' );
-
-		$response = $this->dispatch(
-			'PUT',
-			"/mission-donation-platform/v1/donor-dashboard/teams/{$this->team->id}",
-			[ 'name' => 'Runners' ]
-		);
-		$data     = $response->get_data();
-
-		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame( 'Runners', $data['name'] );
-		$this->assertCount( 2, $data['members'] );
-	}
-
-	/**
 	 * The roster excludes deactivated and pending members, matching the
 	 * SSR roster (ReportingService::team_members).
 	 */
@@ -339,6 +321,7 @@ class TeamEndpointTest extends WP_UnitTestCase {
 
 		// The response precomputes the progress-bar strings the dashboard renders.
 		$data = $response->get_data();
+		$this->assertSame( 'Trail Blazers', $data['name'] );
 		$this->assertSame( '0%', $data['bar_width'] );
 		$this->assertSame( '0%', $data['percent_label'] );
 	}
@@ -379,7 +362,9 @@ class TeamEndpointTest extends WP_UnitTestCase {
 			[ 'name' => 'Edited', 'status' => Team::STATUS_ACTIVE ]
 		);
 
-		$this->assertSame( Team::STATUS_PENDING, Team::find( $this->team->id )->status );
+		$updated = Team::find( $this->team->id );
+		$this->assertSame( 'Edited', $updated->name );
+		$this->assertSame( Team::STATUS_PENDING, $updated->status );
 	}
 
 	/**
@@ -429,6 +414,7 @@ class TeamEndpointTest extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'cannot_remove_captain', $response->get_data()['code'] );
 		$this->assertSame( $this->team->id, Fundraiser::find( $captain_id )->team_id );
 	}
 
@@ -569,9 +555,9 @@ class TeamEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A logged-in user without the donor role gets 403, not 401.
+	 * A logged-in user with no linked donor record gets 403, not 401.
 	 */
-	public function test_logged_in_without_donor_role_gets_403(): void {
+	public function test_logged_in_without_donor_record_gets_403(): void {
 		$subscriber = self::factory()->user->create( [ 'role' => 'subscriber' ] );
 		wp_set_current_user( $subscriber );
 
@@ -603,7 +589,11 @@ class TeamEndpointTest extends WP_UnitTestCase {
 	 * Every write route is rejected once the campaign has ended.
 	 */
 	public function test_writes_rejected_when_campaign_ended(): void {
-		$member = $this->add_member( 'member@example.com' );
+		$captain_id = $this->team->captain_id;
+		$member     = $this->add_member( 'member@example.com' );
+
+		$this->team->cover_image = 'https://example.com/team.jpg';
+		$this->team->save();
 
 		$this->campaign->status = Campaign::STATUS_ENDED;
 		$this->campaign->save();
@@ -614,6 +604,8 @@ class TeamEndpointTest extends WP_UnitTestCase {
 			[ 'POST', "{$base}/invite", [ 'email' => 'new@example.com' ] ],
 			[ 'POST', "{$base}/members/{$member->id}/remove", [] ],
 			[ 'POST', "{$base}/members/{$member->id}/promote", [] ],
+			[ 'POST', "{$base}/photo", [] ],
+			[ 'DELETE', "{$base}/photo", [] ],
 		];
 
 		foreach ( $writes as [ $method, $route, $body ] ) {
@@ -623,7 +615,11 @@ class TeamEndpointTest extends WP_UnitTestCase {
 			$this->assertSame( 'team_locked', $response->get_data()['code'], $route );
 		}
 
-		$this->assertSame( 'Runners', Team::find( $this->team->id )->name );
+		$after = Team::find( $this->team->id );
+		$this->assertSame( 'Runners', $after->name );
+		$this->assertSame( $captain_id, $after->captain_id );
+		$this->assertSame( 'https://example.com/team.jpg', $after->cover_image );
+		$this->assertCount( 0, $this->team->invitations() );
 		$this->assertSame( $this->team->id, Fundraiser::find( $member->id )->team_id );
 	}
 
@@ -664,5 +660,21 @@ class TeamEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 25.0, $row['progress'] );
 		$this->assertSame( '25%', $row['barWidth'] );
 		$this->assertSame( '$250.00 of $1,000.00', $row['raisedOfGoalLabel'] );
+	}
+
+	/**
+	 * Goals are saved in the currency the dashboard shows them in.
+	 */
+	public function test_goal_is_saved_in_the_site_currency(): void {
+		update_option( SettingsService::OPTION_NAME, [ 'currency' => 'JPY' ] );
+
+		$response = $this->dispatch(
+			'PUT',
+			"/mission-donation-platform/v1/donor-dashboard/teams/{$this->team->id}",
+			[ 'goal' => 50000 ]
+		);
+
+		$this->assertSame( 50000, Team::find( $this->team->id )->goal );
+		$this->assertSame( '50000', $response->get_data()['goal_major'] );
 	}
 }

@@ -87,6 +87,7 @@ class DonorDashboardRenderTest extends WP_UnitTestCase {
 
 		$html = do_blocks( '<!-- wp:' . self::BLOCK . ' /-->' );
 
+		$this->assertStringContainsString( 'mission-dd-', $html );
 		$this->assertStringNotContainsString( 'callbacks.initAuth', $html );
 	}
 
@@ -101,9 +102,10 @@ class DonorDashboardRenderTest extends WP_UnitTestCase {
 			'email'            => 'activate@example.com',
 		];
 
-		$state = $this->render_and_get_state();
+		$html = do_blocks( '<!-- wp:' . self::BLOCK . ' /-->' );
 
-		$this->assertTrue( $state['isActivateView'] );
+		$this->assertTrue( wp_interactivity_state( self::BLOCK )['isActivateView'] );
+		$this->assertStringContainsString( 'This activation link is invalid or has expired', $html );
 	}
 
 	/**

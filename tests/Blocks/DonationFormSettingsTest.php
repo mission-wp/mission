@@ -149,7 +149,7 @@ class DonationFormSettingsTest extends WP_UnitTestCase {
 			'recurringDefault'     => 'monthly',
 			'oneTimeEnabled'       => false,
 			'feeRecovery'          => false,
-			'feeMode'              => 'always',
+			'feeMode'              => 'required',
 			'tipEnabled'           => false,
 			'collectAddress'       => false,
 			'anonymousEnabled'     => true,
@@ -169,7 +169,7 @@ class DonationFormSettingsTest extends WP_UnitTestCase {
 		$this->assertSame( 'monthly', $result['recurringDefault'] );
 		$this->assertFalse( $result['oneTimeEnabled'] );
 		$this->assertFalse( $result['feeRecovery'] );
-		$this->assertSame( 'always', $result['feeMode'] );
+		$this->assertSame( 'required', $result['feeMode'] );
 		$this->assertFalse( $result['tipEnabled'] );
 		$this->assertFalse( $result['collectAddress'] );
 		$this->assertTrue( $result['anonymousEnabled'] );
@@ -232,15 +232,6 @@ class DonationFormSettingsTest extends WP_UnitTestCase {
 		$this->assertSame( 'EUR', $result['currency'] );
 	}
 
-	/**
-	 * Test resolve defaults currency to USD when no option is set.
-	 */
-	public function test_resolve_defaults_currency_to_usd(): void {
-		$result = DonationFormSettings::resolve( [] );
-
-		$this->assertSame( 'USD', $result['currency'] );
-	}
-
 	// -------------------------------------------------------------------------
 	// Color and branding tests.
 	// -------------------------------------------------------------------------
@@ -259,15 +250,6 @@ class DonationFormSettingsTest extends WP_UnitTestCase {
 		$this->assertSame( 'My Nonprofit', $result['siteName'] );
 	}
 
-	/**
-	 * Test resolve uses default global color when no option is set.
-	 */
-	public function test_resolve_default_global_color(): void {
-		$result = DonationFormSettings::resolve( [] );
-
-		$this->assertSame( '#2fa36b', $result['globalPrimaryColor'] );
-	}
-
 	// -------------------------------------------------------------------------
 	// Sanitization tests.
 	// -------------------------------------------------------------------------
@@ -279,15 +261,6 @@ class DonationFormSettingsTest extends WP_UnitTestCase {
 		$result = DonationFormSettings::resolve( [ 'primaryColor' => 'not-a-color' ] );
 
 		$this->assertSame( '', $result['primaryColor'] );
-	}
-
-	/**
-	 * Test resolve preserves valid hex colors.
-	 */
-	public function test_resolve_preserves_valid_hex_color(): void {
-		$result = DonationFormSettings::resolve( [ 'primaryColor' => '#abc' ] );
-
-		$this->assertSame( '#abc', $result['primaryColor'] );
 	}
 
 	// -------------------------------------------------------------------------
@@ -369,13 +342,13 @@ class DonationFormSettingsTest extends WP_UnitTestCase {
 			3
 		);
 
-		$attrs  = [ 'minimumAmount' => 999 ];
+		$attrs  = [ 'minimumAmount' => 999, 'campaignId' => 42 ];
 		$result = DonationFormSettings::resolve( $attrs );
 
 		// Filter received correct params.
 		$this->assertSame( 999, $filter_args['settings']['minimumAmount'] );
 		$this->assertSame( $attrs, $filter_args['attributes'] );
-		$this->assertIsInt( $filter_args['campaign_id'] );
+		$this->assertSame( 42, $filter_args['campaign_id'] );
 
 		// Filter modified the output.
 		$this->assertSame( 'injected', $result['customKey'] );

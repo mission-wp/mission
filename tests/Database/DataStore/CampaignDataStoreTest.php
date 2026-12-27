@@ -112,13 +112,15 @@ class CampaignDataStoreTest extends WP_UnitTestCase {
 	 * Test create and read.
 	 */
 	public function test_create_and_read(): void {
-		$campaign = $this->make_campaign( array( 'goal_amount' => 50000 ) );
+		$campaign = $this->make_campaign( array( 'title' => 'My Campaign', 'description' => 'A great cause', 'goal_amount' => 50000 ) );
 		$id       = $this->store->create( $campaign );
 
 		$this->assertGreaterThan( 0, $id );
 
 		$read = $this->store->read( $id );
 		$this->assertInstanceOf( Campaign::class, $read );
+		$this->assertSame( 'My Campaign', $read->title );
+		$this->assertSame( 'A great cause', $read->description );
 		$this->assertSame( 50000, $read->goal_amount );
 	}
 
@@ -151,23 +153,6 @@ class CampaignDataStoreTest extends WP_UnitTestCase {
 		$this->assertSame( 'Edited mid-race', $fresh->description );
 		$this->assertSame( 5000, $fresh->total_raised );
 		$this->assertSame( 1, $fresh->transaction_count );
-	}
-
-	/**
-	 * Test that title and description are stored and read correctly.
-	 */
-	public function test_title_and_description_stored(): void {
-		$campaign = $this->make_campaign(
-			array(
-				'title'       => 'My Campaign',
-				'description' => 'A great cause',
-			)
-		);
-		$id = $this->store->create( $campaign );
-
-		$read = $this->store->read( $id );
-		$this->assertSame( 'My Campaign', $read->title );
-		$this->assertSame( 'A great cause', $read->description );
 	}
 
 	/**

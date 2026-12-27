@@ -12,6 +12,7 @@
  *   int    $data['year']         — calendar year (null for single)
  *   string $data['year_label']   — heading text
  *   array  $data['transactions'] — [ { id, date, amount, campaign_name, payment_gateway } ]
+ *   string $data['refunded']     — formatted refund taken off the total, or null
  *   string $data['total']        — formatted total
  *   int    $data['count']        — transaction count
  *   string $data['disclaimer']   — tax-deductibility text
@@ -111,6 +112,14 @@ defined( 'ABSPATH' ) || exit;
 					<td><?php echo esc_html( $txn['payment_gateway'] ); ?></td>
 				</tr>
 			<?php endforeach; ?>
+
+			<?php if ( $data['refunded'] ) : ?>
+				<tr>
+					<td><?php esc_html_e( 'Refunded', 'mission-donation-platform' ); ?></td>
+					<td class="amount-cell"><?php echo esc_html( $data['refunded'] ); ?></td>
+					<td colspan="2"></td>
+				</tr>
+			<?php endif; ?>
 
 			<!-- Total row -->
 			<tr class="total-row">

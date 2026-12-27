@@ -16,13 +16,15 @@ use WP_UnitTestCase;
 class CsvFormatterTest extends WP_UnitTestCase {
 
 	/**
-	 * Format a single amount value through the CSV formatter.
+	 * Amounts export in major units with the currency's own number of decimals.
+	 *
+	 * @dataProvider amounts_by_currency
 	 *
 	 * @param int    $amount   Amount in minor units.
 	 * @param string $currency Currency code for the row.
-	 * @return string The formatted amount cell.
+	 * @param string $expected Exported cell.
 	 */
-	private function format_amount_cell( int $amount, string $currency ): string {
+	public function test_amounts_use_the_currency_decimals( int $amount, string $currency, string $expected ): void {
 		$formatter = new CsvFormatter();
 
 		$csv = $formatter->format(
@@ -44,28 +46,20 @@ class CsvFormatterTest extends WP_UnitTestCase {
 
 		$lines = array_values( array_filter( explode( "\n", trim( $csv ) ) ) );
 
-		return $lines[1];
+		$this->assertSame( $expected, $lines[1] );
 	}
 
 	/**
-	 * Test amounts export with two decimals for USD.
+	 * Minor-unit amounts and how they should be exported.
+	 *
+	 * @return array<string, array{int, string, string}>
 	 */
-	public function test_amount_two_decimals_usd(): void {
-		$this->assertSame( '10.50', $this->format_amount_cell( 1050, 'usd' ) );
-	}
-
-	/**
-	 * Test amounts export with no decimals for JPY.
-	 */
-	public function test_amount_zero_decimals_jpy(): void {
-		$this->assertSame( '500', $this->format_amount_cell( 500, 'jpy' ) );
-	}
-
-	/**
-	 * Test amounts export with three decimals for KWD.
-	 */
-	public function test_amount_three_decimals_kwd(): void {
-		$this->assertSame( '1.500', $this->format_amount_cell( 1500, 'kwd' ) );
+	public function amounts_by_currency(): array {
+		return [
+			'two decimals'   => [ 1050, 'usd', '10.50' ],
+			'zero decimals'  => [ 500, 'jpy', '500' ],
+			'three decimals' => [ 1500, 'kwd', '1.500' ],
+		];
 	}
 
 	/**

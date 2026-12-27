@@ -60,18 +60,7 @@ class OutgoingWebhookTest extends WP_UnitTestCase {
 		$this->assertNull( $webhook->failing_since );
 		$this->assertNull( $webhook->last_delivery_at );
 		$this->assertMatchesRegularExpression( '/^[0-9a-f]{64}$/', $webhook->secret );
-	}
-
-	/**
-	 * Test generate_secret returns unique 64-char hex strings.
-	 */
-	public function test_generate_secret_is_unique_hex(): void {
-		$first  = OutgoingWebhook::generate_secret();
-		$second = OutgoingWebhook::generate_secret();
-
-		$this->assertMatchesRegularExpression( '/^[0-9a-f]{64}$/', $first );
-		$this->assertMatchesRegularExpression( '/^[0-9a-f]{64}$/', $second );
-		$this->assertNotSame( $first, $second );
+		$this->assertNotSame( $webhook->secret, ( new OutgoingWebhook() )->secret );
 	}
 
 	/**
@@ -119,47 +108,6 @@ class OutgoingWebhookTest extends WP_UnitTestCase {
 		$this->assertSame( 'https://example.com/hooks/mission', $found->url );
 		$this->assertSame( [ 'donation.completed', 'donation.refunded' ], $found->events );
 		$this->assertSame( $webhook->secret, $found->secret );
-	}
-
-	/**
-	 * Test updating an existing webhook persists changes.
-	 */
-	public function test_update_persists_changes(): void {
-		$webhook = new OutgoingWebhook(
-			[
-				'name'   => 'Original',
-				'url'    => 'https://example.com/a',
-				'events' => [ '*' ],
-			]
-		);
-		$webhook->save();
-
-		$webhook->name   = 'Renamed';
-		$webhook->status = 'paused';
-		$result          = $webhook->save();
-
-		$this->assertTrue( $result );
-
-		$fresh = $webhook->fresh();
-		$this->assertSame( 'Renamed', $fresh->name );
-		$this->assertSame( 'paused', $fresh->status );
-	}
-
-	/**
-	 * Test delete removes the record.
-	 */
-	public function test_delete_removes_record(): void {
-		$webhook = new OutgoingWebhook(
-			[
-				'name'   => 'Doomed',
-				'url'    => 'https://example.com/x',
-				'events' => [ '*' ],
-			]
-		);
-		$webhook->save();
-		$id = $webhook->id;
-
-		$this->assertTrue( $webhook->delete() );
-		$this->assertNull( OutgoingWebhook::find( $id ) );
+		$this->assertNotSame( '0000-00-00 00:00:00', $found->date_created );
 	}
 }

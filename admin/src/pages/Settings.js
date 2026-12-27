@@ -125,6 +125,7 @@ export default function Settings() {
     if ( params.get( 'stripe_error' ) === 'access_denied' ) {
       const cleanUrl = new URL( window.location.href );
       cleanUrl.searchParams.delete( 'stripe_error' );
+      cleanUrl.searchParams.delete( 'connect_nonce' );
       window.history.replaceState( {}, '', cleanUrl.toString() );
       return {
         type: 'error',
@@ -181,12 +182,14 @@ export default function Settings() {
     }
 
     const chargesEnabled = params.get( 'charges_enabled' );
+    const connectNonce = params.get( 'connect_nonce' ) || '';
 
     // Clean the URL immediately so a refresh doesn't re-trigger.
     const cleanUrl = new URL( window.location.href );
     cleanUrl.searchParams.delete( 'setup_code' );
     cleanUrl.searchParams.delete( 'site_id' );
     cleanUrl.searchParams.delete( 'charges_enabled' );
+    cleanUrl.searchParams.delete( 'connect_nonce' );
     window.history.replaceState( {}, '', cleanUrl.toString() );
 
     setConnecting( true );
@@ -197,6 +200,7 @@ export default function Settings() {
       data: {
         setup_code: setupCode,
         site_id: siteId,
+        connect_nonce: connectNonce,
         charges_enabled: chargesEnabled === '1',
       },
     } )
@@ -204,7 +208,7 @@ export default function Settings() {
         applyStripeChange( data );
         setToastKey( ( k ) => k + 1 );
 
-        if ( ! data.stripe_charges_enabled ) {
+        if ( chargesEnabled !== '1' ) {
           setToast( {
             type: 'error',
             message: __(
@@ -366,6 +370,22 @@ export default function Settings() {
 
   const isLoading = ! settings;
 
+  let disconnectMessage = __(
+    'Donation forms that use this account will use your default account instead.',
+    'mission-donation-platform'
+  );
+  if ( ! ( settings?.stripe_accounts?.length > 1 ) ) {
+    disconnectMessage = __(
+      'This site will stop taking donations until you connect Stripe again.',
+      'mission-donation-platform'
+    );
+  } else if ( disconnectTarget?.is_default ) {
+    disconnectMessage = __(
+      'New donations will go through another connected account instead.',
+      'mission-donation-platform'
+    );
+  }
+
   const panelProps = {
     settings,
     setSettings,
@@ -498,15 +518,11 @@ export default function Settings() {
           size="small"
         >
           <p style={ { margin: '0 0 16px' } }>
-            { disconnectTarget.is_default
-              ? __(
-                  'This is your default Stripe account. Disconnecting it will route donations through another connected account, or block new donations if no accounts remain.',
-                  'mission-donation-platform'
-                )
-              : __(
-                  'Donation forms set to use this account will fall back to your default account once it’s disconnected.',
-                  'mission-donation-platform'
-                ) }
+            { disconnectMessage }{ ' ' }
+            { __(
+              'Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time.',
+              'mission-donation-platform'
+            ) }
           </p>
           { disconnectTarget.display_name && (
             <p

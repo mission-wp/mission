@@ -150,9 +150,6 @@ function createElements( ctx, stripeState, container, total ) {
   );
   container.replaceChildren();
   paymentElement.mount( container );
-  paymentElement.on( 'change', ( event ) => {
-    ctx.paymentError = event.error ? event.error.message : '';
-  } );
 
   const addressContainer = collectAddress
     ? document.getElementById(
@@ -187,11 +184,21 @@ function createElements( ctx, stripeState, container, total ) {
 /**
  * Focus the payment error container within the form.
  *
- * @param {Element} ref Element inside the form.
+ * The page unhides it a frame or more after the state changes, and a hidden
+ * element cannot take focus.
+ *
+ * @param {Element} ref   Element inside the form.
+ * @param {number}  tries Frames left to wait for the message.
  */
-function focusPaymentError( ref ) {
+function focusPaymentError( ref, tries = 30 ) {
   const form = getFormRoot( ref );
   const errorEl = form?.querySelector( '.mission-df-card-error' );
+  if ( errorEl?.hidden ) {
+    if ( tries > 0 ) {
+      window.requestAnimationFrame( () => focusPaymentError( ref, tries - 1 ) );
+    }
+    return;
+  }
   if ( errorEl ) {
     errorEl.setAttribute( 'tabindex', '-1' );
     errorEl.focus();
@@ -598,14 +605,17 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
         return;
       }
       const ctx = getContext();
-      ctx.customTipAmount += 100;
+      ctx.customTipAmount += majorToMinor( 1, ctx.settings.currency || 'USD' );
     },
     tipCustomDown( event ) {
       if ( ! isTrustedEvent( event ) ) {
         return;
       }
       const ctx = getContext();
-      ctx.customTipAmount = Math.max( 0, ctx.customTipAmount - 100 );
+      ctx.customTipAmount = Math.max(
+        0,
+        ctx.customTipAmount - majorToMinor( 1, ctx.settings.currency || 'USD' )
+      );
     },
     toggleTribute() {
       const ctx = getContext();
@@ -1045,6 +1055,7 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
             'unexpectedError',
             'An unexpected error occurred. Please try again.'
           );
+        focusPaymentError( getElement().ref );
       } finally {
         ctx.isSubmitting = false;
       }

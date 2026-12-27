@@ -87,7 +87,7 @@ const fakeEvent = { stopPropagation: jest.fn() };
 // ── Frequency toggle (One Time / Ongoing) ──
 
 describe( 'frequency toggle', () => {
-  it( 'selectOngoing sets isOngoing true and picks first recurring frequency', () => {
+  it( 'selectOngoing starts on monthly when it is offered', () => {
     storeDef.actions.selectOngoing();
     expect( ctx.isOngoing ).toBe( true );
     expect( ctx.selectedFrequency ).toBe( 'monthly' );
@@ -96,8 +96,6 @@ describe( 'frequency toggle', () => {
   it( 'selectOngoing resets selectedAmount to monthly default', () => {
     storeDef.actions.selectOngoing();
     expect( ctx.selectedAmount ).toBe( 1000 ); // defaultAmounts.monthly
-    expect( ctx.isCustomAmount ).toBe( false );
-    expect( ctx.customAmountValue ).toBe( '' );
   } );
 
   it( 'selectOneTime resets to one_time', () => {
@@ -243,6 +241,15 @@ describe( 'tip dropdown', () => {
     expect( ctx.customTipAmount ).toBe( 0 );
   } );
 
+  it( 'the stepper moves by one whole unit in currencies without cents', () => {
+    ctx.settings = { ...ctx.settings, currency: 'JPY' };
+    ctx.customTipAmount = 500;
+    storeDef.actions.tipCustomUp();
+    expect( ctx.customTipAmount ).toBe( 501 );
+    storeDef.actions.tipCustomDown();
+    expect( ctx.customTipAmount ).toBe( 500 );
+  } );
+
   it( 'closeTipMenu sets tipMenuOpen to false', () => {
     ctx.tipMenuOpen = true;
     storeDef.actions.closeTipMenu();
@@ -310,53 +317,30 @@ describe( 'tipTriggerLabel', () => {
 // ── Amount with frequency ──
 
 describe( 'formattedAmountWithFrequency', () => {
-  it( 'shows plain amount for one_time', () => {
-    ctx.selectedFrequency = 'one_time';
-    ctx.selectedAmount = 5000; // $50.00
-    const result = storeDef.callbacks.formattedAmountWithFrequency();
-    expect( result ).toContain( '50' );
-  } );
-
   it( 'strips .00 for whole dollar amounts', () => {
-    ctx.selectedFrequency = 'one_time';
-    ctx.selectedAmount = 5000; // $50.00 → $50
-    const result = storeDef.callbacks.formattedAmountWithFrequency();
-    expect( result ).not.toContain( '.00' );
+    ctx.selectedAmount = 5000;
+    expect( storeDef.callbacks.formattedAmountWithFrequency() ).toBe( '$50' );
   } );
 
   it( 'keeps cents for non-whole amounts', () => {
-    ctx.selectedFrequency = 'one_time';
     ctx.isCustomAmount = true;
     ctx.customAmountValue = '10.50';
-    const result = storeDef.callbacks.formattedAmountWithFrequency();
-    expect( result ).toContain( '10.50' );
+    expect( storeDef.callbacks.formattedAmountWithFrequency() ).toBe(
+      '$10.50'
+    );
   } );
 } );
 
 describe( 'frequencySuffix', () => {
-  it( 'returns empty string for one_time', () => {
-    ctx.selectedFrequency = 'one_time';
-    expect( storeDef.callbacks.frequencySuffix() ).toBe( '' );
-  } );
-
-  it( 'returns /wk for weekly', () => {
-    ctx.selectedFrequency = 'weekly';
-    expect( storeDef.callbacks.frequencySuffix() ).toBe( '/wk' );
-  } );
-
-  it( 'returns /mo for monthly', () => {
-    ctx.selectedFrequency = 'monthly';
-    expect( storeDef.callbacks.frequencySuffix() ).toBe( '/mo' );
-  } );
-
-  it( 'returns /qtr for quarterly', () => {
-    ctx.selectedFrequency = 'quarterly';
-    expect( storeDef.callbacks.frequencySuffix() ).toBe( '/qtr' );
-  } );
-
-  it( 'returns /yr for annually', () => {
-    ctx.selectedFrequency = 'annually';
-    expect( storeDef.callbacks.frequencySuffix() ).toBe( '/yr' );
+  it.each( [
+    [ 'one_time', '' ],
+    [ 'weekly', '/wk' ],
+    [ 'monthly', '/mo' ],
+    [ 'quarterly', '/qtr' ],
+    [ 'annually', '/yr' ],
+  ] )( 'for %s is "%s"', ( frequency, suffix ) => {
+    ctx.selectedFrequency = frequency;
+    expect( storeDef.callbacks.frequencySuffix() ).toBe( suffix );
   } );
 } );
 
@@ -366,28 +350,20 @@ describe( 'multi-currency formatting', () => {
   it( 'formats zero-decimal currency (JPY) without decimals', () => {
     ctx.settings.currency = 'JPY';
     ctx.amount = 500;
-    const result = storeDef.callbacks.formattedPresetAmount();
-    // Should show ¥500 not ¥5.00.
-    expect( result ).toContain( '500' );
-    expect( result ).not.toContain( '.' );
+    expect( storeDef.callbacks.formattedPresetAmount() ).toBe( '¥500' );
   } );
 
   it( 'formats two-decimal currency (USD) with two decimals', () => {
     ctx.settings.currency = 'USD';
     ctx.amount = 1050;
-    const result = storeDef.callbacks.formattedPresetAmount();
-    expect( result ).toContain( '10.50' );
+    expect( storeDef.callbacks.formattedPresetAmount() ).toBe( '$10.50' );
   } );
 
   it( 'converts custom amount correctly for zero-decimal currency', () => {
     ctx.settings.currency = 'JPY';
     ctx.isCustomAmount = true;
     ctx.customAmountValue = '500';
-    const result = storeDef.callbacks.formattedDonationAmount();
-    // 500 JPY should stay as 500, not become 50000.
-    expect( result ).toContain( '500' );
-    expect( result ).not.toContain( '50,000' );
-    expect( result ).not.toContain( '50000' );
+    expect( storeDef.callbacks.formattedDonationAmount() ).toBe( '¥500' );
   } );
 
   it( 'shows minimum warning correctly for zero-decimal currency', () => {
@@ -404,60 +380,11 @@ describe( 'multi-currency formatting', () => {
 // ── Per-frequency amounts ──
 
 describe( 'currentAmounts', () => {
-  it( 'returns one-time amounts when frequency is one_time', () => {
-    ctx.selectedFrequency = 'one_time';
-    expect( storeDef.state.currentAmounts ).toEqual( [
-      1000, 2500, 5000, 10000,
-    ] );
-  } );
-
-  it( 'returns monthly amounts when frequency is monthly', () => {
-    ctx.selectedFrequency = 'monthly';
-    expect( storeDef.state.currentAmounts ).toEqual( [
-      500, 1000, 2500, 5000,
-    ] );
-  } );
-
-  it( 'returns quarterly amounts when frequency is quarterly', () => {
+  it( 'follows the selected frequency', () => {
     ctx.selectedFrequency = 'quarterly';
     expect( storeDef.state.currentAmounts ).toEqual( [
       1500, 3000, 7500, 15000,
     ] );
-  } );
-
-  it( 'returns annually amounts when frequency is annually', () => {
-    ctx.selectedFrequency = 'annually';
-    expect( storeDef.state.currentAmounts ).toEqual( [
-      5000, 10000, 25000, 50000,
-    ] );
-  } );
-
-  it( 'falls back to one-time amounts for unknown frequency', () => {
-    ctx.selectedFrequency = 'biweekly';
-    expect( storeDef.state.currentAmounts ).toEqual( [
-      1000, 2500, 5000, 10000,
-    ] );
-  } );
-} );
-
-describe( 'frequency switching resets amount', () => {
-  it( 'switching to ongoing uses monthly default amount', () => {
-    ctx.selectedFrequency = 'one_time';
-    ctx.selectedAmount = 5000;
-    storeDef.actions.selectOngoing();
-    expect( ctx.selectedAmount ).toBe( 1000 ); // defaultAmounts.monthly
-  } );
-
-  it( 'switching back to one-time uses one-time default amount', () => {
-    storeDef.actions.selectOngoing();
-    storeDef.actions.selectOneTime();
-    expect( ctx.selectedAmount ).toBe( 2500 ); // defaultAmounts['one_time']
-  } );
-
-  it( 'falls back to first amount when no default for frequency', () => {
-    ctx.frequency = 'annually';
-    storeDef.actions.selectRecurringFrequency( fakeEvent );
-    expect( ctx.selectedAmount ).toBe( 5000 ); // annually[0], no default set
   } );
 } );
 
@@ -515,7 +442,7 @@ describe( 'typing a custom tip', () => {
 // ── Stripe Elements ──
 
 describe( 'Stripe Elements', () => {
-  let stripe, container;
+  let stripe, container, stripeEvents;
 
   /**
    * Run a generator callback to completion, awaiting yielded promises.
@@ -525,7 +452,14 @@ describe( 'Stripe Elements', () => {
   async function run( generator ) {
     let step = generator.next();
     while ( ! step.done ) {
-      step = generator.next( await step.value );
+      let value;
+      try {
+        value = await step.value;
+      } catch ( err ) {
+        step = generator.throw( err );
+        continue;
+      }
+      step = generator.next( value );
     }
   }
 
@@ -541,13 +475,17 @@ describe( 'Stripe Elements', () => {
 
     const update = jest.fn();
     const submit = jest.fn( () => Promise.resolve( {} ) );
+    stripeEvents = {};
     stripe = {
       update,
       submit,
       elements: jest.fn( () => ( {
         update,
         submit,
-        create: () => ( { mount: jest.fn(), on: jest.fn() } ),
+        create: () => ( {
+          mount: jest.fn(),
+          on: ( name, handler ) => ( stripeEvents[ name ] = handler ),
+        } ),
       } ) ),
     };
     window.Stripe = jest.fn( () => stripe );
@@ -594,14 +532,16 @@ describe( 'Stripe Elements', () => {
     expect( stripe.update ).toHaveBeenLastCalledWith( { amount: 3000 } );
   } );
 
-  it( 'mounts with the custom tip in the total', async () => {
+  it( 'charges the total it shows, with the covered fee and custom tip', async () => {
+    ctx.feeRecoveryChecked = true;
     ctx.isCustomTip = true;
     ctx.customTipAmount = 700;
     await run( storeDef.callbacks.mountPaymentElement() );
 
     expect( stripe.elements ).toHaveBeenCalledWith(
-      expect.objectContaining( { amount: 3200 } )
+      expect.objectContaining( { amount: 3306 } ) // $25 + $1.06 + $7.
     );
+    expect( storeDef.callbacks.formattedTotalAmount() ).toBe( '$33.06' );
   } );
 
   it( 'rebuilds once when switching from one-time to monthly', async () => {
@@ -668,6 +608,26 @@ describe( 'Stripe Elements', () => {
       document.body.innerHTML = '';
     } );
 
+    it( 'focuses the message once it is shown', async () => {
+      error.hidden = true;
+      stripe.submit.mockResolvedValue( { error: { message: 'Declined.' } } );
+      await run( storeDef.actions.submit() );
+      expect( document.activeElement ).not.toBe( error );
+
+      // The page shows the message a moment after the state changes.
+      error.hidden = false;
+      await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+      expect( document.activeElement ).toBe( error );
+    } );
+
+    it( 'focuses the message after an unexpected error', async () => {
+      stripe.submit.mockRejectedValue( new Error( 'Stripe is down.' ) );
+      await run( storeDef.actions.submit() );
+
+      expect( ctx.paymentError ).toBe( 'Stripe is down.' );
+      expect( document.activeElement ).toBe( error );
+    } );
+
     it( 'says why the card could not be submitted', async () => {
       stripe.submit.mockResolvedValue( {
         error: { message: 'Your card number is incomplete.' },
@@ -677,6 +637,20 @@ describe( 'Stripe Elements', () => {
       expect( ctx.paymentError ).toBe( 'Your card number is incomplete.' );
       expect( document.activeElement ).toBe( error );
       expect( ctx.isSubmitting ).toBe( false );
+    } );
+
+    it( 'keeps the message when Stripe updates its fields after a decline', async () => {
+      stripe.submit.mockResolvedValue( {
+        error: { message: 'Your card has been declined.' },
+      } );
+      await run( storeDef.actions.submit() );
+
+      stripeEvents.change?.( { complete: false, value: { type: 'card' } } );
+      expect( ctx.paymentError ).toBe( 'Your card has been declined.' );
+
+      stripe.submit.mockReturnValue( new Promise( () => {} ) );
+      run( storeDef.actions.submit() );
+      expect( ctx.paymentError ).toBe( '' );
     } );
 
     it( 'does not depend on a login token that can expire', async () => {

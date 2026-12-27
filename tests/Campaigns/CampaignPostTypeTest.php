@@ -53,13 +53,6 @@ class CampaignPostTypeTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that the post type is registered.
-	 */
-	public function test_post_type_is_registered(): void {
-		$this->assertTrue( post_type_exists( CampaignPostType::POST_TYPE ) );
-	}
-
-	/**
 	 * Test that the post type supports expected features.
 	 */
 	public function test_post_type_supports_expected_features(): void {
@@ -170,14 +163,17 @@ class CampaignPostTypeTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that a scheduled flush consumes the flag.
+	 * Test that a scheduled flush rebuilds the rewrite rules and consumes the flag.
 	 */
-	public function test_maybe_flush_consumes_flag(): void {
+	public function test_maybe_flush_rebuilds_rules_and_consumes_flag(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+		update_option( 'rewrite_rules', [ 'stale-slug/?$' => 'index.php' ] );
 		update_option( CampaignPostType::FLUSH_FLAG_OPTION, 1 );
 
 		( new CampaignPostType() )->maybe_flush_rewrite_rules();
 
 		$this->assertFalse( get_option( CampaignPostType::FLUSH_FLAG_OPTION ) );
+		$this->assertArrayNotHasKey( 'stale-slug/?$', (array) get_option( 'rewrite_rules' ) );
 	}
 
 	/**
@@ -196,6 +192,7 @@ class CampaignPostTypeTest extends WP_UnitTestCase {
 		] );
 
 		$this->go_to( get_permalink( $campaign->post_id ) );
+		$this->assertTrue( is_singular( CampaignPostType::POST_TYPE ), 'The page must resolve before it is blocked.' );
 
 		$cpt = new CampaignPostType();
 		$cpt->block_disabled_campaign_pages();
@@ -218,6 +215,7 @@ class CampaignPostTypeTest extends WP_UnitTestCase {
 
 		global $wp_query;
 		$this->assertFalse( $wp_query->is_404() );
+		$this->assertTrue( is_singular( CampaignPostType::POST_TYPE ) );
 	}
 
 	/**
@@ -261,15 +259,7 @@ class CampaignPostTypeTest extends WP_UnitTestCase {
 		$campaign = $this->create_campaign();
 		$admin_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
 
-		$cpt    = new CampaignPostType();
-		$result = $cpt->restrict_editor_delete(
-			[ 'delete_posts' ],
-			'delete_post',
-			$admin_id,
-			[ $campaign->post_id ]
-		);
-
-		$this->assertSame( [ 'do_not_allow' ], $result );
+		$this->assertFalse( user_can( $admin_id, 'delete_post', $campaign->post_id ) );
 	}
 
 	/**
@@ -279,33 +269,17 @@ class CampaignPostTypeTest extends WP_UnitTestCase {
 		$post_id  = self::factory()->post->create();
 		$admin_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
 
-		$cpt    = new CampaignPostType();
-		$result = $cpt->restrict_editor_delete(
-			[ 'delete_posts' ],
-			'delete_post',
-			$admin_id,
-			[ $post_id ]
-		);
-
-		$this->assertSame( [ 'delete_posts' ], $result );
+		$this->assertTrue( user_can( $admin_id, 'delete_post', $post_id ) );
 	}
 
 	/**
-	 * Test that non-delete capabilities pass through unrestricted.
+	 * Test that campaign posts stay editable.
 	 */
-	public function test_non_delete_cap_passes_through(): void {
+	public function test_editor_can_edit_campaign_post(): void {
 		$campaign = $this->create_campaign();
 		$admin_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
 
-		$cpt    = new CampaignPostType();
-		$result = $cpt->restrict_editor_delete(
-			[ 'edit_posts' ],
-			'edit_post',
-			$admin_id,
-			[ $campaign->post_id ]
-		);
-
-		$this->assertSame( [ 'edit_posts' ], $result );
+		$this->assertTrue( user_can( $admin_id, 'edit_post', $campaign->post_id ) );
 	}
 
 	/**

@@ -178,6 +178,14 @@ class OtpServiceTest extends WP_UnitTestCase {
 		} catch ( OtpException $e ) {
 			$this->assertSame( OtpException::EXHAUSTED, $e->reason );
 		}
+
+		// The code is gone, so even the right digits are refused now.
+		try {
+			$service->verify( 'max@example.com', 'signup', $this->last_code );
+			$this->fail( 'Expected an OtpException for a burned code.' );
+		} catch ( OtpException $e ) {
+			$this->assertSame( OtpException::EXPIRED, $e->reason );
+		}
 	}
 
 	/**
@@ -281,14 +289,15 @@ class OtpServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test verifying with no outstanding code reports as expired.
+	 * Test a code only works for the purpose it was sent for.
 	 */
-	public function test_verify_without_code_throws_expired(): void {
+	public function test_signup_code_cannot_verify_a_reset(): void {
 		$service = $this->service();
+		$service->send( 'none@example.com', 'signup' );
 
 		try {
-			$service->verify( 'none@example.com', 'signup', '123456' );
-			$this->fail( 'Expected an OtpException when no code exists.' );
+			$service->verify( 'none@example.com', 'reset', $this->last_code );
+			$this->fail( 'Expected an OtpException when no reset code exists.' );
 		} catch ( OtpException $e ) {
 			$this->assertSame( OtpException::EXPIRED, $e->reason );
 		}

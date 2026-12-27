@@ -27,21 +27,6 @@ test.describe( 'Donation Form: Donor Info', () => {
     settingsSnapshot.restore();
   } );
 
-  test( 'advancing to payment step shows donor fields', async ( { page } ) => {
-    const form = new DonationFormPage( page );
-    await form.goto( url );
-
-    await form.selectAmount( '$25' );
-    await form.clickContinue();
-
-    // Donor fields should be visible.
-    await expect(
-      form.form.locator( 'input[id$="first-name"]' )
-    ).toBeVisible();
-    await expect( form.form.locator( 'input[id$="last-name"]' ) ).toBeVisible();
-    await expect( form.form.locator( 'input[id$="email"]' ) ).toBeVisible();
-  } );
-
   test( 'donor fields are empty by default and required', async ( {
     page,
   } ) => {
@@ -55,6 +40,9 @@ test.describe( 'Donation Form: Donor Info', () => {
     const firstName = form.form.locator( 'input[id$="first-name"]' );
     const email = form.form.locator( 'input[id$="email"]' );
 
+    await expect( firstName ).toBeVisible();
+    await expect( form.form.locator( 'input[id$="last-name"]' ) ).toBeVisible();
+    await expect( email ).toBeVisible();
     await expect( firstName ).toHaveValue( '' );
     await expect( email ).toHaveValue( '' );
 

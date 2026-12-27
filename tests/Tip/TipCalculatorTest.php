@@ -104,9 +104,9 @@ class TipCalculatorTest extends WP_UnitTestCase {
 
 		TipCalculator::absorb_fee( $donation, $tip, 0.029, 30, 'ugx' );
 
-		$this->assertSame( 0, $donation % 100 );
-		$this->assertSame( 0, $tip % 100 );
-		$this->assertSame( 55000, $donation + $tip );
+		// The exact increment is 145, which rounds to 1 UGX.
+		$this->assertSame( 50100, $donation );
+		$this->assertSame( 4900, $tip );
 	}
 
 	/**

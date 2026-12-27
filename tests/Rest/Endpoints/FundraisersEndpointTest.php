@@ -156,18 +156,6 @@ class FundraisersEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test list requires manage_options capability.
-	 */
-	public function test_list_requires_manage_options(): void {
-		wp_set_current_user( $this->subscriber_id );
-
-		$request  = new WP_REST_Request( 'GET', '/mission-donation-platform/v1/fundraisers' );
-		$response = $this->server->dispatch( $request );
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	/**
 	 * Test every route rejects a subscriber with 403 and changes nothing.
 	 */
 	public function test_all_routes_require_manage_options(): void {
@@ -186,6 +174,7 @@ class FundraisersEndpointTest extends WP_UnitTestCase {
 
 		$base   = '/mission-donation-platform/v1/fundraisers';
 		$routes = [
+			[ 'GET', $base, [] ],
 			[ 'GET', "$base/{$fundraiser->id}", [] ],
 			[ 'POST', $base, [ 'campaign_id' => $campaign->id, 'donor_id' => $donor->id ] ],
 			[ 'PUT', "$base/{$fundraiser->id}", [ 'headline' => 'Hijacked' ] ],
@@ -304,7 +293,7 @@ class FundraisersEndpointTest extends WP_UnitTestCase {
 		$this->assertNull( $data['dedication'] );
 		$this->assertStringContainsString( 'fundraiser', $data['page_url'] );
 		$this->assertSame( $end_date, $data['campaign_end_date'] );
-		$this->assertIsInt( $data['campaign_days_left'] );
+		$this->assertSame( 10, $data['campaign_days_left'] );
 	}
 
 	/**
@@ -381,33 +370,13 @@ class FundraisersEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test PUT with only a name stores a dedication when none exists yet.
-	 */
-	public function test_update_name_only_dedication_defaults_type(): void {
-		$campaign   = $this->create_p2p_campaign();
-		$donor      = $this->create_donor( 'jane@example.com' );
-		$fundraiser = $this->create_fundraiser( $campaign->id, $donor->id );
-
-		$request = new WP_REST_Request( 'PUT', '/mission-donation-platform/v1/fundraisers/' . $fundraiser->id );
-		$request->set_body_params( [ 'dedication_name' => 'Jane Smith' ] );
-		$response = $this->server->dispatch( $request );
-
-		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame(
-			[
-				'type' => 'honor',
-				'name' => 'Jane Smith',
-			],
-			Fundraiser::find( $fundraiser->id )->dedication()
-		);
-	}
-
-	/**
 	 * Test POST creates a fundraiser.
 	 */
 	public function test_create_fundraiser(): void {
 		$campaign = $this->create_p2p_campaign();
 		$donor    = $this->create_donor( 'jane@example.com' );
+
+		$created = did_action( 'mission_fundraiser_created' );
 
 		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/fundraisers' );
 		$request->set_body_params( [
@@ -424,6 +393,11 @@ class FundraisersEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 120000, $data['goal'] );
 		$this->assertSame( 'Running for clean water', $data['headline'] );
 		$this->assertSame( 'active', $data['status'] );
+		$this->assertSame( $created + 1, did_action( 'mission_fundraiser_created' ) );
+
+		$stored = Fundraiser::find( $data['id'] );
+		$this->assertSame( $donor->id, $stored->donor_id );
+		$this->assertSame( 120000, $stored->goal );
 	}
 
 	/**
@@ -480,6 +454,7 @@ class FundraisersEndpointTest extends WP_UnitTestCase {
 		$response = $this->server->dispatch( $request );
 
 		$this->assertSame( 404, $response->get_status() );
+		$this->assertSame( 'donor_not_found', $response->get_data()['code'] );
 	}
 
 	/**
@@ -503,28 +478,6 @@ class FundraisersEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test POST fires the fundraiser_created action.
-	 */
-	public function test_create_fires_created_action(): void {
-		$campaign = $this->create_p2p_campaign();
-		$donor    = $this->create_donor( 'jane@example.com' );
-		$fired    = false;
-
-		$this->add_tracked_action( 'mission_fundraiser_created', function () use ( &$fired ) {
-			$fired = true;
-		} );
-
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/fundraisers' );
-		$request->set_body_params( [
-			'campaign_id' => $campaign->id,
-			'donor_id'    => $donor->id,
-		] );
-		$this->server->dispatch( $request );
-
-		$this->assertTrue( $fired );
-	}
-
-	/**
 	 * Test PUT updates editable fields.
 	 */
 	public function test_update_fundraiser(): void {
@@ -544,6 +497,10 @@ class FundraisersEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'New headline', $data['headline'] );
 		$this->assertSame( 90000, $data['goal'] );
+
+		$stored = Fundraiser::find( $fundraiser->id );
+		$this->assertSame( 'New headline', $stored->headline );
+		$this->assertSame( 90000, $stored->goal );
 	}
 
 	/**

@@ -9,6 +9,7 @@ namespace MissionDP\Tests\P2P;
 
 use MissionDP\Database\DatabaseModule;
 use MissionDP\Models\Campaign;
+use MissionDP\Models\Donor;
 use MissionDP\Models\Team;
 use MissionDP\P2P\SignupModal;
 use MissionDP\Settings\SettingsService;
@@ -148,6 +149,8 @@ class SignupModalTest extends WP_UnitTestCase {
 
 		( new Team( [ 'campaign_id' => $campaign->id, 'name' => 'Open Crew', 'status' => 'active', 'access' => Team::ACCESS_PUBLIC ] ) )->save();
 		( new Team( [ 'campaign_id' => $campaign->id, 'name' => 'Closed Crew', 'status' => 'active', 'access' => Team::ACCESS_PRIVATE ] ) )->save();
+		( new Team( [ 'campaign_id' => $campaign->id, 'name' => 'Unapproved Crew', 'status' => 'pending', 'access' => Team::ACCESS_PUBLIC ] ) )->save();
+		( new Team( [ 'campaign_id' => $this->make_open_campaign()->id, 'name' => 'Elsewhere Crew', 'status' => 'active', 'access' => Team::ACCESS_PUBLIC ] ) )->save();
 
 		$payload = SignupModal::payload( $campaign );
 
@@ -318,17 +321,27 @@ class SignupModalTest extends WP_UnitTestCase {
 	 * store's global state.
 	 */
 	public function test_render_seeds_payment_state(): void {
+		$user_id = self::factory()->user->create();
+		( new Donor(
+			[
+				'email'      => 'mj@example.com',
+				'first_name' => 'Mary Jane',
+				'last_name'  => 'Watson',
+				'user_id'    => $user_id,
+			]
+		) )->save();
+		wp_set_current_user( $user_id );
 		$campaign = $this->make_open_campaign();
 
 		SignupModal::render( $campaign );
 
 		$state = wp_interactivity_state( 'mission-donation-platform/p2p-signup' );
 
-		$this->assertArrayHasKey( 'donorFirstName', $state );
-		$this->assertArrayHasKey( 'donorLastName', $state );
-		$this->assertArrayHasKey( 'stripePublishableKey', $state );
-		$this->assertArrayHasKey( 'stripeFeePercent', $state );
-		$this->assertArrayHasKey( 'stripeFeeFixed', $state );
+		$this->assertSame( 'Mary Jane', $state['donorFirstName'] );
+		$this->assertSame( 'Watson', $state['donorLastName'] );
+		$this->assertSame( MISSIONDP_STRIPE_PK_LIVE, $state['stripePublishableKey'] );
+		$this->assertSame( 2.9, $state['stripeFeePercent'] );
+		$this->assertSame( 30, $state['stripeFeeFixed'] );
 		$this->assertFalse( $state['testMode'] );
 		$this->assertFalse( $state['kickoffEnabled'] );
 	}
@@ -375,9 +388,9 @@ class SignupModalTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The first donation is shown in the currency it will be charged in.
+	 * The goal and the first donation use the site's currency, which is what donors are charged in.
 	 */
-	public function test_payload_uses_the_site_currency_for_the_first_donation(): void {
+	public function test_payload_uses_the_site_currency(): void {
 		update_option( SettingsService::OPTION_NAME, [ 'currency' => 'EUR' ] );
 
 		$campaign = new Campaign(
@@ -394,7 +407,6 @@ class SignupModalTest extends WP_UnitTestCase {
 		delete_option( SettingsService::OPTION_NAME );
 
 		$this->assertSame( 'EUR', $payload['currency'] );
-		$this->assertSame( '€', $payload['giftCurrencySymbol'] );
-		$this->assertSame( '$', $payload['currencySymbol'] );
+		$this->assertSame( '€', $payload['currencySymbol'] );
 	}
 }

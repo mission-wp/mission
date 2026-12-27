@@ -295,7 +295,8 @@ class DonorDashboardModuleTest extends WP_UnitTestCase {
 	public function test_user_delete_unlinks_donor(): void {
 		[ $user_id, $donor ] = $this->create_donor_user();
 
-		$this->module->unlink_donor_on_user_delete( $user_id );
+		// The plugin's delete_user hook handles the unlink.
+		wp_delete_user( $user_id );
 
 		$saved = Donor::find( $donor->id );
 		$this->assertNotNull( $saved );
@@ -307,23 +308,24 @@ class DonorDashboardModuleTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test the reset message rewrites wp-login.php URLs to the dashboard for donors.
+	 * Test the reset email WordPress sends donors links to the dashboard with a working key.
 	 */
-	public function test_password_reset_url_rewritten_for_donor(): void {
-		$page_id = $this->create_dashboard_page_fixture();
+	public function test_password_reset_email_links_to_dashboard_for_donor(): void {
+		$page_id     = $this->create_dashboard_page_fixture();
 		[ $user_id ] = $this->create_donor_user();
+		reset_phpmailer_instance();
+		add_filter( 'wp_mail_from', static fn() => 'site@example.com' );
 
-		$user         = get_userdata( $user_id );
-		$key          = 'testkey123';
-		$wp_reset_url = network_site_url( "wp-login.php?action=rp&key=$key&login=" . rawurlencode( $user->user_login ), 'login' );
-		$message      = "Reset your password here: $wp_reset_url\n";
+		$login = get_userdata( $user_id )->user_login;
+		$this->assertTrue( retrieve_password( $login ) );
 
-		$filtered = $this->module->filter_password_reset_url( $message, $key, $user->user_login, $user );
+		$body = tests_retrieve_phpmailer_instance()->get_sent()->body;
+		$this->assertStringNotContainsString( 'wp-login.php', $body );
+		$this->assertStringContainsString( get_permalink( $page_id ), $body );
+		$this->assertStringContainsString( 'action=reset-password', $body );
 
-		$this->assertStringNotContainsString( 'wp-login.php', $filtered );
-		$this->assertStringContainsString( get_permalink( $page_id ), $filtered );
-		$this->assertStringContainsString( 'action=reset-password', $filtered );
-		$this->assertStringContainsString( "key=$key", $filtered );
+		$this->assertSame( 1, preg_match( '/[?&]key=([^&\s]+)/', $body, $key ) );
+		$this->assertNotWPError( check_password_reset_key( $key[1], $login ) );
 	}
 
 	/**
@@ -434,22 +436,5 @@ class DonorDashboardModuleTest extends WP_UnitTestCase {
 		DonorDashboardModule::create_dashboard_page();
 
 		$this->assertSame( $first_id, (int) get_option( 'missiondp_dashboard_page_id' ) );
-	}
-
-	/**
-	 * Test the email WordPress really sends points donors at the dashboard.
-	 */
-	public function test_real_password_reset_email_links_to_dashboard(): void {
-		$page_id     = $this->create_dashboard_page_fixture();
-		[ $user_id ] = $this->create_donor_user();
-		reset_phpmailer_instance();
-		add_filter( 'wp_mail_from', static fn() => 'site@example.com' );
-
-		$this->assertTrue( retrieve_password( get_userdata( $user_id )->user_login ) );
-
-		$body = tests_retrieve_phpmailer_instance()->get_sent()->body;
-		$this->assertStringNotContainsString( 'wp-login.php', $body );
-		$this->assertStringContainsString( get_permalink( $page_id ), $body );
-		$this->assertStringContainsString( 'action=reset-password', $body );
 	}
 }

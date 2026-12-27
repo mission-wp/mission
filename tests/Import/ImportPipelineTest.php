@@ -152,10 +152,9 @@ class ImportPipelineTest extends WP_UnitTestCase {
 	 *
 	 * @param string[] $headers Header row.
 	 * @param array    $rows    Data rows.
-	 * @param string   $raw_suffix Raw content appended verbatim (e.g. blank lines).
 	 * @return string
 	 */
-	private function write_csv( array $headers, array $rows, string $raw_suffix = '' ): string {
+	private function write_csv( array $headers, array $rows ): string {
 		$path = wp_tempnam( 'mission-test-import' );
 		// wp_tempnam creates a .tmp file; validate_file() routes on extension.
 		$csv_path = $path . '.csv';
@@ -165,9 +164,6 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		fputcsv( $handle, $headers );
 		foreach ( $rows as $row ) {
 			fputcsv( $handle, $row );
-		}
-		if ( '' !== $raw_suffix ) {
-			fwrite( $handle, $raw_suffix );
 		}
 		fclose( $handle );
 
@@ -335,20 +331,6 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$last = Donor::find_by_email( 'multiline7@example.com' );
 		$this->assertNotNull( $last );
 		$this->assertSame( 'First7', $last->first_name );
-	}
-
-	/**
-	 * Test blank lines in the file don't shift rows or stall completion.
-	 */
-	public function test_blank_lines_are_skipped_without_misalignment(): void {
-		[ $headers, $rows ] = $this->donor_csv_data( 5, 'blank' );
-		$path               = $this->write_csv( $headers, $rows, "\n\n" );
-
-		$job = $this->import_csv( $path, 'donors' );
-
-		$this->assertSame( ImportJob::STATUS_COMPLETED, $job->status );
-		$this->assertSame( 5, $job->imported );
-		$this->assertSame( 5, Donor::count() );
 	}
 
 	// -------------------------------------------------------------------------
@@ -520,57 +502,11 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$updated = Transaction::find( $organic->id );
 		$this->assertSame( 2000, $updated->amount );
 		$this->assertSame( 0, $updated->import_job_id );
+		// Re-imports match on the charge ID, so an update must never change it.
+		$this->assertSame( 'ch_organic_1', $updated->gateway_transaction_id );
 
 		// The new row is stamped as imported.
 		$this->assertSame( $job->id, Transaction::find_by_gateway_transaction_id( 'ch_fresh_1' )->import_job_id );
-	}
-
-	/**
-	 * Test the update strategy never mutates the dedupe key itself.
-	 *
-	 * Duplicate detection matches on gateway_transaction_id and the update
-	 * branch writes every prepared field back, so this property currently
-	 * holds only because the matched key and the written key come from the
-	 * same CSV cell. This pins that invariant: if a refactor ever lets an
-	 * update change the key, re-imports would stop deduplicating and
-	 * silently create duplicates.
-	 */
-	public function test_update_strategy_never_mutates_the_dedupe_key(): void {
-		$donor = new Donor( [ 'email' => 'pin@example.com', 'first_name' => 'Pin' ] );
-		$donor->save();
-
-		$organic = new Transaction(
-			[
-				'status'                 => 'completed',
-				'donor_id'               => $donor->id,
-				'amount'                 => 1000,
-				'total_amount'           => 1000,
-				'payment_gateway'        => 'stripe',
-				'gateway_transaction_id' => 'ch_pin_1',
-				'date_completed'         => current_time( 'mysql', true ),
-			]
-		);
-		$organic->save();
-
-		$headers = [ 'Donor Email', 'Amount', 'Status', 'Charge ID' ];
-		$rows    = [ [ 'pin@example.com', '20.00', 'completed', 'ch_pin_1' ] ];
-
-		// Two consecutive update imports of the same row. If the first run
-		// mutated the key, the second run would fail to match and insert a
-		// duplicate instead of updating.
-		foreach ( [ 'first', 'second' ] as $run ) {
-			$job = $this->import_csv( $this->write_csv( $headers, $rows ), 'transactions', 'update' );
-
-			$this->assertSame( ImportJob::STATUS_COMPLETED, $job->status, "{$run} run did not complete." );
-			$this->assertSame( 1, $job->updated, "{$run} run should update exactly one row." );
-			$this->assertSame( 0, $job->imported, "{$run} run should create nothing." );
-		}
-
-		$this->assertSame( 1, Transaction::count() );
-
-		$row = Transaction::find( $organic->id );
-		$this->assertSame( 'ch_pin_1', $row->gateway_transaction_id );
-		$this->assertSame( 2000, $row->amount );
 	}
 
 	// -------------------------------------------------------------------------
@@ -639,14 +575,14 @@ class ImportPipelineTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Blank lines between rows never cause a row to be read twice.
+	 * Blank lines between or after rows never cause a row to be repeated or missed.
 	 */
-	public function test_blank_lines_between_rows_do_not_repeat_rows(): void {
+	public function test_blank_lines_do_not_repeat_or_drop_rows(): void {
 		$path = $this->write_csv( [ 'Donor Email', 'Amount' ], [] );
 		( new Donor( [ 'email' => 'blank@example.com' ] ) )->save();
 
 		$lines = [ 'blank@example.com,1.00', '', 'blank@example.com,2.00', '', '', 'blank@example.com,3.00', 'blank@example.com,4.00', 'blank@example.com,5.00' ];
-		file_put_contents( $path, implode( "\n", $lines ) . "\n", FILE_APPEND );
+		file_put_contents( $path, implode( "\n", $lines ) . "\n\n\n", FILE_APPEND );
 
 		$job     = $this->import_csv( $path, 'transactions' );
 		$amounts = array_map( static fn( $t ) => $t->amount, Transaction::query( [ 'orderby' => 'id', 'order' => 'ASC' ] ) );

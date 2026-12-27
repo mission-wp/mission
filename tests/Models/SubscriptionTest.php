@@ -114,7 +114,7 @@ class SubscriptionTest extends WP_UnitTestCase {
 		$result = $sub->pause();
 
 		$this->assertTrue( $result );
-		$this->assertSame( 'paused', $sub->status );
+		$this->assertSame( 'paused', Subscription::find( $sub->id )->status );
 	}
 
 	/**
@@ -130,30 +130,33 @@ class SubscriptionTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test pause() returns a 400 WP_Error for non-active subscriptions.
+	 * Test pause() returns a 400 WP_Error for subscriptions that are not active.
+	 *
+	 * @dataProvider provide_unchangeable_statuses
+	 *
+	 * @param string $status Subscription status.
 	 */
-	public function test_pause_fails_when_cancelled(): void {
-		$sub = new Subscription( [ 'status' => 'cancelled' ] );
+	public function test_pause_fails_unless_active( string $status ): void {
+		$sub = new Subscription( [ 'status' => $status ] );
 
 		$result = $sub->pause();
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'subscription_not_pausable', $result->get_error_code() );
 		$this->assertSame( 400, $result->get_error_data()['status'] );
-		$this->assertSame( 'cancelled', $sub->status );
+		$this->assertSame( $status, $sub->status );
 	}
 
 	/**
-	 * Test pause() returns a 400 WP_Error for pending subscriptions.
+	 * Statuses in which a subscription cannot be changed.
+	 *
+	 * @return array<string, array{string}>
 	 */
-	public function test_pause_fails_when_pending(): void {
-		$sub = new Subscription( [ 'status' => 'pending' ] );
-
-		$result = $sub->pause();
-
-		$this->assertWPError( $result );
-		$this->assertSame( 'subscription_not_pausable', $result->get_error_code() );
-		$this->assertSame( 'pending', $sub->status );
+	public function provide_unchangeable_statuses(): array {
+		return [
+			'cancelled' => [ 'cancelled' ],
+			'pending'   => [ 'pending' ],
+		];
 	}
 
 	/**
@@ -169,7 +172,7 @@ class SubscriptionTest extends WP_UnitTestCase {
 		$result = $sub->resume();
 
 		$this->assertTrue( $result );
-		$this->assertSame( 'active', $sub->status );
+		$this->assertSame( 'active', Subscription::find( $sub->id )->status );
 		$this->assertNotNull( $sub->date_next_renewal );
 	}
 
@@ -200,30 +203,51 @@ class SubscriptionTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test cancel() sets status to cancelled.
+	 * Test cancel() works from any state that is not already cancelled.
+	 *
+	 * @dataProvider provide_cancellable_statuses
+	 *
+	 * @param string $status Starting status.
 	 */
-	public function test_cancel_sets_status_to_cancelled(): void {
+	public function test_cancel_sets_status_to_cancelled( string $status ): void {
 		$sub = new Subscription( [
-			'status'                  => 'active',
+			'status'                  => $status,
 			'gateway_subscription_id' => null,
 		] );
 
-		$result = $sub->cancel();
+		$this->assertTrue( $sub->cancel() );
 
-		$this->assertTrue( $result );
-		$this->assertSame( 'cancelled', $sub->status );
-		$this->assertNotNull( $sub->date_cancelled );
+		$saved = Subscription::find( $sub->id );
+		$this->assertSame( 'cancelled', $saved->status );
+		$this->assertNotNull( $saved->date_cancelled );
+	}
+
+	/**
+	 * Statuses a subscription can be cancelled from.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public function provide_cancellable_statuses(): array {
+		return [
+			'active'  => [ 'active' ],
+			'paused'  => [ 'paused' ],
+			'pending' => [ 'pending' ],
+		];
 	}
 
 	/**
 	 * Test cancel() is idempotent when already cancelled.
 	 */
 	public function test_cancel_returns_true_when_already_cancelled(): void {
-		$sub = new Subscription( [ 'status' => 'cancelled' ] );
+		$sub = new Subscription( [
+			'status'         => 'cancelled',
+			'date_cancelled' => '2026-01-01 00:00:00',
+		] );
 
 		$result = $sub->cancel();
 
 		$this->assertTrue( $result );
+		$this->assertSame( '2026-01-01 00:00:00', $sub->date_cancelled );
 	}
 
 	/**
@@ -241,9 +265,11 @@ class SubscriptionTest extends WP_UnitTestCase {
 		$result = $sub->update_amount( 5000, 750 );
 
 		$this->assertTrue( $result );
-		$this->assertSame( 5000, $sub->amount );
-		$this->assertSame( 750, $sub->tip_amount );
-		$this->assertSame( 5750, $sub->total_amount );
+
+		$saved = Subscription::find( $sub->id );
+		$this->assertSame( 5000, $saved->amount );
+		$this->assertSame( 750, $saved->tip_amount );
+		$this->assertSame( 5750, $saved->total_amount );
 	}
 
 	/**
@@ -267,11 +293,15 @@ class SubscriptionTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test update_amount() returns a 400 WP_Error when cancelled.
+	 * Test update_amount() returns a 400 WP_Error when cancelled or pending.
+	 *
+	 * @dataProvider provide_unchangeable_statuses
+	 *
+	 * @param string $status Subscription status.
 	 */
-	public function test_update_amount_fails_when_cancelled(): void {
+	public function test_update_amount_fails_unless_active_or_paused( string $status ): void {
 		$sub = new Subscription( [
-			'status'     => 'cancelled',
+			'status'     => $status,
 			'amount'     => 2500,
 			'tip_amount' => 0,
 		] );
@@ -281,23 +311,6 @@ class SubscriptionTest extends WP_UnitTestCase {
 		$this->assertWPError( $result );
 		$this->assertSame( 'subscription_not_updatable', $result->get_error_code() );
 		$this->assertSame( 400, $result->get_error_data()['status'] );
-		$this->assertSame( 2500, $sub->amount );
-	}
-
-	/**
-	 * Test update_amount() returns a 400 WP_Error when pending.
-	 */
-	public function test_update_amount_fails_when_pending(): void {
-		$sub = new Subscription( [
-			'status'     => 'pending',
-			'amount'     => 2500,
-			'tip_amount' => 0,
-		] );
-
-		$result = $sub->update_amount( 5000, 0 );
-
-		$this->assertWPError( $result );
-		$this->assertSame( 'subscription_not_updatable', $result->get_error_code() );
 		$this->assertSame( 2500, $sub->amount );
 	}
 
@@ -333,11 +346,15 @@ class SubscriptionTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test update_payment_method() returns a 400 WP_Error when cancelled.
+	 * Test update_payment_method() returns a 400 WP_Error when cancelled or pending.
+	 *
+	 * @dataProvider provide_unchangeable_statuses
+	 *
+	 * @param string $status Subscription status.
 	 */
-	public function test_update_payment_method_fails_when_cancelled(): void {
+	public function test_update_payment_method_fails_when_cancelled_or_pending( string $status ): void {
 		$sub = new Subscription( [
-			'status'                  => 'cancelled',
+			'status'                  => $status,
 			'gateway_subscription_id' => 'sub_abc',
 		] );
 
@@ -346,21 +363,6 @@ class SubscriptionTest extends WP_UnitTestCase {
 		$this->assertWPError( $result );
 		$this->assertSame( 'subscription_not_updatable', $result->get_error_code() );
 		$this->assertSame( 400, $result->get_error_data()['status'] );
-	}
-
-	/**
-	 * Test update_payment_method() returns a 400 WP_Error when pending.
-	 */
-	public function test_update_payment_method_fails_when_pending(): void {
-		$sub = new Subscription( [
-			'status'                  => 'pending',
-			'gateway_subscription_id' => 'sub_abc',
-		] );
-
-		$result = $sub->update_payment_method( 'pm_test' );
-
-		$this->assertWPError( $result );
-		$this->assertSame( 'subscription_not_updatable', $result->get_error_code() );
 	}
 
 	/**
@@ -377,32 +379,6 @@ class SubscriptionTest extends WP_UnitTestCase {
 		$this->assertWPError( $result );
 		$this->assertSame( 'subscription_missing_gateway_data', $result->get_error_code() );
 		$this->assertSame( 400, $result->get_error_data()['status'] );
-	}
-
-	/**
-	 * Test cancel() succeeds from paused (cancellable from any non-cancelled state).
-	 */
-	public function test_cancel_succeeds_when_paused(): void {
-		$sub = new Subscription( [
-			'status'                  => 'paused',
-			'gateway_subscription_id' => null,
-		] );
-
-		$this->assertTrue( $sub->cancel() );
-		$this->assertSame( 'cancelled', $sub->status );
-	}
-
-	/**
-	 * Test cancel() succeeds from pending (cancellable from any non-cancelled state).
-	 */
-	public function test_cancel_succeeds_when_pending(): void {
-		$sub = new Subscription( [
-			'status'                  => 'pending',
-			'gateway_subscription_id' => null,
-		] );
-
-		$this->assertTrue( $sub->cancel() );
-		$this->assertSame( 'cancelled', $sub->status );
 	}
 
 	/**
@@ -706,5 +682,42 @@ class SubscriptionTest extends WP_UnitTestCase {
 
 		$this->assertNull( $sub->campaign_id );
 		$this->assertNull( $sub->fundraiser_id );
+	}
+
+	/**
+	 * Renewals stay on the day the gift started, or the month's last day when it is shorter.
+	 *
+	 * @dataProvider month_end_renewals
+	 *
+	 * @param string $frequency Frequency.
+	 * @param string $started   Date the gift started.
+	 * @param string $current   Current renewal date.
+	 * @param string $expected  Next renewal date.
+	 */
+	public function test_next_renewal_at_the_end_of_a_month( string $frequency, string $started, string $current, string $expected ): void {
+		$subscription = new Subscription( [
+			'frequency'         => $frequency,
+			'date_created'      => "{$started} 10:00:00",
+			'date_next_renewal' => "{$current} 10:00:00",
+		] );
+
+		$this->assertSame( "{$expected} 10:00:00", $subscription->calculate_next_renewal_date() );
+	}
+
+	/**
+	 * Renewal dates around short months.
+	 *
+	 * @return array<string, array{string, string, string, string}>
+	 */
+	public function month_end_renewals(): array {
+		return [
+			'monthly into February'     => [ 'monthly', '2027-01-31', '2027-01-31', '2027-02-28' ],
+			'monthly out of February'   => [ 'monthly', '2027-01-31', '2027-02-28', '2027-03-31' ],
+			'monthly into a 30-day one' => [ 'monthly', '2027-01-31', '2027-03-31', '2027-04-30' ],
+			'started on the 28th'       => [ 'monthly', '2027-01-28', '2027-02-28', '2027-03-28' ],
+			'quarterly'                 => [ 'quarterly', '2026-11-30', '2026-11-30', '2027-02-28' ],
+			'annual from a leap day'    => [ 'annually', '2028-02-29', '2028-02-29', '2029-02-28' ],
+			'weekly is unaffected'      => [ 'weekly', '2027-01-31', '2027-02-28', '2027-03-07' ],
+		];
 	}
 }

@@ -47,6 +47,13 @@ class ConfirmDonationEndpointTest extends WP_UnitTestCase {
 	 */
 	private array $hooks_to_remove = [];
 
+	/**
+	 * Arguments of the last Mission API request.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $last_request = [];
+
 	public static function set_up_before_class(): void {
 		parent::set_up_before_class();
 
@@ -149,6 +156,8 @@ class ConfirmDonationEndpointTest extends WP_UnitTestCase {
 				return $preempt;
 			}
 
+			$this->last_request = $args;
+
 			return [
 				'response' => [ 'code' => $code ],
 				'body'     => wp_json_encode( $body ),
@@ -198,7 +207,11 @@ class ConfirmDonationEndpointTest extends WP_UnitTestCase {
 	 * pending transaction to completed and returns 200.
 	 */
 	public function test_transitions_to_completed_when_stripe_reports_succeeded(): void {
-		$transaction = $this->create_transaction();
+		$settings = new SettingsService();
+		$settings->add_stripe_account( [ 'account_id' => 'acct_first', 'site_token' => 'tok_first' ] );
+		$settings->add_stripe_account( [ 'account_id' => 'acct_second', 'site_token' => 'tok_second' ] );
+		$transaction = $this->create_transaction( [ 'is_test' => true ] );
+		$transaction->add_meta( 'stripe_account_id', 'acct_second' );
 
 		$this->mock_api_response( 200, [
 			'status'          => 'succeeded',
@@ -218,6 +231,10 @@ class ConfirmDonationEndpointTest extends WP_UnitTestCase {
 		$this->assertNotNull( $after->date_completed );
 		$this->assertSame( 'visa', $after->get_meta( 'payment_method_brand' ) );
 		$this->assertSame( '4242', $after->get_meta( 'payment_method_last4' ) );
+
+		// Asked with the account and mode the donation was made with, not the site's defaults.
+		$this->assertSame( 'Bearer tok_second', $this->last_request['headers']['Authorization'] );
+		$this->assertTrue( json_decode( $this->last_request['body'], true )['test_mode'] );
 	}
 
 	/**
@@ -409,5 +426,31 @@ class ConfirmDonationEndpointTest extends WP_UnitTestCase {
 		$after = Subscription::find( $subscription->id );
 		$this->assertSame( 'pending', $after->status );
 		$this->assertNull( $after->initial_transaction_id );
+	}
+
+	/**
+	 * Repeating the confirm request after a refund leaves the gift refunded.
+	 */
+	public function test_confirming_again_after_a_refund_changes_nothing(): void {
+		$transaction = $this->create_transaction( [
+			'status'         => 'completed',
+			'date_completed' => '2026-03-01 12:00:00',
+		] );
+		$transaction->status          = 'refunded';
+		$transaction->amount_refunded = 5000;
+		$transaction->save();
+
+		// Stripe still calls a refunded PaymentIntent succeeded.
+		$this->mock_api_response( 200, [ 'status' => 'succeeded' ] );
+
+		$response = $this->dispatch_confirm( $transaction->id, 'pi_test_123' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'completed', $response->get_data()['status'] );
+
+		$after = Transaction::find( $transaction->id );
+		$this->assertSame( 'refunded', $after->status );
+		$this->assertSame( '2026-03-01 12:00:00', $after->date_completed );
+		$this->assertSame( 0, Donor::find( $this->donor->id )->transaction_count );
 	}
 }

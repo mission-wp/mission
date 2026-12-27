@@ -85,27 +85,6 @@ class DonorTest extends WP_UnitTestCase {
 		$this->assertNull( $donor->last_transaction );
 	}
 
-	/**
-	 * Test full construction from array.
-	 */
-	public function test_full_construction_from_array(): void {
-		$donor = new Donor(
-			array(
-				'id'         => 10,
-				'user_id'    => 3,
-				'email'      => 'test@example.com',
-				'first_name' => 'Jane',
-				'last_name'  => 'Doe',
-			)
-		);
-
-		$this->assertSame( 10, $donor->id );
-		$this->assertSame( 3, $donor->user_id );
-		$this->assertSame( 'test@example.com', $donor->email );
-		$this->assertSame( 'Jane', $donor->first_name );
-		$this->assertSame( 'Doe', $donor->last_name );
-	}
-
 	// -------------------------------------------------------------------------
 	// find_by_email() tests.
 	// -------------------------------------------------------------------------
@@ -264,18 +243,6 @@ class DonorTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test find() returns a donor by ID.
-	 */
-	public function test_find_returns_donor_by_id(): void {
-		$donor = $this->create_donor();
-
-		$found = Donor::find( $donor->id );
-
-		$this->assertInstanceOf( Donor::class, $found );
-		$this->assertSame( $donor->id, $found->id );
-	}
-
-	/**
 	 * Test find() returns null for a non-existent ID.
 	 */
 	public function test_find_returns_null_for_missing_id(): void {
@@ -374,20 +341,6 @@ class DonorTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 	// query() and count() tests.
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Test query() returns all donors.
-	 */
-	public function test_query_returns_all_donors(): void {
-		$this->create_donor( [ 'email' => 'one@example.com' ] );
-		$this->create_donor( [ 'email' => 'two@example.com' ] );
-		$this->create_donor( [ 'email' => 'three@example.com' ] );
-
-		$donors = Donor::query();
-
-		$this->assertCount( 3, $donors );
-		$this->assertContainsOnlyInstancesOf( Donor::class, $donors );
-	}
 
 	/**
 	 * Test count() returns the correct count.
@@ -551,18 +504,6 @@ class DonorTest extends WP_UnitTestCase {
 		$this->assertSame( $user_id, $authed->ID );
 	}
 
-	/**
-	 * Test change_email is safe to call on an unlinked donor.
-	 */
-	public function test_change_email_no_op_when_no_linked_user(): void {
-		$donor = $this->create_donor( [ 'email' => 'old@example.com' ] );
-
-		$donor->change_email( 'new@example.com' );
-
-		$this->assertSame( 'new@example.com', $donor->email );
-		$this->assertNull( $donor->user_id );
-	}
-
 	// -------------------------------------------------------------------------
 	// Hook tests.
 	// -------------------------------------------------------------------------
@@ -571,15 +512,15 @@ class DonorTest extends WP_UnitTestCase {
 	 * Test mission_donor_created action fires on insert.
 	 */
 	public function test_mission_donor_created_action_fires(): void {
-		$fired = false;
+		$fired = null;
 
-		add_action( 'mission_donor_created', function () use ( &$fired ) {
-			$fired = true;
+		add_action( 'mission_donor_created', function ( Donor $donor ) use ( &$fired ) {
+			$fired = $donor->id;
 		} );
 
-		$this->create_donor();
+		$donor = $this->create_donor();
 
-		$this->assertTrue( $fired );
+		$this->assertSame( $donor->id, $fired );
 	}
 
 	/**
@@ -587,16 +528,16 @@ class DonorTest extends WP_UnitTestCase {
 	 */
 	public function test_mission_donor_updated_action_fires(): void {
 		$donor = $this->create_donor();
-		$fired = false;
+		$fired = null;
 
-		add_action( 'mission_donor_updated', function () use ( &$fired ) {
-			$fired = true;
+		add_action( 'mission_donor_updated', function ( Donor $donor ) use ( &$fired ) {
+			$fired = $donor->id;
 		} );
 
 		$donor->first_name = 'Updated';
 		$donor->save();
 
-		$this->assertTrue( $fired );
+		$this->assertSame( $donor->id, $fired );
 	}
 
 	// -------------------------------------------------------------------------

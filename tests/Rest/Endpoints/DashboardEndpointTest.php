@@ -9,7 +9,6 @@ namespace MissionDP\Tests\Rest\Endpoints;
 
 use MissionDP\Database\DatabaseModule;
 use MissionDP\Models\ActivityLog;
-use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Transaction;
 use MissionDP\Settings\SettingsService;
@@ -159,7 +158,7 @@ class DashboardEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// GET /dashboard — 5 tests
+	// GET /dashboard
 	// =========================================================================
 
 	/**
@@ -217,37 +216,45 @@ class DashboardEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test GET accepts period parameter for date range filtering.
+	 * Test the period parameter sets the current and the comparison date range.
+	 *
+	 * @dataProvider periods
+	 *
+	 * @param string   $period   Period parameter.
+	 * @param int      $current  Expected total for the period.
+	 * @param int|null $previous Expected total for the period before it, null when not checked.
 	 */
-	public function test_get_accepts_period_parameter(): void {
-		// Just verify each valid period returns a 200 response with the expected shape.
-		foreach ( [ 'today', 'week', 'month' ] as $period ) {
-			$response = $this->dispatch_get( '/mission-donation-platform/v1/dashboard', [ 'period' => $period ] );
-			$data     = $response->get_data();
+	public function test_get_filters_stats_by_period( string $period, int $current, ?int $previous ): void {
+		$donor = new Donor( [ 'email' => 'a@example.com', 'first_name' => 'A' ] );
+		$donor->save();
 
-			$this->assertSame( 200, $response->get_status(), "Period '{$period}' should return 200." );
-			$this->assertArrayHasKey( 'stats', $data );
-			$this->assertArrayHasKey( 'chart', $data );
-			$this->assertArrayHasKey( 'campaigns', $data );
-			$this->assertArrayHasKey( 'activity', $data );
-			$this->assertArrayHasKey( 'stripe_connected', $data );
-			$this->assertArrayHasKey( 'currency', $data );
+		foreach ( [ 0 => 1000, 3 => 2000, 10 => 4000, 20 => 8000, 40 => 16000 ] as $days_ago => $amount ) {
+			$this->create_transaction( $amount, $donor->id, [ 'date_completed' => gmdate( 'Y-m-d H:i:s', time() - $days_ago * DAY_IN_SECONDS ) ] );
+		}
+
+		$response = $this->dispatch_get( '/mission-donation-platform/v1/dashboard', [ 'period' => $period ] );
+		$stats    = $response->get_data()['stats'];
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( $current, $stats['total_donations'] );
+		if ( null !== $previous ) {
+			$this->assertSame( $previous, $stats['total_donations_previous'] );
+			$this->assertSame( 1, $stats['total_donors_previous'] );
+			$this->assertSame( $previous, $stats['average_donation_previous'] );
 		}
 	}
 
 	/**
-	 * Test GET returns previous period comparison data.
+	 * Periods with the totals expected from gifts 0, 3, 10, 20 and 40 days old.
+	 *
+	 * @return array<string, array{string, int, int|null}>
 	 */
-	public function test_get_returns_previous_period_comparison(): void {
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/dashboard' );
-		$data     = $response->get_data();
-
-		$this->assertSame( 200, $response->get_status() );
-
-		$stats = $data['stats'];
-		$this->assertArrayHasKey( 'total_donations_previous', $stats );
-		$this->assertArrayHasKey( 'total_donors_previous', $stats );
-		$this->assertArrayHasKey( 'average_donation_previous', $stats );
+	public function periods(): array {
+		return [
+			'today' => [ 'today', 1000, null ],
+			'week'  => [ 'week', 3000, 4000 ],
+			'month' => [ 'month', 15000, 16000 ],
+		];
 	}
 
 	/**
@@ -293,7 +300,7 @@ class DashboardEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// Permissions — 1 test
+	// Permissions
 	// =========================================================================
 
 	/**
@@ -312,5 +319,55 @@ class DashboardEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 403, $response->get_status() );
 		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+	}
+
+	/**
+	 * Each period follows the site's days and is compared with the whole period before it.
+	 *
+	 * @dataProvider period_edges
+	 *
+	 * @param string $period Period parameter.
+	 * @param int    $days   Days in the period, counting today.
+	 */
+	public function test_periods_follow_site_days_and_compare_with_the_period_before( string $period, int $days ): void {
+		// Far enough from UTC that the two calendars disagree for most of the day.
+		update_option( 'timezone_string', 'Pacific/Kiritimati' );
+
+		$donor = new Donor( [ 'email' => 'a@example.com', 'first_name' => 'A' ] );
+		$donor->save();
+
+		$start    = ( new \DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-' . ( $days - 1 ) . ' days' );
+		$previous = $start->modify( "-{$days} days" );
+		$gifts    = [
+			[ 1000, $start ],
+			[ 2000, $start->modify( '-1 second' ) ],
+			[ 4000, $previous ],
+			[ 8000, $previous->modify( '-1 second' ) ],
+		];
+
+		foreach ( $gifts as [ $amount, $when ] ) {
+			$this->create_transaction( $amount, $donor->id, [ 'date_completed' => gmdate( 'Y-m-d H:i:s', $when->getTimestamp() ) ] );
+		}
+
+		$data = $this->dispatch_get( '/mission-donation-platform/v1/dashboard', [ 'period' => $period ] )->get_data();
+
+		$this->assertSame( 1000, $data['stats']['total_donations'] );
+		$this->assertSame( 6000, $data['stats']['total_donations_previous'] );
+		$this->assertSame( 1000, $data['chart'][0]['amount'] );
+		$this->assertSame( 'today' === $period ? '00:00' : $start->format( 'Y-m-d' ), $data['chart'][0]['date'] );
+		$this->assertCount( 'today' === $period ? (int) wp_date( 'G' ) + 1 : $days, $data['chart'] );
+	}
+
+	/**
+	 * Periods with their length in days.
+	 *
+	 * @return array<string, array{string, int}>
+	 */
+	public function period_edges(): array {
+		return [
+			'today' => [ 'today', 1 ],
+			'week'  => [ 'week', 7 ],
+			'month' => [ 'month', 30 ],
+		];
 	}
 }

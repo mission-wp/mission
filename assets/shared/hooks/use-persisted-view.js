@@ -85,6 +85,7 @@ export function usePersistedView( storageKey, defaultView ) {
   }, [ view, defaultView ] );
 
   const resetToDefault = useCallback( () => {
+    clearTimeout( timerRef.current );
     window.localStorage.removeItem( STORAGE_PREFIX + storageKey );
     setViewState( {
       ...defaultView,

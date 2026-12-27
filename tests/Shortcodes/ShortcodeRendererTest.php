@@ -35,9 +35,10 @@ class ShortcodeRendererTest extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 
-		if ( ! WP_Block_Type_Registry::get_instance()->get_registered( 'mission-donation-platform/donate-button' ) ) {
-			$this->markTestSkipped( 'Mission blocks are not registered; run npm run build first.' );
-		}
+		$this->assertTrue(
+			WP_Block_Type_Registry::get_instance()->is_registered( 'mission-donation-platform/donate-button' ),
+			'Mission blocks are not registered. Run npm run build before the PHP suite.'
+		);
 
 		$cpt = new CampaignPostType();
 		$cpt->register();
@@ -92,17 +93,6 @@ class ShortcodeRendererTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A campaign-scoped shortcode renders the block for that campaign.
-	 */
-	public function test_campaign_progress_renders_for_campaign(): void {
-		$campaign = $this->create_campaign();
-
-		$output = do_shortcode( '[mission_campaign_progress campaign_id="' . $campaign->id . '"]' );
-
-		$this->assertStringContainsString( 'mission-progress__', $output );
-	}
-
-	/**
 	 * The legacy campaign progress classes stay on the markup for user CSS overrides.
 	 *
 	 * These shipped in earlier releases; themes target them, so they must
@@ -112,6 +102,8 @@ class ShortcodeRendererTest extends WP_UnitTestCase {
 		$campaign = $this->create_campaign( [ 'goal_amount' => 10000 ] );
 
 		$output = do_shortcode( '[mission_campaign_progress campaign_id="' . $campaign->id . '"]' );
+
+		$this->assertStringContainsString( 'mission-progress__', $output );
 
 		foreach ( [
 			'mission-campaign-progress',
@@ -243,16 +235,8 @@ class ShortcodeRendererTest extends WP_UnitTestCase {
 		$output = apply_filters( 'the_content', '[mission_donate_button]' );
 
 		$this->assertStringNotContainsString( '<!-- wp:', $output );
-		$this->assertStringContainsString( 'mission', $output );
-	}
-
-	/**
-	 * The donation form shortcode renders the interactive form wrapper.
-	 */
-	public function test_donation_form_renders(): void {
-		$output = do_shortcode( '[mission_donation_form]' );
-
-		$this->assertStringContainsString( 'data-wp-interactive', $output );
+		$this->assertStringNotContainsString( '[mission_donate_button', $output );
+		$this->assertStringContainsString( 'wp-block-mission-donation-platform-donate-button', $output );
 	}
 
 	// -------------------------------------------------------------------------

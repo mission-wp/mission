@@ -273,7 +273,7 @@ $share_buttons = [
 								<div class="mission-su__amount-other-cell">
 									<button type="button" class="mission-su__amount-btn mission-su__amount-btn--other" data-wp-bind--hidden="state.isCustomGift" data-wp-on--click="actions.chooseOtherGift"><?php esc_html_e( 'Other', 'mission-donation-platform' ); ?></button>
 									<div class="mission-su__amount-other-input" hidden data-wp-bind--hidden="!state.isCustomGift">
-										<span class="mission-su__amount-other-prefix" data-wp-text="state.giftCurrencySymbol"><?php echo esc_html( $payload['giftCurrencySymbol'] ); ?></span>
+										<span class="mission-su__amount-other-prefix" data-wp-text="state.currencySymbol"><?php echo esc_html( $payload['currencySymbol'] ); ?></span>
 										<input type="number" class="mission-su__amount-other-field" placeholder="0.00" min="0" step="0.01" aria-label="<?php esc_attr_e( 'Custom amount', 'mission-donation-platform' ); ?>" data-wp-bind--value="state.customGiftValue" data-wp-on--input="actions.updateCustomGift" data-wp-on--blur="actions.blurCustomGift" data-wp-watch="callbacks.focusCustomGiftInput" />
 									</div>
 								</div>
@@ -346,7 +346,7 @@ $share_buttons = [
 										<?php // Literal characters: kses does not recognize the &plus;/&minus; entities. ?>
 										<button type="button" class="mission-su__tip-step-btn" data-wp-on--click="actions.giftTipDown" aria-label="<?php esc_attr_e( 'Decrease tip', 'mission-donation-platform' ); ?>">−</button>
 										<span class="mission-su__tip-input-wrap">
-											<span class="mission-su__tip-input-prefix" data-wp-text="state.giftCurrencySymbol"><?php echo esc_html( $payload['giftCurrencySymbol'] ); ?></span>
+											<span class="mission-su__tip-input-prefix" data-wp-text="state.currencySymbol"><?php echo esc_html( $payload['currencySymbol'] ); ?></span>
 											<input type="number" class="mission-su__tip-input" min="0" step="1" data-wp-bind--value="callbacks.customGiftTipDisplay" data-wp-on--input="actions.updateGiftCustomTip" aria-label="<?php esc_attr_e( 'Custom tip amount', 'mission-donation-platform' ); ?>" />
 										</span>
 										<button type="button" class="mission-su__tip-step-btn" data-wp-on--click="actions.giftTipUp" aria-label="<?php esc_attr_e( 'Increase tip', 'mission-donation-platform' ); ?>">+</button>

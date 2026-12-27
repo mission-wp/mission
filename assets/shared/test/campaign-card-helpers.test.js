@@ -125,10 +125,10 @@ describe( 'campaign card helpers', () => {
     it( 'shows Ends for future end dates and Ended for finished ones', () => {
       expect(
         getTimeText( { status: 'active', date_end: '2026-06-22' }, 10 )
-      ).toMatch( /^Ends / );
+      ).toBe( 'Ends Jun 22, 2026' );
       expect(
         getTimeText( { status: 'ended', date_end: '2026-06-01' }, 0 )
-      ).toMatch( /^Ended / );
+      ).toBe( 'Ended Jun 1, 2026' );
     } );
   } );
 } );

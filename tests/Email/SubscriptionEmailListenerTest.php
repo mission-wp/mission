@@ -283,60 +283,38 @@ class SubscriptionEmailListenerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test the activation email respects its enabled setting.
+	 * Test each email respects its own enabled setting.
+	 *
+	 * @dataProvider disabled_email_provider
+	 *
+	 * @param string $email_type Email type key to disable.
+	 * @param string $handler    Listener method that would send it.
 	 */
-	public function test_activation_not_sent_when_disabled(): void {
-		$this->disable_email( 'subscription_activated' );
-
-		$donor        = $this->create_donor();
-		$subscription = $this->create_subscription( [ 'donor_id' => $donor->id ] );
-
-		$this->listener->on_subscription_activated( $subscription );
-
-		$this->assertCount( 0, $this->sent_emails() );
-	}
-
-	/**
-	 * Test the renewal receipt respects its enabled setting.
-	 */
-	public function test_renewal_not_sent_when_disabled(): void {
-		$this->disable_email( 'renewal_receipt' );
+	public function test_email_not_sent_when_disabled( string $email_type, string $handler ): void {
+		$this->disable_email( $email_type );
 
 		$donor        = $this->create_donor();
 		$subscription = $this->create_subscription( [ 'donor_id' => $donor->id ] );
 		$transaction  = $this->create_renewal_transaction( [ 'donor_id' => $donor->id ] );
 
-		$this->listener->on_subscription_renewed( $subscription, $transaction );
+		// Only the renewal handler reads the transaction.
+		$this->listener->$handler( $subscription, $transaction );
 
 		$this->assertCount( 0, $this->sent_emails() );
 	}
 
 	/**
-	 * Test the payment failure notice respects its enabled setting.
+	 * Email types and the handlers that send them.
+	 *
+	 * @return array<string, array{string, string}>
 	 */
-	public function test_payment_failed_not_sent_when_disabled(): void {
-		$this->disable_email( 'payment_failed' );
-
-		$donor        = $this->create_donor();
-		$subscription = $this->create_subscription( [ 'donor_id' => $donor->id ] );
-
-		$this->listener->on_payment_failed( $subscription );
-
-		$this->assertCount( 0, $this->sent_emails() );
-	}
-
-	/**
-	 * Test the cancellation notice respects its enabled setting.
-	 */
-	public function test_cancellation_not_sent_when_disabled(): void {
-		$this->disable_email( 'subscription_cancelled' );
-
-		$donor        = $this->create_donor();
-		$subscription = $this->create_subscription( [ 'donor_id' => $donor->id ] );
-
-		$this->listener->on_subscription_cancelled( $subscription );
-
-		$this->assertCount( 0, $this->sent_emails() );
+	public function disabled_email_provider(): array {
+		return [
+			'activation'     => [ 'subscription_activated', 'on_subscription_activated' ],
+			'renewal'        => [ 'renewal_receipt', 'on_subscription_renewed' ],
+			'payment failed' => [ 'payment_failed', 'on_payment_failed' ],
+			'cancellation'   => [ 'subscription_cancelled', 'on_subscription_cancelled' ],
+		];
 	}
 
 	// -------------------------------------------------------------------------
@@ -438,5 +416,43 @@ class SubscriptionEmailListenerTest extends WP_UnitTestCase {
 		foreach ( $sent as $email ) {
 			$this->assertSame( $donor->email, $email['to'][0][0] );
 		}
+	}
+
+	/**
+	 * Donors hear about a cancellation whatever state the gift was in, unless it never started.
+	 *
+	 * @dataProvider statuses_before_cancellation
+	 *
+	 * @param string $status  Status before the cancellation.
+	 * @param bool   $emailed Whether the donor is emailed.
+	 */
+	public function test_donor_is_told_when_a_started_gift_is_cancelled( string $status, bool $emailed ): void {
+		$donor        = $this->create_donor();
+		$subscription = $this->create_subscription( [ 'donor_id' => $donor->id, 'status' => $status ] );
+		reset_phpmailer_instance();
+
+		$subscription->status = Subscription::STATUS_CANCELLED;
+		$subscription->save();
+
+		$to_donor = array_filter( $this->sent_emails(), static fn( $email ): bool => $email['to'][0][0] === $donor->email );
+
+		$this->assertSame( $emailed, [] !== $to_donor );
+		foreach ( $to_donor as $email ) {
+			$this->assertSame( 'Your recurring donation has ended', $email['subject'] );
+		}
+	}
+
+	/**
+	 * Statuses a gift can be cancelled from.
+	 *
+	 * @return array<string, array{string, bool}>
+	 */
+	public function statuses_before_cancellation(): array {
+		return [
+			'active'   => [ 'active', true ],
+			'paused'   => [ 'paused', true ],
+			'past due' => [ 'past_due', true ],
+			'pending'  => [ 'pending', false ],
+		];
 	}
 }

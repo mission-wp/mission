@@ -118,7 +118,7 @@ trait DonorDashboardPrepareTrait {
 			'campaign_name'     => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'renewal_count'     => $subscription->renewal_count,
 			'total_renewed'     => $subscription->total_renewed,
-			'total_given'       => $subscription->total_amount + $subscription->total_renewed,
+			'total_given'       => $subscription->total_contributed(),
 			'date_created'      => $subscription->date_created,
 			'date_next_renewal' => $subscription->date_next_renewal,
 			'date_cancelled'    => $subscription->date_cancelled,

@@ -639,7 +639,7 @@ class TransactionsEndpoint {
 			);
 		}
 
-		$site_token = $this->settings->resolve_site_token( (string) $transaction->get_meta( 'stripe_account_id' ) );
+		$site_token = $this->settings->resolve_site_token( $transaction->stripe_account_id() );
 
 		if ( ! $site_token ) {
 			return new WP_Error(
@@ -748,6 +748,7 @@ class TransactionsEndpoint {
 		$transaction_data = [
 			'id'              => $transaction->id,
 			'amount'          => $transaction->amount,
+			'amount_refunded' => $transaction->donation_refunded(),
 			'currency'        => $transaction->currency,
 			'campaign_name'   => $campaign?->title ?? __( 'General Fund', 'mission-donation-platform' ),
 			'payment_gateway' => $transaction->payment_gateway,

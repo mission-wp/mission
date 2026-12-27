@@ -23,7 +23,7 @@ class DonationFormFeeRecoveryTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Render the donation form, failing on CI (skipping locally) when it is not built.
+	 * Render the donation form, failing when it is not built.
 	 *
 	 * @param array<string, mixed> $attributes Block attributes.
 	 * @return string Rendered HTML with entities decoded.
@@ -31,13 +31,10 @@ class DonationFormFeeRecoveryTest extends WP_UnitTestCase {
 	private function render( array $attributes ): string {
 		$name = 'mission-donation-platform/donation-form';
 
-		if ( ! \WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
-			if ( getenv( 'CI' ) ) {
-				$this->fail( "{$name} is not registered. Run npm run build before the PHP suite in CI." );
-			}
-
-			$this->markTestSkipped( "{$name} is not built/registered in this environment." );
-		}
+		$this->assertTrue(
+			\WP_Block_Type_Registry::get_instance()->is_registered( $name ),
+			"{$name} is not registered. Run npm run build before the PHP suite."
+		);
 
 		$output = do_blocks( sprintf( '<!-- wp:%s %s /-->', $name, wp_json_encode( (object) $attributes ) ) );
 

@@ -28,11 +28,11 @@ msgid "The free donation plugin for nonprofits. Powerful features, modern forms,
 msgstr "El plugin de donaciones gratuito para organizaciones sin ánimo de lucro. Funciones potentes, formularios modernos y sin necesidad de extensiones."
 
 #. Author of the plugin
-#: src/Admin/AdminModule.php:348
-#: src/Admin/AdminModule.php:349
+#: src/Admin/AdminModule.php:337
+#: src/Admin/AdminModule.php:338
 #: src/Blocks/BlocksModule.php:283
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:476
+#: admin/src/components/OnboardingModal.js:480
 msgid "Mission"
 msgstr "Mission"
 
@@ -280,8 +280,8 @@ msgstr "Donación principal"
 #: blocks/build/campaign-statistics/index.php:64
 #: blocks/src/campaign-statistics/index.php:64
 #: src/DonorDashboard/FundraisersContextBuilder.php:427
-#: src/Export/ExportService.php:827
-#: src/Export/ExportService.php:843
+#: src/Export/ExportService.php:823
+#: src/Export/ExportService.php:839
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:250
@@ -471,7 +471,7 @@ msgstr "Indica el nombre del homenajeado."
 #: blocks/src/donation-form/index.php:461
 #: blocks/src/donor-dashboard/parts/profile.php:56
 #: src/Export/ExportService.php:102
-#: src/Export/ExportService.php:520
+#: src/Export/ExportService.php:516
 #: src/P2P/templates/signup-modal.php:105
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
@@ -547,7 +547,7 @@ msgstr "Indica una dirección de correo electrónico válida."
 
 #: blocks/build/donation-form/index.php:535
 #: blocks/src/donation-form/index.php:535
-#: src/Export/ExportService.php:565
+#: src/Export/ExportService.php:561
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:244
@@ -617,7 +617,7 @@ msgstr "Dirección"
 #: blocks/build/donor-dashboard/parts/profile.php:148
 #: blocks/src/donation-form/index.php:554
 #: blocks/src/donor-dashboard/parts/profile.php:148
-#: src/Export/ExportService.php:550
+#: src/Export/ExportService.php:546
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:244
@@ -660,7 +660,7 @@ msgstr "Deja un mensaje (opcional)"
 #: src/P2P/templates/signup-modal.php:115
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:600
+#: admin/src/components/OnboardingModal.js:604
 #: admin/src/pages/campaigns/CampaignCreateModal.js:215
 #: blocks/build/donation-form/index.js:1
 #: blocks/build/donation-form/index.js:3
@@ -678,7 +678,7 @@ msgstr "Continuar"
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:310
-#: admin/src/components/OnboardingModal.js:585
+#: admin/src/components/OnboardingModal.js:589
 #: admin/src/pages/campaigns/CampaignCreateModal.js:191
 #: admin/src/pages/tools/migration/ScanResults.js:221
 msgid "Back"
@@ -760,7 +760,7 @@ msgstr "Quiero cubrir la comisión"
 #: blocks/build/donor-dashboard/parts/profile.php:24
 #: blocks/src/donation-form/index.php:823
 #: blocks/src/donor-dashboard/parts/profile.php:24
-#: src/Export/ExportService.php:525
+#: src/Export/ExportService.php:521
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:319
@@ -781,7 +781,7 @@ msgstr "Este campo está incompleto."
 #: blocks/build/donor-dashboard/parts/profile.php:40
 #: blocks/src/donation-form/index.php:837
 #: blocks/src/donor-dashboard/parts/profile.php:40
-#: src/Export/ExportService.php:530
+#: src/Export/ExportService.php:526
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:319
@@ -1232,8 +1232,8 @@ msgstr "Tu página está pendiente de aprobación. Puedes editarla ahora y se pu
 msgid "Raised"
 msgstr "Recaudado"
 
-#: src/Admin/AdminModule.php:386
-#: src/Admin/AdminModule.php:387
+#: src/Admin/AdminModule.php:375
+#: src/Admin/AdminModule.php:376
 #: src/Export/ExportService.php:171
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
@@ -1387,8 +1387,9 @@ msgstr "Miembros"
 #: src/DonorDashboard/FundraisersContextBuilder.php:299
 #: src/DonorDashboard/TeamsContextBuilder.php:224
 #: src/DonorDashboard/TeamsContextBuilder.php:289
-#: src/Email/TeamEmailListener.php:132
-#: src/Email/TeamEmailListener.php:171
+#: src/Email/EmailModule.php:311
+#: src/Email/TeamEmailListener.php:134
+#: src/Email/TeamEmailListener.php:173
 #: src/Email/templates/p2p-team-approved.php:14
 #: src/Email/templates/p2p-team-member-joined.php:14
 #: admin/build/mission-admin.js:240
@@ -1477,7 +1478,7 @@ msgstr "Pendiente"
 #: src/Export/ExportService.php:129
 #: src/Export/ExportService.php:188
 #: src/Export/ExportService.php:220
-#: src/Receipts/templates/annual-receipt.php:68
+#: src/Receipts/templates/annual-receipt.php:69
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:248
@@ -1508,9 +1509,9 @@ msgstr "Donante"
 #: src/Email/templates/subscription-activated.php:35
 #: src/Export/ExportService.php:134
 #: src/Export/ExportService.php:193
-#: src/Export/ExportService.php:697
-#: src/Export/ExportService.php:946
-#: src/Receipts/templates/annual-receipt.php:100
+#: src/Export/ExportService.php:693
+#: src/Export/ExportService.php:942
+#: src/Receipts/templates/annual-receipt.php:101
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:234
@@ -1549,7 +1550,7 @@ msgstr "Importe"
 #: src/Email/templates/donation-receipt.php:43
 #: src/Export/ExportService.php:144
 #: src/Export/ExportService.php:240
-#: src/Receipts/templates/annual-receipt.php:99
+#: src/Receipts/templates/annual-receipt.php:100
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:244
@@ -1667,7 +1668,7 @@ msgstr "Historial de donaciones"
 #: src/Email/templates/admin-subscription-cancelled.php:84
 #: src/Email/templates/donation-receipt.php:52
 #: src/Export/ExportService.php:139
-#: src/Receipts/templates/annual-receipt.php:101
+#: src/Receipts/templates/annual-receipt.php:102
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
@@ -1720,8 +1721,8 @@ msgstr "Campaña"
 #: blocks/src/donor-dashboard/parts/history.php:63
 #: src/Email/templates/admin-new-donation.php:68
 #: src/Export/ExportService.php:225
-#: src/Export/ExportService.php:657
-#: src/Export/ExportService.php:1051
+#: src/Export/ExportService.php:653
+#: src/Export/ExportService.php:1047
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -1747,9 +1748,9 @@ msgstr "Tipo"
 #: src/Export/ExportService.php:149
 #: src/Export/ExportService.php:176
 #: src/Export/ExportService.php:203
-#: src/Export/ExportService.php:652
-#: src/Export/ExportService.php:870
-#: src/Export/ExportService.php:911
+#: src/Export/ExportService.php:648
+#: src/Export/ExportService.php:866
+#: src/Export/ExportService.php:907
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -1919,8 +1920,8 @@ msgstr "Verificación enviada a"
 #: admin/src/pages/donors/EditDonorDrawer.js:189
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:119
 #: admin/src/pages/fundraisers/FundraiserDetail.js:466
-#: admin/src/pages/Settings.js:470
-#: admin/src/pages/Settings.js:537
+#: admin/src/pages/Settings.js:490
+#: admin/src/pages/Settings.js:553
 #: admin/src/pages/teams/EditTeamDrawer.js:100
 #: admin/src/pages/teams/TeamDetail.js:499
 #: admin/src/pages/teams/TeamMembersCard.js:196
@@ -1953,7 +1954,7 @@ msgstr "Introduce la nueva dirección de correo electrónico"
 
 #: blocks/build/donor-dashboard/parts/profile.php:121
 #: blocks/src/donor-dashboard/parts/profile.php:121
-#: src/Export/ExportService.php:535
+#: src/Export/ExportService.php:531
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/src/pages/donors/AddDonorDrawer.js:240
@@ -1975,7 +1976,7 @@ msgstr "Dirección"
 
 #: blocks/build/donor-dashboard/parts/profile.php:159
 #: blocks/src/donor-dashboard/parts/profile.php:159
-#: src/Export/ExportService.php:555
+#: src/Export/ExportService.php:551
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/transactions/DedicationSection.js:530
 msgid "State"
@@ -2030,7 +2031,7 @@ msgstr "Recordatorio para descargar tu recibo fiscal anual en enero"
 #: blocks/build/donor-dashboard/parts/recurring.php:67
 #: blocks/src/donor-dashboard/parts/profile.php:269
 #: blocks/src/donor-dashboard/parts/recurring.php:67
-#: src/Receipts/templates/annual-receipt.php:102
+#: src/Receipts/templates/annual-receipt.php:103
 msgid "Payment Method"
 msgstr "Método de pago"
 
@@ -2131,7 +2132,7 @@ msgstr "En pausa"
 #: src/Email/templates/renewal-receipt.php:43
 #: src/Email/templates/subscription-activated.php:43
 #: src/Export/ExportService.php:198
-#: src/Export/ExportService.php:971
+#: src/Export/ExportService.php:967
 #: admin/build/mission-admin.js:234
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:248
@@ -2277,7 +2278,7 @@ msgstr "Mostrar más donaciones"
 #: blocks/src/fundraiser-supporters/index.php:80
 #: blocks/src/recent-donors/index.php:112
 #: src/DonorDashboard/FundraisersContextBuilder.php:333
-#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:193
+#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:192
 #: src/Rest/Endpoints/DonorWallEndpoint.php:159
 msgid "%s ago"
 msgstr "hace %s"
@@ -2301,11 +2302,11 @@ msgstr "hace %s"
 #: src/DonorDashboard/FundraisersContextBuilder.php:328
 #: src/DonorDashboard/FundraisersContextBuilder.php:552
 #: src/Email/AdminNotificationListener.php:469
-#: src/Export/ExportService.php:747
-#: src/Reporting/ReportingService.php:642
-#: src/Reporting/ReportingService.php:807
-#: src/Reporting/ReportingService.php:1625
-#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:186
+#: src/Export/ExportService.php:743
+#: src/Reporting/ReportingService.php:620
+#: src/Reporting/ReportingService.php:785
+#: src/Reporting/ReportingService.php:1631
+#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:185
 #: src/Rest/Endpoints/DonorWallEndpoint.php:107
 #: src/Rest/Endpoints/DonorWallEndpoint.php:126
 #: src/Rest/Endpoints/FundraisersEndpoint.php:280
@@ -2441,15 +2442,15 @@ msgid "Your name could be the first one on this list."
 msgstr "Tu nombre podría ser el primero de esta lista."
 
 #. translators: %s: team name
-#: src/P2P/SignupModal.php:190
+#: src/P2P/SignupModal.php:189
 msgid "Join %s"
 msgstr "Únete a %s"
 
-#: src/P2P/SignupModal.php:259
+#: src/P2P/SignupModal.php:257
 msgid "You're a fundraiser!"
 msgstr "¡Ya eres recaudador!"
 
-#: src/P2P/SignupModal.php:267
+#: src/P2P/SignupModal.php:265
 msgid "Your page is live. Share it with friends and family to start raising funds."
 msgstr "Tu página está activa. Compártela con amigos y familiares para empezar a recaudar fondos."
 
@@ -2457,7 +2458,7 @@ msgstr "Tu página está activa. Compártela con amigos y familiares para empeza
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
 #: admin/src/components/Drawer.js:26
-#: admin/src/components/OnboardingModal.js:486
+#: admin/src/components/OnboardingModal.js:490
 #: admin/src/pages/settings/EmailEditor.js:130
 msgid "Close"
 msgstr "Cerrar"
@@ -2798,13 +2799,13 @@ msgstr "Mission Donation Platform requiere WordPress 6.7 o superior."
 msgid "Mission Donor"
 msgstr "Donante de Mission"
 
-#: src/Admin/AdminModule.php:359
-#: src/Admin/AdminModule.php:360
+#: src/Admin/AdminModule.php:348
+#: src/Admin/AdminModule.php:349
 msgid "Dashboard"
 msgstr "Panel"
 
-#: src/Admin/AdminModule.php:368
-#: src/Admin/AdminModule.php:369
+#: src/Admin/AdminModule.php:357
+#: src/Admin/AdminModule.php:358
 #: src/Campaigns/CampaignPostType.php:113
 #: src/Campaigns/CampaignPostType.php:230
 #: src/Campaigns/CampaignPostType.php:240
@@ -2824,8 +2825,8 @@ msgstr "Panel"
 msgid "Campaigns"
 msgstr "Campañas"
 
-#: src/Admin/AdminModule.php:377
-#: src/Admin/AdminModule.php:378
+#: src/Admin/AdminModule.php:366
+#: src/Admin/AdminModule.php:367
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
@@ -2844,24 +2845,24 @@ msgstr "Campañas"
 msgid "Transactions"
 msgstr "Transacciones"
 
-#: src/Admin/AdminModule.php:396
-#: src/Admin/AdminModule.php:397
+#: src/Admin/AdminModule.php:385
+#: src/Admin/AdminModule.php:386
 #: src/P2P/FundraiserPostType.php:72
 #: admin/build/mission-admin.js:236
 #: admin/src/pages/fundraisers/FundraiserList.js:191
 msgid "Fundraisers"
 msgstr "Recaudadores"
 
-#: src/Admin/AdminModule.php:405
-#: src/Admin/AdminModule.php:406
+#: src/Admin/AdminModule.php:394
+#: src/Admin/AdminModule.php:395
 #: src/P2P/TeamPostType.php:69
 #: admin/build/mission-admin.js:250
 #: admin/src/pages/teams/TeamList.js:201
 msgid "Teams"
 msgstr "Equipos"
 
-#: src/Admin/AdminModule.php:415
-#: src/Admin/AdminModule.php:416
+#: src/Admin/AdminModule.php:404
+#: src/Admin/AdminModule.php:405
 #: admin/build/mission-admin.js:234
 #: admin/build/mission-admin.js:246
 #: admin/build/mission-admin.js:248
@@ -2881,13 +2882,13 @@ msgstr "Equipos"
 msgid "Subscriptions"
 msgstr "Suscripciones"
 
-#: src/Admin/AdminModule.php:424
-#: src/Admin/AdminModule.php:425
-#: src/Admin/AdminModule.php:452
+#: src/Admin/AdminModule.php:413
+#: src/Admin/AdminModule.php:414
+#: src/Admin/AdminModule.php:441
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:328
 #: admin/src/pages/campaigns/CampaignTabNav.js:6
-#: admin/src/pages/Settings.js:382
+#: admin/src/pages/Settings.js:402
 #: assets/shared/ImageBlockEdit.js:64
 #: blocks/build/campaign-description/index.js:1
 #: blocks/build/campaign-image/index.js:1
@@ -2926,14 +2927,14 @@ msgstr "Suscripciones"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: src/Admin/AdminModule.php:433
-#: src/Admin/AdminModule.php:434
+#: src/Admin/AdminModule.php:422
+#: src/Admin/AdminModule.php:423
 #: admin/build/mission-admin.js:328
 #: admin/src/pages/Tools.js:206
 msgid "Tools"
 msgstr "Herramientas"
 
-#: src/Admin/AdminModule.php:521
+#: src/Admin/AdminModule.php:510
 msgid "Mission Test Mode Active"
 msgstr "Modo de pruebas de Mission activo"
 
@@ -3240,7 +3241,7 @@ msgstr "%s recaudados"
 #: src/DonorDashboard/DashboardContextBuilder.php:479
 #: src/DonorDashboard/DashboardContextBuilder.php:529
 #: src/DonorDashboard/DashboardContextBuilder.php:549
-#: src/Reporting/ReportingService.php:1512
+#: src/Reporting/ReportingService.php:1518
 #: src/Rest/Traits/DonorDashboardPrepareTrait.php:91
 #: src/Rest/Traits/DonorDashboardPrepareTrait.php:118
 msgid "Deleted Campaign"
@@ -3287,13 +3288,13 @@ msgstr "Verifica tu correo electrónico para activar tu cuenta de donante"
 #: src/DonorDashboard/DonorAuthService.php:98
 #: src/DonorDashboard/DonorAuthService.php:536
 #: src/Email/DonationEmailListener.php:142
-#: src/Email/EmailModule.php:270
-#: src/Email/EmailModule.php:403
-#: src/Email/EmailModule.php:424
+#: src/Email/EmailModule.php:269
+#: src/Email/EmailModule.php:406
+#: src/Email/EmailModule.php:427
 #: src/Email/FundraiserEmailListener.php:120
 #: src/Email/FundraiserEmailListener.php:161
 #: src/Email/FundraiserEmailListener.php:227
-#: src/Email/SubscriptionEmailListener.php:166
+#: src/Email/SubscriptionEmailListener.php:169
 #: src/Email/templates/account-activation.php:12
 #: src/Email/templates/donation-receipt.php:12
 #: src/Email/templates/email-change-verification.php:12
@@ -3463,6 +3464,7 @@ msgid "A note about your donation"
 msgstr "Una nota sobre tu donación"
 
 #: src/Email/DonationEmailListener.php:201
+#: src/Email/EmailModule.php:269
 #: src/Email/FundraiserEmailListener.php:209
 #: src/Email/FundraiserEmailListener.php:210
 #: src/Email/templates/tribute-notification.php:15
@@ -3472,7 +3474,7 @@ msgstr "Alguien"
 #. translators: %s: donor first name
 #. translators: %s: participant first name
 #. translators: %s: captain first name
-#: src/Email/EmailModule.php:428
+#: src/Email/EmailModule.php:431
 #: src/Email/templates/account-activation.php:22
 #: src/Email/templates/donation-receipt.php:22
 #: src/Email/templates/email-change-verification.php:22
@@ -3506,7 +3508,7 @@ msgstr "Acción necesaria: actualiza el pago de tu donación recurrente"
 msgid "Your recurring donation has ended"
 msgstr "Tu donación recurrente ha finalizado"
 
-#: src/Email/SubscriptionEmailListener.php:184
+#: src/Email/SubscriptionEmailListener.php:187
 msgid "N/A"
 msgstr "N/D"
 
@@ -3515,7 +3517,7 @@ msgstr "N/D"
 msgid "You're invited to join %s"
 msgstr "Te han invitado a unirte a %s"
 
-#: src/Email/TeamEmailListener.php:119
+#: src/Email/TeamEmailListener.php:121
 msgid "A new member"
 msgstr "Un nuevo miembro"
 
@@ -3560,7 +3562,7 @@ msgid "Donation"
 msgstr "Donación"
 
 #: src/Email/templates/admin-mail-dedication.php:60
-#: src/Export/ExportService.php:1061
+#: src/Export/ExportService.php:1057
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/transactions/DedicationSection.js:352
 msgid "Message"
@@ -3672,7 +3674,7 @@ msgstr "Reembolso parcial procesado"
 msgid "A full refund of <strong>%1$s</strong> has been issued to <strong>%2$s</strong>."
 msgstr "Se ha emitido un reembolso total de <strong>%1$s</strong> a <strong>%2$s</strong>."
 
-#. translators: 1: formatted refund amount, 2: original donation amount, 3: donor name
+#. translators: 1: formatted refund amount, 2: original payment amount, 3: donor name
 #: src/Email/templates/admin-refund.php:38
 msgid "A partial refund of <strong>%1$s</strong> (of %2$s) has been issued to <strong>%3$s</strong>."
 msgstr "Se ha emitido un reembolso parcial de <strong>%1$s</strong> (de %2$s) a <strong>%3$s</strong>."
@@ -3954,11 +3956,11 @@ msgstr "Primera donación"
 
 #: src/Export/ExportService.php:124
 #: src/Export/ExportService.php:183
-#: src/Export/ExportService.php:510
-#: src/Export/ExportService.php:647
-#: src/Export/ExportService.php:794
-#: src/Export/ExportService.php:906
-#: src/Export/ExportService.php:1036
+#: src/Export/ExportService.php:506
+#: src/Export/ExportService.php:643
+#: src/Export/ExportService.php:790
+#: src/Export/ExportService.php:902
+#: src/Export/ExportService.php:1032
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:234
 #: admin/src/components/TransactionsTableCard.js:18
@@ -3983,117 +3985,117 @@ msgid "Honoree"
 msgstr "Homenajeado"
 
 #: src/Export/ExportService.php:235
-#: src/Export/ExportService.php:1066
+#: src/Export/ExportService.php:1062
 msgid "Notify Method"
 msgstr "Método de notificación"
 
-#: src/Export/ExportService.php:515
+#: src/Export/ExportService.php:511
 msgid "User ID"
 msgstr "ID de usuario"
 
-#: src/Export/ExportService.php:540
+#: src/Export/ExportService.php:536
 msgid "Address 1"
 msgstr "Dirección 1"
 
-#: src/Export/ExportService.php:545
+#: src/Export/ExportService.php:541
 msgid "Address 2"
 msgstr "Dirección 2"
 
-#: src/Export/ExportService.php:560
+#: src/Export/ExportService.php:556
 msgid "ZIP"
 msgstr "Código postal"
 
-#: src/Export/ExportService.php:573
-#: src/Export/ExportService.php:599
+#: src/Export/ExportService.php:569
+#: src/Export/ExportService.php:595
 #: admin/build/mission-admin.js:231
 #: admin/src/pages/donors/DonorList.js:98
 msgid "Total Donated"
 msgstr "Total donado"
 
-#: src/Export/ExportService.php:578
-#: src/Export/ExportService.php:604
+#: src/Export/ExportService.php:574
+#: src/Export/ExportService.php:600
 msgid "Total Tip"
 msgstr "Propina total"
 
-#: src/Export/ExportService.php:583
-#: src/Export/ExportService.php:609
-#: src/Export/ExportService.php:832
-#: src/Export/ExportService.php:848
+#: src/Export/ExportService.php:579
+#: src/Export/ExportService.php:605
+#: src/Export/ExportService.php:828
+#: src/Export/ExportService.php:844
 msgid "Transaction Count"
 msgstr "Número de transacciones"
 
-#: src/Export/ExportService.php:588
-#: src/Export/ExportService.php:614
+#: src/Export/ExportService.php:584
+#: src/Export/ExportService.php:610
 msgid "First Transaction"
 msgstr "Primera transacción"
 
-#: src/Export/ExportService.php:593
-#: src/Export/ExportService.php:619
+#: src/Export/ExportService.php:589
+#: src/Export/ExportService.php:615
 msgid "Last Transaction"
 msgstr "Última transacción"
 
-#: src/Export/ExportService.php:626
-#: src/Export/ExportService.php:762
-#: src/Export/ExportService.php:885
-#: src/Export/ExportService.php:1006
-#: src/Export/ExportService.php:1111
+#: src/Export/ExportService.php:622
+#: src/Export/ExportService.php:758
+#: src/Export/ExportService.php:881
+#: src/Export/ExportService.php:1002
+#: src/Export/ExportService.php:1107
 #: admin/build/mission-admin.js:250
 #: admin/src/pages/teams/TeamList.js:135
 msgid "Date Created"
 msgstr "Fecha de creación"
 
-#: src/Export/ExportService.php:631
-#: src/Export/ExportService.php:777
-#: src/Export/ExportService.php:890
-#: src/Export/ExportService.php:1021
+#: src/Export/ExportService.php:627
+#: src/Export/ExportService.php:773
+#: src/Export/ExportService.php:886
+#: src/Export/ExportService.php:1017
 msgid "Date Modified"
 msgstr "Fecha de modificación"
 
-#: src/Export/ExportService.php:662
-#: src/Export/ExportService.php:916
+#: src/Export/ExportService.php:658
+#: src/Export/ExportService.php:912
 msgid "Donor ID"
 msgstr "ID de donante"
 
-#: src/Export/ExportService.php:672
+#: src/Export/ExportService.php:668
 msgid "Subscription ID"
 msgstr "ID de suscripción"
 
-#: src/Export/ExportService.php:677
+#: src/Export/ExportService.php:673
 msgid "Parent ID"
 msgstr "ID principal"
 
-#: src/Export/ExportService.php:682
-#: src/Export/ExportService.php:926
+#: src/Export/ExportService.php:678
+#: src/Export/ExportService.php:922
 msgid "Source Post ID"
 msgstr "ID de la entrada de origen"
 
-#: src/Export/ExportService.php:687
-#: src/Export/ExportService.php:931
+#: src/Export/ExportService.php:683
+#: src/Export/ExportService.php:927
 msgid "Campaign ID"
 msgstr "ID de campaña"
 
-#: src/Export/ExportService.php:702
-#: src/Export/ExportService.php:951
+#: src/Export/ExportService.php:698
+#: src/Export/ExportService.php:947
 msgid "Fee Amount"
 msgstr "Importe de la comisión"
 
-#: src/Export/ExportService.php:707
-#: src/Export/ExportService.php:956
+#: src/Export/ExportService.php:703
+#: src/Export/ExportService.php:952
 msgid "Tip Amount"
 msgstr "Importe de la propina"
 
-#: src/Export/ExportService.php:712
-#: src/Export/ExportService.php:961
+#: src/Export/ExportService.php:708
+#: src/Export/ExportService.php:957
 msgid "Total Amount"
 msgstr "Importe total"
 
-#: src/Export/ExportService.php:717
+#: src/Export/ExportService.php:713
 msgid "Amount Refunded"
 msgstr "Importe reembolsado"
 
-#: src/Export/ExportService.php:722
-#: src/Export/ExportService.php:860
-#: src/Export/ExportService.php:966
+#: src/Export/ExportService.php:718
+#: src/Export/ExportService.php:856
+#: src/Export/ExportService.php:962
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:315
@@ -4106,56 +4108,56 @@ msgstr "Importe reembolsado"
 msgid "Currency"
 msgstr "Moneda"
 
-#: src/Export/ExportService.php:727
-#: src/Export/ExportService.php:976
+#: src/Export/ExportService.php:723
+#: src/Export/ExportService.php:972
 #: admin/build/mission-admin.js:244
 #: admin/src/pages/settings/GeneralPanel.js:148
 msgid "Payment Gateway"
 msgstr "Pasarela de pago"
 
-#: src/Export/ExportService.php:732
+#: src/Export/ExportService.php:728
 msgid "Gateway Transaction ID"
 msgstr "ID de transacción de la pasarela"
 
-#: src/Export/ExportService.php:737
-#: src/Export/ExportService.php:981
+#: src/Export/ExportService.php:733
+#: src/Export/ExportService.php:977
 msgid "Gateway Subscription ID"
 msgstr "ID de suscripción de la pasarela"
 
-#: src/Export/ExportService.php:742
-#: src/Export/ExportService.php:986
+#: src/Export/ExportService.php:738
+#: src/Export/ExportService.php:982
 msgid "Gateway Customer ID"
 msgstr "ID de cliente de la pasarela"
 
-#: src/Export/ExportService.php:752
-#: src/Export/ExportService.php:1001
+#: src/Export/ExportService.php:748
+#: src/Export/ExportService.php:997
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:525
 #: admin/src/pages/transactions/TransactionDetailsCard.js:625
 msgid "Test"
 msgstr "Prueba"
 
-#: src/Export/ExportService.php:757
+#: src/Export/ExportService.php:753
 msgid "Donor IP"
 msgstr "IP del donante"
 
-#: src/Export/ExportService.php:767
+#: src/Export/ExportService.php:763
 msgid "Date Completed"
 msgstr "Fecha de finalización"
 
-#: src/Export/ExportService.php:772
+#: src/Export/ExportService.php:768
 msgid "Date Refunded"
 msgstr "Fecha de reembolso"
 
-#: src/Export/ExportService.php:799
+#: src/Export/ExportService.php:795
 msgid "Post ID"
 msgstr "ID de la entrada"
 
-#: src/Export/ExportService.php:804
+#: src/Export/ExportService.php:800
 msgid "Title"
 msgstr "Título"
 
-#: src/Export/ExportService.php:809
+#: src/Export/ExportService.php:805
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:319
 #: admin/src/components/onboarding/StepCampaign.js:76
@@ -4163,13 +4165,13 @@ msgstr "Título"
 msgid "Description"
 msgstr "Descripción"
 
-#: src/Export/ExportService.php:814
+#: src/Export/ExportService.php:810
 #: admin/build/mission-admin.js:231
 #: admin/src/components/onboarding/StepCampaign.js:118
 msgid "Goal Amount"
 msgstr "Importe de la meta"
 
-#: src/Export/ExportService.php:819
+#: src/Export/ExportService.php:815
 #: admin/build/mission-admin.js:192
 #: admin/build/mission-admin.js:231
 #: admin/src/components/onboarding/StepCampaign.js:98
@@ -4177,84 +4179,84 @@ msgstr "Importe de la meta"
 msgid "Goal Type"
 msgstr "Tipo de meta"
 
-#: src/Export/ExportService.php:837
-#: src/Export/ExportService.php:853
+#: src/Export/ExportService.php:833
+#: src/Export/ExportService.php:849
 msgid "Donor Count"
 msgstr "Número de donantes"
 
-#: src/Export/ExportService.php:865
+#: src/Export/ExportService.php:861
 msgid "Show in Listings"
 msgstr "Mostrar en los listados"
 
-#: src/Export/ExportService.php:875
+#: src/Export/ExportService.php:871
 msgid "Date Start"
 msgstr "Fecha de inicio"
 
-#: src/Export/ExportService.php:880
+#: src/Export/ExportService.php:876
 msgid "Date End"
 msgstr "Fecha de fin"
 
-#: src/Export/ExportService.php:941
+#: src/Export/ExportService.php:937
 msgid "Initial Transaction ID"
 msgstr "ID de la transacción inicial"
 
-#: src/Export/ExportService.php:991
+#: src/Export/ExportService.php:987
 msgid "Renewal Count"
 msgstr "Número de renovaciones"
 
-#: src/Export/ExportService.php:996
+#: src/Export/ExportService.php:992
 msgid "Total Renewed"
 msgstr "Total renovado"
 
-#: src/Export/ExportService.php:1011
+#: src/Export/ExportService.php:1007
 msgid "Date Next Renewal"
 msgstr "Fecha de la próxima renovación"
 
-#: src/Export/ExportService.php:1016
+#: src/Export/ExportService.php:1012
 msgid "Date Cancelled"
 msgstr "Fecha de cancelación"
 
-#: src/Export/ExportService.php:1041
+#: src/Export/ExportService.php:1037
 msgid "Transaction ID"
 msgstr "ID de transacción"
 
-#: src/Export/ExportService.php:1056
+#: src/Export/ExportService.php:1052
 msgid "Honoree Name"
 msgstr "Nombre del homenajeado"
 
-#: src/Export/ExportService.php:1071
+#: src/Export/ExportService.php:1067
 msgid "Notify Name"
 msgstr "Nombre del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1076
+#: src/Export/ExportService.php:1072
 msgid "Notify Email"
 msgstr "Correo electrónico del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1081
+#: src/Export/ExportService.php:1077
 msgid "Notify Address"
 msgstr "Dirección del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1086
+#: src/Export/ExportService.php:1082
 msgid "Notify City"
 msgstr "Ciudad del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1091
+#: src/Export/ExportService.php:1087
 msgid "Notify State"
 msgstr "Provincia del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1096
+#: src/Export/ExportService.php:1092
 msgid "Notify Zip"
 msgstr "Código postal del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1101
+#: src/Export/ExportService.php:1097
 msgid "Notify Country"
 msgstr "País del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1106
+#: src/Export/ExportService.php:1102
 msgid "Notification Sent"
 msgstr "Notificación enviada"
 
-#: src/Export/ExportService.php:1174
+#: src/Export/ExportService.php:1170
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:316
 #: admin/build/mission-admin.js:318
@@ -4265,7 +4267,7 @@ msgstr "Notificación enviada"
 msgid "Yes"
 msgstr "Sí"
 
-#: src/Export/ExportService.php:1174
+#: src/Export/ExportService.php:1170
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:316
 #: admin/build/mission-admin.js:318
@@ -4597,7 +4599,7 @@ msgstr "Este donante ya tiene una cuenta."
 
 #: src/Models/Fundraiser.php:333
 #: src/P2P/FundraiserPostType.php:73
-#: src/Reporting/ReportingService.php:2026
+#: src/Reporting/ReportingService.php:2032
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:240
 #: admin/src/pages/fundraisers/FundraiserDetailsCard.js:27
@@ -4605,31 +4607,31 @@ msgstr "Este donante ya tiene una cuenta."
 msgid "Fundraiser"
 msgstr "Recaudador"
 
-#: src/Models/Subscription.php:655
+#: src/Models/Subscription.php:694
 msgid "Only active subscriptions can be paused."
 msgstr "Solo se pueden pausar las suscripciones activas."
 
-#: src/Models/Subscription.php:656
+#: src/Models/Subscription.php:695
 msgid "Only paused subscriptions can be resumed."
 msgstr "Solo se pueden reanudar las suscripciones pausadas."
 
-#: src/Models/Subscription.php:657
+#: src/Models/Subscription.php:696
 msgid "Only active or paused subscriptions can be updated."
 msgstr "Solo se pueden actualizar las suscripciones activas o pausadas."
 
-#: src/Models/Subscription.php:658
+#: src/Models/Subscription.php:697
 msgid "This subscription has no saved payment method to update."
 msgstr "Esta suscripción no tiene un método de pago guardado que actualizar."
 
-#: src/Models/Subscription.php:680
+#: src/Models/Subscription.php:719
 msgid "Could not reach the payment service. Please try again."
 msgstr "No se pudo conectar con el servicio de pago. Inténtalo de nuevo."
 
-#: src/Models/Subscription.php:681
+#: src/Models/Subscription.php:720
 msgid "The payment service returned an error. Please try again."
 msgstr "El servicio de pago devolvió un error. Inténtalo de nuevo."
 
-#: src/Models/Subscription.php:682
+#: src/Models/Subscription.php:721
 msgid "The payment service returned an unexpected response."
 msgstr "El servicio de pago devolvió una respuesta inesperada."
 
@@ -4665,7 +4667,7 @@ msgid "That person is not on this team."
 msgstr "Esa persona no está en este equipo."
 
 #: src/Models/Team.php:474
-#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:231
+#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:230
 msgid "Promote another member to captain before leaving the team."
 msgstr "Asciende a otro miembro a capitán antes de salir del equipo."
 
@@ -4842,23 +4844,23 @@ msgstr "Año en curso — %d"
 msgid "Annual Donation Receipt — %d"
 msgstr "Recibo anual de donación — %d"
 
-#: src/Receipts/ReceiptPdfGenerator.php:80
+#: src/Receipts/ReceiptPdfGenerator.php:84
 msgid "Donation Receipt"
 msgstr "Recibo de donación"
 
-#: src/Receipts/ReceiptPdfGenerator.php:165
+#: src/Receipts/ReceiptPdfGenerator.php:170
 msgid "No goods or services were provided in exchange for these contributions. All donations are tax-deductible to the extent allowed by law."
 msgstr "No se entregaron bienes ni servicios a cambio de estas contribuciones. Todas las donaciones son deducibles de impuestos en la medida que permita la ley."
 
-#: src/Receipts/templates/annual-receipt.php:51
+#: src/Receipts/templates/annual-receipt.php:52
 msgid "DONATION RECEIPT"
 msgstr "RECIBO DE DONACIÓN"
 
-#: src/Receipts/templates/annual-receipt.php:52
+#: src/Receipts/templates/annual-receipt.php:53
 msgid "ANNUAL DONATION RECEIPT"
 msgstr "RECIBO ANUAL DE DONACIÓN"
 
-#: src/Receipts/templates/annual-receipt.php:77
+#: src/Receipts/templates/annual-receipt.php:78
 #: admin/build/mission-admin.js:244
 #: admin/src/pages/settings/email-templates.js:19
 #: admin/src/pages/settings/email-templates.js:329
@@ -4869,16 +4871,16 @@ msgid "Organization"
 msgstr "Organización"
 
 #. translators: %s: EIN number
-#: src/Receipts/templates/annual-receipt.php:87
+#: src/Receipts/templates/annual-receipt.php:88
 msgid "EIN: %s"
 msgstr "EIN: %s"
 
-#: src/Receipts/templates/annual-receipt.php:117
+#: src/Receipts/templates/annual-receipt.php:126
 msgid "Total"
 msgstr "Total"
 
 #. translators: %d: number of donations
-#: src/Receipts/templates/annual-receipt.php:123
+#: src/Receipts/templates/annual-receipt.php:132
 #: admin/build/mission-admin.js:243
 #: admin/build/mission-admin.js:263
 #: admin/src/pages/fundraisers/FundraiserDetail.js:381
@@ -4888,28 +4890,28 @@ msgid_plural "%d donations"
 msgstr[0] "%d donación"
 msgstr[1] "%d donaciones"
 
-#: src/Receipts/templates/annual-receipt.php:135
+#: src/Receipts/templates/annual-receipt.php:144
 msgid "Tax-deductible contribution."
 msgstr "Contribución deducible de impuestos."
 
 #. translators: 1: organization name 2: EIN
-#: src/Receipts/templates/annual-receipt.php:142
+#: src/Receipts/templates/annual-receipt.php:151
 msgid "%1$s is a registered 501(c)(3) nonprofit organization. EIN: %2$s"
 msgstr "%1$s es una organización sin ánimo de lucro registrada como 501(c)(3). EIN: %2$s"
 
 #. translators: %s: date
-#: src/Receipts/templates/annual-receipt.php:161
+#: src/Receipts/templates/annual-receipt.php:170
 msgid "Generated on %s"
 msgstr "Generado el %s"
 
-#: src/Reporting/ReportingService.php:496
+#: src/Reporting/ReportingService.php:474
 msgid "Untitled"
 msgstr "Sin título"
 
-#: src/Reporting/ReportingService.php:1426
-#: src/Rest/Endpoints/DonorDashboard/TransactionsEndpoint.php:271
+#: src/Reporting/ReportingService.php:1432
+#: src/Rest/Endpoints/DonorDashboard/TransactionsEndpoint.php:272
 #: src/Rest/Endpoints/EmailTestEndpoint.php:151
-#: src/Rest/Endpoints/TransactionsEndpoint.php:752
+#: src/Rest/Endpoints/TransactionsEndpoint.php:753
 msgid "General Fund"
 msgstr "Fondo general"
 
@@ -4983,7 +4985,7 @@ msgstr "Stripe no está conectado. Conecta Stripe en los ajustes del plugin."
 
 #: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:411
 #: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:420
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:133
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:178
 msgid "Could not reach the Mission API."
 msgstr "No se ha podido conectar con la API de Mission."
 
@@ -5109,7 +5111,7 @@ msgstr "Dirección de correo electrónico actualizada. Inicia sesión con tu nue
 msgid "Email change cancelled."
 msgstr "Cambio de correo electrónico cancelado."
 
-#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:259
+#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:258
 #: src/Rest/RestErrors.php:72
 msgid "Fundraiser not found."
 msgstr "Recaudador no encontrado."
@@ -5136,13 +5138,13 @@ msgstr "El importe de la propina no puede ser negativo."
 msgid "You do not have permission to manage this subscription."
 msgstr "No tienes permiso para gestionar esta suscripción."
 
-#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:297
-#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:331
+#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:296
+#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:330
 #: src/Rest/Endpoints/TeamMembersEndpoint.php:107
 msgid "Member not found."
 msgstr "Miembro no encontrado."
 
-#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:362
+#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:361
 msgid "You are not the captain of this team."
 msgstr "No eres el capitán de este equipo."
 
@@ -5303,43 +5305,43 @@ msgstr "Solo se admiten URL HTTP y HTTPS."
 msgid "Invalid event: %s"
 msgstr "Evento no válido: %s"
 
-#: src/Rest/Endpoints/RegisterFundraiserEndpoint.php:363
+#: src/Rest/Endpoints/RegisterFundraiserEndpoint.php:364
 msgid "Please verify your email to continue."
 msgstr "Verifica tu correo electrónico para continuar."
 
-#: src/Rest/Endpoints/RegisterFundraiserEndpoint.php:405
+#: src/Rest/Endpoints/RegisterFundraiserEndpoint.php:406
 msgid "This campaign is not accepting fundraisers."
 msgstr "Esta campaña no acepta recaudadores."
 
-#: src/Rest/Endpoints/RegisterFundraiserEndpoint.php:409
+#: src/Rest/Endpoints/RegisterFundraiserEndpoint.php:410
 msgid "Registration for this campaign is closed."
 msgstr "El registro para esta campaña está cerrado."
 
 #: src/Rest/Endpoints/SettingsEndpoint.php:92
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:102
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:138
 msgid "You do not have permission to manage settings."
 msgstr "No tienes permiso para gestionar los ajustes."
 
-#: src/Rest/Endpoints/SettingsEndpoint.php:181
+#: src/Rest/Endpoints/SettingsEndpoint.php:186
 msgid "The campaign URL slug cannot be empty."
 msgstr "El slug de URL de las campañas no puede estar vacío."
 
 #. translators: %s: the slug the user entered.
-#: src/Rest/Endpoints/SettingsEndpoint.php:191
+#: src/Rest/Endpoints/SettingsEndpoint.php:196
 msgid "\"%s\" is reserved by WordPress and can't be used as the campaign URL slug."
 msgstr "«%s» está reservado por WordPress y no puede usarse como slug de URL de las campañas."
 
 #. translators: 1: the slug the user entered, 2: the title of the existing page using it.
-#: src/Rest/Endpoints/SettingsEndpoint.php:209
+#: src/Rest/Endpoints/SettingsEndpoint.php:214
 msgid "The URL slug \"%1$s\" is already used by \"%2$s\". Choose a different slug."
 msgstr "El slug de URL «%1$s» ya lo usa «%2$s». Elige un slug diferente."
 
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:144
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:189
 msgid "Stripe connection failed."
 msgstr "Error en la conexión con Stripe."
 
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:206
-#: src/Rest/Endpoints/StripeConnectEndpoint.php:216
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:249
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:259
 msgid "Stripe connected but webhook registration failed. Please try reconnecting."
 msgstr "Stripe se ha conectado, pero el registro del webhook ha fallado. Inténtalo de nuevo volviendo a conectar."
 
@@ -5407,11 +5409,11 @@ msgstr "No se ha podido procesar el reembolso. Inténtalo de nuevo."
 msgid "No donor associated with this transaction."
 msgstr "No hay ningún donante asociado a esta transacción."
 
-#: src/Rest/Endpoints/TransactionsEndpoint.php:792
+#: src/Rest/Endpoints/TransactionsEndpoint.php:793
 msgid "This donor has no email address on file."
 msgstr "Este donante no tiene ninguna dirección de correo electrónico registrada."
 
-#: src/Rest/Endpoints/TransactionsEndpoint.php:802
+#: src/Rest/Endpoints/TransactionsEndpoint.php:803
 msgid "Failed to send receipt email. Please try again."
 msgstr "No se ha podido enviar el correo electrónico con el recibo. Inténtalo de nuevo."
 
@@ -5938,6 +5940,7 @@ msgid "Completed"
 msgstr "Completada"
 
 #: src/DonorDashboard/DashboardLabels.php:152
+#: src/Receipts/templates/annual-receipt.php:118
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:319
 #: admin/src/constants.js:104
@@ -6811,8 +6814,8 @@ msgstr "Stripe gestiona todo el procesamiento de pagos de forma segura. Conecta 
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
-#: admin/src/components/onboarding/StepPayments.js:46
 #: admin/src/components/onboarding/StepPayments.js:50
+#: admin/src/components/onboarding/StepPayments.js:54
 #: admin/src/pages/settings/GeneralPanel.js:89
 msgid "Connected"
 msgstr "Conectado"
@@ -6942,40 +6945,40 @@ msgstr "Ir al panel"
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:328
-#: admin/src/components/OnboardingModal.js:155
-#: admin/src/pages/Settings.js:131
+#: admin/src/components/OnboardingModal.js:156
+#: admin/src/pages/Settings.js:132
 msgid "Stripe connection was cancelled. You can try again whenever you’re ready."
 msgstr "Se canceló la conexión con Stripe. Puedes volver a intentarlo cuando quieras."
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:328
-#: admin/src/components/OnboardingModal.js:196
-#: admin/src/pages/Settings.js:210
+#: admin/src/components/OnboardingModal.js:200
+#: admin/src/pages/Settings.js:214
 msgid "Stripe connected, but your account isn’t ready to accept payments yet. Finish setting up your account on the Stripe Dashboard."
 msgstr "Stripe se conectó, pero tu cuenta aún no está lista para aceptar pagos. Termina de configurar tu cuenta en el panel de Stripe."
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:479
+#: admin/src/components/OnboardingModal.js:483
 msgid "Setup"
 msgstr "Configuración"
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:593
+#: admin/src/components/OnboardingModal.js:597
 msgid "Skip step"
 msgstr "Omitir paso"
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:242
+#: admin/src/components/OnboardingModal.js:246
 msgid "Organization name is required."
 msgstr "El nombre de la organización es obligatorio."
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:251
+#: admin/src/components/OnboardingModal.js:255
 msgid "Campaign name is required."
 msgstr "El nombre de la campaña es obligatorio."
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:260
+#: admin/src/components/OnboardingModal.js:264
 msgid "Goal amount is required."
 msgstr "El importe de la meta es obligatorio."
 
@@ -7297,7 +7300,7 @@ msgstr "Establecer como predeterminada"
 
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:548
+#: admin/src/pages/Settings.js:564
 #: admin/src/pages/settings/GeneralPanel.js:109
 msgid "Disconnect"
 msgstr "Desconectar"
@@ -10752,82 +10755,72 @@ msgid "Fundraisers appear here once supporters sign up for a peer-to-peer campai
 msgstr "Los recaudadores aparecen aquí cuando los colaboradores se registran en una campaña entre pares."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:218
+#: admin/src/pages/Settings.js:222
 msgid "Stripe connected successfully!"
 msgstr "¡Stripe conectado correctamente!"
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:328
-#: admin/src/components/OnboardingModal.js:209
-#: admin/src/pages/Settings.js:231
+#: admin/src/components/OnboardingModal.js:213
+#: admin/src/pages/Settings.js:235
 msgid "Failed to connect Stripe."
 msgstr "No se ha podido conectar con Stripe."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:277
+#: admin/src/pages/Settings.js:281
 msgid "Settings saved."
 msgstr "Ajustes guardados."
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:328
-#: admin/src/components/OnboardingModal.js:431
-#: admin/src/pages/Settings.js:292
+#: admin/src/components/OnboardingModal.js:435
+#: admin/src/pages/Settings.js:296
 msgid "Failed to save settings."
 msgstr "No se han podido guardar los ajustes."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:385
+#: admin/src/pages/Settings.js:405
 msgid "Configure your Mission plugin"
 msgstr "Configura tu plugin Mission"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:394
+#: admin/src/pages/Settings.js:414
 msgid "Connecting to Stripe…"
 msgstr "Conectando con Stripe…"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:339
+#: admin/src/pages/Settings.js:343
 msgid "Default Stripe account updated."
 msgstr "Cuenta de Stripe predeterminada actualizada."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:350
+#: admin/src/pages/Settings.js:354
 msgid "Failed to update the default account."
 msgstr "No se ha podido actualizar la cuenta predeterminada."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:448
-#: admin/src/pages/Settings.js:487
+#: admin/src/pages/Settings.js:468
+#: admin/src/pages/Settings.js:507
 msgid "Change Currency"
 msgstr "Cambiar moneda"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:453
+#: admin/src/pages/Settings.js:473
 msgid "Make sure this matches the default currency on your Stripe account. Mismatched currencies may cause payment failures."
 msgstr "Asegúrate de que coincide con la moneda predeterminada de tu cuenta de Stripe. Las monedas que no coinciden pueden provocar fallos en los pagos."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:496
+#: admin/src/pages/Settings.js:516
 msgid "Disconnect Stripe"
 msgstr "Desconectar Stripe"
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:502
-msgid "This is your default Stripe account. Disconnecting it will route donations through another connected account, or block new donations if no accounts remain."
-msgstr "Esta es tu cuenta de Stripe predeterminada. Al desconectarla, las donaciones se enrutarán a través de otra cuenta conectada, o se bloquearán las nuevas donaciones si no queda ninguna cuenta."
-
-#: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:506
-msgid "Donation forms set to use this account will fall back to your default account once it’s disconnected."
-msgstr "Los formularios de donación configurados para usar esta cuenta recurrirán a tu cuenta predeterminada una vez que se desconecte."
-
-#: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:312
+#: admin/src/pages/Settings.js:316
 msgid "Stripe disconnected."
 msgstr "Stripe desconectado."
 
 #: admin/build/mission-admin.js:328
-#: admin/src/pages/Settings.js:320
+#: admin/src/pages/Settings.js:324
 msgid "Failed to disconnect Stripe."
 msgstr "No se ha podido desconectar Stripe."
 
@@ -12398,11 +12391,11 @@ msgctxt "block description"
 msgid "Display a ranked list of top teams for a peer-to-peer campaign."
 msgstr "Muestra una lista clasificada de los principales equipos de una campaña entre pares."
 
-#: src/P2P/SignupModal.php:275
+#: src/P2P/SignupModal.php:273
 msgid "You're almost there!"
 msgstr "¡Ya casi está!"
 
-#: src/P2P/SignupModal.php:283
+#: src/P2P/SignupModal.php:281
 msgid "Your fundraising page has been submitted for review. We'll email you as soon as it's approved and ready to share."
 msgstr "Tu página de recaudación se ha enviado para su revisión. Te enviaremos un correo en cuanto esté aprobada y lista para compartir."
 
@@ -12450,7 +12443,7 @@ msgstr "Introduce el código de 6 dígitos."
 msgid "Enter a new password."
 msgstr "Introduce una nueva contraseña."
 
-#: src/Rest/Endpoints/RegisterFundraiserEndpoint.php:439
+#: src/Rest/Endpoints/RegisterFundraiserEndpoint.php:440
 msgid "That code didn't work. Request a new one and try again."
 msgstr "Ese código no funcionó. Solicita uno nuevo e inténtalo de nuevo."
 
@@ -12988,19 +12981,19 @@ msgstr "%1$s de %2$s"
 msgid "team raised %s"
 msgstr "el equipo recaudó %s"
 
-#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:227
+#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:226
 msgid "You are not on a team."
 msgstr "No formas parte de un equipo."
 
-#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:235
+#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:234
 msgid "We could not remove you from the team. Please try again."
 msgstr "No hemos podido eliminarte del equipo. Inténtalo de nuevo."
 
-#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:290
+#: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:289
 msgid "This campaign has ended, so the page can no longer be edited."
 msgstr "Esta campaña ha finalizado, por lo que la página ya no se puede editar."
 
-#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:426
+#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:425
 msgid "This campaign has ended, so the team can no longer be edited."
 msgstr "Esta campaña ha finalizado, por lo que el equipo ya no se puede editar."
 
@@ -13591,7 +13584,7 @@ msgstr "Equipo Sol"
 msgid "Couldn't load members. Please try again."
 msgstr "No se han podido cargar los miembros. Inténtalo de nuevo."
 
-#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:405
+#: src/Rest/Endpoints/DonorDashboard/TeamEndpoint.php:404
 msgid "You are not a member of this team."
 msgstr "No eres miembro de este equipo."
 
@@ -13649,7 +13642,7 @@ msgstr "No se pudo iniciar el pago. Comprueba tu conexión e inténtalo de nuevo
 msgid "Payment element not loaded. Please refresh the page."
 msgstr "El formulario de pago no se ha cargado. Recarga la página."
 
-#: src/P2P/SignupModal.php:251
+#: src/P2P/SignupModal.php:249
 msgid "Your page is live. Pages that start with a donation raise more, so make the first gift to yours."
 msgstr "Tu página está activa. Las páginas que empiezan con un donativo recaudan más, así que haz el primer donativo a la tuya."
 
@@ -14159,29 +14152,57 @@ msgstr "No se ha podido eliminar la imagen. Inténtalo de nuevo."
 msgid "Your last payment did not go through. Please check your payment method to keep this donation going."
 msgstr "Tu último pago no se ha completado. Revisa tu método de pago para mantener activa esta donación."
 
-#: src/Export/ExportService.php:667
-#: src/Export/ExportService.php:921
+#: src/Export/ExportService.php:663
+#: src/Export/ExportService.php:917
 msgid "Donor Email"
 msgstr "Correo electrónico del donante"
 
-#: src/Export/ExportService.php:692
-#: src/Export/ExportService.php:936
+#: src/Export/ExportService.php:688
+#: src/Export/ExportService.php:932
 msgid "Campaign Title"
 msgstr "Título de la campaña"
 
-#: src/Models/Subscription.php:659
+#: src/Models/Subscription.php:698
 msgid "This subscription was cancelled and cannot be restarted."
 msgstr "Esta suscripción se canceló y no se puede reactivar."
 
-#: src/Models/Subscription.php:660
+#: src/Models/Subscription.php:699
 msgid "Resume this subscription before changing its status."
 msgstr "Reanuda esta suscripción antes de cambiar su estado."
 
-#: src/Models/Subscription.php:661
+#: src/Models/Subscription.php:700
 msgid "This subscription could not be changed because its Stripe account is not connected."
 msgstr "No se ha podido modificar esta suscripción porque su cuenta de Stripe no está conectada."
 
 #: admin/build/mission-admin.js:231
-#: admin/src/components/OnboardingModal.js:555
+#: admin/src/components/OnboardingModal.js:559
 msgid "Close without saving"
 msgstr "Cerrar sin guardar"
+
+#: src/Rest/Endpoints/StripeConnectEndpoint.php:153
+msgid "This Stripe connection was not started from your account, or it has expired. Please connect with Stripe again."
+msgstr "Esta conexión con Stripe no se inició desde tu cuenta o ha caducado. Vuelve a conectar con Stripe."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:373
+msgid "Donation forms that use this account will use your default account instead."
+msgstr "Los formularios de donación que usan esta cuenta pasarán a usar tu cuenta predeterminada."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:383
+msgid "New donations will go through another connected account instead."
+msgstr "Las nuevas donaciones se procesarán a través de otra cuenta conectada."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:378
+msgid "This site will stop taking donations until you connect Stripe again."
+msgstr "Este sitio dejará de aceptar donaciones hasta que vuelvas a conectar Stripe."
+
+#: admin/build/mission-admin.js:328
+#: admin/src/pages/Settings.js:522
+msgid "Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time."
+msgstr "Las donaciones recurrentes continuarán en Stripe, donde puedes gestionarlas, pero los nuevos pagos no se registrarán aquí hasta que vuelvas a conectar la cuenta. Puedes volver a conectarla en cualquier momento."
+
+#: src/Rest/Endpoints/SettingsEndpoint.php:123
+msgid "Settings must be sent as a JSON object."
+msgstr "Los ajustes deben enviarse como un objeto JSON."

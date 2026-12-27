@@ -265,9 +265,12 @@ class EmailModule {
 	public function build_merge_tags( array $data ): array {
 		$donor = $data['donor'] ?? null;
 
+		// Tribute emails talk about the donor; the others greet them.
+		$nameless = isset( $data['tribute'] ) ? __( 'Someone', 'mission-donation-platform' ) : __( 'Friend', 'mission-donation-platform' );
+
 		return [
 			// Universal.
-			'{donor_name}'         => $donor->first_name ?? __( 'Friend', 'mission-donation-platform' ),
+			'{donor_name}'         => ( $donor?->first_name ) ?: $nameless,
 			'{organization}'       => $this->settings->get( 'org_name', get_bloginfo( 'name' ) ),
 			'{site_url}'           => home_url(),
 
@@ -305,7 +308,7 @@ class EmailModule {
 			'{goal}'               => $data['goal_formatted'] ?? '',
 			'{team_name}'          => isset( $data['team'] ) ? (string) $data['team']->name : '',
 			'{member_name}'        => $data['member_name'] ?? '',
-			'{captain_name}'       => $donor->first_name ?? '',
+			'{captain_name}'       => ( $donor?->first_name ) ?: __( 'Captain', 'mission-donation-platform' ),
 			'{accept_url}'         => $data['accept_url'] ?? '',
 		];
 	}

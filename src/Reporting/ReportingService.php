@@ -61,7 +61,7 @@ class ReportingService {
 	}
 
 	/**
-	 * Get transaction summary stats.
+	 * Get transaction summary stats. Revenue is net of refunds.
 	 *
 	 * @param string $currency Currency code (lowercase).
 	 * @return array{total_revenue: int, total_donations: int, average_donation: int, total_refunded: int}
@@ -75,9 +75,9 @@ class ReportingService {
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
 				'SELECT
-					COALESCE(SUM(amount), 0) AS total_revenue,
+					COALESCE(SUM(amount - LEAST(amount_refunded, amount)), 0) AS total_revenue,
 					COUNT(*) AS total_donations,
-					COALESCE(AVG(amount), 0) AS average_donation
+					COALESCE(AVG(amount - LEAST(amount_refunded, amount)), 0) AS average_donation
 				FROM %i
 				WHERE status = \'completed\' AND is_test = %d AND currency = %s',
 				$table,
@@ -89,9 +89,11 @@ class ReportingService {
 
 		$refund_row = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT COUNT(*) AS refund_count, COALESCE(SUM(amount), 0) AS refund_amount
+				'SELECT COUNT(*) AS refund_count,
+					COALESCE(SUM(CASE WHEN status = \'refunded\' THEN amount ELSE LEAST(amount_refunded, amount) END), 0) AS refund_amount
 				FROM %i
-				WHERE status = \'refunded\' AND is_test = %d AND currency = %s',
+				WHERE ( status = \'refunded\' OR ( status = \'completed\' AND amount_refunded > 0 ) )
+					AND is_test = %d AND currency = %s',
 				$table,
 				$is_test,
 				$currency
@@ -99,12 +101,11 @@ class ReportingService {
 			ARRAY_A
 		);
 
-		$now            = new \DateTimeImmutable( 'now', wp_timezone() );
-		$prev_start     = $now->modify( 'first day of last month' )->format( 'Y-m-d 00:00:00' );
-		$prev_end       = $now->modify( 'first day of this month' )->format( 'Y-m-d 00:00:00' );
+		$prev_start     = $this->month_start( 'last' );
+		$prev_end       = $this->month_start( 'this' );
 		$previous_stats = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT COALESCE(SUM(amount), 0) AS previous_revenue,
+				'SELECT COALESCE(SUM(amount - LEAST(amount_refunded, amount)), 0) AS previous_revenue,
 						COUNT(*) AS previous_donations
 				FROM %i
 				WHERE status = \'completed\' AND is_test = %d AND currency = %s
@@ -335,7 +336,7 @@ class ReportingService {
 
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT COALESCE(SUM(amount), 0) AS total_raised, COUNT(*) AS donation_count
+				'SELECT COALESCE(SUM(amount - LEAST(amount_refunded, amount)), 0) AS total_raised, COUNT(*) AS donation_count
 				 FROM %i
 				 WHERE status = \'completed\' AND is_test = 0 AND import_job_id = 0',
 				$transactions_table
@@ -350,7 +351,7 @@ class ReportingService {
 	}
 
 	/**
-	 * Get aggregate stats for a date range (dashboard).
+	 * Get aggregate stats, net of refunds, for a date range (dashboard).
 	 *
 	 * @param string $start Start date (Y-m-d H:i:s).
 	 * @param string $end   End date (Y-m-d H:i:s).
@@ -365,9 +366,9 @@ class ReportingService {
 		$result = $wpdb->get_row(
 			$wpdb->prepare(
 				'SELECT
-					COALESCE( SUM( amount ), 0 ) AS total_amount,
+					COALESCE( SUM( amount - LEAST(amount_refunded, amount) ), 0 ) AS total_amount,
 					COUNT( DISTINCT donor_id ) AS donor_count,
-					COALESCE( AVG( amount ), 0 ) AS avg_amount
+					COALESCE( AVG( amount - LEAST(amount_refunded, amount) ), 0 ) AS avg_amount
 				FROM %i
 				WHERE status = \'completed\'
 					AND is_test = %d
@@ -406,40 +407,17 @@ class ReportingService {
 			return $this->get_hourly_chart_data( $table, $start, $end, $is_test );
 		}
 
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT DATE( date_completed ) AS day, SUM( amount ) AS amount
-				FROM %i
-				WHERE status = \'completed\'
-					AND is_test = %d
-					AND date_completed >= %s
-					AND date_completed <= %s
-				GROUP BY day
-				ORDER BY day ASC',
-				$table,
-				$is_test,
-				$start,
-				$end
-			),
-			ARRAY_A
-		);
+		$data_map = $this->local_totals( $table, $start, $end, $is_test, 'Y-m-d' );
+		$chart    = [];
+		$cursor   = get_date_from_gmt( $start, 'Y-m-d' );
+		$last_day = get_date_from_gmt( $end, 'Y-m-d' );
 
-		$data_map = [];
-		foreach ( $rows as $row ) {
-			$data_map[ $row['day'] ] = (int) $row['amount'];
-		}
-
-		$chart  = [];
-		$cursor = new \DateTimeImmutable( $start );
-		$end_dt = new \DateTimeImmutable( $end );
-
-		while ( $cursor <= $end_dt ) {
-			$day     = $cursor->format( 'Y-m-d' );
+		while ( $cursor <= $last_day ) {
 			$chart[] = [
-				'date'   => $day,
-				'amount' => $data_map[ $day ] ?? 0,
+				'date'   => $cursor,
+				'amount' => $data_map[ $cursor ] ?? 0,
 			];
-			$cursor  = $cursor->modify( '+1 day' );
+			$cursor  = gmdate( 'Y-m-d', strtotime( $cursor . ' +1 day UTC' ) );
 		}
 
 		return $chart;
@@ -828,8 +806,7 @@ class ReportingService {
 
 		$table       = $wpdb->prefix . 'missiondp_subscriptions';
 		$is_test     = (int) $this->is_test_mode();
-		$now         = new \DateTimeImmutable( 'now', wp_timezone() );
-		$month_start = $now->modify( 'first day of this month' )->format( 'Y-m-d 00:00:00' );
+		$month_start = $this->month_start( 'this' );
 
 		$mrr = (int) $wpdb->get_var(
 			$wpdb->prepare(
@@ -935,32 +912,8 @@ class ReportingService {
 	 * @return array<int, array{date: string, amount: int}>
 	 */
 	private function get_hourly_chart_data( string $table, string $start, string $end, int $is_test ): array {
-		global $wpdb;
-
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT HOUR( date_completed ) AS hr, SUM( amount ) AS amount
-				FROM %i
-				WHERE status = \'completed\'
-					AND is_test = %d
-					AND date_completed >= %s
-					AND date_completed <= %s
-				GROUP BY hr
-				ORDER BY hr ASC',
-				$table,
-				$is_test,
-				$start,
-				$end
-			),
-			ARRAY_A
-		);
-
-		$data_map = [];
-		foreach ( $rows as $row ) {
-			$data_map[ (int) $row['hr'] ] = (int) $row['amount'];
-		}
-
-		$current_hour = (int) gmdate( 'G' );
+		$data_map     = $this->local_totals( $table, $start, $end, $is_test, 'G' );
+		$current_hour = (int) wp_date( 'G' );
 		$chart        = [];
 
 		for ( $h = 0; $h <= $current_hour; $h++ ) {
@@ -971,6 +924,59 @@ class ReportingService {
 		}
 
 		return $chart;
+	}
+
+	/**
+	 * Total donations, less refunds, per day or hour in the site's timezone.
+	 *
+	 * Rows are grouped by UTC minute first, which every timezone offset lines up with.
+	 *
+	 * @param string $table   Table name.
+	 * @param string $start   Start date (UTC).
+	 * @param string $end     End date (UTC).
+	 * @param int    $is_test Whether to filter by test mode.
+	 * @param string $format  Date format to total by.
+	 * @return array<int|string, int> Totals keyed by formatted date.
+	 */
+	private function local_totals( string $table, string $start, string $end, int $is_test, string $format ): array {
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT SUBSTR( date_completed, 1, 16 ) AS minute, SUM( amount - LEAST(amount_refunded, amount) ) AS amount
+				FROM %i
+				WHERE status = \'completed\'
+					AND is_test = %d
+					AND date_completed >= %s
+					AND date_completed <= %s
+				GROUP BY minute',
+				$table,
+				$is_test,
+				$start,
+				$end
+			),
+			ARRAY_A
+		);
+
+		$totals = [];
+		foreach ( $rows as $row ) {
+			$key            = get_date_from_gmt( $row['minute'] . ':00', $format );
+			$totals[ $key ] = ( $totals[ $key ] ?? 0 ) + (int) $row['amount'];
+		}
+
+		return $totals;
+	}
+
+	/**
+	 * When a month starts in the site's timezone, as stored.
+	 *
+	 * @param string $which Which month: 'this' or 'last'.
+	 * @return string UTC date (Y-m-d H:i:s).
+	 */
+	private function month_start( string $which ): string {
+		$start = new \DateTimeImmutable( "first day of {$which} month midnight", wp_timezone() );
+
+		return gmdate( 'Y-m-d H:i:s', $start->getTimestamp() );
 	}
 
 	/**
@@ -990,7 +996,7 @@ class ReportingService {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT t.donor_id, d.first_name, d.last_name, d.email,
-					SUM(t.amount) AS total, MAX(t.is_anonymous) AS is_anonymous
+					SUM(t.amount - LEAST(t.amount_refunded, t.amount)) AS total, MAX(t.is_anonymous) AS is_anonymous
 				FROM %i AS t
 				INNER JOIN %i AS d ON t.donor_id = d.id
 				WHERE t.campaign_id = %d AND t.status = \'completed\' AND t.is_test = %d
@@ -2153,7 +2159,8 @@ class ReportingService {
 		$raised_col = $is_test ? 'test_total_raised' : 'total_raised';
 		$net        = self::TX_NET_AMOUNT_SQL;
 
-		$sql = "LEFT JOIN ( SELECT team_id, SUM(%i) AS raised, COUNT(*) AS member_count
+		$sql = "LEFT JOIN ( SELECT team_id, SUM(%i) AS raised,
+					SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS member_count
 				FROM %i WHERE team_id IN ( SELECT id FROM %i WHERE campaign_id = %d )
 				GROUP BY team_id ) AS f ON f.team_id = t.id
 			 LEFT JOIN ( SELECT team_id, SUM({$net}) AS raised
@@ -2169,6 +2176,8 @@ class ReportingService {
 
 	/**
 	 * Live totals for a single team page (member fundraisers + direct gifts).
+	 *
+	 * Money counts every member; member_count is active members only.
 	 *
 	 * Memoized per instance: dashboard context builders resolve the same
 	 * team's totals several times in one request.
@@ -2199,7 +2208,7 @@ class ReportingService {
 					{$raised_sql} AS raised,
 					( SELECT COALESCE(SUM(m2.%i), 0) FROM %i AS m2 WHERE m2.team_id = %d )
 					+ ( SELECT COUNT(*) FROM %i AS tx2 WHERE tx2.team_id = %d AND tx2.status = 'completed' AND tx2.is_test = %d ) AS donations,
-					( SELECT COUNT(*) FROM %i AS m3 WHERE m3.team_id = %d ) AS member_count",
+					( SELECT COUNT(*) FROM %i AS m3 WHERE m3.team_id = %d AND m3.status = 'active' ) AS member_count",
 				array_merge(
 					$raised_args,
 					[

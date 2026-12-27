@@ -240,90 +240,61 @@ class FundraiserEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * PUT on an unowned fundraiser is rejected and changes nothing.
+	 * Every route hides another donor's fundraiser and changes nothing.
 	 */
-	public function test_put_rejects_unowned_fundraiser(): void {
+	public function test_routes_reject_unowned_fundraiser(): void {
 		$other_donor = new Donor( [ 'email' => 'bob@example.com' ] );
 		$other_donor->save();
-		$other = $this->create_fundraiser( [ 'donor_id' => $other_donor->id, 'headline' => 'Original' ] );
-
-		$response = $this->put(
-			"/mission-donation-platform/v1/donor-dashboard/fundraisers/{$other->id}",
-			[ 'headline' => 'Hijacked' ]
-		);
-
-		$this->assertSame( 404, $response->get_status() );
-		$this->assertSame( 'Original', Fundraiser::find( $other->id )->headline );
-	}
-
-	/**
-	 * The routes require an authenticated donor.
-	 */
-	public function test_requires_donor_role(): void {
-		$fundraiser = $this->create_fundraiser();
-		wp_set_current_user( 0 );
-
-		$response = $this->put(
-			"/mission-donation-platform/v1/donor-dashboard/fundraisers/{$fundraiser->id}",
-			[ 'headline' => 'Anonymous edit' ]
-		);
-
-		$this->assertSame( 401, $response->get_status() );
-	}
-
-	/**
-	 * A logged-in user without the donor role gets 403, not 401.
-	 */
-	public function test_logged_in_without_donor_role_gets_403(): void {
-		$fundraiser = $this->create_fundraiser();
-		$subscriber = self::factory()->user->create( [ 'role' => 'subscriber' ] );
-		wp_set_current_user( $subscriber );
-
-		$response = $this->put(
-			"/mission-donation-platform/v1/donor-dashboard/fundraisers/{$fundraiser->id}",
-			[ 'headline' => 'Subscriber edit' ]
-		);
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	/**
-	 * A logged-in non-donor cannot list a fundraiser's supporters (PII).
-	 */
-	public function test_non_donor_cannot_list_supporters(): void {
-		$fundraiser = $this->create_fundraiser();
-		$subscriber = self::factory()->user->create( [ 'role' => 'subscriber' ] );
-		wp_set_current_user( $subscriber );
-
-		$response = $this->get( "/mission-donation-platform/v1/donor-dashboard/fundraisers/{$fundraiser->id}/donors" );
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	/**
-	 * Another fundraiser's session gets 404 editing this one's page.
-	 */
-	public function test_other_fundraiser_session_cannot_edit(): void {
-		$fundraiser = $this->create_fundraiser( [ 'headline' => 'Original' ] );
-
-		// Fundraiser B: a different donor with their own session and page.
-		$other_user  = self::factory()->user->create( [ 'role' => 'missiondp_donor', 'user_email' => 'mallory@example.com' ] );
-		$other_donor = new Donor(
+		$other = $this->create_fundraiser(
 			[
-				'email'      => 'mallory@example.com',
-				'first_name' => 'Mal',
-				'user_id'    => $other_user,
+				'donor_id'    => $other_donor->id,
+				'headline'    => 'Original',
+				'cover_image' => 'https://example.com/cover.jpg',
 			]
 		);
-		$other_donor->save();
-		$this->create_fundraiser( [ 'donor_id' => $other_donor->id ] );
-		wp_set_current_user( $other_user );
 
-		$put = $this->put(
-			"/mission-donation-platform/v1/donor-dashboard/fundraisers/{$fundraiser->id}",
-			[ 'headline' => 'Hijacked' ]
-		);
-		$this->assertSame( 404, $put->get_status() );
+		foreach ( $this->dispatch_all_routes( $other->id ) as $route => $response ) {
+			$this->assertSame( 404, $response->get_status(), $route );
+			$this->assertSame( 'fundraiser_not_found', $response->get_data()['code'], $route );
+		}
+
+		$stored = Fundraiser::find( $other->id );
+		$this->assertSame( 'Original', $stored->headline );
+		$this->assertSame( 'https://example.com/cover.jpg', $stored->cover_image );
+	}
+
+	/**
+	 * Dispatch a request to each fundraiser route as the current user.
+	 *
+	 * @param int $id Fundraiser ID.
+	 * @return array<string, \WP_REST_Response> Responses keyed by route.
+	 */
+	private function dispatch_all_routes( int $id ): array {
+		$base = "/mission-donation-platform/v1/donor-dashboard/fundraisers/{$id}";
+
+		return [
+			'PUT'             => $this->put( $base, [ 'headline' => 'Hijacked' ] ),
+			'GET donors'      => $this->get( "$base/donors" ),
+			'DELETE photo'    => $this->server->dispatch( new WP_REST_Request( 'DELETE', "$base/photo" ) ),
+			'POST leave-team' => $this->server->dispatch( new WP_REST_Request( 'POST', "$base/leave-team" ) ),
+		];
+	}
+
+	/**
+	 * Every route needs a donor session: 401 when logged out, 403 without the donor role.
+	 */
+	public function test_routes_require_donor_session(): void {
+		$fundraiser = $this->create_fundraiser( [ 'headline' => 'Original' ] );
+		$subscriber = self::factory()->user->create( [ 'role' => 'subscriber' ] );
+
+		foreach ( [ [ 0, 401 ], [ $subscriber, 403 ] ] as [ $user_id, $status ] ) {
+			wp_set_current_user( $user_id );
+
+			foreach ( $this->dispatch_all_routes( $fundraiser->id ) as $route => $response ) {
+				$this->assertSame( $status, $response->get_status(), $route );
+			}
+		}
+
 		$this->assertSame( 'Original', Fundraiser::find( $fundraiser->id )->headline );
 	}
 
@@ -395,7 +366,8 @@ class FundraiserEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'GG', $data[0]['initials'] );
 		$this->assertSame( '2 days ago', $data[0]['time_ago'] );
 
-		// Anonymous gifts never leak the giver's initials.
+		// Anonymous gifts never leak the giver's name or initials.
+		$this->assertSame( 'Anonymous', $data[1]['name'] );
 		$this->assertSame( '?', $data[1]['initials'] );
 	}
 
@@ -428,7 +400,13 @@ class FundraiserEndpointTest extends WP_UnitTestCase {
 			"/mission-donation-platform/v1/donor-dashboard/fundraisers/{$fundraiser->id}",
 			[ 'tribute_name' => 'John Smith' ]
 		);
-		$this->assertSame( 'memory', Fundraiser::find( $fundraiser->id )->dedication()['type'] );
+		$this->assertSame(
+			[
+				'type' => 'memory',
+				'name' => 'John Smith',
+			],
+			Fundraiser::find( $fundraiser->id )->dedication()
+		);
 
 		// An empty type clears the dedication.
 		$response = $this->put(
@@ -437,27 +415,6 @@ class FundraiserEndpointTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( '', $response->get_data()['dedication_label'] );
 		$this->assertNull( Fundraiser::find( $fundraiser->id )->dedication() );
-	}
-
-	/**
-	 * PUT with only a name stores a dedication when none exists yet.
-	 */
-	public function test_put_name_only_dedication_defaults_type(): void {
-		$fundraiser = $this->create_fundraiser();
-
-		$response = $this->put(
-			"/mission-donation-platform/v1/donor-dashboard/fundraisers/{$fundraiser->id}",
-			[ 'tribute_name' => 'Grandma' ]
-		);
-
-		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame(
-			[
-				'type' => 'honor',
-				'name' => 'Grandma',
-			],
-			Fundraiser::find( $fundraiser->id )->dedication()
-		);
 	}
 
 	/**
@@ -584,5 +541,18 @@ class FundraiserEndpointTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( 400, $response->get_status() );
 		$this->assertSame( 'not_on_team', $response->get_data()['code'] );
+	}
+
+	/**
+	 * Goals are saved in the currency the dashboard shows them in.
+	 */
+	public function test_goal_is_saved_in_the_site_currency(): void {
+		$fundraiser = $this->create_fundraiser();
+		update_option( SettingsService::OPTION_NAME, [ 'currency' => 'JPY' ] );
+
+		$response = $this->put( "/mission-donation-platform/v1/donor-dashboard/fundraisers/{$fundraiser->id}", [ 'goal' => 50000 ] );
+
+		$this->assertSame( 50000, Fundraiser::find( $fundraiser->id )->goal );
+		$this->assertSame( '50000', $response->get_data()['goal_major'] );
 	}
 }

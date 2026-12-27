@@ -33,6 +33,13 @@ class StripeConnectEndpoint {
 	private const API_BASE = 'https://api.missionwp.com';
 
 	/**
+	 * Nonce action tying a Stripe return link to the admin who started it.
+	 *
+	 * @var string
+	 */
+	private const CONNECT_NONCE_ACTION = 'missiondp_stripe_connect';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settings Settings service.
@@ -55,8 +62,14 @@ class StripeConnectEndpoint {
 				'callback'            => [ $this, 'connect' ],
 				'permission_callback' => [ $this, 'check_admin_permission' ],
 				'args'                => [
-					'setup_code' => Args::string( [ 'required' => true ] ),
-					'site_id'    => Args::string( [ 'required' => true ] ),
+					'setup_code'    => Args::string( [ 'required' => true ] ),
+					'site_id'       => Args::string( [ 'required' => true ] ),
+					'connect_nonce' => Args::string(
+						[
+							'required' => false,
+							'default'  => '',
+						]
+					),
 				],
 			]
 		);
@@ -94,6 +107,29 @@ class StripeConnectEndpoint {
 	}
 
 	/**
+	 * Build the link that starts the Stripe Connect flow for the current admin.
+	 *
+	 * @param string $page Admin page slug to return to.
+	 * @return string
+	 */
+	public static function get_connect_url( string $page ): string {
+		$return_url = add_query_arg(
+			[
+				'page'          => $page,
+				'connect_nonce' => wp_create_nonce( self::CONNECT_NONCE_ACTION ),
+			],
+			admin_url( 'admin.php' )
+		);
+
+		return self::API_BASE . '/connect/start?' . http_build_query(
+			[
+				'domain'     => wp_parse_url( home_url(), PHP_URL_HOST ),
+				'return_url' => $return_url,
+			]
+		);
+	}
+
+	/**
 	 * Message returned when the capability check fails.
 	 *
 	 * @return string
@@ -110,6 +146,15 @@ class StripeConnectEndpoint {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function connect( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		// Without this, a crafted link could attach someone else's Stripe account.
+		if ( ! wp_verify_nonce( (string) $request->get_param( 'connect_nonce' ), self::CONNECT_NONCE_ACTION ) ) {
+			return new WP_Error(
+				'missiondp_connect_not_started_here',
+				__( 'This Stripe connection was not started from your account, or it has expired. Please connect with Stripe again.', 'mission-donation-platform' ),
+				[ 'status' => 403 ]
+			);
+		}
+
 		$setup_code = $request->get_param( 'setup_code' );
 		$site_id    = $request->get_param( 'site_id' );
 
@@ -186,8 +231,6 @@ class StripeConnectEndpoint {
 	 * @return string|WP_Error Webhook secret on success, WP_Error on failure.
 	 */
 	private function fetch_webhook_secret( string $site_token ): string|WP_Error {
-		$webhook_url = rest_url( RestModule::NAMESPACE . '/webhooks/stripe' );
-
 		$response = wp_remote_post(
 			self::API_BASE . '/register-webhook',
 			[
@@ -195,7 +238,7 @@ class StripeConnectEndpoint {
 					'Authorization' => 'Bearer ' . $site_token,
 					'Content-Type'  => 'application/json',
 				],
-				'body'    => wp_json_encode( [ 'webhook_url' => $webhook_url ] ),
+				'body'    => wp_json_encode( [ 'webhook_url' => $this->webhook_url() ] ),
 				'timeout' => 15,
 			]
 		);
@@ -287,9 +330,20 @@ class StripeConnectEndpoint {
 					'Authorization' => 'Bearer ' . $site_token,
 					'Content-Type'  => 'application/json',
 				],
+				// A cloned site shares the live site's token, so say which one is asking.
+				'body'    => wp_json_encode( [ 'webhook_url' => $this->webhook_url() ] ),
 				'timeout' => 15,
 			]
 		);
+	}
+
+	/**
+	 * Get the URL where this site receives Stripe webhooks.
+	 *
+	 * @return string
+	 */
+	private function webhook_url(): string {
+		return rest_url( RestModule::NAMESPACE . '/webhooks/stripe' );
 	}
 
 	/**

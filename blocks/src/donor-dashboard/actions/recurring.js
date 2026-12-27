@@ -678,12 +678,15 @@ export const recurringActions = {
 
   changeTipCustomUp() {
     const sub = getContext().sub;
-    sub.changeCustomTipAmount += 100;
+    sub.changeCustomTipAmount += majorToMinor( 1, sub.currency );
   },
 
   changeTipCustomDown() {
     const sub = getContext().sub;
-    sub.changeCustomTipAmount = Math.max( 0, sub.changeCustomTipAmount - 100 );
+    sub.changeCustomTipAmount = Math.max(
+      0,
+      sub.changeCustomTipAmount - majorToMinor( 1, sub.currency )
+    );
   },
 
   // ── Change Amount: Submit ──

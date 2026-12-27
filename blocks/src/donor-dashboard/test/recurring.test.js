@@ -107,6 +107,16 @@ describe( 'typing a custom tip', () => {
   } );
 } );
 
+describe( 'custom tip stepper', () => {
+  it( 'moves by one whole unit in currencies without cents', () => {
+    Object.assign( ctx.sub, { currency: 'JPY', changeCustomTipAmount: 500 } );
+    recurringActions.changeTipCustomUp();
+    expect( ctx.sub.changeCustomTipAmount ).toBe( 501 );
+    recurringActions.changeTipCustomDown();
+    expect( ctx.sub.changeCustomTipAmount ).toBe( 500 );
+  } );
+} );
+
 describe( 'changing the amount with the fee covered', () => {
   beforeEach( () => {
     ctx.restUrl = 'https://example.test/wp-json/';
@@ -137,8 +147,8 @@ describe( 'changing the amount with the fee covered', () => {
     await run( recurringActions.submitChangeAmount() );
 
     const body = JSON.parse( global.fetch.mock.calls[ 0 ][ 1 ].body );
-    expect( body.donation_amount ).toBe( 6000 + body.fee_amount );
-    expect( body.fee_amount ).toBeGreaterThan( 0 );
+    expect( body.fee_amount ).toBe( 210 );
+    expect( body.donation_amount ).toBe( 6210 );
     expect( ctx.sub.amount ).toBe( 6000 );
     expect( ctx.sub.formattedAmount ).toBe( '$60.00' );
   } );

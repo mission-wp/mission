@@ -36,19 +36,22 @@ class InteractivityDirectivesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Every PHP template under blocks/src.
+	 * Every PHP template under blocks/src, plus the signup modal's template.
 	 *
 	 * @return string[]
 	 */
 	private function block_templates(): array {
-		$files    = [];
-		$iterator = new RecursiveIteratorIterator(
-			new RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/blocks/src', FilesystemIterator::SKIP_DOTS )
-		);
+		$files = [];
 
-		foreach ( $iterator as $file ) {
-			if ( 'php' === $file->getExtension() ) {
-				$files[] = $file->getPathname();
+		foreach ( [ '/blocks/src', '/src/P2P/templates' ] as $directory ) {
+			$iterator = new RecursiveIteratorIterator(
+				new RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . $directory, FilesystemIterator::SKIP_DOTS )
+			);
+
+			foreach ( $iterator as $file ) {
+				if ( 'php' === $file->getExtension() ) {
+					$files[] = $file->getPathname();
+				}
 			}
 		}
 

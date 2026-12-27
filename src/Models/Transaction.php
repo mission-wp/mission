@@ -313,6 +313,26 @@ class Transaction extends Model {
 	}
 
 	/**
+	 * Get the ID of the Stripe account that took this payment.
+	 *
+	 * Renewals recorded before 1.6.5 only have it on their subscription.
+	 *
+	 * @return string Empty string if unknown.
+	 */
+	public function stripe_account_id(): string {
+		return (string) ( $this->get_meta( 'stripe_account_id' ) ?: $this->subscription()?->get_meta( 'stripe_account_id' ) );
+	}
+
+	/**
+	 * Get how much of the donation, not counting fees and tip, was refunded.
+	 *
+	 * @return int Amount in minor units.
+	 */
+	public function donation_refunded(): int {
+		return self::STATUS_REFUNDED === $this->status ? $this->amount : min( $this->amount_refunded, $this->amount );
+	}
+
+	/**
 	 * Get notes for this transaction.
 	 *
 	 * @param string|null $type Optional note type filter ('internal' or 'donor').

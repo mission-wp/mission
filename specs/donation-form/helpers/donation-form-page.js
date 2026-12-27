@@ -5,11 +5,12 @@
  */
 class DonationFormPage {
   /**
-   * @param {import('@playwright/test').Page} page Playwright page.
+   * @param {import('@playwright/test').Page}    page Playwright page.
+   * @param {import('@playwright/test').Locator} form Form root, for pages with several forms.
    */
-  constructor( page ) {
+  constructor( page, form = page.locator( '.mission-donation-form' ) ) {
     this.page = page;
-    this.form = page.locator( '.mission-donation-form' );
+    this.form = form;
   }
 
   /**
@@ -86,21 +87,6 @@ class DonationFormPage {
   }
 
   /**
-   * Select a recurring frequency from the dropdown.
-   *
-   * @param {string} label Visible label (e.g. "Monthly", "Annually").
-   */
-  async selectFrequency( label ) {
-    // Open the dropdown.
-    await this.form.locator( '.mission-df-recurring-dropdown' ).click();
-    // Click the option.
-    await this.form
-      .locator( '.mission-df-recurring-dropdown-option' )
-      .filter( { hasText: label } )
-      .click();
-  }
-
-  /**
    * Click the Continue button (step 1 → step 2/3).
    */
   async clickContinue() {
@@ -122,17 +108,6 @@ class DonationFormPage {
   }
 
   /**
-   * Select the tribute type (in_honor or in_memory).
-   *
-   * @param {string} type "in_honor" or "in_memory".
-   */
-  async selectTributeType( type ) {
-    await this.form
-      .locator( `.mission-df-tribute-type-btn[data-type="${ type }"]` )
-      .click();
-  }
-
-  /**
    * Fill the honoree name field.
    *
    * @param {string} name Honoree name.
@@ -146,44 +121,6 @@ class DonationFormPage {
    */
   async enableNotification() {
     await this.form.locator( '.mission-df-tribute-notify-link' ).click();
-  }
-
-  /**
-   * Fill notification email fields.
-   *
-   * @param {string} name  Recipient name.
-   * @param {string} email Recipient email.
-   */
-  async fillNotifyEmail( name, email ) {
-    await this.form.locator( 'input[id$="notify-name"]' ).fill( name );
-    await this.form.locator( 'input[id$="notify-email"]' ).fill( email );
-  }
-
-  /**
-   * Fill the tribute personal message.
-   *
-   * @param {string} msg Message text.
-   */
-  async fillTributeMessage( msg ) {
-    await this.form.locator( 'textarea[id$="tribute-message"]' ).fill( msg );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Step 2 — Custom fields
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Fill a custom text/textarea field by its label.
-   *
-   * @param {string} label Field label text.
-   * @param {string} value Value to enter.
-   */
-  async fillCustomField( label, value ) {
-    const field = this.form
-      .locator( '.mission-df-custom-field' )
-      .filter( { hasText: label } );
-    const input = field.locator( 'input, textarea' );
-    await input.fill( value );
   }
 
   // ---------------------------------------------------------------------------
@@ -202,15 +139,6 @@ class DonationFormPage {
     await this.form.locator( 'input[id$="first-name"]' ).fill( firstName );
     await this.form.locator( 'input[id$="last-name"]' ).fill( lastName );
     await this.form.locator( 'input[id$="email"]' ).fill( email );
-  }
-
-  /**
-   * Fill the phone field.
-   *
-   * @param {string} phone Phone number.
-   */
-  async fillPhone( phone ) {
-    await this.form.locator( 'input[id$="phone"]' ).fill( phone );
   }
 
   /**
@@ -328,48 +256,63 @@ class DonationFormPage {
 
     // Stripe Payment Element renders nested iframes. Find the one
     // containing the card number field.
-    const cardFrame = this.page
+    const cardFrame = paymentElement
       .frameLocator( 'iframe[name*="__privateStripeFrame"]' )
       .first();
 
-    // Wait for the card number input to be ready.
-    const cardInput = cardFrame.locator(
-      '[name="cardnumber"], [name="number"], [autocomplete="cc-number"]'
-    );
-    await cardInput.waitFor( { state: 'visible', timeout: 15000 } );
-    await cardInput.fill( cardNumber );
+    // Stripe can clear a field filled while it is still setting up, and an
+    // incomplete card never submits. Refill until every value is kept.
+    const fields = [
+      [ '[name="cardnumber"], [name="number"]', cardNumber ],
+      [ '[name="exp-date"], [name="expiry"]', '12/30' ],
+      [ '[name="cvc"]', '123' ],
+      [ '[name="postalCode"], [name="zip"]', '12345' ],
+    ];
+    await cardFrame
+      .locator( fields[ 0 ][ 0 ] )
+      .waitFor( { state: 'visible', timeout: 15000 } );
 
-    // Fill expiry — may be in the same or a different iframe.
-    const expiryInput = cardFrame.locator(
-      '[name="exp-date"], [name="expiry"], [autocomplete="cc-exp"]'
-    );
-    if ( await expiryInput.isVisible() ) {
-      await expiryInput.fill( '12/30' );
+    let missing = fields;
+    for ( let attempt = 0; attempt < 3 && missing.length; attempt++ ) {
+      for ( const [ selector, value ] of missing ) {
+        const input = cardFrame.locator( selector );
+        // The postal code is only shown for some card countries.
+        if ( await input.isVisible() ) {
+          await input.fill( value );
+        }
+      }
+      await this.waitForStableHeight( paymentElement );
+
+      missing = [];
+      for ( const field of fields ) {
+        const input = cardFrame.locator( field[ 0 ] );
+        if (
+          ( await input.isVisible() ) &&
+          ( await input.inputValue() ).replace( /[^\d/]/g, '' ) !== field[ 1 ]
+        ) {
+          missing.push( field );
+        }
+      }
     }
-
-    // Fill CVC.
-    const cvcInput = cardFrame.locator(
-      '[name="cvc"], [autocomplete="cc-csc"]'
-    );
-    if ( await cvcInput.isVisible() ) {
-      await cvcInput.fill( '123' );
+    if ( missing.length ) {
+      throw new Error( 'Stripe did not keep the card details.' );
     }
+  }
 
-    // Fill postal/zip code if shown (depends on card country).
-    const zipInput = cardFrame.locator(
-      '[name="postalCode"], [name="zip"], [autocomplete="postal-code"]'
-    );
-    if ( await zipInput.isVisible( { timeout: 1000 } ).catch( () => false ) ) {
-      await zipInput.fill( '12345' );
-    }
-
-    // Stripe adds legal text once the card is complete, which pushes the
-    // Donate button down. Wait for that, or the next click can miss it.
+  /**
+   * Wait until an element's height stops changing.
+   *
+   * Stripe adds legal text once the card is complete, which pushes the Donate
+   * button down, and a click during that can miss it.
+   *
+   * @param {import('@playwright/test').Locator} locator Element to watch.
+   */
+  async waitForStableHeight( locator ) {
     let height;
     let stableChecks = 0;
     for ( let i = 0; i < 40 && stableChecks < 5; i++ ) {
       await this.page.waitForTimeout( 100 );
-      const box = await paymentElement.boundingBox();
+      const box = await locator.boundingBox();
       stableChecks = box?.height === height ? stableChecks + 1 : 0;
       height = box?.height;
     }
@@ -392,36 +335,6 @@ class DonationFormPage {
   // ---------------------------------------------------------------------------
   // Assertions
   // ---------------------------------------------------------------------------
-
-  /**
-   * Assert the form is on the expected step.
-   *
-   * @param {number}                            step   Expected step (1, 2, or 3).
-   * @param {import('@playwright/test').expect} expect Playwright expect.
-   */
-  async expectStep( step, expect ) {
-    if ( step === 1 ) {
-      await expect(
-        this.form.locator( '.mission-df-step-1.active' )
-      ).toBeVisible();
-    } else {
-      await expect(
-        this.form.locator( `.mission-df-step:nth-child(${ step }).active` )
-      ).toBeVisible();
-    }
-  }
-
-  /**
-   * Assert the amount headline displays the expected text.
-   *
-   * @param {string}                            text   Expected text (e.g. "$25.00").
-   * @param {import('@playwright/test').expect} expect Playwright expect.
-   */
-  async expectAmountHeadline( text, expect ) {
-    await expect(
-      this.form.locator( '.mission-df-amount-display' )
-    ).toContainText( text );
-  }
 
   /**
    * Assert the form shows the success state.
@@ -448,18 +361,6 @@ class DonationFormPage {
   }
 
   /**
-   * Assert a field has an error state.
-   *
-   * @param {string}                            selector CSS selector for the field.
-   * @param {import('@playwright/test').expect} expect   Playwright expect.
-   */
-  async expectFieldError( selector, expect ) {
-    await expect( this.form.locator( selector ) ).toHaveClass(
-      /mission-df-field-error/
-    );
-  }
-
-  /**
    * Get the selected (active) amount button text.
    *
    * @return {Promise<string>} Selected amount button text.
@@ -469,24 +370,6 @@ class DonationFormPage {
       .locator( '.mission-df-amount-btn.active' )
       .first()
       .textContent();
-  }
-
-  /**
-   * Check if the fee recovery section is visible.
-   *
-   * @return {Promise<boolean>} Whether fee recovery is visible.
-   */
-  async isFeeRecoveryVisible() {
-    return this.form.locator( '.mission-df-fee-recovery' ).isVisible();
-  }
-
-  /**
-   * Get the fee amount text.
-   *
-   * @return {Promise<string>} Fee amount display text.
-   */
-  async getFeeAmountText() {
-    return this.form.locator( '.mission-df-fee-amount-text' ).textContent();
   }
 
   /**

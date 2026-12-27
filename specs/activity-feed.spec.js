@@ -7,7 +7,8 @@
  * events.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
-const { execSync } = require( 'child_process' );
+const { snapshotSettings, writeSettings } = require( './helpers/settings' );
+const { wpEval } = require( './helpers/wp-cli' );
 
 const DASHBOARD_PATH = 'admin.php?page=mission-donation-platform';
 
@@ -46,22 +47,17 @@ const DONATIONS = [
   },
 ];
 
-let campaignId;
+let campaignId, settingsSnapshot;
 
 test.describe( 'Activity Feed — donations and milestones', () => {
   test.beforeAll( async ( { requestUtils } ) => {
     // Clear stale activity log entries from previous runs.
-    execSync(
-      'npx @wordpress/env run tests-cli -- wp db query "DELETE FROM wp_missiondp_activity_log" --quiet',
-      { stdio: 'pipe' }
+    wpEval(
+      'global $wpdb; $wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_activity_log" );'
     );
 
-    // Disable test mode and mark onboarding complete so the dashboard is visible.
-    await requestUtils.rest( {
-      path: '/mission-donation-platform/v1/settings',
-      method: 'POST',
-      data: { test_mode: false, onboarding_completed: true },
-    } );
+    settingsSnapshot = snapshotSettings( [ 'test_mode' ] );
+    writeSettings( { test_mode: false } );
 
     // Create a campaign with a $1,000 goal via REST.
     const campaign = await requestUtils.rest( {
@@ -90,18 +86,18 @@ test.describe( 'Activity Feed — donations and milestones', () => {
 
   test.afterAll( async ( { requestUtils } ) => {
     if ( campaignId ) {
+      // Campaign deletion doesn't cascade to transactions or donors.
+      wpEval(
+        `foreach ( \\MissionDP\\Models\\Transaction::query( [ "campaign_id" => ${ campaignId }, "per_page" => 100 ] ) as $t ) {` +
+          ' $d = $t->donor(); $t->delete(); if ( $d ) { $d->delete(); } }'
+      );
       await requestUtils.rest( {
         path: `/mission-donation-platform/v1/campaigns/${ campaignId }`,
         method: 'DELETE',
       } );
     }
 
-    // Restore test mode for other test suites.
-    await requestUtils.rest( {
-      path: '/mission-donation-platform/v1/settings',
-      method: 'POST',
-      data: { test_mode: true },
-    } );
+    settingsSnapshot.restore();
   } );
 
   test( 'donation entries show donor name, amount, and linked campaign', async ( {

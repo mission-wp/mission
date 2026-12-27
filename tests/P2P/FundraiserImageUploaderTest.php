@@ -9,6 +9,7 @@ namespace MissionDP\Tests\P2P;
 
 use MissionDP\Database\DatabaseModule;
 use MissionDP\Models\Fundraiser;
+use MissionDP\Models\Team;
 use MissionDP\P2P\FundraiserImageUploader;
 use WP_UnitTestCase;
 
@@ -62,6 +63,8 @@ class FundraiserImageUploaderTest extends WP_UnitTestCase {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_fundraisers" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_teams" );
 
 		parent::tear_down();
 	}
@@ -209,8 +212,13 @@ class FundraiserImageUploaderTest extends WP_UnitTestCase {
 
 	/**
 	 * A replaced attachment still referenced by another record survives.
+	 *
+	 * @dataProvider provide_image_references
+	 *
+	 * @param string $class  Model class holding the reference.
+	 * @param string $column Image column holding the reference.
 	 */
-	public function test_cleanup_keeps_attachment_referenced_elsewhere(): void {
+	public function test_cleanup_keeps_attachment_referenced_elsewhere( string $class, string $column ): void {
 		$attachment_id = self::factory()->attachment->create_object(
 			[
 				'file'           => 'shared-cover.gif',
@@ -219,11 +227,12 @@ class FundraiserImageUploaderTest extends WP_UnitTestCase {
 		);
 		update_post_meta( $attachment_id, FundraiserImageUploader::UPLOAD_MARKER_META, 1 );
 
-		$other = new Fundraiser(
+		$other = new $class(
 			[
 				'campaign_id' => 1,
 				'donor_id'    => 1,
-				'cover_image' => (string) $attachment_id,
+				'name'        => 'Rangers',
+				$column       => (string) $attachment_id,
 			]
 		);
 		$other->save();
@@ -234,14 +243,35 @@ class FundraiserImageUploaderTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * URL values are left alone (only attachment IDs are managed).
+	 * Every column that can reference an uploaded image.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
 	 */
-	public function test_cleanup_ignores_url_values(): void {
-		// Must not throw or delete anything; just a smoke check.
-		$this->uploader->cleanup_replaced_image( 'https://example.com/image.jpg' );
-		$this->uploader->cleanup_replaced_image( '' );
+	public function provide_image_references(): array {
+		return [
+			'fundraiser cover'   => [ Fundraiser::class, 'cover_image' ],
+			'fundraiser profile' => [ Fundraiser::class, 'profile_image' ],
+			'team cover'         => [ Team::class, 'cover_image' ],
+		];
+	}
 
-		$this->assertTrue( true );
+	/**
+	 * Values that aren't plain attachment IDs are left alone, even when a cast would yield one.
+	 */
+	public function test_cleanup_ignores_non_id_values(): void {
+		$attachment_id = self::factory()->attachment->create_object(
+			[
+				'file'           => 'cover.gif',
+				'post_mime_type' => 'image/gif',
+			]
+		);
+		update_post_meta( $attachment_id, FundraiserImageUploader::UPLOAD_MARKER_META, 1 );
+
+		foreach ( [ "{$attachment_id}/image.gif", 'https://example.com/image.gif', '' ] as $value ) {
+			$this->uploader->cleanup_replaced_image( $value );
+		}
+
+		$this->assertNotNull( get_post( $attachment_id ) );
 	}
 
 	/**

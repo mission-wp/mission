@@ -87,7 +87,9 @@ class TeamEmailListener {
 		);
 
 		$html = $this->email->render_template( 'p2p-team-invitation', array_merge( $data, [ 'subject' => $subject ] ) );
-		$this->email->send( $invitation->email, $subject, $html );
+		if ( ! $this->email->send( $invitation->email, $subject, $html ) ) {
+			return;
+		}
 
 		$invitation->sent_at = current_time( 'mysql', true );
 		$invitation->save();

@@ -17,8 +17,8 @@ use WP_UnitTestCase;
 /**
  * HasMeta trait test class.
  *
- * Uses a data provider to run every meta operation against Campaign, Donor,
- * and Transaction models, verifying the trait works identically across all three.
+ * Uses a data provider to run the meta operations against every model with a
+ * meta table, since each one names its own table and ID column.
  */
 class HasMetaTraitTest extends WP_UnitTestCase {
 
@@ -190,17 +190,6 @@ class HasMetaTraitTest extends WP_UnitTestCase {
 	/**
 	 * @dataProvider model_provider
 	 */
-	public function test_get_meta_retrieves_value( string $class ): void {
-		$model = $this->create_model( $class );
-
-		$model->update_meta( 'color', 'blue' );
-
-		$this->assertSame( 'blue', $model->get_meta( 'color' ) );
-	}
-
-	/**
-	 * @dataProvider model_provider
-	 */
 	public function test_get_meta_returns_empty_string_for_nonexistent_key( string $class ): void {
 		$model = $this->create_model( $class );
 
@@ -238,22 +227,14 @@ class HasMetaTraitTest extends WP_UnitTestCase {
 	/**
 	 * @dataProvider model_provider
 	 */
-	public function test_update_meta_normalizes_true_to_string( string $class ): void {
+	public function test_update_meta_stores_booleans_as_one_and_zero( string $class ): void {
 		$model = $this->create_model( $class );
 
 		$model->update_meta( 'flag', true );
-
 		$this->assertSame( '1', $model->get_meta( 'flag' ) );
-	}
 
-	/**
-	 * @dataProvider model_provider
-	 */
-	public function test_update_meta_normalizes_false_to_string( string $class ): void {
-		$model = $this->create_model( $class );
-
+		// A plain false would be stored as '', the same as a missing key.
 		$model->update_meta( 'flag', false );
-
 		$this->assertSame( '0', $model->get_meta( 'flag' ) );
 	}
 
@@ -334,29 +315,6 @@ class HasMetaTraitTest extends WP_UnitTestCase {
 		$model->update_meta( 'list', $data );
 
 		$this->assertSame( $data, $model->get_meta( 'list' ) );
-	}
-
-	/**
-	 * @dataProvider model_provider
-	 */
-	public function test_meta_stores_numeric_values_as_strings( string $class ): void {
-		$model = $this->create_model( $class );
-
-		$model->update_meta( 'count', 42 );
-
-		$this->assertSame( '42', $model->get_meta( 'count' ) );
-	}
-
-	/**
-	 * @dataProvider model_provider
-	 */
-	public function test_meta_stores_null_value( string $class ): void {
-		$model = $this->create_model( $class );
-
-		$model->update_meta( 'nullable', 'something' );
-		$model->update_meta( 'nullable', null );
-
-		$this->assertSame( '', $model->get_meta( 'nullable' ) );
 	}
 
 	// -------------------------------------------------------------------------
@@ -442,9 +400,7 @@ class HasMetaTraitTest extends WP_UnitTestCase {
 
 		$all = $model->get_all_meta();
 
-		// get_all_meta returns a key => single-value map, so duplicates collapse.
-		$this->assertArrayHasKey( 'tag', $all );
-		$this->assertArrayHasKey( 'color', $all );
-		$this->assertSame( 'red', $all['color'] );
+		// Duplicates collapse to the first value, like get_meta().
+		$this->assertSame( [ 'tag' => 'alpha', 'color' => 'red' ], $all );
 	}
 }

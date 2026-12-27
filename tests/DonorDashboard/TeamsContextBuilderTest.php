@@ -332,6 +332,9 @@ class TeamsContextBuilderTest extends WP_UnitTestCase {
 		$captain_fundraiser->save();
 		$membership['team']->set_captain( $captain_fundraiser );
 
+		// A pending invitation exists, but only the captain may see its address.
+		$membership['team']->invite( 'friend@example.com' );
+
 		$card = $this->build( $donor )['current'][0];
 
 		$this->assertFalse( $card['isCaptain'] );

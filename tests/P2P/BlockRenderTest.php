@@ -45,10 +45,10 @@ class BlockRenderTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Require a built/registered block: skip locally, but FAIL on CI.
+	 * Require a registered block: skip only when no blocks are built at all.
 	 *
-	 * Without the failure, an unbuilt CI runner green-skips the whole class and
-	 * P2P block rendering silently has zero coverage.
+	 * Once a build exists (or on CI), a missing block is a broken build and
+	 * must fail instead of silently skipping its coverage.
 	 *
 	 * @param string $block Full block name.
 	 */
@@ -57,11 +57,11 @@ class BlockRenderTest extends WP_UnitTestCase {
 			return;
 		}
 
-		if ( getenv( 'CI' ) ) {
-			$this->fail( "{$block} is not registered — run npm run build before the PHP suite in CI." );
+		if ( getenv( 'CI' ) || is_dir( MISSIONDP_PATH . 'blocks/build' ) ) {
+			$this->fail( "{$block} is not registered. Run npm run build before the PHP suite." );
 		}
 
-		$this->markTestSkipped( "{$block} is not built/registered in this environment." );
+		$this->markTestSkipped( 'Blocks are not built in this environment.' );
 	}
 
 	/**
@@ -168,28 +168,11 @@ class BlockRenderTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test the team-members block lists the team's members.
-	 */
-	public function test_team_members_renders(): void {
-		$this->require_block( 'mission-donation-platform/team-members' );
-
-		$campaign = new Campaign( [ 'title' => 'Drive', 'type' => 'p2p' ] );
-		$campaign->save();
-		$team     = new Team( [ 'campaign_id' => $campaign->id, 'name' => 'Rangers', 'status' => 'active' ] );
-		$team->save();
-		$member   = new Fundraiser( [ 'campaign_id' => $campaign->id, 'donor_id' => 1, 'team_id' => $team->id, 'status' => 'active' ] );
-		$member->save();
-
-		$html = do_blocks( sprintf( '<!-- wp:mission-donation-platform/team-members {"teamId":%d} /-->', $team->id ) );
-
-		$this->assertStringContainsString( 'mission-tm', $html );
-	}
-
-	/**
-	 * A member with a multi-word first name gets first+last initials ("MW",
+	 * The team-members block lists each member by name. A member with a
+	 * multi-word first name gets first+last initials ("MW",
 	 * not "MJ"), matching the donor dashboard roster avatars.
 	 */
-	public function test_team_members_avatar_uses_person_initials(): void {
+	public function test_team_members_lists_member_with_person_initials(): void {
 		$this->require_block( 'mission-donation-platform/team-members' );
 
 		$campaign = new Campaign( [ 'title' => 'Drive', 'type' => 'p2p' ] );
@@ -203,6 +186,8 @@ class BlockRenderTest extends WP_UnitTestCase {
 
 		$html = do_blocks( sprintf( '<!-- wp:mission-donation-platform/team-members {"teamId":%d} /-->', $team->id ) );
 
+		$this->assertStringContainsString( '1 fundraiser<', preg_replace( '/\s+</', '<', $html ) );
+		$this->assertStringContainsString( 'Mary Jane Watson', $html );
 		$this->assertStringContainsString( '>MW<', $html );
 	}
 
@@ -227,27 +212,6 @@ class BlockRenderTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Two CTA blocks on one page render a single modal shell.
-	 */
-	public function test_signup_shell_renders_once_per_page(): void {
-		$this->require_block( 'mission-donation-platform/campaign-progress' );
-		$this->require_block( 'mission-donation-platform/top-fundraisers' );
-
-		$campaign = new Campaign( [ 'title' => 'Drive', 'type' => 'p2p' ] );
-		$campaign->save();
-		$campaign->update_meta( 'registration_open', true );
-
-		$html = do_blocks(
-			sprintf(
-				'<!-- wp:mission-donation-platform/campaign-progress {"campaignId":%1$d} /--><!-- wp:mission-donation-platform/top-fundraisers {"campaignId":%1$d} /-->',
-				$campaign->id
-			)
-		);
-
-		$this->assertSame( 1, substr_count( $html, 'mission-su__overlay' ) );
-	}
-
-	/**
 	 * With registration closed there is no CTA and no shell on the page.
 	 */
 	public function test_signup_shell_absent_when_registration_closed(): void {
@@ -259,6 +223,7 @@ class BlockRenderTest extends WP_UnitTestCase {
 
 		$html = do_blocks( sprintf( '<!-- wp:mission-donation-platform/campaign-progress {"campaignId":%d} /-->', $campaign->id ) );
 
+		$this->assertStringContainsString( 'mission-campaign-progress', $html );
 		$this->assertStringNotContainsString( 'Become a Fundraiser', $html );
 		$this->assertStringNotContainsString( 'mission-su', $html );
 	}
@@ -281,6 +246,8 @@ class BlockRenderTest extends WP_UnitTestCase {
 
 		$html = do_blocks( sprintf( '<!-- wp:mission-donation-platform/campaign-progress {"campaignId":%d} /-->', $campaign->id ) );
 
+		$this->assertStringContainsString( 'mission-campaign-progress', $html );
+		$this->assertStringNotContainsString( 'Become a Fundraiser', $html );
 		$this->assertStringNotContainsString( 'mission-su', $html );
 	}
 

@@ -41,56 +41,62 @@ class DatabaseModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that create_tables runs without error.
+	 * Let DROP and CREATE TABLE statements reach the real tables. The WordPress
+	 * test case otherwise rewrites them to act on temporary tables only.
 	 */
-	public function test_create_tables_runs_without_error(): void {
+	private function use_real_tables(): void {
+		remove_filter( 'query', [ $this, '_create_temporary_tables' ] );
+		remove_filter( 'query', [ $this, '_drop_temporary_tables' ] );
+	}
+
+	/**
+	 * Put the real tables and options back. CREATE and DROP TABLE commit the
+	 * test's transaction, so the usual rollback cannot undo these tests.
+	 *
+	 * @param mixed $db_version Schema version option as it was before the test.
+	 */
+	private function restore_real_tables( mixed $db_version ): void {
 		DatabaseModule::create_tables();
 
-		// If we get here without an exception, the test passes.
-		$this->assertTrue( true );
+		if ( false === $db_version ) {
+			delete_option( DatabaseModule::DB_VERSION_OPTION );
+		} else {
+			update_option( DatabaseModule::DB_VERSION_OPTION, $db_version );
+		}
+		delete_option( DatabaseModule::MIGRATION_LOCK_OPTION );
+		delete_option( 'missiondp_flush_rewrite_rules' );
+
+		self::commit_transaction();
 	}
 
 	/**
-	 * Test that Schema::drop_all_tables runs without error.
+	 * Names of the plugin's tables that exist in the database.
+	 *
+	 * @return string[]
 	 */
-	public function test_drop_all_tables_runs_without_error(): void {
-		( new Schema() )->drop_all_tables();
+	private function existing_tables(): array {
+		global $wpdb;
 
-		// If we get here without an exception, the test passes.
-		$this->assertTrue( true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'missiondp_' ) . '%' ) );
 	}
 
 	/**
-	 * Test that init creates a Schema instance.
+	 * Test uninstall drops every plugin table and a fresh install creates them all.
 	 */
-	public function test_init_creates_schema(): void {
-		$module = new DatabaseModule();
-		$module->init();
+	public function test_drop_all_tables_then_create_tables(): void {
+		$db_version = get_option( DatabaseModule::DB_VERSION_OPTION );
+		$this->use_real_tables();
 
-		$this->assertInstanceOf(
-			\MissionDP\Database\Schema::class,
-			$module->get_schema()
-		);
-	}
+		try {
+			( new Schema() )->drop_all_tables();
+			$this->assertSame( [], $this->existing_tables() );
 
-	/**
-	 * Test that migration updates version option when outdated.
-	 */
-	public function test_migration_updates_version_when_outdated(): void {
-		// Set an outdated version.
-		update_option( DatabaseModule::DB_VERSION_OPTION, '0.0.0' );
-
-		$module = new DatabaseModule();
-		$module->init();
-
-		// Migrations are registered on init; invoke directly to avoid firing
-		// unrelated core init hooks in the CLI test context.
-		$module->maybe_run_migrations();
-
-		$this->assertSame(
-			DatabaseModule::DB_VERSION,
-			get_option( DatabaseModule::DB_VERSION_OPTION )
-		);
+			DatabaseModule::create_tables();
+			$this->assertEqualsCanonicalizing( array_keys( ( new Schema() )->get_table_schemas() ), $this->existing_tables() );
+		} finally {
+			$this->restore_real_tables( $db_version );
+		}
 	}
 
 	/**
@@ -98,36 +104,41 @@ class DatabaseModuleTest extends WP_UnitTestCase {
 	 * errors from the shell-post backfill, tables created, flush scheduled.
 	 */
 	public function test_migration_from_pre_p2p_install_is_clean(): void {
-		global $wpdb;
+		global $wpdb, $EZSQL_ERROR;
 
-		// Simulate a 1.3.x install: version predates P2P and its tables are absent.
-		update_option( DatabaseModule::DB_VERSION_OPTION, '1.3.0' );
-		delete_option( 'missiondp_flush_rewrite_rules' );
+		$db_version = get_option( DatabaseModule::DB_VERSION_OPTION );
+		$this->use_real_tables();
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}missiondp_fundraisermeta" );
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}missiondp_fundraisers" );
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}missiondp_teammeta" );
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}missiondp_team_invitations" );
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}missiondp_teams" );
-		// phpcs:enable
+		try {
+			// Simulate a 1.3.x install: version predates P2P and its tables are absent.
+			update_option( DatabaseModule::DB_VERSION_OPTION, '1.3.0' );
+			delete_option( 'missiondp_flush_rewrite_rules' );
 
-		$module = new DatabaseModule();
-		$module->init();
+			$p2p_tables = [];
+			foreach ( [ 'fundraisermeta', 'fundraisers', 'teammeta', 'team_invitations', 'teams' ] as $name ) {
+				$p2p_tables[] = $wpdb->prefix . 'missiondp_' . $name;
+				$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'missiondp_' . $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			}
+			$this->assertSame( [], array_intersect( $p2p_tables, $this->existing_tables() ) );
 
-		$wpdb->last_error = '';
-		$module->maybe_run_migrations();
+			$module = new DatabaseModule();
+			$module->init();
 
-		$this->assertSame( '', $wpdb->last_error );
-		$this->assertSame( DatabaseModule::DB_VERSION, get_option( DatabaseModule::DB_VERSION_OPTION ) );
-		$this->assertSame( 1, (int) get_option( 'missiondp_flush_rewrite_rules' ) );
+			// $wpdb->last_error only covers the latest query, so read the full list.
+			$EZSQL_ERROR = [];
+			$module->maybe_run_migrations();
 
-		// The P2P tables now exist.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$this->assertSame(
-			$wpdb->prefix . 'missiondp_fundraisers',
-			$wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . 'missiondp_fundraisers' ) )
-		);
+			// dbDelta's DESCRIBE always fails for a table it is about to create.
+			$failed = array_filter( array_column( $EZSQL_ERROR, 'query' ), static fn( $query ) => ! str_starts_with( $query, 'DESCRIBE' ) );
+			$this->assertSame( [], $failed );
+			$this->assertSame( DatabaseModule::DB_VERSION, get_option( DatabaseModule::DB_VERSION_OPTION ) );
+			$this->assertSame( 1, (int) get_option( 'missiondp_flush_rewrite_rules' ) );
+
+			// The P2P tables now exist.
+			$this->assertSame( [], array_diff( $p2p_tables, $this->existing_tables() ) );
+		} finally {
+			$this->restore_real_tables( $db_version );
+		}
 	}
 
 	/**

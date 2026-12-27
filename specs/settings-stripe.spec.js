@@ -76,16 +76,6 @@ async function mockSettingsGet( page, settings ) {
 
 test.describe( 'Settings — Stripe Connection', () => {
   test.describe( 'Disconnected state', () => {
-    test( 'shows Connect with Stripe button', async ( { admin, page } ) => {
-      await mockSettingsGet( page, DISCONNECTED_SETTINGS );
-      await admin.visitAdminPage( SETTINGS_PATH );
-
-      const connectButton = page.getByRole( 'link', {
-        name: 'Connect with Stripe',
-      } );
-      await expect( connectButton ).toBeVisible();
-    } );
-
     test( 'Connect with Stripe links to the API connect URL', async ( {
       admin,
       page,
@@ -96,25 +86,20 @@ test.describe( 'Settings — Stripe Connection', () => {
       const connectButton = page.getByRole( 'link', {
         name: 'Connect with Stripe',
       } );
+      await expect( connectButton ).toBeVisible();
+      await expect(
+        page.getByText( 'Connected', { exact: true } )
+      ).toBeHidden();
+      await expect(
+        page.getByRole( 'button', { name: 'Disconnect' } )
+      ).toBeHidden();
       const href = await connectButton.getAttribute( 'href' );
 
       expect( href ).toContain( 'api.missionwp.com/connect/start' );
-      expect( href ).toContain( 'return_url=' );
-    } );
-
-    test( 'does not show a connected account or Disconnect button', async ( {
-      admin,
-      page,
-    } ) => {
-      await mockSettingsGet( page, DISCONNECTED_SETTINGS );
-      await admin.visitAdminPage( SETTINGS_PATH );
-
-      await expect(
-        page.getByText( 'Connected', { exact: true } )
-      ).not.toBeVisible();
-      await expect(
-        page.getByRole( 'button', { name: 'Disconnect' } )
-      ).not.toBeVisible();
+      const returnUrl = new URL( href ).searchParams.get( 'return_url' );
+      expect(
+        new URL( returnUrl ).searchParams.get( 'connect_nonce' )
+      ).toMatch( /^[a-z0-9]{10}$/ );
     } );
   } );
 
@@ -153,6 +138,27 @@ test.describe( 'Settings — Stripe Connection', () => {
       // URL should be cleaned (no setup_code/site_id).
       expect( page.url() ).not.toContain( 'setup_code' );
       expect( page.url() ).not.toContain( 'site_id' );
+    } );
+
+    test( 'refuses a return link that was not started here', async ( {
+      admin,
+      page,
+    } ) => {
+      await mockSettingsGet( page, DISCONNECTED_SETTINGS );
+
+      // The connect request is not mocked: the site itself must refuse it.
+      await admin.visitAdminPage(
+        `${ SETTINGS_PATH }&setup_code=sc_other&site_id=site_other&charges_enabled=1`
+      );
+
+      await expect(
+        page.locator( '.mission-toast', {
+          hasText: 'was not started from your account',
+        } )
+      ).toBeVisible();
+      await expect(
+        page.getByRole( 'link', { name: 'Connect with Stripe' } )
+      ).toBeVisible();
     } );
 
     test( 'shows error when connect API call fails', async ( {
@@ -261,7 +267,7 @@ test.describe( 'Settings — Stripe Connection', () => {
   } );
 
   test.describe( 'Disconnect flow', () => {
-    test( 'opens confirmation modal on Disconnect click', async ( {
+    test( 'asks before disconnecting, and Cancel keeps the account', async ( {
       admin,
       page,
     } ) => {
@@ -273,29 +279,14 @@ test.describe( 'Settings — Stripe Connection', () => {
       const modal = page.getByRole( 'dialog', { name: 'Disconnect Stripe' } );
       await expect( modal ).toBeVisible();
       await expect(
-        modal.getByText( 'This is your default Stripe account' )
+        modal.getByText( 'This site will stop taking donations' )
       ).toBeVisible();
       await expect(
         modal.getByText( 'Test Nonprofit (acct_1234567890)' )
       ).toBeVisible();
-    } );
-
-    test( 'closes modal on Cancel', async ( { admin, page } ) => {
-      await mockSettingsGet( page, CONNECTED_SETTINGS );
-      await admin.visitAdminPage( SETTINGS_PATH );
-
-      await page.getByRole( 'button', { name: 'Disconnect' } ).click();
-
-      const modal = page.getByRole( 'dialog', {
-        name: 'Disconnect Stripe',
-      } );
-      await expect( modal ).toBeVisible();
 
       await modal.getByRole( 'button', { name: 'Cancel' } ).click();
-
       await expect( modal ).not.toBeVisible();
-
-      // Should still be connected.
       await expect( page.getByText( 'Test Nonprofit' ) ).toBeVisible();
     } );
 

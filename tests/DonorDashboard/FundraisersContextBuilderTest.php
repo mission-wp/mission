@@ -191,14 +191,24 @@ class FundraisersContextBuilderTest extends WP_UnitTestCase {
 	 */
 	public function test_status_badges_take_precedence(): void {
 		$donor = $this->create_donor();
-		$live  = $this->create_campaign();
 
-		$this->create_fundraiser( $live->id, $donor->id, [ 'status' => Fundraiser::STATUS_PENDING ] );
+		foreach ( [ Fundraiser::STATUS_PENDING, Fundraiser::STATUS_INACTIVE ] as $status ) {
+			$live  = $this->create_campaign();
+			$ended = $this->create_campaign( [ 'status' => Campaign::STATUS_ENDED ] );
+
+			$this->create_fundraiser( $live->id, $donor->id, [ 'status' => $status ] );
+			$this->create_fundraiser( $ended->id, $donor->id, [ 'status' => $status ] );
+		}
 
 		$context = $this->build( $donor )['context'];
 
-		$this->assertSame( 'pending', $context['active'][0]['badgeType'] );
-		$this->assertTrue( $context['active'][0]['isPending'] );
+		foreach ( [ 'active', 'ended' ] as $group ) {
+			$this->assertEqualsCanonicalizing( [ 'pending', 'inactive' ], array_column( $context[ $group ], 'badgeType' ) );
+
+			foreach ( $context[ $group ] as $card ) {
+				$this->assertSame( 'pending' === $card['badgeType'], $card['isPending'] );
+			}
+		}
 	}
 
 	/**

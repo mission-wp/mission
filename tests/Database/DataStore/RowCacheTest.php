@@ -444,13 +444,18 @@ class RowCacheTest extends WP_UnitTestCase {
 		$team->save();
 		$fundraiser = $this->create_fundraiser( [ 'campaign_id' => $campaign->id ] );
 
-		$this->assertSame( 'Drive', Campaign::find( $campaign->id )->title );
-		$this->assertSame( 'Trail Blazers', Team::find( $team->id )->name );
-		$this->assertSame( 'Original headline', Fundraiser::find( $fundraiser->id )->headline );
+		// Give all three the same ID, so only the cache group keeps them apart.
+		global $wpdb;
+		$id = 900001;
+		foreach ( [ 'campaigns' => $campaign->id, 'teams' => $team->id, 'fundraisers' => $fundraiser->id ] as $table => $old_id ) {
+			$wpdb->update( "{$wpdb->prefix}missiondp_{$table}", [ 'id' => $id ], [ 'id' => $old_id ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
 
-		// Repeat from the memo.
-		$this->assertSame( 'Drive', Campaign::find( $campaign->id )->title );
-		$this->assertSame( 'Trail Blazers', Team::find( $team->id )->name );
-		$this->assertSame( 'Original headline', Fundraiser::find( $fundraiser->id )->headline );
+		// The second pass reads from the memo.
+		foreach ( [ 'database', 'memo' ] as $source ) {
+			$this->assertSame( 'Drive', Campaign::find( $id )->title, $source );
+			$this->assertSame( 'Trail Blazers', Team::find( $id )->name, $source );
+			$this->assertSame( 'Original headline', Fundraiser::find( $id )->headline, $source );
+		}
 	}
 }

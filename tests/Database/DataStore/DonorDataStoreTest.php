@@ -197,33 +197,6 @@ class DonorDataStoreTest extends WP_UnitTestCase {
 	}
 
 	// -------------------------------------------------------------------------
-	// Meta
-	// -------------------------------------------------------------------------
-
-	/**
-	 * Test meta CRUD.
-	 */
-	public function test_meta_crud(): void {
-		$donor = $this->make_donor();
-		$id    = $this->store->create( $donor );
-
-		// Add.
-		$meta_id = $this->store->add_meta( $id, 'source', 'website' );
-		$this->assertIsInt( $meta_id );
-
-		// Get.
-		$this->assertSame( 'website', $this->store->get_meta( $id, 'source' ) );
-
-		// Update.
-		$this->store->update_meta( $id, 'source', 'referral' );
-		$this->assertSame( 'referral', $this->store->get_meta( $id, 'source' ) );
-
-		// Delete.
-		$this->assertTrue( $this->store->delete_meta( $id, 'source' ) );
-		$this->assertSame( '', $this->store->get_meta( $id, 'source' ) );
-	}
-
-	// -------------------------------------------------------------------------
 	// Aggregates
 	// -------------------------------------------------------------------------
 

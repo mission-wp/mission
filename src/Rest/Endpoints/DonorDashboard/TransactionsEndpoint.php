@@ -267,6 +267,7 @@ class TransactionsEndpoint {
 		$transaction_data = [
 			'id'              => $transaction->id,
 			'amount'          => $transaction->amount,
+			'amount_refunded' => $transaction->donation_refunded(),
 			'currency'        => $transaction->currency,
 			'campaign_name'   => $campaign?->title ?? __( 'General Fund', 'mission-donation-platform' ),
 			'payment_gateway' => $transaction->payment_gateway,

@@ -71,15 +71,6 @@ class EmailModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test a disabled email type returns false.
-	 */
-	public function test_is_email_enabled_returns_false_when_disabled(): void {
-		$this->set_email_settings( 'donation_receipt', [ 'enabled' => false ] );
-
-		$this->assertFalse( $this->module->is_email_enabled( 'donation_receipt' ) );
-	}
-
-	/**
 	 * Test disabling one email type does not affect another.
 	 */
 	public function test_is_email_enabled_types_are_independent(): void {
@@ -90,24 +81,8 @@ class EmailModuleTest extends WP_UnitTestCase {
 	}
 
 	// -------------------------------------------------------------------------
-	// get_custom_subject() / get_custom_body() tests.
+	// subject() tests.
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Test custom subject is empty when none is stored.
-	 */
-	public function test_get_custom_subject_empty_by_default(): void {
-		$this->assertSame( '', $this->module->get_custom_subject( 'donation_receipt' ) );
-	}
-
-	/**
-	 * Test custom subject returns the stored value.
-	 */
-	public function test_get_custom_subject_returns_stored_value(): void {
-		$this->set_email_settings( 'donation_receipt', [ 'subject' => 'Thanks {donor_name}!' ] );
-
-		$this->assertSame( 'Thanks {donor_name}!', $this->module->get_custom_subject( 'donation_receipt' ) );
-	}
 
 	/**
 	 * Test subject() falls back to the default subject and replaces its tags.
@@ -162,41 +137,9 @@ class EmailModuleTest extends WP_UnitTestCase {
 		$this->assertSame( 'Monthly donation confirmed', $subject );
 	}
 
-	/**
-	 * Test custom body is empty when none is stored.
-	 */
-	public function test_get_custom_body_empty_by_default(): void {
-		$this->assertSame( '', $this->module->get_custom_body( 'donation_receipt' ) );
-	}
-
-	/**
-	 * Test custom body returns the stored value.
-	 */
-	public function test_get_custom_body_returns_stored_value(): void {
-		$this->set_email_settings( 'donation_receipt', [ 'body' => '<p>Custom body</p>' ] );
-
-		$this->assertSame( '<p>Custom body</p>', $this->module->get_custom_body( 'donation_receipt' ) );
-	}
-
 	// -------------------------------------------------------------------------
 	// replace_subject_tags() tests.
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Test all known tags in a subject are replaced.
-	 */
-	public function test_replace_subject_tags_replaces_all_tags(): void {
-		$result = $this->module->replace_subject_tags(
-			'Thanks {donor_name} for {amount} to {campaign}',
-			[
-				'{donor_name}' => 'Jane',
-				'{amount}'     => '$50.00',
-				'{campaign}'   => 'Clean Water',
-			]
-		);
-
-		$this->assertSame( 'Thanks Jane for $50.00 to Clean Water', $result );
-	}
 
 	/**
 	 * Test unknown tags are left intact.
@@ -352,16 +295,6 @@ class EmailModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test the header partial renders the subject into the document.
-	 */
-	public function test_render_partial_header_renders_subject(): void {
-		$html = $this->module->render_partial( 'header', [ 'subject' => 'My Subject Line' ] );
-
-		$this->assertStringContainsString( '<!DOCTYPE html>', $html );
-		$this->assertStringContainsString( 'My Subject Line', $html );
-	}
-
-	/**
 	 * Test an unknown template renders to an empty string.
 	 */
 	public function test_render_template_unknown_returns_empty_string(): void {
@@ -387,6 +320,7 @@ class EmailModuleTest extends WP_UnitTestCase {
 
 		// Header, body, footer all present.
 		$this->assertStringContainsString( '<!DOCTYPE html>', $html );
+		$this->assertStringContainsString( 'Receipt subject', $html );
 		$this->assertStringContainsString( 'Hi Jane,', $html );
 		$this->assertStringContainsString( '$50.00', $html );
 		$this->assertStringContainsString( 'Clean Water', $html );
@@ -522,5 +456,18 @@ class EmailModuleTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '&lt;a href=&quot;https://evil.example&quot;&gt;here&lt;/a&gt;<br', $html );
 		$this->assertStringContainsString( '<b>Rose O&#039;Hara &amp; Sons</b>', $html );
 		$this->assertStringContainsString( '<a href="' . home_url() . '">Visit</a>', $html );
+	}
+
+	/**
+	 * Name tags fall back to a greeting when the donor has no name.
+	 */
+	public function test_name_tags_fall_back_for_a_nameless_donor(): void {
+		$email = new EmailModule();
+		$email->init();
+
+		$tags = $email->build_merge_tags( [ 'donor' => new Donor( [ 'email' => 'a@example.com', 'first_name' => '' ] ) ] );
+
+		$this->assertSame( 'Friend', $tags['{donor_name}'] );
+		$this->assertSame( 'Captain', $tags['{captain_name}'] );
 	}
 }

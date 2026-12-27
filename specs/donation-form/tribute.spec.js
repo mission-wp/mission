@@ -61,7 +61,10 @@ test.describe( 'Donation Form: Tribute', () => {
     // Leave honoree name empty and try to continue.
     await form.clickContinue();
 
-    // Should still be on step 1 with error on honoree field.
+    // The error proves the click was handled; the form stays on step 1.
+    await expect(
+      form.form.locator( '[id$="honoree-name-error"]' )
+    ).toBeVisible();
     await expect(
       form.form.locator( '.mission-df-step-1.active' )
     ).toBeVisible();

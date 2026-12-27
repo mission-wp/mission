@@ -253,6 +253,45 @@ class Subscription extends Model {
 	}
 
 	/**
+	 * Total paid so far, including fees and tips.
+	 *
+	 * The first payment is read from its transaction, because the recurring amount can change later.
+	 *
+	 * @return int Amount in minor units.
+	 */
+	public function total_contributed(): int {
+		$initial = $this->initial_transaction_id ? Transaction::find( $this->initial_transaction_id ) : null;
+
+		return ( $initial->total_amount ?? $this->total_amount ) + $this->total_renewed;
+	}
+
+	/**
+	 * Whether a payment went through in the last few days and the next one is not due yet.
+	 *
+	 * Three days is how long Stripe keeps trying to deliver an event.
+	 *
+	 * @return bool
+	 */
+	public function is_recently_paid_up(): bool {
+		$now = time();
+
+		if ( ! $this->date_next_renewal || strtotime( $this->date_next_renewal . ' UTC' ) <= $now ) {
+			return false;
+		}
+
+		$payments = $this->transactions(
+			[
+				'status'   => Transaction::STATUS_COMPLETED,
+				'orderby'  => 'date_completed',
+				'order'    => 'DESC',
+				'per_page' => 1,
+			]
+		);
+
+		return $payments && strtotime( $payments[0]->date_completed . ' UTC' ) > $now - 3 * DAY_IN_SECONDS;
+	}
+
+	/**
 	 * Activate the subscription after the initial payment succeeds.
 	 *
 	 * Sets status to active, links the initial transaction, calculates the
@@ -756,6 +795,11 @@ class Subscription extends Model {
 			$transaction->add_meta( 'fee_mode', $fee_mode );
 		}
 
+		$stripe_account_id = $this->get_meta( 'stripe_account_id' );
+		if ( $stripe_account_id ) {
+			$transaction->add_meta( 'stripe_account_id', $stripe_account_id );
+		}
+
 		$this->renewal_count    += 1;
 		$this->total_renewed    += $transaction->total_amount;
 		$this->date_next_renewal = $this->calculate_next_renewal_date();
@@ -788,13 +832,24 @@ class Subscription extends Model {
 		$base = $from ?? $this->date_next_renewal ?? current_time( 'mysql', true );
 		$date = new DateTime( $base, new DateTimeZone( 'UTC' ) );
 
-		match ( $this->frequency ) {
-			Frequency::WEEKLY    => $date->modify( '+1 week' ),
-			Frequency::MONTHLY   => $date->modify( '+1 month' ),
-			Frequency::QUARTERLY => $date->modify( '+3 months' ),
-			Frequency::ANNUALLY  => $date->modify( '+1 year' ),
-			default              => $date->modify( '+1 month' ),
+		if ( Frequency::WEEKLY === $this->frequency ) {
+			return $date->modify( '+1 week' )->format( 'Y-m-d H:i:s' );
+		}
+
+		$months = match ( $this->frequency ) {
+			Frequency::QUARTERLY => 3,
+			Frequency::ANNUALLY  => 12,
+			default              => 1,
 		};
+
+		// Like Stripe, bill on the last day of a shorter month, then go back to the original day.
+		$day = (int) $date->format( 'j' );
+		if ( $date->format( 'j' ) === $date->format( 't' ) ) {
+			$day = max( $day, (int) gmdate( 'j', strtotime( $this->date_created . ' UTC' ) ) );
+		}
+
+		$date->modify( "first day of +{$months} months" );
+		$date->setDate( (int) $date->format( 'Y' ), (int) $date->format( 'n' ), min( $day, (int) $date->format( 't' ) ) );
 
 		return $date->format( 'Y-m-d H:i:s' );
 	}

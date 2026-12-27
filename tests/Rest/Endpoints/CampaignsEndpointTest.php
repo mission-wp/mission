@@ -108,15 +108,34 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test GET requires manage_options capability.
+	 * Test every route rejects a subscriber with 403 and changes nothing.
 	 */
-	public function test_get_requires_manage_options(): void {
+	public function test_all_routes_require_manage_options(): void {
+		$campaign = $this->create_campaign( [ 'goal_amount' => 5000 ] );
+
 		wp_set_current_user( $this->subscriber_id );
 
-		$request  = new WP_REST_Request( 'GET', '/mission-donation-platform/v1/campaigns' );
-		$response = $this->server->dispatch( $request );
+		$base   = '/mission-donation-platform/v1/campaigns';
+		$routes = [
+			[ 'GET', $base, [] ],
+			[ 'GET', "$base/summary", [] ],
+			[ 'GET', "$base/{$campaign->id}", [] ],
+			[ 'POST', $base, [ 'title' => 'Forbidden Campaign' ] ],
+			[ 'PUT', "$base/{$campaign->id}", [ 'goal_amount' => 100000 ] ],
+			[ 'DELETE', "$base/{$campaign->id}", [] ],
+			[ 'POST', "$base/batch-delete", [ 'ids' => [ $campaign->id ] ] ],
+		];
 
-		$this->assertSame( 403, $response->get_status() );
+		foreach ( $routes as [ $method, $route, $body ] ) {
+			$request = new WP_REST_Request( $method, $route );
+			$request->set_body_params( $body );
+
+			$response = $this->server->dispatch( $request );
+			$this->assertSame( 403, $response->get_status(), "$method $route should be forbidden for a subscriber." );
+		}
+
+		$this->assertSame( 1, Campaign::count() );
+		$this->assertSame( 5000, Campaign::find( $campaign->id )->goal_amount );
 	}
 
 	/**
@@ -163,21 +182,23 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test pagination headers are present.
+	 * Test pagination limits the page and reports the totals.
 	 */
-	public function test_pagination_headers_present(): void {
+	public function test_pagination_reports_totals(): void {
 		wp_set_current_user( $this->admin_id );
 
-		$this->create_campaign();
+		for ( $i = 0; $i < 3; $i++ ) {
+			$this->create_campaign( [ 'title' => "Campaign $i" ] );
+		}
 
-		$request  = new WP_REST_Request( 'GET', '/mission-donation-platform/v1/campaigns' );
+		$request = new WP_REST_Request( 'GET', '/mission-donation-platform/v1/campaigns' );
+		$request->set_param( 'per_page', 2 );
 		$response = $this->server->dispatch( $request );
 		$headers  = $response->get_headers();
 
-		$this->assertArrayHasKey( 'X-WP-Total', $headers );
-		$this->assertArrayHasKey( 'X-WP-TotalPages', $headers );
-		$this->assertSame( '1', $headers['X-WP-Total'] );
-		$this->assertSame( '1', $headers['X-WP-TotalPages'] );
+		$this->assertCount( 2, $response->get_data() );
+		$this->assertSame( '3', $headers['X-WP-Total'] );
+		$this->assertSame( '2', $headers['X-WP-TotalPages'] );
 	}
 
 	/**
@@ -228,57 +249,36 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test future date_start returns scheduled status.
+	 * Test creating a campaign with a future start date schedules it.
 	 */
-	public function test_future_start_returns_scheduled(): void {
+	public function test_create_with_future_start_is_scheduled(): void {
 		wp_set_current_user( $this->admin_id );
 
-		$campaign = $this->create_campaign( [ 'title' => 'Future Campaign' ] );
-		$campaign->status     = 'scheduled';
-		$campaign->date_start = wp_date( 'Y-m-d', strtotime( '+7 days' ) );
-		$campaign->date_end   = wp_date( 'Y-m-d', strtotime( '+30 days' ) );
-		$campaign->save();
-
-		$request  = new WP_REST_Request( 'GET', '/mission-donation-platform/v1/campaigns/' . $campaign->id );
-		$response = $this->server->dispatch( $request );
-		$data     = $response->get_data();
+		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/campaigns' );
+		$request->set_body_params( [
+			'title'      => 'Future Campaign',
+			'date_start' => wp_date( 'Y-m-d', strtotime( '+7 days' ) ),
+		] );
+		$data = $this->server->dispatch( $request )->get_data();
 
 		$this->assertSame( 'scheduled', $data['status'] );
+		$this->assertSame( 'scheduled', Campaign::find( $data['id'] )->status );
 	}
 
 	/**
-	 * Test past date_end returns ended status.
+	 * Test moving the end date into the past ends the campaign.
 	 */
-	public function test_past_end_returns_ended(): void {
+	public function test_update_with_past_end_date_ends_campaign(): void {
 		wp_set_current_user( $this->admin_id );
 
 		$campaign = $this->create_campaign( [ 'title' => 'Past Campaign' ] );
-		$campaign->status     = 'ended';
-		$campaign->date_start = wp_date( 'Y-m-d', strtotime( '-30 days' ) );
-		$campaign->date_end   = wp_date( 'Y-m-d', strtotime( '-1 day' ) );
-		$campaign->save();
 
-		$request  = new WP_REST_Request( 'GET', '/mission-donation-platform/v1/campaigns/' . $campaign->id );
-		$response = $this->server->dispatch( $request );
-		$data     = $response->get_data();
+		$request = new WP_REST_Request( 'PUT', '/mission-donation-platform/v1/campaigns/' . $campaign->id );
+		$request->set_body_params( [ 'date_end' => wp_date( 'Y-m-d', strtotime( '-2 days' ) ) ] );
+		$data = $this->server->dispatch( $request )->get_data();
 
 		$this->assertSame( 'ended', $data['status'] );
-	}
-
-	/**
-	 * Test DELETE requires manage_options capability.
-	 */
-	public function test_delete_requires_manage_options(): void {
-		wp_set_current_user( $this->admin_id );
-
-		$campaign = $this->create_campaign();
-
-		wp_set_current_user( $this->subscriber_id );
-
-		$request  = new WP_REST_Request( 'DELETE', '/mission-donation-platform/v1/campaigns/' . $campaign->id );
-		$response = $this->server->dispatch( $request );
-
-		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'ended', Campaign::find( $campaign->id )->status );
 	}
 
 	/**
@@ -309,19 +309,6 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 		$response = $this->server->dispatch( $request );
 
 		$this->assertSame( 404, $response->get_status() );
-	}
-
-	/**
-	 * Test batch delete requires manage_options capability.
-	 */
-	public function test_batch_delete_requires_manage_options(): void {
-		wp_set_current_user( $this->subscriber_id );
-
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/campaigns/batch-delete' );
-		$request->set_body_params( array( 'ids' => array( 1 ) ) );
-		$response = $this->server->dispatch( $request );
-
-		$this->assertSame( 403, $response->get_status() );
 	}
 
 	/**
@@ -375,6 +362,10 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 		$this->assertStringStartsWith( wp_date( 'Y-m-d' ), $data['date_start'] );
 		$this->assertNull( $data['date_end'] );
 		$this->assertArrayHasKey( 'meta', $data );
+
+		$stored = Campaign::find( $data['id'] );
+		$this->assertSame( 'New Campaign', $stored->title );
+		$this->assertSame( 500000, $stored->goal_amount );
 	}
 
 	/**
@@ -391,22 +382,7 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 		$response = $this->server->dispatch( $request );
 
 		$this->assertSame( 400, $response->get_status() );
-	}
-
-	/**
-	 * Test POST requires manage_options capability.
-	 */
-	public function test_create_campaign_requires_manage_options(): void {
-		wp_set_current_user( $this->subscriber_id );
-
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/campaigns' );
-		$request->set_body_params( array(
-			'title' => 'Forbidden Campaign',
-		) );
-
-		$response = $this->server->dispatch( $request );
-
-		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'rest_missing_callback_param', $response->get_data()['code'] );
 	}
 
 	/**
@@ -493,7 +469,7 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 		$request->set_body_params( [
 			'goal_amount' => 250000,
 			'excerpt'     => 'Updated description.',
-			'date_end'    => '2026-12-31',
+			'date_end'    => '2099-12-31',
 		] );
 
 		$response = $this->server->dispatch( $request );
@@ -502,7 +478,12 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 250000, $data['goal_amount'] );
 		$this->assertSame( 'Updated description.', $data['excerpt'] );
-		$this->assertStringStartsWith( '2026-12-31', $data['date_end'] );
+		$this->assertStringStartsWith( '2099-12-31', $data['date_end'] );
+
+		$stored = Campaign::find( $campaign->id );
+		$this->assertSame( 250000, $stored->goal_amount );
+		$this->assertSame( 'Updated description.', $stored->description );
+		$this->assertStringStartsWith( '2099-12-31', $stored->date_end );
 	}
 
 	/**
@@ -577,33 +558,16 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test PUT requires manage_options capability.
-	 */
-	public function test_update_requires_manage_options(): void {
-		wp_set_current_user( $this->admin_id );
-		$campaign = $this->create_campaign();
-
-		wp_set_current_user( $this->subscriber_id );
-
-		$request = new WP_REST_Request( 'PUT', '/mission-donation-platform/v1/campaigns/' . $campaign->id );
-		$request->set_body_params( [ 'goal_amount' => 100000 ] );
-
-		$response = $this->server->dispatch( $request );
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	/**
 	 * Test PUT fires campaign_updated action.
 	 */
 	public function test_update_fires_campaign_updated_action(): void {
 		wp_set_current_user( $this->admin_id );
 
 		$campaign = $this->create_campaign();
-		$fired    = false;
+		$updated  = [];
 
-		$this->add_tracked_action( 'mission_campaign_updated', function () use ( &$fired ) {
-			$fired = true;
+		$this->add_tracked_action( 'mission_campaign_updated', function ( $campaign_id ) use ( &$updated ) {
+			$updated[] = $campaign_id;
 		} );
 
 		$request = new WP_REST_Request( 'PUT', '/mission-donation-platform/v1/campaigns/' . $campaign->id );
@@ -611,7 +575,7 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 
 		$this->server->dispatch( $request );
 
-		$this->assertTrue( $fired );
+		$this->assertSame( [ $campaign->id ], $updated );
 	}
 
 	/**
@@ -621,10 +585,10 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 		wp_set_current_user( $this->admin_id );
 
 		$campaign = $this->create_campaign( [ 'goal_amount' => 100000 ] );
-		$fired    = false;
+		$updated  = [];
 
-		$this->add_tracked_action( 'mission_campaign_goal_updated', function () use ( &$fired ) {
-			$fired = true;
+		$this->add_tracked_action( 'mission_campaign_goal_updated', function ( $campaign_id ) use ( &$updated ) {
+			$updated[] = $campaign_id;
 		} );
 
 		$request = new WP_REST_Request( 'PUT', '/mission-donation-platform/v1/campaigns/' . $campaign->id );
@@ -632,7 +596,7 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 
 		$this->server->dispatch( $request );
 
-		$this->assertTrue( $fired );
+		$this->assertSame( [ $campaign->id ], $updated );
 	}
 
 	/**
@@ -719,6 +683,9 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 		$this->assertFalse( $data['p2p_settings']['approval_required'] );
 		$this->assertSame( 50000, $data['p2p_settings']['default_fundraiser_goal'] );
 		$this->assertSame( 200000, $data['p2p_settings']['default_team_goal'] );
+
+		// p2p_settings falls back to defaults, so check the stored meta itself.
+		$this->assertSame( '200000', Campaign::find( $data['id'] )->get_meta( 'default_team_goal' ) );
 	}
 
 	/**
@@ -736,6 +703,7 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 		$response = $this->server->dispatch( $request );
 
 		$this->assertSame( 400, $response->get_status() );
+		$this->assertArrayHasKey( 'type', $response->get_data()['data']['params'] );
 	}
 
 	/**

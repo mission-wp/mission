@@ -16,18 +16,6 @@ use WP_UnitTestCase;
 class RestErrorsTest extends WP_UnitTestCase {
 
 	/**
-	 * Test the generic factory.
-	 */
-	public function test_not_found(): void {
-		$error = RestErrors::not_found( 'thing_not_found', 'Thing not found.' );
-
-		$this->assertWPError( $error );
-		$this->assertSame( 'thing_not_found', $error->get_error_code() );
-		$this->assertSame( 'Thing not found.', $error->get_error_message() );
-		$this->assertSame( 404, $error->get_error_data()['status'] );
-	}
-
-	/**
 	 * Test every named factory produces its entity-specific code, message, and a 404.
 	 *
 	 * @dataProvider entity_provider

@@ -12,20 +12,16 @@ describe( 'getDelta', () => {
     } );
   } );
 
-  it( 'returns a positive delta rounded to one decimal', () => {
+  it( 'returns a positive delta', () => {
     expect( getDelta( 150, 100 ) ).toEqual( {
       value: 50,
       direction: 'positive',
     } );
-    expect( getDelta( 101, 99 ) ).toEqual( {
-      value: 2,
-      direction: 'positive',
-    } );
   } );
 
-  it( 'returns a negative delta as an absolute value', () => {
-    expect( getDelta( 75, 100 ) ).toEqual( {
-      value: 25,
+  it( 'returns a negative delta as an absolute value, to one decimal', () => {
+    expect( getDelta( 100, 150 ) ).toEqual( {
+      value: 33.3,
       direction: 'negative',
     } );
   } );

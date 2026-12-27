@@ -19,24 +19,20 @@ describe( 'formatAmount', () => {
     expect( formatAmount( 500, 'JPY' ) ).toBe( '¥500' );
   } );
 
-  it( 'formats whole dollar amounts with .00 by default', () => {
-    expect( formatAmount( 5000, 'USD' ) ).toBe( '$50.00' );
-  } );
-
   it( 'formats three-decimal currencies', () => {
     // 1500 minor units = 1.500 BHD.
     expect( formatAmount( 1500, 'BHD' ) ).toContain( '1.500' );
   } );
 
   it( 'strips .00 when stripZeroCents is set and the amount is whole', () => {
-    const result = formatAmount( 5000, 'USD', { stripZeroCents: true } );
-    expect( result ).toContain( '50' );
-    expect( result ).not.toContain( '.00' );
+    expect( formatAmount( 5000, 'USD', { stripZeroCents: true } ) ).toBe(
+      '$50'
+    );
   } );
 
   it( 'keeps decimals when stripZeroCents is set but the amount has cents', () => {
-    expect( formatAmount( 1050, 'USD', { stripZeroCents: true } ) ).toContain(
-      '10.50'
+    expect( formatAmount( 1050, 'USD', { stripZeroCents: true } ) ).toBe(
+      '$10.50'
     );
   } );
 
@@ -45,7 +41,7 @@ describe( 'formatAmount', () => {
   } );
 
   it( 'formats a zero amount', () => {
-    expect( formatAmount( 0, 'USD' ) ).toContain( '0.00' );
+    expect( formatAmount( 0, 'USD' ) ).toBe( '$0.00' );
   } );
 } );
 

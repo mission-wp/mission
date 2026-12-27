@@ -12,8 +12,10 @@ use MissionDP\Database\DatabaseModule;
 use MissionDP\Models\ActivityLog;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Fundraiser;
+use MissionDP\Models\Note;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
+use MissionDP\Models\TransactionHistory;
 use MissionDP\Models\Tribute;
 use MissionDP\Models\WebhookDelivery;
 use MissionDP\Settings\SettingsService;
@@ -149,14 +151,14 @@ class CleanupServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Count meta rows for an object in one of the plugin meta tables.
+	 * Count the rows belonging to an object in one of the plugin tables.
 	 *
-	 * @param string $table  Meta table suffix (e.g. 'transactionmeta').
+	 * @param string $table  Table suffix (e.g. 'transactionmeta').
 	 * @param string $column Object ID column name.
 	 * @param int    $id     Object ID.
 	 * @return int
 	 */
-	private function count_meta_rows( string $table, string $column, int $id ): int {
+	private function count_rows( string $table, string $column, int $id ): int {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -166,29 +168,42 @@ class CleanupServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test delete_test_transactions removes test rows and their meta/tributes, keeps live ones.
+	 * Test delete_test_transactions removes test rows and everything attached to them, keeps live ones.
 	 */
 	public function test_delete_test_transactions_cascades_and_keeps_live_rows(): void {
 		$donor    = $this->create_donor( 'txn' );
 		$live_txn = $this->create_transaction( $donor, false );
 		$test_txn = $this->create_transaction( $donor, true );
 
+		foreach ( [ $live_txn, $test_txn ] as $transaction ) {
+			( new Note( [ 'object_type' => 'transaction', 'object_id' => $transaction->id, 'content' => 'A note' ] ) )->save();
+			( new TransactionHistory( [ 'transaction_id' => $transaction->id, 'event_type' => 'probe' ] ) )->save();
+		}
+		// A donor note whose donor ID happens to equal the test transaction's ID.
+		( new Note( [ 'object_type' => 'donor', 'object_id' => $test_txn->id, 'content' => 'Unrelated' ] ) )->save();
+
 		$this->cleanup->delete_test_transactions();
+
+		$this->assertCount( 1, Note::query( [ 'object_type' => 'transaction', 'object_id' => $live_txn->id ] ) );
+		$this->assertCount( 0, Note::query( [ 'object_type' => 'transaction', 'object_id' => $test_txn->id ] ) );
+		$this->assertCount( 1, Note::query( [ 'object_type' => 'donor', 'object_id' => $test_txn->id ] ) );
+		$this->assertGreaterThan( 0, $this->count_rows( 'transaction_history', 'transaction_id', $live_txn->id ) );
+		$this->assertSame( 0, $this->count_rows( 'transaction_history', 'transaction_id', $test_txn->id ) );
 
 		$this->assertNotNull( Transaction::find( $live_txn->id ) );
 		$this->assertNull( Transaction::find( $test_txn->id ) );
 
-		$this->assertSame( 1, $this->count_meta_rows( 'transactionmeta', 'missiondp_transaction_id', $live_txn->id ) );
-		$this->assertSame( 0, $this->count_meta_rows( 'transactionmeta', 'missiondp_transaction_id', $test_txn->id ) );
+		$this->assertSame( 1, $this->count_rows( 'transactionmeta', 'missiondp_transaction_id', $live_txn->id ) );
+		$this->assertSame( 0, $this->count_rows( 'transactionmeta', 'missiondp_transaction_id', $test_txn->id ) );
 
 		$this->assertNotNull( Tribute::find_by_transaction_id( $live_txn->id ) );
 		$this->assertNull( Tribute::find_by_transaction_id( $test_txn->id ) );
 	}
 
 	/**
-	 * Test delete_test_transactions resets fundraiser test aggregates but keeps live ones.
+	 * Test delete_test_transactions resets donor and fundraiser test totals but keeps live ones.
 	 */
-	public function test_delete_test_transactions_resets_fundraiser_test_totals(): void {
+	public function test_delete_test_transactions_resets_only_test_totals(): void {
 		$donor      = $this->create_donor( 'p2p' );
 		$fundraiser = new Fundraiser(
 			[
@@ -216,6 +231,7 @@ class CleanupServiceTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame( 2000, Fundraiser::find( $fundraiser->id )->test_total_raised );
+		$this->assertSame( 2000, $donor->fresh()->test_total_donated );
 
 		$this->cleanup->delete_test_transactions();
 
@@ -225,6 +241,11 @@ class CleanupServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $fresh->test_transaction_count );
 		$this->assertSame( 0, $fresh->test_donor_count );
 		$this->assertSame( 3000, $fresh->total_raised );
+
+		$fresh_donor = $donor->fresh();
+		$this->assertSame( 0, $fresh_donor->test_total_donated );
+		$this->assertSame( 0, $fresh_donor->test_transaction_count );
+		$this->assertSame( 3000, $fresh_donor->total_donated );
 	}
 
 	/**
@@ -242,8 +263,8 @@ class CleanupServiceTest extends WP_UnitTestCase {
 		$this->assertNotNull( Donor::find( $live_donor->id ) );
 		$this->assertNull( Donor::find( $test_donor->id ) );
 
-		$this->assertSame( 1, $this->count_meta_rows( 'donormeta', 'missiondp_donor_id', $live_donor->id ) );
-		$this->assertSame( 0, $this->count_meta_rows( 'donormeta', 'missiondp_donor_id', $test_donor->id ) );
+		$this->assertSame( 1, $this->count_rows( 'donormeta', 'missiondp_donor_id', $live_donor->id ) );
+		$this->assertSame( 0, $this->count_rows( 'donormeta', 'missiondp_donor_id', $test_donor->id ) );
 	}
 
 	/**
@@ -404,8 +425,8 @@ class CleanupServiceTest extends WP_UnitTestCase {
 		$this->assertNotNull( Subscription::find( $live_sub->id ) );
 		$this->assertNull( Subscription::find( $test_sub->id ) );
 
-		$this->assertSame( 1, $this->count_meta_rows( 'subscriptionmeta', 'missiondp_subscription_id', $live_sub->id ) );
-		$this->assertSame( 0, $this->count_meta_rows( 'subscriptionmeta', 'missiondp_subscription_id', $test_sub->id ) );
+		$this->assertSame( 1, $this->count_rows( 'subscriptionmeta', 'missiondp_subscription_id', $live_sub->id ) );
+		$this->assertSame( 0, $this->count_rows( 'subscriptionmeta', 'missiondp_subscription_id', $test_sub->id ) );
 	}
 
 	/**

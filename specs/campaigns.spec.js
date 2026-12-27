@@ -177,7 +177,7 @@ const MOCK_SINGLE_CAMPAIGN = {
 };
 
 test.describe( 'Campaigns Page', () => {
-  test( 'empty state renders with Create a Campaign button', async ( {
+  test( 'empty state offers to create a campaign', async ( {
     admin,
     page,
   } ) => {
@@ -189,19 +189,11 @@ test.describe( 'Campaigns Page', () => {
     const createButton = page.getByRole( 'button', {
       name: 'Create a Campaign',
     } );
-    await expect( createButton ).toBeVisible();
-  } );
-
-  test( 'Create a Campaign button opens modal', async ( { admin, page } ) => {
-    await mockCampaignsApi( page, [] );
-    await admin.visitAdminPage( CAMPAIGNS_PATH );
-
-    await page.getByRole( 'button', { name: 'Create a Campaign' } ).click();
-
-    const modal = page.getByRole( 'dialog' );
-    await expect( modal ).toBeVisible();
+    await createButton.click();
     await expect(
-      modal.getByRole( 'heading', { name: 'Create Campaign' } )
+      page
+        .getByRole( 'dialog' )
+        .getByRole( 'heading', { name: 'Create Campaign' } )
     ).toBeVisible();
   } );
 
@@ -219,16 +211,6 @@ test.describe( 'Campaigns Page', () => {
 
     await expect( page.getByText( 'Active' ).first() ).toBeVisible();
     await expect( page.getByText( 'Scheduled' ).first() ).toBeVisible();
-  } );
-
-  test( 'Add Campaign button opens modal', async ( { admin, page } ) => {
-    await mockCampaignsApi( page, MOCK_CAMPAIGNS );
-    await admin.visitAdminPage( CAMPAIGNS_PATH );
-
-    await page.getByRole( 'button', { name: 'Add Campaign' } ).click();
-
-    const modal = page.getByRole( 'dialog' );
-    await expect( modal ).toBeVisible();
   } );
 
   test( 'modal steps navigate correctly', async ( { admin, page } ) => {
@@ -312,11 +294,19 @@ test.describe( 'Campaigns Page', () => {
     } );
 
     // Expect navigation to detail view after submit.
-    const navigationPromise = page.waitForURL( /campaign=99/ );
+    const createRequest = page.waitForRequest(
+      ( request ) =>
+        request.method() === 'POST' &&
+        decodeURIComponent( request.url() ).includes( 'v1/campaigns' )
+    );
     await submitButton.click();
-    await navigationPromise;
 
-    expect( page.url() ).toContain( 'campaign=99' );
+    // The goal is typed in dollars and sent in cents.
+    expect( ( await createRequest ).postDataJSON() ).toMatchObject( {
+      title: 'New Test Campaign',
+      goal_amount: 500000,
+    } );
+    await page.waitForURL( /campaign=99/ );
   } );
 
   test( 'delete action shows confirmation modal', async ( { admin, page } ) => {

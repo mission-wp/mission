@@ -34,7 +34,7 @@ defined( 'ABSPATH' ) || exit;
 	} else {
 		printf(
 			wp_kses(
-				/* translators: 1: formatted refund amount, 2: original donation amount, 3: donor name */
+				/* translators: 1: formatted refund amount, 2: original payment amount, 3: donor name */
 				__( 'A partial refund of <strong>%1$s</strong> (of %2$s) has been issued to <strong>%3$s</strong>.', 'mission-donation-platform' ),
 				[ 'strong' => [] ]
 			),

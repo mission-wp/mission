@@ -141,7 +141,7 @@ class TransactionNotesEndpointTest extends WP_UnitTestCase {
 	 * Create a transaction note with sensible defaults.
 	 *
 	 * @param array $overrides Column values to override.
-	 * @return TransactionNote
+	 * @return Note
 	 */
 	private function create_note( array $overrides = [] ): Note {
 		$defaults = [
@@ -203,7 +203,7 @@ class TransactionNotesEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// GET /transactions/{id}/notes — 2 tests
+	// GET /transactions/{id}/notes
 	// =========================================================================
 
 	/**
@@ -262,44 +262,46 @@ class TransactionNotesEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// POST /transactions/{id}/notes — 3 tests
+	// POST /transactions/{id}/notes
 	// =========================================================================
 
 	/**
-	 * Test POST creates an internal note.
+	 * Test POST creates a note of the requested type.
+	 *
+	 * @dataProvider note_types
+	 *
+	 * @param string $type Note type.
 	 */
-	public function test_post_creates_internal_note(): void {
+	public function test_post_creates_note( string $type ): void {
 		$response = $this->dispatch_post( "/mission-donation-platform/v1/transactions/{$this->transaction->id}/notes", [
-			'content' => 'An internal note.',
-			'type'    => 'internal',
+			'content' => 'A new note.',
+			'type'    => $type,
 		] );
 		$data = $response->get_data();
 
 		$this->assertSame( 201, $response->get_status() );
-		$this->assertSame( 'An internal note.', $data['content'] );
-		$this->assertSame( 'internal', $data['type'] );
+		$this->assertSame( 'A new note.', $data['content'] );
+		$this->assertSame( $type, $data['type'] );
 		$this->assertSame( $this->admin_id, $data['author_id'] );
 		$this->assertSame( $this->transaction->id, $data['object_id'] );
 
 		// Verify persisted in DB.
 		$note = Note::find( $data['id'] );
 		$this->assertNotNull( $note );
-		$this->assertSame( 'An internal note.', $note->content );
+		$this->assertSame( 'A new note.', $note->content );
+		$this->assertSame( $type, $note->type );
 	}
 
 	/**
-	 * Test POST creates a donor-visible note.
+	 * Note types. Donor notes are visible to the donor.
+	 *
+	 * @return array<string, array{string}>
 	 */
-	public function test_post_creates_donor_visible_note(): void {
-		$response = $this->dispatch_post( "/mission-donation-platform/v1/transactions/{$this->transaction->id}/notes", [
-			'content' => 'A donor-visible note.',
-			'type'    => 'donor',
-		] );
-		$data = $response->get_data();
-
-		$this->assertSame( 201, $response->get_status() );
-		$this->assertSame( 'donor', $data['type'] );
-		$this->assertSame( 'A donor-visible note.', $data['content'] );
+	public function note_types(): array {
+		return [
+			'internal'      => [ 'internal' ],
+			'donor visible' => [ 'donor' ],
+		];
 	}
 
 	/**
@@ -316,7 +318,7 @@ class TransactionNotesEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// DELETE /transactions/{id}/notes/{note_id} — 1 test
+	// DELETE /transactions/{id}/notes/{note_id}
 	// =========================================================================
 
 	/**
@@ -346,27 +348,33 @@ class TransactionNotesEndpointTest extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( 404, $response->get_status() );
+		$this->assertSame( 'note_not_found', $response->as_error()->get_error_code() );
 	}
 
 	// =========================================================================
-	// Permissions — 1 test
+	// Permissions
 	// =========================================================================
 
 	/**
-	 * Test unauthenticated requests are rejected.
+	 * Test every route rejects visitors and users who can't manage donations.
 	 */
-	public function test_permissions_unauthenticated_rejected(): void {
-		wp_set_current_user( 0 );
-		$response = $this->dispatch_get( "/mission-donation-platform/v1/transactions/{$this->transaction->id}/notes" );
+	public function test_routes_reject_users_without_permission(): void {
+		$note  = $this->create_note();
+		$route = "/mission-donation-platform/v1/transactions/{$this->transaction->id}/notes";
 
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+		foreach ( [ 0, $this->subscriber_id ] as $user_id ) {
+			wp_set_current_user( $user_id );
 
-		// Subscriber role.
-		wp_set_current_user( $this->subscriber_id );
-		$response = $this->dispatch_get( "/mission-donation-platform/v1/transactions/{$this->transaction->id}/notes" );
+			$responses = [
+				'GET'    => $this->dispatch_get( $route ),
+				'POST'   => $this->dispatch_post( $route, [ 'content' => 'Hi', 'type' => 'internal' ] ),
+				'DELETE' => $this->dispatch_delete( "{$route}/{$note->id}" ),
+			];
 
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+			foreach ( $responses as $method => $response ) {
+				$this->assertSame( 403, $response->get_status(), $method );
+				$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code(), $method );
+			}
+		}
 	}
 }

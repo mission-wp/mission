@@ -4,7 +4,7 @@ Tags: crowdfunding, donate, donation, fundraising, recurring donations
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable Tag: 1.6.4
+Stable Tag: 1.6.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -176,6 +176,14 @@ The headline difference is the business model. GiveWP and Charitable both run on
 
 If you want a single open-source plugin without surprise costs, and Stripe handles your payments, Mission is the simplest path to launch.
 
+= How do I remove Mission from my Stripe account? =
+
+Disconnecting in the plugin stops that site from taking donations through Stripe. Mission stays listed in your Stripe account, so you can connect again whenever you like. Recurring donations are not canceled: they continue, and you can manage them in your Stripe Dashboard.
+
+To remove Mission's access as well, open your Stripe Dashboard, go to **Apps > Apps overview > Installed**, choose Mission, and remove it. This disconnects every site that uses the account.
+
+**Warning: this may be permanent.** Stripe may not let the account connect to Mission, or to any other platform, again. If you might want to use Mission later, leave it in place.
+
 = Where can I get support? =
 
 Free community support lives on the [WordPress.org support forum](https://wordpress.org/support/plugin/mission-donation-platform/) and on [GitHub issues](https://github.com/mission-wp/mission/issues). Feature requests, bug reports, and questions are all welcome there.
@@ -206,6 +214,29 @@ This plugin connects to the following third-party services:
 **Gravatar** supplies donor avatars in the admin and on the Donor Wall block. Email addresses are hashed before being sent. See Gravatar's [Terms](https://wordpress.com/tos/) and [Privacy Policy](https://automattic.com/privacy/).
 
 == Changelog ==
+
+= 1.6.5 =
+* Security: Stripe accounts can now only be connected by the admin who started the connection
+* Enhancement: The Stripe disconnect message now explains what happens to new and recurring donations
+* Enhancement: Receipts for partly refunded donations now show the refund and the remaining amount
+* Fix: Settings and the setup wizard now tell you when a newly connected Stripe account still needs setup before it can accept payments
+* Fix: Disconnecting Stripe on a staging copy of your site now leaves the live site connected
+* Fix: Reconnecting your default Stripe account now keeps it as the default
+* Fix: Refunds of recurring donations now always go through the Stripe account that was paid
+* Fix: Refunded donations now stay refunded if the donor's browser repeats its confirmation
+* Fix: Dashboard and donation totals now subtract partial refunds
+* Fix: The donation form now keeps its message on screen when a card is declined
+* Fix: Donor and dedication exports now leave out test donations
+* Fix: Dashboard and monthly comparisons now cover matching periods and follow your site's time zone
+* Fix: Donors now get an email when their paused or past-due recurring donation is canceled
+* Fix: Recurring donations now stay active when an old failed-payment notice arrives after the donor has paid
+* Fix: Renewal dates for donations started at the end of a month now match Stripe, and "Total Contributed" stays right after an amount change
+* Fix: Refund emails to admins now say "full" only when the whole payment, including any tip and fee, was returned
+* Fix: Dedication and team invitation emails that fail to send are no longer marked as sent
+* Fix: Emails to donors without a name no longer have a gap where the name should be
+* Fix: Fundraiser and team goals now use your site's currency, and the tip buttons now move by one unit in currencies without cents
+* Fix: Screen readers and keyboards are now taken to the donation form's message when a payment fails
+* Tweak: Public team sizes now count active members only
 
 = 1.6.4 =
 * Security: Text from donors, such as names, dedications, stories and messages, can no longer run code on your site, in emails or in spreadsheet exports
@@ -243,9 +274,5 @@ This plugin connects to the following third-party services:
 * Fix: Donation and donor counts above one now appear in Spanish and Finnish instead of English
 * Tweak: Counts and summaries in the admin now read naturally in every language
 * Tweak: Developers can adjust the donor dashboard's script text with the mission_donor_dashboard_strings filter
-
-= 1.6.0 =
-* Fix: Donors whose email already has an account on the site can now connect their donations by signing in with that account's password, from the activation link or fundraiser signup
-* Fix: Donors linked to an existing site account, such as those brought over from GiveWP, can now log in to the donor dashboard
 
 The full changelog for earlier releases is available [on GitHub](https://github.com/mission-wp/mission/blob/main/CHANGELOG.md).

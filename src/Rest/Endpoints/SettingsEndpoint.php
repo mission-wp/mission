@@ -117,7 +117,12 @@ class SettingsEndpoint {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function update_settings( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$params   = $request->get_json_params();
+		$params = $request->get_json_params();
+
+		if ( ! is_array( $params ) ) {
+			return new WP_Error( 'invalid_settings', __( 'Settings must be sent as a JSON object.', 'mission-donation-platform' ), [ 'status' => 400 ] );
+		}
+
 		$defaults = $this->settings->get_defaults();
 		$values   = [];
 

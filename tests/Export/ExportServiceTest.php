@@ -111,6 +111,8 @@ class ExportServiceTest extends WP_UnitTestCase {
 		$first = $this->transaction( [ 'date_created' => '2026-03-02 05:30:00' ] );
 		$last  = $this->transaction( [ 'date_created' => '2026-03-04 04:30:00' ] ); // March 3, 11:30 PM.
 		$this->transaction( [ 'date_created' => '2026-03-04 05:30:00' ] );
+		// Inside the range, but a test donation never belongs in a live export.
+		$this->transaction( [ 'date_created' => '2026-03-03 12:00:00', 'is_test' => true ] );
 
 		$ids = $this->exported_ids(
 			'transactions',
@@ -194,5 +196,57 @@ class ExportServiceTest extends WP_UnitTestCase {
 		$rows = ( new ExportService( new SettingsService() ) )->get_records( 'transactions', [] )['rows'];
 
 		$this->assertSame( 'who@example.com', $rows[0]['donor_email'] );
+	}
+
+	/**
+	 * Donors who only gave in the other mode are left out, and nobody else is.
+	 */
+	public function test_donor_export_leaves_out_the_other_mode(): void {
+		$gifts = [
+			'live'     => [ [ 'is_test' => false ] ],
+			'test'     => [ [ 'is_test' => true ] ],
+			'both'     => [ [ 'is_test' => false ], [ 'is_test' => true ] ],
+			'refunded' => [ [ 'status' => 'refunded', 'amount_refunded' => 2550 ] ],
+			'imported' => [],
+		];
+		$ids   = [];
+		foreach ( $gifts as $name => $transactions ) {
+			$donor = new Donor( [ 'email' => "{$name}@example.com" ] );
+			$donor->save();
+			$ids[ $name ] = $donor->id;
+			foreach ( $transactions as $transaction ) {
+				$this->transaction( $transaction + [ 'donor_id' => $donor->id ] );
+			}
+		}
+
+		$this->assertSame( [ $ids['live'], $ids['both'], $ids['refunded'], $ids['imported'] ], $this->exported_ids( 'donors', [] ) );
+		$this->assertSame( [ $ids['test'] ], $this->exported_ids( 'donors', [ 'id' => $ids['test'] ] ) );
+
+		update_option( SettingsService::OPTION_NAME, [ 'test_mode' => true ] );
+		$this->assertSame( [ $ids['test'], $ids['both'], $ids['imported'] ], $this->exported_ids( 'donors', [] ) );
+	}
+
+	/**
+	 * Dedications follow the mode of the donation they belong to.
+	 */
+	public function test_dedication_export_leaves_out_the_other_mode(): void {
+		$ids = [];
+		foreach ( [ 'live' => false, 'test' => true ] as $name => $is_test ) {
+			$tribute = new Tribute(
+				[
+					'transaction_id' => $this->transaction( [ 'is_test' => $is_test ] )->id,
+					'tribute_type'   => 'in_honor',
+					'honoree_name'   => $name,
+				]
+			);
+			$tribute->save_silent();
+			$ids[ $name ] = $tribute->id;
+		}
+
+		$this->assertSame( [ $ids['live'] ], $this->exported_ids( 'tributes', [] ) );
+		$this->assertSame( [ $ids['test'] ], $this->exported_ids( 'tributes', [ 'id' => $ids['test'] ] ) );
+
+		update_option( SettingsService::OPTION_NAME, [ 'test_mode' => true ] );
+		$this->assertSame( [ $ids['test'] ], $this->exported_ids( 'tributes', [] ) );
 	}
 }

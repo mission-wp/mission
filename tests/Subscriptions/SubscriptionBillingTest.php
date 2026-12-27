@@ -26,9 +26,9 @@ use WP_UnitTestCase;
 class SubscriptionBillingTest extends WP_UnitTestCase {
 
 	/**
-	 * Requests sent to the Mission API, as [ endpoint, body ] pairs.
+	 * Requests sent to the Mission API, as [ endpoint, body, authorization ].
 	 *
-	 * @var array<int, array{string, array<string, mixed>}>
+	 * @var array<int, array{string, array<string, mixed>, string}>
 	 */
 	private array $api_calls = [];
 
@@ -101,6 +101,7 @@ class SubscriptionBillingTest extends WP_UnitTestCase {
 		$this->api_calls[] = [
 			basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ),
 			(array) json_decode( (string) ( $args['body'] ?? '' ), true ),
+			(string) ( $args['headers']['Authorization'] ?? '' ),
 		];
 
 		return [
@@ -144,6 +145,10 @@ class SubscriptionBillingTest extends WP_UnitTestCase {
 							'site_token'      => 'tok_1',
 							'charges_enabled' => true,
 							'is_default'      => true,
+						],
+						[
+							'account_id' => 'acct_2',
+							'site_token' => 'tok_2',
 						],
 					]
 					: [],
@@ -227,12 +232,28 @@ class SubscriptionBillingTest extends WP_UnitTestCase {
 	public function test_admin_status_change_reaches_stripe( string $from, string $to, string $endpoint ): void {
 		$this->store_settings();
 		$this->act_as_admin();
-		$subscription = $this->create_subscription( [ 'status' => $from ] );
+		$subscription = $this->create_subscription(
+			[
+				'status'  => $from,
+				'is_test' => true,
+			]
+		);
+		$subscription->add_meta( 'stripe_account_id', 'acct_2' );
 
 		$response = $this->dispatch( 'PATCH', "/subscriptions/{$subscription->id}", [ 'status' => $to ] );
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( [ $endpoint ], array_column( $this->api_calls, 0 ) );
+
+		// The subscription's own account and mode count, not the site's current ones.
+		$this->assertSame( 'Bearer tok_2', $this->api_calls[0][2] );
+		$this->assertSame(
+			[
+				'subscription_id' => 'sub_1',
+				'test_mode'       => true,
+			],
+			$this->api_calls[0][1]
+		);
 		$this->assertSame( $to, Subscription::find( $subscription->id )->status );
 	}
 

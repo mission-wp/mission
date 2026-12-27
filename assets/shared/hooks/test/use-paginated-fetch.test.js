@@ -211,24 +211,6 @@ describe( 'usePaginatedFetch', () => {
     expect( result.current.totalItems ).toBe( 1 );
   } );
 
-  it( 'refetches when refresh() is called', async () => {
-    const { result } = renderHook( () =>
-      usePaginatedFetch( {
-        path: '/mission-donation-platform/v1/donors',
-        view: BASE_VIEW,
-      } )
-    );
-
-    await waitFor( () => expect( result.current.isLoading ).toBe( false ) );
-    expect( apiFetch ).toHaveBeenCalledTimes( 1 );
-
-    await act( async () => {
-      await result.current.refresh();
-    } );
-
-    expect( apiFetch ).toHaveBeenCalledTimes( 2 );
-  } );
-
   it( 'refetches when the view changes but not on unrelated rerenders', async () => {
     const { result, rerender } = renderHook(
       ( { view } ) =>

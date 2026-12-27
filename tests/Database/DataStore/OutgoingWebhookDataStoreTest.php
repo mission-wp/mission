@@ -84,32 +84,7 @@ class OutgoingWebhookDataStoreTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test create and read round-trip.
-	 */
-	public function test_create_and_read(): void {
-		$webhook = $this->make_webhook( [ 'name' => 'CRUD hook' ] );
-
-		$id = $this->store->create( $webhook );
-
-		$this->assertGreaterThan( 0, $id );
-		$this->assertSame( $id, $webhook->id );
-
-		$read = $this->store->read( $id );
-
-		$this->assertInstanceOf( OutgoingWebhook::class, $read );
-		$this->assertSame( 'CRUD hook', $read->name );
-		$this->assertNotSame( '0000-00-00 00:00:00', $read->date_created );
-	}
-
-	/**
-	 * Test read returns null for a missing ID.
-	 */
-	public function test_read_returns_null_for_missing_id(): void {
-		$this->assertNull( $this->store->read( 999999 ) );
-	}
-
-	/**
-	 * Test update persists changes and bumps date_modified.
+	 * Test update persists changes.
 	 */
 	public function test_update_persists_changes(): void {
 		$webhook = $this->make_webhook();

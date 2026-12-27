@@ -42,30 +42,11 @@ describe( 'withDeadline', () => {
 } );
 
 describe( 'buildAppearance', () => {
-  it( 'produces the standard appearance for a primary color', () => {
-    expect( buildAppearance( '#123456' ) ).toEqual( {
-      theme: 'stripe',
-      variables: {
-        colorPrimary: '#123456',
-        colorDanger: '#dc2626',
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-        borderRadius: '10px',
-      },
-      rules: {
-        '.Input--invalid': {
-          borderColor: '#dc2626',
-          boxShadow: '0 0 0 3px rgba(220, 38, 38, 0.12)',
-        },
-        '.Error': {
-          fontSize: '0.8125rem',
-        },
-      },
-    } );
-  } );
+  it( 'defaults to the stripe theme in brand green', () => {
+    const appearance = buildAppearance( '' );
 
-  it( 'falls back to the brand green without a primary color', () => {
-    expect( buildAppearance( '' ).variables.colorPrimary ).toBe( '#2FA36B' );
+    expect( appearance.theme ).toBe( 'stripe' );
+    expect( appearance.variables.colorPrimary ).toBe( '#2FA36B' );
   } );
 
   it( 'merges custom theme, variables, and rules over the defaults', () => {

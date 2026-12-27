@@ -3063,12 +3063,6 @@
 			"Disconnect Stripe": [
 				"Katkaise Stripe-yhteys"
 			],
-			"This is your default Stripe account. Disconnecting it will route donations through another connected account, or block new donations if no accounts remain.": [
-				"Tämä on oletus-Stripe-tilisi. Sen yhteyden katkaiseminen ohjaa lahjoitukset toisen yhdistetyn tilin kautta tai estää uudet lahjoitukset, jos tilejä ei jää jäljelle."
-			],
-			"Donation forms set to use this account will fall back to your default account once it’s disconnected.": [
-				"Lahjoituslomakkeet, jotka on asetettu käyttämään tätä tiliä, palautuvat oletustilillesi, kun tämän yhteys katkaistaan."
-			],
 			"Stripe disconnected.": [
 				"Stripe-yhteys katkaistu."
 			],
@@ -3729,6 +3723,18 @@
 			],
 			"Close without saving": [
 				"Sulje tallentamatta"
+			],
+			"Donation forms that use this account will use your default account instead.": [
+				"Tätä tiliä käyttävät lahjoituslomakkeet siirtyvät käyttämään oletustiliäsi."
+			],
+			"New donations will go through another connected account instead.": [
+				"Uudet lahjoitukset käsitellään toisen yhdistetyn tilin kautta."
+			],
+			"This site will stop taking donations until you connect Stripe again.": [
+				"Tämä sivusto lakkaa ottamasta vastaan lahjoituksia, kunnes yhdistät Stripen uudelleen."
+			],
+			"Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time.": [
+				"Toistuvat lahjoitukset jatkuvat Stripessä, jossa voit hallita niitä, mutta uusia maksuja ei kirjata tänne ennen kuin yhdistät tilin uudelleen. Voit yhdistää sen uudelleen milloin tahansa."
 			]
 		}
 	}

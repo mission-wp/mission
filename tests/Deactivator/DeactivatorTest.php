@@ -16,39 +16,32 @@ use WP_UnitTestCase;
 class DeactivatorTest extends WP_UnitTestCase {
 
 	/**
-	 * Test that deactivation clears the daily cleanup cron hook.
+	 * Test that deactivation clears each of the plugin's cron hooks.
+	 *
+	 * @dataProvider cron_hook_provider
+	 *
+	 * @param string $hook Cron hook name.
 	 */
-	public function test_clears_daily_cleanup_cron(): void {
-		wp_schedule_event( time(), 'daily', 'missiondp_daily_cleanup' );
-		$this->assertNotFalse( wp_next_scheduled( 'missiondp_daily_cleanup' ) );
+	public function test_clears_cron_hook( string $hook ): void {
+		wp_schedule_event( time(), 'daily', $hook );
+		$this->assertNotFalse( wp_next_scheduled( $hook ) );
 
 		Deactivator::deactivate();
 
-		$this->assertFalse( wp_next_scheduled( 'missiondp_daily_cleanup' ) );
+		$this->assertFalse( wp_next_scheduled( $hook ) );
 	}
 
 	/**
-	 * Test that deactivation clears the recurring payments cron hook.
+	 * Cron hooks the plugin schedules.
+	 *
+	 * @return array<string, array{string}>
 	 */
-	public function test_clears_recurring_payments_cron(): void {
-		wp_schedule_event( time(), 'daily', 'missiondp_check_recurring_payments' );
-		$this->assertNotFalse( wp_next_scheduled( 'missiondp_check_recurring_payments' ) );
-
-		Deactivator::deactivate();
-
-		$this->assertFalse( wp_next_scheduled( 'missiondp_check_recurring_payments' ) );
-	}
-
-	/**
-	 * Test that deactivation clears the campaign lifecycle cron hook.
-	 */
-	public function test_clears_campaign_lifecycle_cron(): void {
-		wp_schedule_event( time(), 'hourly', 'missiondp_campaign_lifecycle' );
-		$this->assertNotFalse( wp_next_scheduled( 'missiondp_campaign_lifecycle' ) );
-
-		Deactivator::deactivate();
-
-		$this->assertFalse( wp_next_scheduled( 'missiondp_campaign_lifecycle' ) );
+	public function cron_hook_provider(): array {
+		return [
+			'daily cleanup'      => [ 'missiondp_daily_cleanup' ],
+			'recurring payments' => [ 'missiondp_check_recurring_payments' ],
+			'campaign lifecycle' => [ 'missiondp_campaign_lifecycle' ],
+		];
 	}
 
 	/**

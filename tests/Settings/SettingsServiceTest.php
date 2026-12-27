@@ -67,15 +67,6 @@ class SettingsServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test get returns a single setting value.
-	 */
-	public function test_get_returns_single_setting(): void {
-		update_option( SettingsService::OPTION_NAME, array( 'currency' => 'GBP' ) );
-
-		$this->assertSame( 'GBP', $this->service->get( 'currency' ) );
-	}
-
-	/**
 	 * Test get returns default for unknown key.
 	 */
 	public function test_get_returns_default_for_unknown_key(): void {
@@ -164,15 +155,15 @@ class SettingsServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test update fires action hook.
+	 * Test update fires the action with the full, changed and previous settings.
 	 */
 	public function test_update_fires_action_hook(): void {
-		$fired = false;
+		$calls = [];
 
 		add_action(
 			'mission_settings_updated',
-			static function ( $updated, $values, $previous ) use ( &$fired ) {
-				$fired = true;
+			static function ( $updated, $values, $previous ) use ( &$calls ) {
+				$calls[] = [ $updated, $values, $previous ];
 			},
 			10,
 			3
@@ -180,7 +171,13 @@ class SettingsServiceTest extends WP_UnitTestCase {
 
 		$this->service->update( array( 'currency' => 'JPY' ) );
 
-		$this->assertTrue( $fired );
+		$this->assertCount( 1, $calls );
+		[ $updated, $values, $previous ] = $calls[0];
+		$this->assertSame( 'JPY', $updated['currency'] );
+		$this->assertArrayHasKey( 'org_name', $updated );
+		$this->assertSame( 'JPY', $values['currency'] );
+		$this->assertArrayNotHasKey( 'org_name', $values );
+		$this->assertSame( 'USD', $previous['currency'] );
 	}
 
 	/**
@@ -284,6 +281,7 @@ class SettingsServiceTest extends WP_UnitTestCase {
 
 		$this->assertCount( 1, $accounts );
 		$this->assertSame( 'acct_a', $accounts[0]['account_id'] );
+		$this->assertTrue( $accounts[0]['is_default'], 'Removing another account must not unset the default.' );
 	}
 
 	/**
@@ -299,20 +297,6 @@ class SettingsServiceTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'acct_b', $default['account_id'] );
 		$this->assertTrue( $default['is_default'] );
-	}
-
-	/**
-	 * Removing a non-default account leaves the existing default in place.
-	 */
-	public function test_remove_non_default_leaves_default_intact(): void {
-		$this->service->add_stripe_account( $this->make_account( array( 'account_id' => 'acct_a' ) ) );
-		$this->service->add_stripe_account( $this->make_account( array( 'account_id' => 'acct_b', 'site_token' => 'tok_b' ) ) );
-
-		$this->service->remove_stripe_account( 'acct_b' );
-
-		$default = $this->service->get_default_stripe_account();
-
-		$this->assertSame( 'acct_a', $default['account_id'] );
 	}
 
 	/**
@@ -609,5 +593,33 @@ class SettingsServiceTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'Thanks!', $settings->get( 'emails' )['donation_receipt']['subject'] );
 		$this->assertFalse( $settings->get( 'emails' )['donor_note']['enabled'] );
+	}
+
+	/**
+	 * Reconnecting an account does not change which account is the default.
+	 *
+	 * @dataProvider reconnected_accounts
+	 *
+	 * @param string $account_id Account that is reconnected.
+	 */
+	public function test_reconnecting_an_account_keeps_the_default( string $account_id ): void {
+		$this->service->add_stripe_account( $this->make_account( array( 'account_id' => 'acct_a' ) ) );
+		$this->service->add_stripe_account( $this->make_account( array( 'account_id' => 'acct_b', 'site_token' => 'tok_b' ) ) );
+
+		$this->service->add_stripe_account( $this->make_account( array( 'account_id' => $account_id, 'site_token' => 'tok_new' ) ) );
+
+		$defaults = array_filter( $this->service->get_stripe_accounts(), static fn( $account ) => $account['is_default'] );
+		$this->assertSame( array( 'acct_a' ), array_column( $defaults, 'account_id' ) );
+		$this->assertSame( 'tok_new', $this->service->get_stripe_account_by_id( $account_id )['site_token'] );
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public function reconnected_accounts(): array {
+		return array(
+			'the default account' => array( 'acct_a' ),
+			'another account'     => array( 'acct_b' ),
+		);
 	}
 }

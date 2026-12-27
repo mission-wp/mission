@@ -149,7 +149,7 @@ class ActivityFeedEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// GET /activity — 5 tests
+	// GET /activity
 	// =========================================================================
 
 	/**
@@ -204,44 +204,6 @@ class ActivityFeedEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test GET filters by object_type.
-	 */
-	public function test_get_filters_by_object_type(): void {
-		$this->create_entry( [ 'object_type' => 'transaction', 'object_id' => 1 ] );
-		$this->create_entry( [ 'object_type' => 'transaction', 'object_id' => 2 ] );
-		$this->create_entry( [ 'object_type' => 'donor', 'object_id' => 1 ] );
-
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/activity', [ 'object_type' => 'transaction' ] );
-		$data     = $response->get_data();
-
-		$this->assertSame( 200, $response->get_status() );
-		$this->assertCount( 2, $data );
-
-		foreach ( $data as $item ) {
-			$this->assertSame( 'transaction', $item['object_type'] );
-		}
-	}
-
-	/**
-	 * Test GET filters by object_id.
-	 */
-	public function test_get_filters_by_object_id(): void {
-		$this->create_entry( [ 'object_id' => 42 ] );
-		$this->create_entry( [ 'object_id' => 42 ] );
-		$this->create_entry( [ 'object_id' => 99 ] );
-
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/activity', [ 'object_id' => 42 ] );
-		$data     = $response->get_data();
-
-		$this->assertSame( 200, $response->get_status() );
-		$this->assertCount( 2, $data );
-
-		foreach ( $data as $item ) {
-			$this->assertSame( 42, $item['object_id'] );
-		}
-	}
-
-	/**
 	 * Test GET filters by object_type and object_id combined.
 	 */
 	public function test_get_filters_by_object_type_and_id(): void {
@@ -289,7 +251,7 @@ class ActivityFeedEndpointTest extends WP_UnitTestCase {
 	}
 
 	// =========================================================================
-	// Permissions — 1 test
+	// Permissions
 	// =========================================================================
 
 	/**

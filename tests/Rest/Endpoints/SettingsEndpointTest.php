@@ -38,13 +38,6 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 	private int $subscriber_id;
 
 	/**
-	 * Set up before class.
-	 */
-	public static function set_up_before_class(): void {
-		parent::set_up_before_class();
-	}
-
-	/**
 	 * Set up each test.
 	 */
 	public function set_up(): void {
@@ -105,21 +98,29 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test GET excludes stripe_site_token from response.
+	 * Test neither response carries Stripe tokens or webhook secrets.
 	 */
-	public function test_get_excludes_site_token(): void {
-		update_option(
-			SettingsService::OPTION_NAME,
-			array( 'stripe_site_token' => 'tok_secret_abc123' )
+	public function test_responses_exclude_stripe_secrets(): void {
+		( new SettingsService() )->add_stripe_account(
+			[
+				'account_id'     => 'acct_a',
+				'site_token'     => 'tok_secret_abc123',
+				'webhook_secret' => 'whsec_secret_abc123',
+			]
 		);
 
 		wp_set_current_user( $this->admin_id );
 
-		$request  = new WP_REST_Request( 'GET', '/mission-donation-platform/v1/settings' );
-		$response = $this->server->dispatch( $request );
-		$data     = $response->get_data();
+		$get  = $this->server->dispatch( new WP_REST_Request( 'GET', '/mission-donation-platform/v1/settings' ) );
+		$post = $this->post_settings( [ 'currency' => 'eur' ] );
 
-		$this->assertArrayNotHasKey( 'stripe_site_token', $data );
+		foreach ( [ $get, $post ] as $response ) {
+			$json = wp_json_encode( $response->get_data() );
+
+			$this->assertStringContainsString( 'acct_a', $json );
+			$this->assertStringNotContainsString( 'tok_secret_abc123', $json );
+			$this->assertStringNotContainsString( 'whsec_secret_abc123', $json );
+		}
 	}
 
 	/**
@@ -128,15 +129,12 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 	public function test_post_updates_values(): void {
 		wp_set_current_user( $this->admin_id );
 
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
-		$request->set_header( 'Content-Type', 'application/json' );
-		$request->set_body( wp_json_encode( array( 'currency' => 'eur' ) ) );
-
-		$response = $this->server->dispatch( $request );
+		$response = $this->post_settings( array( 'currency' => 'eur' ) );
 		$data     = $response->get_data();
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'EUR', $data['currency'] );
+		$this->assertSame( 'EUR', get_option( SettingsService::OPTION_NAME )['currency'] );
 	}
 
 	/**
@@ -145,19 +143,11 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 	public function test_post_clamps_fixed_fee(): void {
 		wp_set_current_user( $this->admin_id );
 
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
-		$request->set_header( 'Content-Type', 'application/json' );
-		$request->set_body( wp_json_encode( array( 'stripe_fee_fixed' => 50000 ) ) );
-
-		$response = $this->server->dispatch( $request );
+		$response = $this->post_settings( array( 'stripe_fee_fixed' => 50000 ) );
 
 		$this->assertSame( 1000, $response->get_data()['stripe_fee_fixed'] );
 
-		$request2 = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
-		$request2->set_header( 'Content-Type', 'application/json' );
-		$request2->set_body( wp_json_encode( array( 'stripe_fee_fixed' => -5 ) ) );
-
-		$response2 = $this->server->dispatch( $request2 );
+		$response2 = $this->post_settings( array( 'stripe_fee_fixed' => -5 ) );
 
 		$this->assertSame( 0, $response2->get_data()['stripe_fee_fixed'] );
 	}
@@ -198,11 +188,7 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 
 		wp_set_current_user( $this->admin_id );
 
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
-		$request->set_header( 'Content-Type', 'application/json' );
-		$request->set_body( wp_json_encode( array( 'currency' => 'jpy' ) ) );
-
-		$response = $this->server->dispatch( $request );
+		$response = $this->post_settings( array( 'currency' => 'jpy' ) );
 		$data     = $response->get_data();
 
 		$this->assertSame( 'JPY', $data['currency'] );
@@ -215,13 +201,10 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 	public function test_post_rejects_unauthorized_user(): void {
 		wp_set_current_user( $this->subscriber_id );
 
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
-		$request->set_header( 'Content-Type', 'application/json' );
-		$request->set_body( wp_json_encode( array( 'currency' => 'GBP' ) ) );
-
-		$response = $this->server->dispatch( $request );
+		$response = $this->post_settings( array( 'currency' => 'GBP' ) );
 
 		$this->assertSame( 403, $response->get_status() );
+		$this->assertFalse( get_option( SettingsService::OPTION_NAME ) );
 	}
 
 	/**
@@ -230,11 +213,7 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 	public function test_post_cannot_set_site_token(): void {
 		wp_set_current_user( $this->admin_id );
 
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
-		$request->set_header( 'Content-Type', 'application/json' );
-		$request->set_body( wp_json_encode( array( 'stripe_site_token' => 'tok_evil' ) ) );
-
-		$this->server->dispatch( $request );
+		$this->post_settings( array( 'stripe_site_token' => 'tok_evil' ) );
 
 		$stored = get_option( SettingsService::OPTION_NAME );
 		$this->assertTrue(
@@ -248,22 +227,15 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 	public function test_post_updates_test_mode(): void {
 		wp_set_current_user( $this->admin_id );
 
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
-		$request->set_header( 'Content-Type', 'application/json' );
-		$request->set_body( wp_json_encode( array( 'test_mode' => false ) ) );
-
-		$response = $this->server->dispatch( $request );
+		$response = $this->post_settings( array( 'test_mode' => false ) );
 		$data     = $response->get_data();
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertFalse( $data['test_mode'] );
+		$this->assertFalse( get_option( SettingsService::OPTION_NAME )['test_mode'] );
 
 		// Toggle back on.
-		$request2 = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
-		$request2->set_header( 'Content-Type', 'application/json' );
-		$request2->set_body( wp_json_encode( array( 'test_mode' => true ) ) );
-
-		$response2 = $this->server->dispatch( $request2 );
+		$response2 = $this->post_settings( array( 'test_mode' => true ) );
 		$data2     = $response2->get_data();
 
 		$this->assertTrue( $data2['test_mode'] );
@@ -387,11 +359,7 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 	public function test_post_ignores_unknown_keys(): void {
 		wp_set_current_user( $this->admin_id );
 
-		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
-		$request->set_header( 'Content-Type', 'application/json' );
-		$request->set_body( wp_json_encode( array( 'unknown_key' => 'value' ) ) );
-
-		$this->server->dispatch( $request );
+		$this->post_settings( array( 'unknown_key' => 'value' ) );
 
 		$stored = get_option( SettingsService::OPTION_NAME );
 		$this->assertArrayNotHasKey( 'unknown_key', is_array( $stored ) ? $stored : array() );
@@ -471,5 +439,34 @@ class SettingsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'connected', $settings->get( 'stripe_connection_status' ) );
 		$this->assertSame( 'acct_live', $settings->get( 'stripe_account_id' ) );
 		$this->assertEquals( 2.2, $settings->get( 'stripe_fee_percent' ) );
+	}
+
+	/**
+	 * Test POST without a settings object is refused.
+	 *
+	 * @dataProvider bodies_without_settings
+	 *
+	 * @param string $body Request body.
+	 */
+	public function test_post_without_settings_is_refused( string $body ): void {
+		wp_set_current_user( $this->admin_id );
+
+		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body( $body );
+
+		$this->assertSame( 400, $this->server->dispatch( $request )->get_status() );
+	}
+
+	/**
+	 * Request bodies with no settings in them.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public function bodies_without_settings(): array {
+		return [
+			'empty'     => [ '' ],
+			'a number'  => [ '5' ],
+		];
 	}
 }

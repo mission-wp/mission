@@ -173,6 +173,18 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * Create a donor other than the logged-in one.
+	 *
+	 * @return Donor
+	 */
+	private function create_other_donor(): Donor {
+		$donor = new Donor( [ 'email' => 'other@example.com', 'first_name' => 'Other' ] );
+		$donor->save();
+
+		return $donor;
+	}
+
+	/**
 	 * Create a completed transaction with sensible defaults.
 	 *
 	 * @param array $overrides Column values to override.
@@ -306,36 +318,90 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test unauthenticated request returns 401.
+	 * Test every route turns away logged-out visitors and users who are not donors.
+	 *
+	 * @dataProvider dashboard_routes
+	 *
+	 * @param string $method HTTP method.
+	 * @param string $path   Path below /donor-dashboard/, with %d for a subscription ID.
+	 * @param array  $body   Valid request body, so nothing else can reject the request.
 	 */
-	public function test_unauthenticated_returns_401(): void {
+	public function test_routes_require_a_donor( string $method, string $path, array $body = [] ): void {
+		$subscription = $this->create_subscription();
+		$route        = '/mission-donation-platform/v1/donor-dashboard/' . sprintf( $path, $subscription->id );
+		$dispatch     = 'dispatch_' . strtolower( $method );
+
 		wp_set_current_user( 0 );
-
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/donor-dashboard/overview' );
-
+		$response = $this->$dispatch( $route, $body );
 		$this->assertSame( 401, $response->get_status() );
 		$this->assertSame( 'rest_not_logged_in', $response->as_error()->get_error_code() );
-	}
 
-	/**
-	 * Test admin user returns 403.
-	 */
-	public function test_admin_returns_403(): void {
 		wp_set_current_user( $this->admin_id );
-
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/donor-dashboard/overview' );
-
+		$response = $this->$dispatch( $route, $body );
 		$this->assertSame( 403, $response->get_status() );
 		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
 	}
 
 	/**
-	 * Test donor user returns 200.
+	 * Donor dashboard routes with a valid request for each.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2?: array}>
 	 */
-	public function test_donor_returns_200(): void {
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/donor-dashboard/overview' );
+	public function dashboard_routes(): array {
+		return array_merge(
+			[
+				'overview'       => [ 'GET', 'overview' ],
+				'transactions'   => [ 'GET', 'transactions' ],
+				'subscriptions'  => [ 'GET', 'subscriptions' ],
+				'receipts'       => [ 'GET', 'receipts' ],
+				'profile'        => [ 'GET', 'profile' ],
+				'update profile' => [ 'PUT', 'profile', [ 'first_name' => 'Mallory' ] ],
+				'preferences'    => [ 'PUT', 'preferences', [ 'email_receipts' => false ] ],
+			],
+			$this->subscription_actions()
+		);
+	}
 
-		$this->assertSame( 200, $response->get_status() );
+	/**
+	 * Test a donor cannot act on another donor's subscription.
+	 *
+	 * @dataProvider subscription_actions
+	 *
+	 * @param string $method HTTP method.
+	 * @param string $path   Path below /donor-dashboard/, with %d for the subscription ID.
+	 * @param array  $body   Valid request body.
+	 * @param string $status Status in which the owner could take the action.
+	 */
+	public function test_subscription_actions_reject_another_donor( string $method, string $path, array $body = [], string $status = 'active' ): void {
+		$subscription = $this->create_subscription( [
+			'donor_id'                => $this->create_other_donor()->id,
+			'status'                  => $status,
+			'gateway_subscription_id' => null,
+		] );
+		$before       = Subscription::find( $subscription->id );
+		$dispatch     = 'dispatch_' . strtolower( $method );
+
+		$response = $this->$dispatch( '/mission-donation-platform/v1/donor-dashboard/' . sprintf( $path, $subscription->id ), $body );
+
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+		$this->assertEquals( $before, Subscription::find( $subscription->id ) );
+	}
+
+	/**
+	 * Actions a donor can take on a subscription.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: array, 3: string}>
+	 */
+	public function subscription_actions(): array {
+		return [
+			'cancel'         => [ 'POST', 'subscriptions/%d/cancel', [], 'active' ],
+			'pause'          => [ 'POST', 'subscriptions/%d/pause', [], 'active' ],
+			'resume'         => [ 'POST', 'subscriptions/%d/resume', [], 'paused' ],
+			'amount'         => [ 'PUT', 'subscriptions/%d/amount', [ 'donation_amount' => 5000, 'tip_amount' => 0 ], 'active' ],
+			'setup intent'   => [ 'POST', 'subscriptions/%d/setup-intent', [], 'active' ],
+			'payment method' => [ 'POST', 'subscriptions/%d/payment-method', [ 'payment_method_id' => 'pm_test' ], 'active' ],
+		];
 	}
 
 	// -------------------------------------------------------------------------
@@ -351,10 +417,8 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 			$this->create_transaction( [ 'amount' => 1000, 'total_amount' => 1000 ] );
 		}
 
-		// Update donor aggregate fields.
-		$this->donor->total_donated     = 7000;
-		$this->donor->transaction_count = 7;
-		$this->donor->save();
+		// Another donor's gift must not show up.
+		$this->create_transaction( [ 'donor_id' => $this->create_other_donor()->id, 'amount' => 99900 ] );
 
 		$response = $this->dispatch_get( '/mission-donation-platform/v1/donor-dashboard/overview' );
 		$data     = $response->get_data();
@@ -364,6 +428,7 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 7, $data['stats']['transaction_count'] );
 		$this->assertSame( 1000, $data['stats']['average_donation'] );
 		$this->assertCount( 5, $data['recent_transactions'] );
+		$this->assertNotContains( 99900, array_column( $data['recent_transactions'], 'amount' ) );
 	}
 
 	/**
@@ -405,12 +470,14 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		for ( $i = 0; $i < 25; $i++ ) {
 			$this->create_transaction();
 		}
+		$this->create_transaction( [ 'donor_id' => $this->create_other_donor()->id, 'amount' => 99900 ] );
 
 		$response = $this->dispatch_get( '/mission-donation-platform/v1/donor-dashboard/transactions', [ 'per_page' => 10 ] );
 		$data     = $response->get_data();
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertCount( 10, $data );
+		$this->assertNotContains( 99900, array_column( $data, 'amount' ) );
 		$this->assertSame( '25', $response->get_headers()['X-WP-Total'] );
 		$this->assertSame( '3', $response->get_headers()['X-WP-TotalPages'] );
 	}
@@ -506,16 +573,17 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test subscriptions excludes test data.
+	 * Test subscriptions excludes test data and other donors' subscriptions.
 	 */
-	public function test_subscriptions_excludes_test(): void {
-		$this->create_subscription( [ 'is_test' => false ] );
+	public function test_subscriptions_excludes_test_and_other_donors(): void {
+		$own = $this->create_subscription( [ 'is_test' => false ] );
 		$this->create_subscription( [ 'is_test' => true ] );
+		$this->create_subscription( [ 'donor_id' => $this->create_other_donor()->id ] );
 
 		$response = $this->dispatch_get( '/mission-donation-platform/v1/donor-dashboard/subscriptions' );
 		$data     = $response->get_data();
 
-		$this->assertCount( 1, $data );
+		$this->assertSame( [ $own->id ], array_column( $data, 'id' ) );
 	}
 
 	// -------------------------------------------------------------------------
@@ -534,6 +602,10 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		$this->create_transaction( [
 			'amount'         => 5000,
 			'total_amount'   => 5000,
+			'date_completed' => '2026-02-10 12:00:00',
+		] );
+		$this->create_transaction( [
+			'donor_id'       => $this->create_other_donor()->id,
 			'date_completed' => '2026-02-10 12:00:00',
 		] );
 
@@ -598,10 +670,13 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 	 */
 	public function test_update_profile_does_not_change_email(): void {
 		$this->dispatch_put( '/mission-donation-platform/v1/donor-dashboard/profile', [
-			'email' => 'newemail@example.com',
+			'email'      => 'newemail@example.com',
+			'first_name' => 'Janet',
 		] );
 
+		// The rest of the request went through; only the email was ignored.
 		$fresh = Donor::find( $this->donor->id );
+		$this->assertSame( 'Janet', $fresh->first_name );
 		$this->assertSame( 'jane@example.com', $fresh->email );
 	}
 
@@ -629,48 +704,6 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 	// Subscription Actions — Cancel
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Test cancel subscription requires authentication.
-	 */
-	public function test_cancel_subscription_requires_auth(): void {
-		wp_set_current_user( 0 );
-		$sub = $this->create_subscription();
-
-		$response = $this->dispatch_post( "/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/cancel" );
-
-		$this->assertSame( 401, $response->get_status() );
-	}
-
-	/**
-	 * Test cancel subscription requires donor role.
-	 */
-	public function test_cancel_subscription_requires_donor_role(): void {
-		wp_set_current_user( $this->admin_id );
-		$sub = $this->create_subscription();
-
-		$response = $this->dispatch_post( "/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/cancel" );
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	/**
-	 * Test cancel subscription ownership check.
-	 */
-	public function test_cancel_subscription_ownership_check(): void {
-		// Create a subscription owned by a different donor.
-		$other_donor = new Donor( [
-			'email'      => 'other@example.com',
-			'first_name' => 'Other',
-		] );
-		$other_donor->save();
-
-		$sub = $this->create_subscription( [ 'donor_id' => $other_donor->id ] );
-
-		$response = $this->dispatch_post( "/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/cancel" );
-
-		$this->assertSame( 403, $response->get_status() );
-	}
 
 	/**
 	 * Test cancel active subscription succeeds.
@@ -762,6 +795,7 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		$response = $this->dispatch_post( "/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/pause" );
 
 		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'subscription_not_pausable', $response->as_error()->get_error_code() );
 	}
 
 	/**
@@ -788,6 +822,7 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 502, $response->get_status() );
 		$this->assertSame( 'mission_api_unreachable', $response->as_error()->get_error_code() );
+		$this->assertSame( 'active', Subscription::find( $sub->id )->status );
 	}
 
 	// -------------------------------------------------------------------------
@@ -954,47 +989,6 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test update amount requires authentication.
-	 */
-	public function test_update_amount_requires_auth(): void {
-		wp_set_current_user( 0 );
-		$sub = $this->create_subscription();
-
-		$response = $this->dispatch_put(
-			"/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/amount",
-			[
-				'donation_amount' => 5000,
-				'tip_amount'      => 0,
-			]
-		);
-
-		$this->assertSame( 401, $response->get_status() );
-	}
-
-	/**
-	 * Test update amount ownership check.
-	 */
-	public function test_update_amount_ownership_check(): void {
-		$other_donor = new Donor( [
-			'email'      => 'other2@example.com',
-			'first_name' => 'Other',
-		] );
-		$other_donor->save();
-
-		$sub = $this->create_subscription( [ 'donor_id' => $other_donor->id ] );
-
-		$response = $this->dispatch_put(
-			"/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/amount",
-			[
-				'donation_amount' => 5000,
-				'tip_amount'      => 0,
-			]
-		);
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	/**
 	 * Test update amount validates minimum.
 	 */
 	public function test_update_amount_validates_minimum(): void {
@@ -1012,6 +1006,21 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'rest_invalid_param', $response->as_error()->get_error_code() );
+
+		// $1.20 with $0.50 of it covering fees leaves a $0.70 donation.
+		$response = $this->dispatch_put(
+			"/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/amount",
+			[
+				'donation_amount' => 120,
+				'fee_amount'      => 50,
+				'tip_amount'      => 0,
+			]
+		);
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'amount_too_low', $response->as_error()->get_error_code() );
+		$this->assertSame( 2500, Subscription::find( $sub->id )->amount );
 	}
 
 	// -------------------------------------------------------------------------
@@ -1019,43 +1028,15 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test setup intent requires authentication.
-	 */
-	public function test_setup_intent_requires_auth(): void {
-		wp_set_current_user( 0 );
-		$sub = $this->create_subscription();
-
-		$response = $this->dispatch_post( "/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/setup-intent" );
-
-		$this->assertSame( 401, $response->get_status() );
-	}
-
-	/**
-	 * Test setup intent ownership check.
-	 */
-	public function test_setup_intent_ownership_check(): void {
-		$other_donor = new Donor( [
-			'email'      => 'other-si@example.com',
-			'first_name' => 'Other',
-		] );
-		$other_donor->save();
-
-		$sub = $this->create_subscription( [ 'donor_id' => $other_donor->id ] );
-
-		$response = $this->dispatch_post( "/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/setup-intent" );
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	/**
 	 * Test setup intent fails when cancelled.
 	 */
 	public function test_setup_intent_fails_when_cancelled(): void {
-		$sub = $this->create_subscription( [ 'status' => 'cancelled' ] );
+		$sub = $this->create_subscription( [ 'status' => 'cancelled', 'gateway_customer_id' => 'cus_test_123' ] );
 
 		$response = $this->dispatch_post( "/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/setup-intent" );
 
 		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'subscription_not_updatable', $response->as_error()->get_error_code() );
 	}
 
 	/**
@@ -1094,41 +1075,6 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Test update payment method requires authentication.
-	 */
-	public function test_update_payment_method_requires_auth(): void {
-		wp_set_current_user( 0 );
-		$sub = $this->create_subscription();
-
-		$response = $this->dispatch_post(
-			"/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/payment-method",
-			[ 'payment_method_id' => 'pm_test' ]
-		);
-
-		$this->assertSame( 401, $response->get_status() );
-	}
-
-	/**
-	 * Test update payment method ownership check.
-	 */
-	public function test_update_payment_method_ownership_check(): void {
-		$other_donor = new Donor( [
-			'email'      => 'other-pm@example.com',
-			'first_name' => 'Other',
-		] );
-		$other_donor->save();
-
-		$sub = $this->create_subscription( [ 'donor_id' => $other_donor->id ] );
-
-		$response = $this->dispatch_post(
-			"/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/payment-method",
-			[ 'payment_method_id' => 'pm_test' ]
-		);
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	/**
 	 * Test update payment method fails when cancelled.
 	 */
 	public function test_update_payment_method_fails_when_cancelled(): void {
@@ -1140,10 +1086,11 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'subscription_not_updatable', $response->as_error()->get_error_code() );
 	}
 
 	/**
-	 * Test update payment method success with mocked API response.
+	 * Test update payment method saves the new card and fires its action.
 	 */
 	public function test_update_payment_method_success(): void {
 		update_option( SettingsService::OPTION_NAME, [ 'stripe_site_token' => 'tok_test' ] );
@@ -1170,6 +1117,11 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		add_filter( 'pre_http_request', $mock, 10, 3 );
 		$this->hooks_to_remove[] = [ 'pre_http_request', $mock, 10 ];
 
+		$fired_for = null;
+		$this->add_tracked_action( 'mission_subscription_payment_method_updated', function ( Subscription $updated ) use ( &$fired_for ) {
+			$fired_for = $updated->id;
+		} );
+
 		$response = $this->dispatch_post(
 			"/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/payment-method",
 			[ 'payment_method_id' => 'pm_new_card' ]
@@ -1188,46 +1140,30 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( '4242', $fresh->get_meta( 'payment_method_last4' ) );
 		$this->assertSame( '12', $fresh->get_meta( 'payment_method_exp_month' ) );
 		$this->assertSame( '2028', $fresh->get_meta( 'payment_method_exp_year' ) );
+		$this->assertSame( $sub->id, $fired_for );
 	}
 
 	/**
-	 * Test update payment method fires action hook.
+	 * A donor's own receipt takes a partial refund off the total.
 	 */
-	public function test_update_payment_method_fires_action(): void {
-		update_option( SettingsService::OPTION_NAME, [ 'stripe_site_token' => 'tok_test' ] );
+	public function test_transaction_receipt_takes_refunds_off_the_total(): void {
+		$transaction = $this->create_transaction( [ 'amount' => 5000, 'total_amount' => 5000, 'amount_refunded' => 2000 ] );
 
-		$sub = $this->create_subscription( [
-			'status'                  => 'active',
-			'gateway_subscription_id' => 'sub_test_hook',
-		] );
-
-		$mock = function () {
-			return [
-				'response' => [ 'code' => 200 ],
-				'body'     => wp_json_encode( [
-					'status' => 'updated',
-					'card'   => [
-						'brand'     => 'mastercard',
-						'last4'     => '5555',
-						'exp_month' => 6,
-						'exp_year'  => 2027,
-					],
-				] ),
-			];
+		// Stop before the PDF is sent, because sending it ends the request.
+		$data     = [];
+		$callback = static function ( $html, $receipt ) use ( &$data ) {
+			$data = $receipt;
+			throw new \RuntimeException( 'rendered' );
 		};
-		add_filter( 'pre_http_request', $mock, 10, 3 );
-		$this->hooks_to_remove[] = [ 'pre_http_request', $mock, 10 ];
+		$this->add_tracked_action( 'mission_receipt_html', $callback, 10, 2 );
 
-		$fired = false;
-		$this->add_tracked_action( 'mission_subscription_payment_method_updated', function () use ( &$fired ) {
-			$fired = true;
-		} );
+		try {
+			$this->dispatch_get( "/mission-donation-platform/v1/donor-dashboard/transactions/{$transaction->id}/receipt" );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 'rendered', $e->getMessage() );
+		}
 
-		$this->dispatch_post(
-			"/mission-donation-platform/v1/donor-dashboard/subscriptions/{$sub->id}/payment-method",
-			[ 'payment_method_id' => 'pm_hook_test' ]
-		);
-
-		$this->assertTrue( $fired );
+		$this->assertSame( '-$20.00', $data['refunded'] );
+		$this->assertSame( '$30.00', $data['total'] );
 	}
 }

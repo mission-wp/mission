@@ -136,18 +136,18 @@ class FundraiserTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test mission_fundraiser_created action fires on insert.
+	 * Test mission_fundraiser_created fires once with the saved fundraiser.
 	 */
 	public function test_mission_fundraiser_created_action_fires(): void {
-		$fired = false;
+		$created = [];
 
-		add_action( 'mission_fundraiser_created', function () use ( &$fired ) {
-			$fired = true;
+		add_action( 'mission_fundraiser_created', function ( $fundraiser ) use ( &$created ) {
+			$created[] = $fundraiser->id;
 		} );
 
-		$this->create_fundraiser();
+		$fundraiser = $this->create_fundraiser();
 
-		$this->assertTrue( $fired );
+		$this->assertSame( [ $fundraiser->id ], $created );
 	}
 
 	/**
@@ -176,6 +176,10 @@ class FundraiserTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $fired );
 		$this->assertSame( 0, $dup->id );
 		$this->assertSame( 0, $dup->post_id );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$posts = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s", 'missiondp_fundraiser' ) );
+		$this->assertSame( 1, $posts );
 	}
 
 	/**
@@ -629,23 +633,6 @@ class FundraiserTest extends WP_UnitTestCase {
 	}
 
 	// -------------------------------------------------------------------------
-	// Meta tests.
-	// -------------------------------------------------------------------------
-
-	/**
-	 * Test meta get/update/delete via HasMeta.
-	 */
-	public function test_meta_crud(): void {
-		$fundraiser = $this->create_fundraiser();
-
-		$fundraiser->update_meta( 'why_i_fundraise', 'For the cause' );
-		$this->assertSame( 'For the cause', $fundraiser->get_meta( 'why_i_fundraise' ) );
-
-		$fundraiser->delete_meta( 'why_i_fundraise' );
-		$this->assertSame( '', $fundraiser->get_meta( 'why_i_fundraise' ) );
-	}
-
-	// -------------------------------------------------------------------------
 	// recompute_aggregates() tests.
 	// -------------------------------------------------------------------------
 
@@ -931,27 +918,6 @@ class FundraiserTest extends WP_UnitTestCase {
 		$subscription = Subscription::find( $subscription->id );
 		$this->assertNull( $subscription->fundraiser_id );
 		$this->assertSame( 1, $subscription->campaign_id );
-	}
-
-	/**
-	 * Test a failed duplicate insert does not orphan a shell post.
-	 */
-	public function test_duplicate_save_does_not_orphan_post(): void {
-		global $wpdb;
-
-		$this->create_fundraiser( [ 'campaign_id' => 5, 'donor_id' => 9 ] );
-
-		$suppress = $wpdb->suppress_errors( true );
-		$dup      = new Fundraiser( [ 'campaign_id' => 5, 'donor_id' => 9 ] );
-		$dup->save();
-		$wpdb->suppress_errors( $suppress );
-
-		$this->assertSame( 0, $dup->post_id );
-
-		// Only the first fundraiser's shell post should exist; the duplicate's was cleaned up.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s", 'missiondp_fundraiser' ) );
-		$this->assertSame( 1, $count );
 	}
 
 	// -------------------------------------------------------------------------
