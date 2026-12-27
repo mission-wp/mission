@@ -433,7 +433,7 @@ describe( 'typing a custom tip', () => {
 // ── Stripe Elements ──
 
 describe( 'Stripe Elements', () => {
-  let stripe, container;
+  let stripe, container, stripeEvents;
 
   /**
    * Run a generator callback to completion, awaiting yielded promises.
@@ -459,13 +459,17 @@ describe( 'Stripe Elements', () => {
 
     const update = jest.fn();
     const submit = jest.fn( () => Promise.resolve( {} ) );
+    stripeEvents = {};
     stripe = {
       update,
       submit,
       elements: jest.fn( () => ( {
         update,
         submit,
-        create: () => ( { mount: jest.fn(), on: jest.fn() } ),
+        create: () => ( {
+          mount: jest.fn(),
+          on: ( name, handler ) => ( stripeEvents[ name ] = handler ),
+        } ),
       } ) ),
     };
     window.Stripe = jest.fn( () => stripe );
@@ -597,6 +601,20 @@ describe( 'Stripe Elements', () => {
       expect( ctx.paymentError ).toBe( 'Your card number is incomplete.' );
       expect( document.activeElement ).toBe( error );
       expect( ctx.isSubmitting ).toBe( false );
+    } );
+
+    it( 'keeps the message when Stripe updates its fields after a decline', async () => {
+      stripe.submit.mockResolvedValue( {
+        error: { message: 'Your card has been declined.' },
+      } );
+      await run( storeDef.actions.submit() );
+
+      stripeEvents.change?.( { complete: false, value: { type: 'card' } } );
+      expect( ctx.paymentError ).toBe( 'Your card has been declined.' );
+
+      stripe.submit.mockReturnValue( new Promise( () => {} ) );
+      run( storeDef.actions.submit() );
+      expect( ctx.paymentError ).toBe( '' );
     } );
 
     it( 'does not depend on a login token that can expire', async () => {

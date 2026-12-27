@@ -302,6 +302,19 @@ describe( 'payment flow', () => {
     return { stripe, elements, paymentElement };
   }
 
+  it( 'keeps the error message when Stripe updates its fields', () => {
+    const { paymentElement } = mountStubbedElement();
+    storeDef.state.giftError = 'Your card has been declined.';
+
+    paymentElement.on.mock.calls
+      .filter( ( [ name ] ) => name === 'change' )
+      .forEach( ( [ , handler ] ) =>
+        handler( { complete: false, value: { type: 'card' } } )
+      );
+
+    expect( storeDef.state.giftError ).toBe( 'Your card has been declined.' );
+  } );
+
   it( 'mounts the payment element with hidden name/email fields', () => {
     const { stripe, elements, paymentElement } = mountStubbedElement();
 

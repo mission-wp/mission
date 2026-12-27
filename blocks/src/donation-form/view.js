@@ -150,9 +150,6 @@ function createElements( ctx, stripeState, container, total ) {
   );
   container.replaceChildren();
   paymentElement.mount( container );
-  paymentElement.on( 'change', ( event ) => {
-    ctx.paymentError = event.error ? event.error.message : '';
-  } );
 
   const addressContainer = collectAddress
     ? document.getElementById(

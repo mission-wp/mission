@@ -496,10 +496,6 @@ const { state, callbacks } = store( 'mission-donation-platform/p2p-signup', {
         );
 
         paymentElement.mount( container );
-
-        paymentElement.on( 'change', ( event ) => {
-          state.giftError = event.error ? event.error.message : '';
-        } );
       } finally {
         mountingGiftPayment = false;
       }
