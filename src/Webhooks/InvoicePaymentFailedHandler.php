@@ -42,6 +42,11 @@ class InvoicePaymentFailedHandler {
 
 		$subscription = $subscriptions[0];
 
+		// Stripe can deliver this after the retry was already paid.
+		if ( $subscription->is_recently_paid_up() ) {
+			return;
+		}
+
 		// Mark past_due immediately so the local status doesn't depend on
 		// a separate customer.subscription.updated event arriving in time.
 		if ( Subscription::STATUS_ACTIVE === $subscription->status ) {

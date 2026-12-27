@@ -988,6 +988,64 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( $subscription->id, $failed_id );
 	}
 
+	/**
+	 * A failure notice that arrives after the retry was paid is out of date.
+	 *
+	 * @dataProvider payment_failures
+	 *
+	 * @param string $last_paid When the last payment went through.
+	 * @param string $next_due  When the next payment is due.
+	 * @param bool   $is_real   Whether a payment can really have failed.
+	 */
+	public function test_invoice_payment_failed_after_a_paid_retry_is_ignored( string $last_paid, string $next_due, bool $is_real ): void {
+		$subscription = $this->create_subscription( [
+			'gateway_subscription_id' => 'sub_late_failure',
+			'date_next_renewal'       => gmdate( 'Y-m-d H:i:s', strtotime( $next_due ) ),
+		] );
+
+		$payment = new Transaction( [
+			'status'          => 'completed',
+			'type'            => 'monthly',
+			'donor_id'        => $subscription->donor_id,
+			'subscription_id' => $subscription->id,
+			'amount'          => $subscription->amount,
+			'total_amount'    => $subscription->total_amount,
+			'date_completed'  => gmdate( 'Y-m-d H:i:s', strtotime( $last_paid ) ),
+		] );
+		$payment->save();
+
+		$notified = 0;
+		$this->add_tracked_action(
+			'mission_subscription_payment_failed',
+			function () use ( &$notified ) {
+				++$notified;
+			}
+		);
+
+		$response = $this->dispatch_signed_webhook( [
+			'event_type' => 'invoice.payment_failed',
+			'data'       => [ 'subscription_id' => 'sub_late_failure' ],
+		] );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( $is_real ? 'past_due' : 'active', Subscription::find( $subscription->id )->status );
+		$this->assertSame( $is_real ? 1 : 0, $notified );
+	}
+
+	/**
+	 * Payment histories a failure notice can arrive against.
+	 *
+	 * @return array<string, array{string, string, bool}>
+	 */
+	public function payment_failures(): array {
+		return [
+			'retry just paid'                         => [ '-1 hour', '+27 days', false ],
+			'paid lately, but the next one is due'    => [ '-2 days', '-1 hour', true ],
+			// Resuming a paused gift can leave our next date later than Stripe's.
+			'nothing paid lately, next date is ahead' => [ '-1 month', '+10 days', true ],
+		];
+	}
+
 	// =========================================================================
 	// customer.subscription.deleted tests
 	// =========================================================================

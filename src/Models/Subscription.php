@@ -253,6 +253,32 @@ class Subscription extends Model {
 	}
 
 	/**
+	 * Whether a payment went through in the last few days and the next one is not due yet.
+	 *
+	 * Three days is how long Stripe keeps trying to deliver an event.
+	 *
+	 * @return bool
+	 */
+	public function is_recently_paid_up(): bool {
+		$now = time();
+
+		if ( ! $this->date_next_renewal || strtotime( $this->date_next_renewal . ' UTC' ) <= $now ) {
+			return false;
+		}
+
+		$payments = $this->transactions(
+			[
+				'status'   => Transaction::STATUS_COMPLETED,
+				'orderby'  => 'date_completed',
+				'order'    => 'DESC',
+				'per_page' => 1,
+			]
+		);
+
+		return $payments && strtotime( $payments[0]->date_completed . ' UTC' ) > $now - 3 * DAY_IN_SECONDS;
+	}
+
+	/**
 	 * Activate the subscription after the initial payment succeeds.
 	 *
 	 * Sets status to active, links the initial transaction, calculates the
