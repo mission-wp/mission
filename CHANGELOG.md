@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.6 (Unreleased)
+
+* Tweak: Donations above $1,000 now start with a smaller suggested tip
+
 ## 1.6.5 (2026-12-27)
 
 * Security: Stripe accounts can now only be connected by the admin who started the connection
