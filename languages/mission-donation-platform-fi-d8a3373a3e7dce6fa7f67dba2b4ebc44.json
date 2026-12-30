@@ -265,9 +265,6 @@
 			"No": [
 				"Ei"
 			],
-			"Only .csv and .json files are supported.": [
-				"Vain .csv- ja .json-tiedostoja tuetaan."
-			],
 			"File exceeds the 10 MB limit.": [
 				"Tiedosto ylittää 10 Mt:n rajan."
 			],
@@ -2132,9 +2129,6 @@
 			"Import Data": [
 				"Tuo tiedot"
 			],
-			"Upload a CSV or JSON file to import data into Mission.": [
-				"Lataa CSV- tai JSON-tiedosto tuodaksesi tietoja Missioniin."
-			],
 			"Supported columns:": [
 				"Tuetut sarakkeet:"
 			],
@@ -2150,17 +2144,11 @@
 			"Reading file…": [
 				"Luetaan tiedostoa…"
 			],
-			"Drag and drop your file here": [
-				"Vedä ja pudota tiedostosi tähän"
-			],
 			"or": [
 				"tai"
 			],
 			"Browse files": [
 				"Selaa tiedostoja"
-			],
-			"Supports .csv and .json files up to 10MB": [
-				"Tukee .csv- ja .json-tiedostoja, joiden koko on enintään 10 Mt"
 			],
 			"Download Templates": [
 				"Lataa mallipohjat"
@@ -3747,6 +3735,81 @@
 			],
 			"Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent.": [
 				"Tuo lahjoittajat, kampanjat ja tiimit ensin. Jokainen varainkerääjä liitetään rivillään nimettyyn vertaisvarainkeruukampanjaan ja saa oman sivun. Kerätyt summat alkavat nollasta ja päivittyvät, kun tuot maksutapahtumat. Sähköposteja ei lähetetä."
+			],
+			"Imported": [
+				"Tuotu"
+			],
+			"Updated": [
+				"Päivitetty"
+			],
+			"Skipped": [
+				"Ohitettu"
+			],
+			"This will import %1$d new records and update %2$d existing ones. This action cannot be undone.": [
+				"Tämä tuo %1$d uutta tietuetta ja päivittää %2$d olemassa olevaa. Tätä toimintoa ei voi kumota."
+			],
+			"This will import %1$d new records and skip %2$d duplicates. This action cannot be undone.": [
+				"Tämä tuo %1$d uutta tietuetta ja ohittaa %2$d kaksoiskappaletta. Tätä toimintoa ei voi kumota."
+			],
+			"Review what is in your export before importing it.": [
+				"Tarkista viennin sisältö ennen sen tuontia."
+			],
+			"New": [
+				"Uusia"
+			],
+			"Already exist": [
+				"Jo olemassa"
+			],
+			"With errors": [
+				"Virheellisiä"
+			],
+			"%d rows have no Charge ID, so they are added as new every time you import this file.": [
+				"%d rivillä ei ole Charge ID:tä, joten ne lisätään uusina aina, kun tuot tämän tiedoston."
+			],
+			"%d rows have no Subscription ID, so they are added as new every time you import this file.": [
+				"%d rivillä ei ole Subscription ID:tä, joten ne lisätään uusina aina, kun tuot tämän tiedoston."
+			],
+			"These files will be ignored: %s": [
+				"Nämä tiedostot ohitetaan: %s"
+			],
+			"%1$s, row %2$d:": [
+				"%1$s, rivi %2$d:"
+			],
+			"Show all %d issues": [
+				"Näytä kaikki %d ongelmaa"
+			],
+			"Everything is imported in the right order, so donations, fundraisers, and teams stay linked to their campaigns. Raised totals update once the donations are in. Donors and fundraisers are not emailed.": [
+				"Kaikki tuodaan oikeassa järjestyksessä, joten lahjoitukset, varainkerääjät ja tiimit pysyvät liitettyinä kampanjoihinsa. Kerätyt summat päivittyvät, kun lahjoitukset on tuotu. Lahjoittajille ja varainkerääjille ei lähetetä sähköpostia."
+			],
+			"Import %d records": [
+				"Tuo %d tietuetta"
+			],
+			"Importing your data": [
+				"Tuodaan tietojasi"
+			],
+			"Only .zip files are supported. To import a CSV or JSON file, choose its data type first.": [
+				"Vain .zip-tiedostoja tuetaan. Jos haluat tuoda CSV- tai JSON-tiedoston, valitse ensin sen tietotyyppi."
+			],
+			"Only .csv and .json files are supported. To import a ZIP, choose \"All\" as the data type.": [
+				"Vain .csv- ja .json-tiedostoja tuetaan. Jos haluat tuoda ZIP-tiedoston, valitse tietotyypiksi ”Kaikki”."
+			],
+			"Drag and drop your export ZIP file here": [
+				"Vedä ja pudota viennin ZIP-tiedosto tähän"
+			],
+			"Drag and drop your CSV or JSON file here": [
+				"Vedä ja pudota CSV- tai JSON-tiedosto tähän"
+			],
+			"Upload the ZIP from Export All Data, or choose a data type to import a CSV or JSON file.": [
+				"Lähetä Vie kaikki tiedot -toiminnon ZIP-tiedosto tai valitse tietotyyppi, jos haluat tuoda CSV- tai JSON-tiedoston."
+			],
+			"import data type\u0004All": [
+				"Kaikki"
+			],
+			"Supports the .zip file from Export All Data, up to 10 MB": [
+				"Tukee Vie kaikki tiedot -toiminnon .zip-tiedostoa, jonka koko on enintään 10 Mt"
+			],
+			"Supports .csv and .json files up to 10 MB": [
+				"Tukee .csv- ja .json-tiedostoja, joiden koko on enintään 10 Mt"
 			]
 		}
 	}

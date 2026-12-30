@@ -246,6 +246,22 @@ class ImportFileReader {
 	}
 
 	/**
+	 * Whether an export file holds no records.
+	 *
+	 * @param string $path      File path.
+	 * @param string $extension csv|json.
+	 * @return bool
+	 */
+	public function has_no_records( string $path, string $extension ): bool {
+		if ( 'json' === $extension ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local temp file.
+			return '[]' === trim( (string) file_get_contents( $path, false, null, 0, 16 ) );
+		}
+
+		return 0 === $this->count_rows( $path, $extension );
+	}
+
+	/**
 	 * Translate raw rows into canonical-keyed arrays based on header mapping.
 	 *
 	 * @param array<int, string[]>      $rows         Raw rows.

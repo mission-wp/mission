@@ -25,10 +25,27 @@ defined( 'ABSPATH' ) || exit;
  */
 class ImportService {
 
+	/**
+	 * Stands for every data type at once, which is what an "Export All Data" ZIP holds.
+	 */
+	public const ALL_TYPES = 'all';
+
 	private const TYPES         = [ 'donors', 'campaigns', 'teams', 'fundraisers', 'transactions', 'subscriptions', 'tributes' ];
 	private const PREVIEW_ROWS  = 5;
 	public const MAX_BYTES      = 10 * 1024 * 1024;
 	private const BATCH_DEFAULT = 200;
+
+	/**
+	 * Columns holding an ID from the exporting site => the column that identifies
+	 * the same record on any site.
+	 */
+	private const LOCAL_ID_COLUMNS = [
+		'donor_id'       => 'donor_email',
+		'campaign_id'    => 'campaign_title',
+		'fundraiser_id'  => 'fundraiser_email',
+		'team_id'        => 'team_name',
+		'transaction_id' => 'gateway_transaction_id',
+	];
 
 	/**
 	 * Value coercion for raw cell values (amounts, dates, booleans).
@@ -56,6 +73,11 @@ class ImportService {
 	private TouchedEntityTracker $touched;
 
 	/**
+	 * New IDs of the transactions in a ZIP.
+	 */
+	private TransactionIdMap $id_map;
+
+	/**
 	 * Per-type row importers, keyed by import type.
 	 *
 	 * @var array<string, Importers\RowImporter>
@@ -79,15 +101,16 @@ class ImportService {
 		$this->reader   = new ImportFileReader();
 		$this->storage  = new ImportFileStorage();
 		$this->touched  = new TouchedEntityTracker();
+		$this->id_map   = new TransactionIdMap();
 
 		$this->importers = [
 			'donors'        => new Importers\DonorImporter( $validator, $this->values, $this->resolver ),
-			'transactions'  => new Importers\TransactionImporter( $validator, $this->values, $this->resolver, $this->touched ),
+			'transactions'  => new Importers\TransactionImporter( $validator, $this->values, $this->resolver, $this->touched, $this->id_map ),
 			'campaigns'     => new Importers\CampaignImporter( $validator, $this->values, $this->resolver ),
 			'teams'         => new Importers\TeamImporter( $validator, $this->values, $this->resolver ),
 			'fundraisers'   => new Importers\FundraiserImporter( $validator, $this->values, $this->resolver ),
 			'subscriptions' => new Importers\SubscriptionImporter( $validator, $this->values, $this->resolver ),
-			'tributes'      => new Importers\TributeImporter( $validator, $this->values, $this->resolver ),
+			'tributes'      => new Importers\TributeImporter( $validator, $this->values, $this->resolver, $this->id_map ),
 		];
 	}
 
@@ -146,12 +169,14 @@ class ImportService {
 	 * Validate an uploaded file and return a preview payload.
 	 *
 	 * @param array{tmp_name: string, name: string, size: int, type: string, error: int} $file PHP $_FILES-style array.
-	 * @param string                                                                     $type Data type.
+	 * @param string                                                                     $type Data type, or ALL_TYPES for a ZIP.
 	 *
 	 * @return array|WP_Error Preview payload or error.
 	 */
 	public function validate_file( array $file, string $type ): array|WP_Error {
-		if ( ! $this->is_valid_type( $type ) ) {
+		$is_zip = self::ALL_TYPES === $type;
+
+		if ( ! $is_zip && ! $this->is_valid_type( $type ) ) {
 			return new WP_Error( 'invalid_type', __( 'Unsupported import type.', 'mission-donation-platform' ), [ 'status' => 400 ] );
 		}
 
@@ -167,13 +192,95 @@ class ImportService {
 			return new WP_Error( 'file_too_large', __( 'File exceeds the 10 MB limit.', 'mission-donation-platform' ), [ 'status' => 400 ] );
 		}
 
-		$extension = strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
+		if ( ! in_array( self::extension( $file['name'] ), $is_zip ? [ 'zip' ] : [ 'csv', 'json' ], true ) ) {
+			$message = $is_zip
+				? __( 'Only .zip files are supported. To import a CSV or JSON file, choose its data type first.', 'mission-donation-platform' )
+				: __( 'Only .csv and .json files are supported. To import a ZIP, choose "All" as the data type.', 'mission-donation-platform' );
 
-		$parsed = match ( $extension ) {
-			'csv'   => $this->reader->parse_csv( $file['tmp_name'] ),
-			'json'  => $this->reader->parse_json( $file['tmp_name'] ),
-			default => new WP_Error( 'invalid_extension', __( 'Only .csv and .json files are supported.', 'mission-donation-platform' ), [ 'status' => 400 ] ),
-		};
+			return new WP_Error( 'invalid_extension', $message, [ 'status' => 400 ] );
+		}
+
+		// Every row is held in memory while it is checked.
+		wp_raise_memory_limit( 'admin' );
+
+		if ( $is_zip ) {
+			return $this->validate_zip( $file );
+		}
+
+		$preview = $this->preview_file( $file, $type );
+
+		if ( is_wp_error( $preview ) ) {
+			return $preview;
+		}
+
+		return [ 'file_id' => $this->storage->store_file( $file['tmp_name'], $file['name'], $type ) ] + $preview;
+	}
+
+	/**
+	 * Validate every file in an "Export All Data" ZIP.
+	 *
+	 * @param array{tmp_name: string, name: string, size: int} $file Uploaded ZIP.
+	 * @return array|WP_Error Preview payload with one entry per data type, or error.
+	 */
+	private function validate_zip( array $file ): array|WP_Error {
+		$zip = ( new ImportZip() )->extract( $file['tmp_name'], self::TYPES );
+
+		if ( is_wp_error( $zip ) ) {
+			return $zip;
+		}
+
+		$files = $zip['files'];
+		$parts = [];
+
+		foreach ( $files as $type => $part ) {
+			if ( $this->reader->has_no_records( $part['tmp_name'], self::extension( $part['name'] ) ) ) {
+				ImportZip::delete_files( [ $part ] );
+				unset( $files[ $type ] );
+				continue;
+			}
+
+			$preview = $this->preview_file( $part, $type, true );
+
+			if ( is_wp_error( $preview ) ) {
+				ImportZip::delete_files( $files );
+
+				return new WP_Error( $preview->get_error_code(), "{$part['name']}: {$preview->get_error_message()}", [ 'status' => 400 ] );
+			}
+
+			$parts[] = [ 'type' => $type ] + $preview;
+		}
+
+		if ( ! $parts ) {
+			return new WP_Error( 'empty_zip', __( 'The files in this ZIP have no records to import.', 'mission-donation-platform' ), [ 'status' => 400 ] );
+		}
+
+		$totals = [];
+
+		foreach ( [ 'rows_detected', 'rows_importable', 'rows_skipped', 'duplicates' ] as $key ) {
+			$totals[ $key ] = array_sum( array_column( $parts, $key ) );
+		}
+
+		return [
+			'file_id'       => $this->storage->store_parts( $files ),
+			'filename'      => $file['name'],
+			'filesize'      => (int) $file['size'],
+			'parts'         => $parts,
+			'ignored_files' => $zip['ignored'],
+		] + $totals;
+	}
+
+	/**
+	 * Read a CSV or JSON file and describe what importing it would do.
+	 *
+	 * @param array{tmp_name: string, name: string, size: int} $file     File to read.
+	 * @param string                                           $type     Data type.
+	 * @param bool                                             $from_zip Whether the file came from a ZIP.
+	 * @return array|WP_Error
+	 */
+	private function preview_file( array $file, string $type, bool $from_zip = false ): array|WP_Error {
+		$parsed = 'json' === self::extension( $file['name'] )
+			? $this->reader->parse_json( $file['tmp_name'] )
+			: $this->reader->parse_csv( $file['tmp_name'] );
 
 		if ( is_wp_error( $parsed ) ) {
 			return $parsed;
@@ -206,7 +313,9 @@ class ImportService {
 		$skipped_row_numbers = array_keys( $skipped_rows );
 		$importable_rows     = count( $rows ) - count( $skipped_row_numbers );
 
-		$duplicates    = $this->count_duplicates( $type, $mapped_rows, $skipped_rows );
+		$this->resolver->reset();
+
+		$duplicates    = $this->count_duplicates( $type, $from_zip ? $this->without_local_ids( $mapped_rows ) : $mapped_rows, $skipped_rows );
 		$gateway_field = match ( $type ) {
 			'transactions'  => 'gateway_transaction_id',
 			'subscriptions' => 'gateway_subscription_id',
@@ -221,10 +330,7 @@ class ImportService {
 			array_slice( $rows, 0, self::PREVIEW_ROWS )
 		);
 
-		$file_id = $this->storage->store_file( $file['tmp_name'], $file['name'], $type );
-
 		return [
-			'file_id'                 => $file_id,
 			'filename'                => $file['name'],
 			'filesize'                => (int) $file['size'],
 			'rows_detected'           => count( $rows ),
@@ -264,24 +370,25 @@ class ImportService {
 		}
 
 		$stored = get_transient( $file_id );
+		$is_zip = isset( $stored['parts'] );
+		$files  = $is_zip ? $stored['parts'] : [ $stored ];
 
-		if ( ! is_array( $stored ) || empty( $stored['path'] ) || empty( $stored['type'] ) ) {
-			return new WP_Error( 'file_expired', __( 'The uploaded file has expired. Please upload it again.', 'mission-donation-platform' ), [ 'status' => 400 ] );
+		foreach ( $files as $file ) {
+			if ( empty( $file['path'] ) || empty( $file['type'] ) ) {
+				return new WP_Error( 'file_expired', __( 'The uploaded file has expired. Please upload it again.', 'mission-donation-platform' ), [ 'status' => 400 ] );
+			}
+
+			if ( ! is_readable( $file['path'] ) ) {
+				return new WP_Error( 'file_missing', __( 'The uploaded file could not be read.', 'mission-donation-platform' ), [ 'status' => 400 ] );
+			}
+
+			if ( ! $this->is_valid_type( $file['type'] ) ) {
+				return new WP_Error( 'unsupported_type', __( 'This import type is not yet supported.', 'mission-donation-platform' ), [ 'status' => 400 ] );
+			}
 		}
 
-		$source_path = (string) $stored['path'];
-		$type        = (string) $stored['type'];
-		$filename    = (string) ( $stored['filename'] ?? '' );
-
-		if ( ! is_readable( $source_path ) ) {
-			return new WP_Error( 'file_missing', __( 'The uploaded file could not be read.', 'mission-donation-platform' ), [ 'status' => 400 ] );
-		}
-
-		if ( ! $this->is_valid_type( $type ) ) {
-			return new WP_Error( 'unsupported_type', __( 'This import type is not yet supported.', 'mission-donation-platform' ), [ 'status' => 400 ] );
-		}
-
-		$active = ImportJob::find_active_for_user( $user_id, $type );
+		// A ZIP touches every type, so it can't run alongside any other import.
+		$active = ImportBundle::find_active( $user_id ) ?? ImportJob::find_active_for_user( $user_id, $is_zip ? null : $stored['type'] );
 
 		if ( $active ) {
 			return new WP_Error(
@@ -294,10 +401,44 @@ class ImportService {
 			);
 		}
 
-		$extension = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+		$bundle_id = $is_zip ? ImportBundle::generate_id() : '';
+		$jobs      = [];
 
-		$job_id = $this->generate_job_id();
-		$stable = $this->storage->move_to_storage( $source_path, $job_id, $extension );
+		foreach ( $files as $file ) {
+			$job = $this->create_job( $file, $duplicate_strategy, $user_id, $bundle_id );
+
+			if ( is_wp_error( $job ) ) {
+				foreach ( $jobs as $created ) {
+					$this->delete_job_file( $created );
+					$created->delete();
+				}
+
+				return $job;
+			}
+
+			$jobs[] = $job;
+		}
+
+		delete_transient( $file_id );
+
+		$this->begin_job( $jobs[0] );
+
+		return $is_zip ? ImportBundle::find( $bundle_id, $user_id )->to_array() : $jobs[0]->to_array();
+	}
+
+	/**
+	 * Move a validated file to stable storage and create its job.
+	 *
+	 * @param array{path: string, filename: string, type: string} $file               Validated file.
+	 * @param string                                              $duplicate_strategy 'skip' | 'update'.
+	 * @param int                                                 $user_id            Current WP user.
+	 * @param string                                              $bundle_id          Token shared by files from one ZIP, or an empty string.
+	 * @return ImportJob|WP_Error
+	 */
+	private function create_job( array $file, string $duplicate_strategy, int $user_id, string $bundle_id ): ImportJob|WP_Error {
+		$extension = self::extension( $file['filename'] );
+		$job_id    = $this->generate_job_id();
+		$stable    = $this->storage->move_to_storage( $file['path'], $job_id, $extension );
 
 		if ( is_wp_error( $stable ) ) {
 			return $stable;
@@ -314,19 +455,27 @@ class ImportService {
 		$job = new ImportJob(
 			[
 				'job_id'             => $job_id,
+				'bundle_id'          => $bundle_id,
 				'user_id'            => $user_id,
-				'type'               => $type,
+				'type'               => $file['type'],
 				'duplicate_strategy' => $duplicate_strategy,
 				'status'             => ImportJob::STATUS_QUEUED,
 				'file_path'          => $stable,
-				'original_filename'  => $filename,
+				'original_filename'  => $file['filename'],
 				'total_rows'         => $total_rows,
 			]
 		);
 		$job->save();
 
-		delete_transient( $file_id );
+		return $job;
+	}
 
+	/**
+	 * Schedule the first tick of a queued job.
+	 *
+	 * @param ImportJob $job Queued job.
+	 */
+	private function begin_job( ImportJob $job ): void {
 		/**
 		 * Fires before the first tick of an import is scheduled.
 		 *
@@ -335,16 +484,41 @@ class ImportService {
 		 * @param string $strategy  Duplicate strategy.
 		 * @param string $job_id    Public job token.
 		 */
-		do_action( "mission_import_{$type}_before", $type, $total_rows, $duplicate_strategy, $job_id );
+		do_action( "mission_import_{$job->type}_before", $job->type, $job->total_rows, $job->duplicate_strategy, $job->job_id );
 
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			as_enqueue_async_action( 'missiondp_import_tick', [ $job_id ], 'mission-import' );
+			as_enqueue_async_action( 'missiondp_import_tick', [ $job->job_id ], 'mission-import' );
 			$this->kick_queue_runner();
 		} else {
-			do_action( 'missiondp_import_tick', $job_id );
+			do_action( 'missiondp_import_tick', $job->job_id );
+		}
+	}
+
+	/**
+	 * After one of a ZIP's jobs ends, start the next one.
+	 *
+	 * Later types depend on earlier ones, so a failure stops the rest.
+	 *
+	 * @param ImportJob $job Job that completed, failed or was cancelled.
+	 */
+	public function continue_bundle( ImportJob $job ): void {
+		$waiting = ImportBundle::find( $job->bundle_id, $job->user_id )?->unfinished_jobs();
+
+		if ( null === $waiting ) {
+			return;
 		}
 
-		return $job->to_array();
+		if ( $waiting && ImportJob::STATUS_COMPLETED === $job->status ) {
+			$this->begin_job( $waiting[0] );
+			return;
+		}
+
+		foreach ( $waiting as $skipped ) {
+			$skipped->mark_cancelled();
+			$this->delete_job_file( $skipped );
+		}
+
+		$this->id_map->forget( $job->bundle_id );
 	}
 
 	/**
@@ -433,10 +607,16 @@ class ImportService {
 	/**
 	 * Return the public-safe payload for a job, scoped to the requesting user.
 	 *
-	 * @param string $job_id  Public token.
+	 * @param string $job_id  Public token of a job or a ZIP import.
 	 * @param int    $user_id Current user.
 	 */
 	public function get_job_status( string $job_id, int $user_id ): array|WP_Error {
+		$bundle = ImportBundle::find( $job_id, $user_id );
+
+		if ( $bundle ) {
+			return $bundle->to_array();
+		}
+
 		$job = ImportJob::find_by_job_id( $job_id );
 
 		if ( ! $job || $job->user_id !== $user_id ) {
@@ -449,10 +629,19 @@ class ImportService {
 	/**
 	 * Cancel a queued/processing job. The next tick observes the flag and bails.
 	 *
-	 * @param string $job_id  Public token.
+	 * @param string $job_id  Public token of a job or a ZIP import.
 	 * @param int    $user_id Current user.
 	 */
 	public function cancel_job( string $job_id, int $user_id ): array|WP_Error {
+		$current = ( ImportBundle::find( $job_id, $user_id )?->unfinished_jobs() ?? [] )[0] ?? null;
+
+		if ( $current ) {
+			$this->cancel_job( $current->job_id, $user_id );
+			$this->continue_bundle( $current->fresh() );
+
+			return $this->get_job_status( $job_id, $user_id );
+		}
+
 		$job = ImportJob::find_by_job_id( $job_id );
 
 		if ( ! $job || $job->user_id !== $user_id ) {
@@ -470,15 +659,16 @@ class ImportService {
 	}
 
 	/**
-	 * Get the user's currently in-flight job for a type (queued or processing).
+	 * Get the user's currently in-flight job for a type (queued or processing),
+	 * or their ZIP import, which covers every type.
 	 *
 	 * @param int    $user_id User.
-	 * @param string $type    Type.
+	 * @param string $type    Type, or ALL_TYPES for any running import.
 	 */
 	public function get_active_job( int $user_id, string $type ): ?array {
-		$job = ImportJob::find_active_for_user( $user_id, $type );
+		$job = ImportBundle::find_active( $user_id ) ?? ImportJob::find_active_for_user( $user_id, self::ALL_TYPES === $type ? null : $type );
 
-		return $job ? $job->to_array() : null;
+		return $job?->to_array();
 	}
 
 	/**
@@ -522,9 +712,7 @@ class ImportService {
 			return new WP_Error( 'file_missing', __( 'Import file is no longer available.', 'mission-donation-platform' ) );
 		}
 
-		$extension = strtolower( pathinfo( $job->original_filename, PATHINFO_EXTENSION ) );
-
-		$parsed = match ( $extension ) {
+		$parsed = match ( self::extension( $job->original_filename ) ) {
 			'csv'   => $this->reader->read_csv_slice( $job->file_path, $job->processed_rows, $batch_size ),
 			'json'  => $this->reader->read_json_slice( $job->file_path, $job->processed_rows, $batch_size ),
 			default => new WP_Error( 'invalid_extension', __( 'Unknown file format.', 'mission-donation-platform' ) ),
@@ -538,10 +726,42 @@ class ImportService {
 		$mapped   = $this->reader->map_rows( $parsed['rows'], $resolved['matched'] );
 
 		return [
-			'rows'      => $mapped,
+			'rows'      => '' !== $job->bundle_id ? $this->without_local_ids( $mapped, [ 'transaction_id' ] ) : $mapped,
 			'start_row' => $job->processed_rows + 1,
 			'eof'       => $parsed['eof'],
 		];
+	}
+
+	/**
+	 * Drop IDs that nothing else in the row can confirm.
+	 *
+	 * A ZIP usually comes from another site, where the same ID is a different
+	 * record. An ID stays when the row also has the record's email, title or name.
+	 *
+	 * @param array<int, array<string, string>> $rows Mapped rows.
+	 * @param string[]                          $keep ID columns to leave alone.
+	 * @return array<int, array<string, string>>
+	 */
+	private function without_local_ids( array $rows, array $keep = [] ): array {
+		foreach ( $rows as &$row ) {
+			foreach ( self::LOCAL_ID_COLUMNS as $id_column => $shared_column ) {
+				if ( ! in_array( $id_column, $keep, true ) && '' === trim( $row[ $shared_column ] ?? '' ) ) {
+					unset( $row[ $id_column ] );
+				}
+			}
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * Get a file name's extension.
+	 *
+	 * @param string $filename File name.
+	 * @return string Lowercase extension.
+	 */
+	private static function extension( string $filename ): string {
+		return strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
 	}
 
 	/**

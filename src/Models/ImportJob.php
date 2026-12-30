@@ -35,6 +35,7 @@ class ImportJob extends Model {
 	];
 
 	public string $job_id;
+	public string $bundle_id;
 	public int $user_id;
 	public string $type;
 	public string $duplicate_strategy;
@@ -61,6 +62,7 @@ class ImportJob extends Model {
 	public function __construct( array $data = [] ) {
 		$this->id                 = isset( $data['id'] ) ? (int) $data['id'] : null;
 		$this->job_id             = (string) ( $data['job_id'] ?? '' );
+		$this->bundle_id          = (string) ( $data['bundle_id'] ?? '' );
 		$this->user_id            = (int) ( $data['user_id'] ?? 0 );
 		$this->type               = (string) ( $data['type'] ?? 'donors' );
 		$this->duplicate_strategy = (string) ( $data['duplicate_strategy'] ?? 'skip' );
@@ -99,12 +101,12 @@ class ImportJob extends Model {
 	}
 
 	/**
-	 * Find the user's currently active job (queued or processing) for a given type.
+	 * Find the user's currently active job (queued or processing).
 	 *
-	 * @param int    $user_id WP user ID.
-	 * @param string $type    Data type (e.g. 'donors').
+	 * @param int         $user_id WP user ID.
+	 * @param string|null $type    Data type (e.g. 'donors'), or null for any.
 	 */
-	public static function find_active_for_user( int $user_id, string $type ): ?self {
+	public static function find_active_for_user( int $user_id, ?string $type ): ?self {
 		/** @var ImportJobDataStore $store */
 		$store = static::store();
 		return $store->find_active_for_user( $user_id, $type );

@@ -59,6 +59,30 @@ class ImportFileStorage {
 	}
 
 	/**
+	 * Remember the files extracted from a ZIP under one short-lived token.
+	 *
+	 * @param array<string, array{tmp_name: string, name: string}> $files Temporary files keyed by data type.
+	 * @return string File ID for start_import().
+	 */
+	public function store_parts( array $files ): string {
+		$parts = [];
+
+		foreach ( $files as $type => $file ) {
+			$parts[] = [
+				'path'     => $file['tmp_name'],
+				'filename' => $file['name'],
+				'type'     => $type,
+			];
+		}
+
+		$file_id = 'mdp_imp_' . wp_generate_password( 16, false );
+
+		set_transient( $file_id, [ 'parts' => $parts ], self::FILE_ID_TTL );
+
+		return $file_id;
+	}
+
+	/**
 	 * Copy the temp-uploaded file into a stable location keyed by job_id.
 	 *
 	 * @param string $source_path Original upload temp path.

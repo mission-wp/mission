@@ -7,6 +7,7 @@
 
 namespace MissionDP\Rest\Endpoints;
 
+use MissionDP\Export\ExportArchive;
 use MissionDP\Export\ExportService;
 use MissionDP\Rest\Args;
 use MissionDP\Rest\RestModule;
@@ -14,7 +15,6 @@ use MissionDP\Rest\Traits\AdminPermissionTrait;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
-use ZipArchive;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -203,54 +203,22 @@ class ExportEndpoint {
 			);
 		}
 
-		if ( ! class_exists( 'ZipArchive' ) ) {
-			return new WP_Error(
-				'zip_unavailable',
-				__( 'ZIP support is not available on this server.', 'mission-donation-platform' ),
-				[ 'status' => 500 ]
-			);
+		$archive = ( new ExportArchive( $this->export ) )->build( $formatter );
+
+		if ( is_wp_error( $archive ) ) {
+			return $archive;
 		}
-
-		if ( ! function_exists( 'wp_tempnam' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
-
-		$tmp_file = wp_tempnam( 'mission-export' );
-		$zip      = new ZipArchive();
-
-		if ( true !== $zip->open( $tmp_file, ZipArchive::OVERWRITE ) ) {
-			return new WP_Error(
-				'zip_failed',
-				__( 'Failed to create ZIP file.', 'mission-donation-platform' ),
-				[ 'status' => 500 ]
-			);
-		}
-
-		$total_count = 0;
-
-		foreach ( $this->export->get_types() as $type ) {
-			$result       = $this->export->get_records( $type, [] );
-			$content      = $formatter->format( $result['columns'], $result['rows'], $type );
-			$total_count += count( $result['rows'] );
-
-			$zip->addFromString(
-				sprintf( 'mission-%s.%s', $type, $formatter->get_extension() ),
-				$content
-			);
-		}
-
-		$zip->close();
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local temp file.
-		$zip_content = file_get_contents( $tmp_file );
-		wp_delete_file( $tmp_file );
+		$zip_content = file_get_contents( $archive['path'] );
+		wp_delete_file( $archive['path'] );
 
 		$filename = sanitize_file_name(
 			sprintf( 'mission-export-%s.zip', gmdate( 'Y-m-d' ) )
 		);
 
 		/** This action is documented in src/Rest/Endpoints/ExportEndpoint.php */
-		do_action( 'mission_data_exported', 'all', $format, $total_count );
+		do_action( 'mission_data_exported', 'all', $format, $archive['count'] );
 
 		$this->stream_download( $zip_content, $filename, 'application/zip' );
 	}

@@ -395,6 +395,7 @@ class Schema {
 			"{$prefix}import_jobs"         => "CREATE TABLE {$prefix}import_jobs (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   job_id varchar(64) NOT NULL DEFAULT '',
+  bundle_id varchar(64) NOT NULL DEFAULT '',
   user_id bigint(20) unsigned NOT NULL DEFAULT 0,
   type varchar(20) NOT NULL DEFAULT 'donors',
   duplicate_strategy varchar(20) NOT NULL DEFAULT 'skip',
@@ -414,6 +415,7 @@ class Schema {
   date_created datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
   PRIMARY KEY  (id),
   UNIQUE KEY job_id (job_id),
+  KEY bundle_id (bundle_id),
   KEY user_status (user_id, status),
   KEY status (status),
   KEY date_created (date_created)

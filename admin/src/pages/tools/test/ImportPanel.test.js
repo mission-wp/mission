@@ -96,15 +96,23 @@ async function selectFile( container, file ) {
 }
 
 /**
- * Render the panel and flush the initial columns/active fetches.
+ * Render the panel, choose a data type and flush the columns/active fetches.
  *
+ * @param {string} type Data type to choose.
  * @return {Object} Testing-library render utils.
  */
-async function renderPanel() {
+async function renderPanel( type = 'donors' ) {
   let utils;
   await act( async () => {
     utils = render( <ImportPanel /> );
   } );
+  if ( 'all' !== type ) {
+    await act( async () => {
+      fireEvent.change( screen.getByLabelText( 'Data type' ), {
+        target: { value: type },
+      } );
+    } );
+  }
   return utils;
 }
 
@@ -147,11 +155,34 @@ describe( 'ImportPanel', () => {
   // Upload state.
   // -----------------------------------------------------------------------
 
+  it( 'asks for the export ZIP until a data type is chosen', async () => {
+    const { container } = await renderPanel( 'all' );
+    const input = container.querySelector( 'input[type="file"]' );
+
+    expect(
+      screen.getByText( 'Drag and drop your export ZIP file here' )
+    ).toBeTruthy();
+    expect( input.accept ).toBe( '.zip' );
+    expect( screen.queryByText( 'Supported columns:' ) ).toBeNull();
+    expect( callsTo( 'import/columns' ) ).toBe( 0 );
+
+    await selectFile( container, new File( [ 'x' ], 'donors.csv' ) );
+    expect( screen.getByRole( 'alert' ).textContent ).toContain(
+      'choose its data type first'
+    );
+    expect( callsTo( 'import/validate' ) ).toBe( 0 );
+  } );
+
   it( 'renders the upload state with expected columns', async () => {
-    await renderPanel();
+    const { container } = await renderPanel();
 
     expect( screen.getByText( 'Import Data' ) ).toBeTruthy();
-    expect( screen.getByText( 'Drag and drop your file here' ) ).toBeTruthy();
+    expect(
+      screen.getByText( 'Drag and drop your CSV or JSON file here' )
+    ).toBeTruthy();
+    expect( container.querySelector( 'input[type="file"]' ).accept ).toBe(
+      '.csv,.json'
+    );
     expect( screen.getByText( 'first_name' ) ).toBeTruthy();
     expect( callsTo( 'import/columns?type=donors' ) ).toBe( 1 );
   } );
@@ -161,11 +192,11 @@ describe( 'ImportPanel', () => {
 
     await selectFile(
       container,
-      new File( [ 'x' ], 'data.txt', { type: 'text/plain' } )
+      new File( [ 'x' ], 'export.zip', { type: 'application/zip' } )
     );
 
     expect( screen.getByRole( 'alert' ).textContent ).toContain(
-      'Only .csv and .json files are supported.'
+      'To import a ZIP, choose "All" as the data type.'
     );
     expect( callsTo( 'import/validate' ) ).toBe( 0 );
   } );
@@ -386,12 +417,17 @@ describe( 'ImportPanel', () => {
 
   it( 'resumes an in-flight job found on mount', async () => {
     mockRoutes( {
-      'import/active': { job: jobFixture( { job_id: 'job_resumed' } ) },
-      'import/status': jobFixture( { job_id: 'job_resumed' } ),
+      'import/active': {
+        job: jobFixture( { job_id: 'job_resumed', type: 'campaigns' } ),
+      },
+      'import/status': jobFixture( {
+        job_id: 'job_resumed',
+        type: 'campaigns',
+      } ),
     } );
-    await renderPanel();
+    await renderPanel( 'all' );
 
-    expect( screen.getByText( 'Importing your donors' ) ).toBeTruthy();
+    expect( screen.getByText( 'Importing your campaigns' ) ).toBeTruthy();
     await act( async () => {
       jest.advanceTimersByTime( 2000 );
     } );
@@ -446,5 +482,110 @@ describe( 'ImportPanel', () => {
     } );
 
     expect( screen.getByText( 'Import Data' ) ).toBeTruthy();
+  } );
+
+  // -----------------------------------------------------------------------
+  // Export All ZIP.
+  // -----------------------------------------------------------------------
+
+  it( 'reviews, runs and reports a ZIP import per data type', async () => {
+    const zipJob = ( status, parts ) =>
+      jobFixture( {
+        job_id: 'zip_1',
+        type: 'all',
+        status,
+        errors: 1,
+        percentage: 'completed' === status ? 100 : 50,
+        parts,
+      } );
+    const donors = jobFixture( {
+      type: 'donors',
+      status: 'completed',
+      imported: 3,
+    } );
+    const campaigns = jobFixture( {
+      type: 'campaigns',
+      imported: 0,
+      errors: 1,
+      error_details: [ { row: 2, message: 'No title.' } ],
+    } );
+    let status = zipJob( 'processing', [ donors, campaigns ] );
+
+    mockRoutes( {
+      'import/validate': {
+        file_id: 'file_zip',
+        filename: 'mission-export.zip',
+        filesize: 2048,
+        rows_detected: 10,
+        rows_importable: 9,
+        rows_skipped: 1,
+        duplicates: 2,
+        ignored_files: [ 'notes.txt' ],
+        parts: [
+          {
+            type: 'donors',
+            rows_importable: 5,
+            rows_skipped: 0,
+            duplicates: 2,
+            rows_without_gateway_id: 0,
+            warnings: [],
+          },
+          {
+            type: 'campaigns',
+            rows_importable: 4,
+            rows_skipped: 1,
+            duplicates: 0,
+            rows_without_gateway_id: 0,
+            warnings: [
+              { row: 2, severity: 'error', message: 'Title is missing.' },
+            ],
+          },
+        ],
+      },
+      'import/start': () => status,
+      'import/status': () => status,
+    } );
+    const { container } = await renderPanel( 'all' );
+
+    await selectFile( container, new File( [ 'x' ], 'mission-export.zip' ) );
+
+    const rows = () =>
+      [ ...container.querySelectorAll( 'tbody tr' ) ].map( ( row ) =>
+        [ ...row.cells ].map( ( cell ) => cell.textContent )
+      );
+    expect( rows() ).toEqual( [
+      [ 'Donors', '3', '2', '0' ],
+      [ 'Campaigns', '4', '0', '1' ],
+    ] );
+    expect( screen.getByText( 'Campaigns, row 2:' ) ).toBeTruthy();
+    expect( screen.getByText( /will be ignored: notes.txt/ ) ).toBeTruthy();
+
+    await act( async () => {
+      fireEvent.click(
+        screen.getByRole( 'button', { name: 'Import 7 records' } )
+      );
+    } );
+    expect( screen.getByText( 'Importing your campaigns' ) ).toBeTruthy();
+
+    status = zipJob( 'completed', [
+      donors,
+      { ...campaigns, status: 'completed', imported: 4 },
+    ] );
+    await act( async () => {
+      jest.advanceTimersByTime( 3000 );
+    } );
+    await act( async () => {
+      jest.advanceTimersByTime( 3000 );
+    } );
+
+    expect( screen.getByText( 'Import complete' ) ).toBeTruthy();
+    expect( rows() ).toEqual( [
+      [ 'Donors', '3', '0', '0', '0' ],
+      [ 'Campaigns', '4', '0', '0', '1' ],
+    ] );
+    expect( screen.getByText( 'No title.' ) ).toBeTruthy();
+    expect(
+      screen.getByRole( 'link', { name: 'Go to Dashboard' } )
+    ).toBeTruthy();
   } );
 } );

@@ -10,6 +10,7 @@ namespace MissionDP\Import\Importers;
 use MissionDP\Import\EntityResolver;
 use MissionDP\Import\RowValueParser;
 use MissionDP\Import\TouchedEntityTracker;
+use MissionDP\Import\TransactionIdMap;
 use MissionDP\Import\Validators\RowValidator;
 use MissionDP\Models\ImportJob;
 use MissionDP\Models\Transaction;
@@ -35,12 +36,14 @@ class TransactionImporter extends RowImporter {
 	 * @param RowValueParser       $values    Value coercion for raw cell values.
 	 * @param EntityResolver       $resolver  ID resolution with per-batch lookup caches.
 	 * @param TouchedEntityTracker $touched   Touched-entity accumulation for the recompute.
+	 * @param TransactionIdMap     $id_map    New IDs of the transactions in a ZIP.
 	 */
 	public function __construct(
 		RowValidator $validator,
 		RowValueParser $values,
 		EntityResolver $resolver,
 		private TouchedEntityTracker $touched,
+		private TransactionIdMap $id_map,
 	) {
 		parent::__construct( $validator, $values, $resolver );
 	}
@@ -62,6 +65,7 @@ class TransactionImporter extends RowImporter {
 		$updated       = 0;
 		$errors        = 0;
 		$error_details = [];
+		$new_ids       = [];
 
 		$this->resolver->reset();
 
@@ -161,6 +165,10 @@ class TransactionImporter extends RowImporter {
 				$this->apply_meta( $transaction, $meta_pairs );
 				$this->touched->mark_from_transaction( $transaction, $job_id );
 				++$imported;
+
+				if ( '' !== $job->bundle_id && '' === $gateway_id ) {
+					$new_ids[ (int) ( $row['id'] ?? 0 ) ] = (int) $transaction->id;
+				}
 			} catch ( \Throwable $e ) {
 				++$errors;
 				$error_details[] = [
@@ -169,6 +177,8 @@ class TransactionImporter extends RowImporter {
 				];
 			}
 		}
+
+		$this->id_map->remember( $job->bundle_id, $new_ids );
 
 		return [
 			'imported'      => $imported,

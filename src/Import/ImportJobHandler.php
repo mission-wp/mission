@@ -85,6 +85,8 @@ class ImportJobHandler {
 			 */
 			do_action( "mission_import_{$job->type}_failed", $job, $e->getMessage() );
 
+			$this->import->continue_bundle( $job );
+
 			return;
 		}
 
@@ -140,6 +142,8 @@ class ImportJobHandler {
 			 * @param ImportJob $job Completed job.
 			 */
 			do_action( "mission_import_{$fresh->type}_after", $fresh );
+
+			$this->import->continue_bundle( $fresh );
 			return;
 		}
 

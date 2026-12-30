@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T18:07:21+00:00\n"
+"POT-Creation-Date: 2026-12-30T19:59:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: mission-donation-platform\n"
@@ -318,7 +318,7 @@ msgstr ""
 
 #: blocks/build/campaign-statistics/index.php:62
 #: blocks/src/campaign-statistics/index.php:62
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:409
 #: admin/src/pages/transactions/TransactionList.js:480
 #: blocks/build/campaign-statistics/index.js:1
@@ -663,8 +663,8 @@ msgstr ""
 #: admin/build/mission-admin.js:240
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:275
-#: admin/build/mission-admin.js:298
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:195
 #: admin/src/pages/donors/DonorDetailsCard.js:38
 #: admin/src/pages/donors/DonorList.js:87
@@ -675,7 +675,7 @@ msgstr ""
 #: admin/src/pages/tools/logs-utils.js:16
 #: admin/src/pages/transactions/AddDonationDrawer.js:542
 #: admin/src/pages/transactions/DedicationSection.js:407
-#: admin/src/pages/transactions/TransactionDetailsCard.js:271
+#: admin/src/pages/transactions/TransactionDetailsCard.js:272
 msgid "Email"
 msgstr ""
 
@@ -736,7 +736,7 @@ msgstr ""
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:244
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/onboarding/StepBasics.js:52
 #: admin/src/pages/donors/AddDonorDrawer.js:310
 #: admin/src/pages/donors/DonorDetailsCard.js:58
@@ -807,7 +807,7 @@ msgstr ""
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/onboarding/StepDetails.js:37
 #: admin/src/pages/donors/AddDonorDrawer.js:264
 #: admin/src/pages/donors/EditDonorDrawer.js:301
@@ -862,7 +862,7 @@ msgstr ""
 #: src/P2P/templates/signup-modal.php:289
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:231
-#: admin/build/mission-admin.js:310
+#: admin/build/mission-admin.js:319
 #: admin/src/components/OnboardingModal.js:589
 #: admin/src/pages/campaigns/CampaignCreateModal.js:191
 #: admin/src/pages/tools/migration/ScanResults.js:221
@@ -885,7 +885,7 @@ msgstr ""
 #: blocks/src/donation-form/index.php:771
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:71
 #: admin/src/pages/donors/AddDonorDrawer.js:83
 #: admin/src/pages/donors/EditDonorDrawer.js:105
@@ -919,7 +919,7 @@ msgstr ""
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/campaigns/CampaignList.js:343
 #: admin/src/pages/settings/EmailsPanel.js:35
 #: admin/src/pages/tools/WebhooksPanel.js:375
@@ -948,7 +948,7 @@ msgstr ""
 #: src/Export/ExportService.php:545
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:215
 #: admin/src/pages/donors/EditDonorDrawer.js:247
 #: admin/src/pages/transactions/AddDonationDrawer.js:562
@@ -969,7 +969,7 @@ msgstr ""
 #: src/Export/ExportService.php:550
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:231
 #: admin/src/pages/donors/EditDonorDrawer.js:264
 #: admin/src/pages/transactions/AddDonationDrawer.js:578
@@ -1476,7 +1476,7 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/fundraiser-detail.php:47
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:47
 #: src/DonorDashboard/DashboardContextBuilder.php:650
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Dashboard.js:205
 #: blocks/build/donor-dashboard/index.js:1
 #: blocks/src/donor-dashboard/edit/Edit.js:75
@@ -1527,7 +1527,7 @@ msgstr ""
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:120
 #: admin/build/mission-admin.js:240
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:194
 #: admin/src/pages/fundraisers/FundraiserDetailsCard.js:99
 #: admin/src/pages/transactions/DedicationSection.js:244
@@ -1593,7 +1593,7 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/fundraiser-detail.php:228
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:228
 #: src/P2P/SignupModal.php:121
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:408
 #: admin/src/pages/tools/WebhooksPanel.js:321
 msgid "Copy"
@@ -1693,10 +1693,10 @@ msgstr ""
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/TransactionsTableCard.js:103
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:83
-#: admin/src/pages/transactions/TransactionDetailsCard.js:206
+#: admin/src/pages/transactions/TransactionDetailsCard.js:207
 #: admin/src/pages/transactions/TransactionList.js:96
 #: assets/shared/components/FrequencyChips.js:4
 #: blocks/build/donation-form/index.js:1
@@ -1712,19 +1712,19 @@ msgstr ""
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/TransactionsTableCard.js:102
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:82
 #: admin/src/pages/donors/DonorDetail.js:144
-#: admin/src/pages/transactions/TransactionDetailsCard.js:205
+#: admin/src/pages/transactions/TransactionDetailsCard.js:206
 #: admin/src/pages/transactions/TransactionList.js:95
 msgid "Recurring"
 msgstr ""
 
 #: blocks/build/donor-dashboard/parts/history.php:51
 #: blocks/src/donor-dashboard/parts/history.php:51
-#: admin/build/mission-admin.js:301
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:310
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/LogsPanel.js:237
 #: admin/src/pages/tools/WebhookDeliveryLog.js:300
 msgid "Loading…"
@@ -1755,7 +1755,7 @@ msgstr ""
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/TransactionsTableCard.js:31
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:171
 #: admin/src/pages/settings/email-templates.js:40
@@ -1763,7 +1763,7 @@ msgstr ""
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:141
 #: admin/src/pages/tools/WebhookDeliveryLog.js:271
 #: admin/src/pages/transactions/AddDonationDrawer.js:656
-#: admin/src/pages/transactions/TransactionDetailsCard.js:285
+#: admin/src/pages/transactions/TransactionDetailsCard.js:286
 #: admin/src/pages/transactions/TransactionList.js:199
 msgid "Date"
 msgstr ""
@@ -1792,7 +1792,7 @@ msgstr ""
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:246
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/TransactionsTableCard.js:84
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:158
 #: admin/src/pages/donors/DonorSubscriptionsCard.js:21
@@ -1836,7 +1836,7 @@ msgstr ""
 #: admin/build/mission-admin.js:246
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:250
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/onboarding/StepDone.js:171
 #: admin/src/components/onboarding/StepNav.js:8
 #: admin/src/components/TransactionsTableCard.js:57
@@ -1850,7 +1850,7 @@ msgstr ""
 #: admin/src/pages/teams/TeamDetailsCard.js:21
 #: admin/src/pages/teams/TeamList.js:58
 #: admin/src/pages/transactions/AddDonationDrawer.js:644
-#: admin/src/pages/transactions/TransactionDetailsCard.js:275
+#: admin/src/pages/transactions/TransactionDetailsCard.js:276
 #: admin/src/pages/transactions/TransactionList.js:184
 #: blocks/build/campaign-image/index.js:1
 #: blocks/build/campaign-progress/index.js:1
@@ -1887,13 +1887,13 @@ msgstr ""
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:264
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/TransactionsTableCard.js:92
 #: admin/src/pages/campaigns/CampaignCreateModal.js:22
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:184
 #: admin/src/pages/tools/ConfirmationModal.js:43
 #: admin/src/pages/transactions/DedicationSection.js:320
-#: admin/src/pages/transactions/TransactionDetailsCard.js:306
+#: admin/src/pages/transactions/TransactionDetailsCard.js:307
 #: admin/src/pages/transactions/TransactionList.js:212
 #: blocks/build/donation-form/index.js:3
 #: blocks/src/donation-form/edit/tabs/CustomFieldsTab.js:198
@@ -1924,7 +1924,7 @@ msgstr ""
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:250
 #: admin/build/mission-admin.js:255
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/TransactionsTableCard.js:109
 #: admin/src/pages/campaigns/CampaignList.js:119
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:195
@@ -1939,7 +1939,7 @@ msgstr ""
 #: admin/src/pages/Tools.js:138
 #: admin/src/pages/tools/WebhookDeliveryLog.js:268
 #: admin/src/pages/tools/WebhooksPanel.js:142
-#: admin/src/pages/transactions/TransactionDetailsCard.js:310
+#: admin/src/pages/transactions/TransactionDetailsCard.js:311
 #: admin/src/pages/transactions/TransactionList.js:223
 msgid "Status"
 msgstr ""
@@ -1977,7 +1977,7 @@ msgstr ""
 #: blocks/src/donor-dashboard/parts/overview.php:69
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:501
-#: admin/src/pages/transactions/TransactionDetailsCard.js:591
+#: admin/src/pages/transactions/TransactionDetailsCard.js:583
 msgid "View page"
 msgstr ""
 
@@ -2051,13 +2051,13 @@ msgstr ""
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/TransactionsTableCard.js:39
 #: admin/src/pages/donors/DonorList.js:52
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:266
 #: admin/src/pages/transactions/AddDonationDrawer.js:461
 #: admin/src/pages/transactions/AddDonationDrawer.js:527
-#: admin/src/pages/transactions/TransactionDetailsCard.js:256
+#: admin/src/pages/transactions/TransactionDetailsCard.js:257
 #: admin/src/pages/transactions/TransactionDonorCard.js:12
 #: admin/src/pages/transactions/TransactionDonorCard.js:37
 msgid "Donor"
@@ -2121,10 +2121,10 @@ msgstr ""
 #: admin/build/mission-admin.js:255
 #: admin/build/mission-admin.js:264
 #: admin/build/mission-admin.js:275
-#: admin/build/mission-admin.js:287
-#: admin/build/mission-admin.js:319
-#: admin/build/mission-admin.js:327
+#: admin/build/mission-admin.js:276
 #: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:336
+#: admin/build/mission-admin.js:337
 #: admin/src/components/NotesCard.js:202
 #: admin/src/components/NotesCard.js:258
 #: admin/src/pages/campaigns/CampaignCreateModal.js:202
@@ -2142,7 +2142,7 @@ msgstr ""
 #: admin/src/pages/teams/TeamMembersCard.js:235
 #: admin/src/pages/tools/ComingSoonPanel.js:314
 #: admin/src/pages/tools/ConfirmationModal.js:60
-#: admin/src/pages/tools/ImportPanel.js:1189
+#: admin/src/pages/tools/import-components.js:216
 #: admin/src/pages/tools/WebhookModal.js:434
 #: admin/src/pages/transactions/AddDonationDrawer.js:412
 #: admin/src/pages/transactions/DedicationSection.js:589
@@ -2288,7 +2288,7 @@ msgstr ""
 
 #: blocks/build/donor-dashboard/parts/receipts.php:51
 #: blocks/src/donor-dashboard/parts/receipts.php:51
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:306
 msgid "Download PDF"
 msgstr ""
@@ -2314,7 +2314,7 @@ msgstr ""
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:246
 #: admin/build/mission-admin.js:250
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:325
 #: admin/src/constants.js:125
 #: admin/src/constants.js:165
 #: admin/src/pages/campaigns/CampaignList.js:50
@@ -2342,7 +2342,7 @@ msgstr ""
 #: src/Email/templates/payment-failed.php:18
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/settings/email-templates.js:102
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:27
 #: admin/src/pages/transactions/TransactionActivityCard.js:9
@@ -2451,8 +2451,8 @@ msgstr ""
 #: src/Email/templates/admin-subscription-cancelled.php:75
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:246
-#: admin/build/mission-admin.js:310
 #: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/constants.js:110
 #: admin/src/constants.js:149
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:48
@@ -2549,7 +2549,7 @@ msgstr ""
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:246
 #: admin/build/mission-admin.js:275
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/StatusBadge.js:23
 #: admin/src/constants.js:98
 #: admin/src/constants.js:131
@@ -2692,13 +2692,13 @@ msgstr ""
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:255
-#: admin/build/mission-admin.js:279
+#: admin/build/mission-admin.js:276
 #: admin/src/components/onboarding/StepCampaign.js:237
 #: admin/src/pages/campaigns/CampaignCreateStepImage.js:66
 #: admin/src/pages/campaigns/tabs/EditPageTab.js:203
 #: admin/src/pages/teams/TeamMembersCard.js:144
 #: admin/src/pages/teams/TeamMembersCard.js:245
-#: admin/src/pages/tools/ImportPanel.js:794
+#: admin/src/pages/tools/import-components.js:134
 #: admin/src/pages/transactions/DedicationSection.js:266
 msgid "Remove"
 msgstr ""
@@ -2790,9 +2790,9 @@ msgstr ""
 #: admin/src/pages/donors/DonorDetail.js:101
 #: admin/src/pages/donors/DonorList.js:79
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:276
-#: admin/src/pages/transactions/TransactionDetailsCard.js:266
-#: admin/src/pages/transactions/TransactionDetailsCard.js:323
-#: admin/src/pages/transactions/TransactionDetailsCard.js:331
+#: admin/src/pages/transactions/TransactionDetailsCard.js:267
+#: admin/src/pages/transactions/TransactionDetailsCard.js:324
+#: admin/src/pages/transactions/TransactionDetailsCard.js:332
 #: admin/src/pages/transactions/TransactionDonorCard.js:23
 msgid "Anonymous"
 msgstr ""
@@ -3106,13 +3106,13 @@ msgstr ""
 #: admin/build/mission-admin.js:184
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
-#: admin/build/mission-admin.js:308
-#: admin/build/mission-admin.js:310
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/campaigns/CampaignList.js:465
 #: admin/src/pages/campaigns/CampaignList.js:521
 #: admin/src/pages/tools/ExportPanel.js:10
-#: admin/src/pages/tools/ImportPanel.js:20
+#: admin/src/pages/tools/import-types.js:11
 #: admin/src/pages/tools/migration/MigrationReport.js:6
 #: admin/src/pages/tools/migration/ProgressTimeline.js:6
 #: admin/src/pages/tools/migration/ScanResults.js:11
@@ -3124,13 +3124,13 @@ msgstr ""
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
-#: admin/build/mission-admin.js:308
-#: admin/build/mission-admin.js:310
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:317
 #: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:321
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/campaigns/CampaignList.js:197
 #: admin/src/pages/tools/ExportPanel.js:22
-#: admin/src/pages/tools/ImportPanel.js:32
+#: admin/src/pages/tools/import-types.js:23
 #: admin/src/pages/tools/migration/MigrationReport.js:9
 #: admin/src/pages/tools/migration/ProgressTimeline.js:9
 #: admin/src/pages/tools/migration/ScanResults.js:9
@@ -3146,13 +3146,13 @@ msgstr ""
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
-#: admin/build/mission-admin.js:308
-#: admin/build/mission-admin.js:310
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/donors/DonorList.js:205
 #: admin/src/pages/donors/DonorList.js:279
 #: admin/src/pages/tools/ExportPanel.js:7
-#: admin/src/pages/tools/ImportPanel.js:17
+#: admin/src/pages/tools/import-types.js:8
 #: admin/src/pages/tools/migration/MigrationReport.js:7
 #: admin/src/pages/tools/migration/ProgressTimeline.js:7
 #: admin/src/pages/tools/migration/ScanResults.js:6
@@ -3167,7 +3167,7 @@ msgstr ""
 #: admin/build/mission-admin.js:276
 #: admin/src/pages/fundraisers/FundraiserList.js:191
 #: admin/src/pages/tools/ExportPanel.js:18
-#: admin/src/pages/tools/ImportPanel.js:28
+#: admin/src/pages/tools/import-types.js:19
 msgid "Fundraisers"
 msgstr ""
 
@@ -3179,7 +3179,7 @@ msgstr ""
 #: admin/build/mission-admin.js:276
 #: admin/src/pages/teams/TeamList.js:201
 #: admin/src/pages/tools/ExportPanel.js:14
-#: admin/src/pages/tools/ImportPanel.js:24
+#: admin/src/pages/tools/import-types.js:15
 msgid "Teams"
 msgstr ""
 
@@ -3190,14 +3190,14 @@ msgstr ""
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
-#: admin/build/mission-admin.js:308
-#: admin/build/mission-admin.js:310
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/donors/DonorSubscriptionsCard.js:13
 #: admin/src/pages/subscriptions/SubscriptionList.js:258
 #: admin/src/pages/subscriptions/SubscriptionList.js:315
 #: admin/src/pages/tools/ExportPanel.js:26
-#: admin/src/pages/tools/ImportPanel.js:36
+#: admin/src/pages/tools/import-types.js:27
 #: admin/src/pages/tools/migration/MigrationReport.js:8
 #: admin/src/pages/tools/migration/ProgressTimeline.js:8
 #: admin/src/pages/tools/migration/ScanResults.js:14
@@ -3208,7 +3208,7 @@ msgstr ""
 #: src/Admin/AdminModule.php:414
 #: src/Admin/AdminModule.php:441
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/campaigns/CampaignTabNav.js:6
 #: admin/src/pages/Settings.js:402
 #: assets/shared/ImageBlockEdit.js:64
@@ -3251,7 +3251,7 @@ msgstr ""
 
 #: src/Admin/AdminModule.php:422
 #: src/Admin/AdminModule.php:423
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Tools.js:206
 msgid "Tools"
 msgstr ""
@@ -3520,7 +3520,7 @@ msgstr[1] ""
 
 #: src/DonorDashboard/DashboardLabels.php:151
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/constants.js:92
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:33
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:210
@@ -3532,7 +3532,7 @@ msgstr ""
 #: src/DonorDashboard/DashboardLabels.php:152
 #: src/Receipts/templates/annual-receipt.php:118
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/constants.js:104
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:43
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:214
@@ -3543,8 +3543,8 @@ msgstr ""
 
 #: src/DonorDashboard/DashboardLabels.php:154
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:310
 #: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/constants.js:116
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:53
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:222
@@ -3657,7 +3657,7 @@ msgstr ""
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:275
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/NotesCard.js:214
 #: admin/src/pages/settings/SaveBar.js:30
 #: admin/src/pages/tools/ComingSoonPanel.js:303
@@ -3672,7 +3672,7 @@ msgstr ""
 #: admin/build/mission-admin.js:240
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:255
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/campaigns/tabs/EditPageTab.js:284
 #: admin/src/pages/donors/EditDonorDrawer.js:202
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:128
@@ -3684,7 +3684,7 @@ msgstr ""
 
 #: src/DonorDashboard/DashboardStrings.php:60
 #: admin/build/mission-admin.js:244
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/settings/EmailEditor.js:295
 #: admin/src/pages/tools/WebhooksPanel.js:492
 msgid "Sending…"
@@ -4350,7 +4350,7 @@ msgstr ""
 
 #: src/Email/templates/admin-mail-dedication.php:51
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:110
 #: admin/src/pages/transactions/TransactionList.js:124
 msgid "Donation"
@@ -4493,7 +4493,7 @@ msgid "A partial refund of <strong>%1$s</strong> (of %2$s) has been issued to <s
 msgstr ""
 
 #: src/Email/templates/admin-refund.php:63
-#: admin/build/mission-admin.js:327
+#: admin/build/mission-admin.js:336
 #: admin/src/pages/transactions/TransactionDetail.js:447
 msgid "Refund amount"
 msgstr ""
@@ -4709,12 +4709,20 @@ msgstr ""
 msgid "This generous act of kindness will help %s continue making a difference."
 msgstr ""
 
+#: src/Export/ExportArchive.php:40
+msgid "ZIP support is not available on this server."
+msgstr ""
+
+#: src/Export/ExportArchive.php:55
+msgid "Failed to create ZIP file."
+msgstr ""
+
 #: src/Export/ExportService.php:116
 #: src/Export/ExportService.php:175
 #: src/Export/P2PColumns.php:64
 #: src/Export/P2PColumns.php:86
 #: src/Export/P2PColumns.php:102
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:522
 msgid "Name"
 msgstr ""
@@ -4894,8 +4902,8 @@ msgstr ""
 #: src/Export/ExportService.php:993
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/components/onboarding/StepBasics.js:72
 #: admin/src/pages/settings/GeneralPanel.js:458
 #: admin/src/pages/settings/GeneralPanel.js:472
@@ -4929,7 +4937,7 @@ msgstr ""
 #: src/Export/ExportService.php:1028
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:525
-#: admin/src/pages/transactions/TransactionDetailsCard.js:625
+#: admin/src/pages/transactions/TransactionDetailsCard.js:617
 msgid "Test"
 msgstr ""
 
@@ -4956,7 +4964,7 @@ msgstr ""
 #: src/Export/ExportService.php:830
 #: src/Export/P2PColumns.php:65
 #: admin/build/mission-admin.js:231
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/onboarding/StepCampaign.js:76
 #: admin/src/pages/tools/WebhookModal.js:240
 msgid "Description"
@@ -5056,23 +5064,23 @@ msgstr ""
 
 #: src/Export/ExportService.php:1196
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:316
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:372
 #: admin/src/pages/tools/StatusPanel.js:534
 #: admin/src/pages/tools/StatusPanel.js:541
-#: admin/src/pages/transactions/TransactionDetailsCard.js:506
+#: admin/src/pages/transactions/TransactionDetailsCard.js:502
 msgid "Yes"
 msgstr ""
 
 #: src/Export/ExportService.php:1196
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:316
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:373
 #: admin/src/pages/tools/StatusPanel.js:535
 #: admin/src/pages/tools/StatusPanel.js:544
-#: admin/src/pages/transactions/TransactionDetailsCard.js:507
+#: admin/src/pages/transactions/TransactionDetailsCard.js:503
 msgid "No"
 msgstr ""
 
@@ -5211,6 +5219,10 @@ msgstr ""
 msgid "This row could not be saved."
 msgstr ""
 
+#: src/Import/Importers/TributeImporter.php:151
+msgid "The donation for this dedication was not imported."
+msgstr ""
+
 #: src/Import/ImportFileReader.php:35
 #: src/Import/ImportFileReader.php:124
 #: src/Import/ImportFileReader.php:216
@@ -5231,84 +5243,119 @@ msgid "The JSON file is empty or malformed."
 msgstr ""
 
 #: src/Import/ImportFileReader.php:245
-#: src/Import/ImportService.php:175
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:403
 msgid "Only .csv and .json files are supported."
 msgstr ""
 
-#: src/Import/ImportFileStorage.php:79
+#: src/Import/ImportFileStorage.php:103
 msgid "Could not store the import file."
 msgstr ""
 
-#: src/Import/ImportFileStorage.php:123
+#: src/Import/ImportFileStorage.php:147
 msgid "Uploads directory is not writable."
 msgstr ""
 
-#: src/Import/ImportFileStorage.php:131
+#: src/Import/ImportFileStorage.php:155
 msgid "Could not create the import storage directory."
 msgstr ""
 
-#: src/Import/ImportService.php:155
+#: src/Import/ImportService.php:180
 #: src/Rest/Endpoints/ImportEndpoint.php:152
 #: src/Rest/Endpoints/ImportEndpoint.php:174
 #: src/Rest/Endpoints/ImportEndpoint.php:286
 msgid "Unsupported import type."
 msgstr ""
 
-#: src/Import/ImportService.php:159
+#: src/Import/ImportService.php:184
 msgid "File upload failed."
 msgstr ""
 
-#: src/Import/ImportService.php:163
+#: src/Import/ImportService.php:188
 msgid "Uploaded file is not readable."
 msgstr ""
 
-#: src/Import/ImportService.php:167
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:413
+#: src/Import/ImportService.php:192
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:318
 msgid "File exceeds the 10 MB limit."
 msgstr ""
 
-#: src/Import/ImportService.php:186
+#: src/Import/ImportService.php:197
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:304
+msgid "Only .zip files are supported. To import a CSV or JSON file, choose its data type first."
+msgstr ""
+
+#: src/Import/ImportService.php:198
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:308
+msgid "Only .csv and .json files are supported. To import a ZIP, choose \"All\" as the data type."
+msgstr ""
+
+#: src/Import/ImportService.php:254
+msgid "The files in this ZIP have no records to import."
+msgstr ""
+
+#: src/Import/ImportService.php:293
 msgid "No header row was detected in the file."
 msgstr ""
 
-#: src/Import/ImportService.php:259
+#: src/Import/ImportService.php:365
 msgid "Invalid duplicate strategy."
 msgstr ""
 
-#: src/Import/ImportService.php:263
+#: src/Import/ImportService.php:369
 msgid "You must be signed in to start an import."
 msgstr ""
 
-#: src/Import/ImportService.php:269
+#: src/Import/ImportService.php:378
 msgid "The uploaded file has expired. Please upload it again."
 msgstr ""
 
-#: src/Import/ImportService.php:277
+#: src/Import/ImportService.php:382
 msgid "The uploaded file could not be read."
 msgstr ""
 
-#: src/Import/ImportService.php:281
+#: src/Import/ImportService.php:386
 msgid "This import type is not yet supported."
 msgstr ""
 
-#: src/Import/ImportService.php:289
+#: src/Import/ImportService.php:396
 msgid "An import is already running for this data type. Resume or cancel it before starting another."
 msgstr ""
 
-#: src/Import/ImportService.php:443
-#: src/Import/ImportService.php:459
+#: src/Import/ImportService.php:623
+#: src/Import/ImportService.php:648
 msgid "Import job not found."
 msgstr ""
 
-#: src/Import/ImportService.php:522
+#: src/Import/ImportService.php:712
 msgid "Import file is no longer available."
 msgstr ""
 
-#: src/Import/ImportService.php:530
+#: src/Import/ImportService.php:718
 msgid "Unknown file format."
+msgstr ""
+
+#: src/Import/ImportZip.php:34
+msgid "ZIP support is not available on this server. Unzip the file and upload the files inside it one at a time."
+msgstr ""
+
+#: src/Import/ImportZip.php:40
+msgid "The ZIP file could not be opened."
+msgstr ""
+
+#: src/Import/ImportZip.php:62
+msgid "No Mission export files were found in this ZIP. Upload the ZIP you get from Export All Data."
+msgstr ""
+
+#. translators: %s: file name
+#: src/Import/ImportZip.php:132
+msgid "%s could not be read from the ZIP file."
+msgstr ""
+
+#. translators: %s: file name
+#: src/Import/ImportZip.php:153
+msgid "%s is larger than the 10 MB limit."
 msgstr ""
 
 #. translators: %s: column name
@@ -5577,7 +5624,7 @@ msgstr ""
 #: src/Models/Team.php:426
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:76
 #: admin/src/pages/donors/EditDonorDrawer.js:110
 #: admin/src/pages/transactions/AddDonationDrawer.js:292
@@ -6028,7 +6075,7 @@ msgstr ""
 #: src/P2P/templates/signup-modal.php:384
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
-#: admin/build/mission-admin.js:310
+#: admin/build/mission-admin.js:319
 #: admin/src/components/onboarding/StepNav.js:9
 #: admin/src/pages/settings/EmailEditor.js:334
 #: admin/src/pages/tools/migration/ProgressTimeline.js:38
@@ -6436,16 +6483,8 @@ msgstr ""
 msgid "Invalid export format."
 msgstr ""
 
-#: src/Rest/Endpoints/ExportEndpoint.php:209
-msgid "ZIP support is not available on this server."
-msgstr ""
-
-#: src/Rest/Endpoints/ExportEndpoint.php:224
-msgid "Failed to create ZIP file."
-msgstr ""
-
 #. translators: %s: comma-separated list of export types
-#: src/Rest/Endpoints/ExportEndpoint.php:323
+#: src/Rest/Endpoints/ExportEndpoint.php:291
 msgid "Invalid export type. Must be one of: %s."
 msgstr ""
 
@@ -6581,7 +6620,7 @@ msgid "Unknown"
 msgstr ""
 
 #: src/Rest/Endpoints/SystemStatusEndpoint.php:149
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:423
 msgid "Not available"
 msgstr ""
@@ -6666,7 +6705,7 @@ msgid "Donor not found."
 msgstr ""
 
 #: src/Rest/RestErrors.php:45
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/transactions/TransactionDetail.js:241
 msgid "Transaction not found."
 msgstr ""
@@ -6767,7 +6806,7 @@ msgid "What kind of campaign is this? This can’t be changed later."
 msgstr ""
 
 #: admin/build/mission-admin.js:176
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/campaigns/CampaignCreateStepType.js:100
 #: admin/src/pages/tools/migration/SourceList.js:49
 msgid "Coming soon"
@@ -7054,8 +7093,8 @@ msgstr ""
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:192
 #: admin/build/mission-admin.js:244
-#: admin/build/mission-admin.js:319
 #: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/campaigns/CampaignList.js:360
 #: admin/src/pages/campaigns/CampaignList.js:400
 #: admin/src/pages/campaigns/tabs/settings/DangerZone.js:98
@@ -7073,8 +7112,8 @@ msgstr ""
 
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:192
-#: admin/build/mission-admin.js:319
 #: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/campaigns/CampaignList.js:374
 #: admin/src/pages/campaigns/tabs/settings/DangerZone.js:77
 #: admin/src/pages/tools/WebhooksPanel.js:181
@@ -7131,7 +7170,7 @@ msgid "Add Campaign"
 msgstr ""
 
 #: admin/build/mission-admin.js:184
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/campaigns/CampaignHero.js:83
 #: admin/src/pages/tools/StatusPanel.js:740
 #: admin/src/pages/tools/WebhookModal.js:407
@@ -8272,33 +8311,35 @@ msgid "Create now"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
+#: admin/build/mission-admin.js:306
 #: admin/src/components/onboarding/StepDone.js:187
+#: admin/src/pages/tools/ImportPanel.js:1447
 msgid "Go to Dashboard"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/components/OnboardingModal.js:435
 #: admin/src/pages/Settings.js:296
 msgid "Failed to save settings."
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/components/OnboardingModal.js:156
 #: admin/src/pages/Settings.js:132
 msgid "Stripe connection was cancelled. You can try again whenever you’re ready."
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/components/OnboardingModal.js:200
 #: admin/src/pages/Settings.js:214
 msgid "Stripe connected, but your account isn’t ready to accept payments yet. Finish setting up your account on the Stripe Dashboard."
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/components/OnboardingModal.js:213
 #: admin/src/pages/Settings.js:235
 msgid "Failed to connect Stripe."
@@ -8346,7 +8387,7 @@ msgstr ""
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:246
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/Dashboard.js:19
 #: admin/src/pages/subscriptions/SubscriptionList.js:244
 #: admin/src/pages/transactions/TransactionList.js:307
@@ -8366,7 +8407,7 @@ msgstr ""
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:100
 #: admin/src/pages/donors/EditDonorDrawer.js:132
 #: admin/src/pages/transactions/AddDonationDrawer.js:335
@@ -8376,7 +8417,7 @@ msgstr ""
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:275
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:136
 #: admin/src/pages/donors/EditDonorDrawer.js:166
 #: admin/src/pages/tools/CleanupPanel.js:409
@@ -8399,7 +8440,7 @@ msgstr ""
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:248
 #: admin/src/pages/donors/EditDonorDrawer.js:283
 #: admin/src/pages/transactions/AddDonationDrawer.js:698
@@ -8408,7 +8449,7 @@ msgstr ""
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:255
 #: admin/src/pages/donors/EditDonorDrawer.js:291
 #: admin/src/pages/transactions/AddDonationDrawer.js:705
@@ -8417,7 +8458,7 @@ msgstr ""
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/donors/AddDonorDrawer.js:279
 #: admin/src/pages/donors/EditDonorDrawer.js:317
 #: admin/src/pages/transactions/AddDonationDrawer.js:729
@@ -8450,7 +8491,7 @@ msgstr ""
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Dashboard.js:193
 #: admin/src/pages/donors/DonorList.js:229
 #: admin/src/pages/donors/DonorList.js:303
@@ -8616,7 +8657,7 @@ msgstr ""
 
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:250
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/donors/DonorDetail.js:206
 #: admin/src/pages/subscriptions/SubscriptionDetail.js:361
 #: admin/src/pages/transactions/TransactionDetail.js:403
@@ -8666,7 +8707,7 @@ msgid "Fundraisers appear here once supporters sign up for a peer-to-peer campai
 msgstr ""
 
 #: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/components/ActionsDropdown.js:40
 #: admin/src/pages/tools/WebhooksPanel.js:147
 #: admin/src/pages/tools/WebhooksPanel.js:339
@@ -8909,7 +8950,7 @@ msgid "All changes saved."
 msgstr ""
 
 #: admin/build/mission-admin.js:244
-#: admin/build/mission-admin.js:315
+#: admin/build/mission-admin.js:324
 #: admin/src/pages/settings/GeneralPanel.js:71
 #: admin/src/pages/tools/StatusPanel.js:257
 #: blocks/build/donation-form/index.js:2
@@ -8928,7 +8969,7 @@ msgid "Make default"
 msgstr ""
 
 #: admin/build/mission-admin.js:244
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:564
 #: admin/src/pages/settings/GeneralPanel.js:109
 msgid "Disconnect"
@@ -8975,8 +9016,8 @@ msgid "Go to Stripe Dashboard →"
 msgstr ""
 
 #: admin/build/mission-admin.js:244
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/settings/GeneralPanel.js:263
 #: admin/src/pages/settings/GeneralPanel.js:280
 #: admin/src/pages/tools/StatusPanel.js:55
@@ -9471,7 +9512,7 @@ msgid "and %d others"
 msgstr ""
 
 #: admin/build/mission-admin.js:245
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/settings/EmailsPanel.js:204
 #: admin/src/pages/tools/StatusPanel.js:270
 #: blocks/build/donation-form/index.js:2
@@ -9648,8 +9689,8 @@ msgid "Emails"
 msgstr ""
 
 #: admin/build/mission-admin.js:246
-#: admin/build/mission-admin.js:298
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/subscriptions/SubscriptionList.js:53
 #: admin/src/pages/tools/logs-utils.js:19
 #: admin/src/pages/transactions/TransactionDetail.js:40
@@ -9827,132 +9868,132 @@ msgid "No dedication on this donation"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:126
-#: admin/src/pages/transactions/TransactionDetailsCard.js:163
+#: admin/src/pages/transactions/TransactionDetailsCard.js:127
+#: admin/src/pages/transactions/TransactionDetailsCard.js:164
 msgid "No campaign"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:144
+#: admin/src/pages/transactions/TransactionDetailsCard.js:145
 msgid "Search campaigns…"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:187
+#: admin/src/pages/transactions/TransactionDetailsCard.js:188
 msgid "No results"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:250
+#: admin/src/pages/transactions/TransactionDetailsCard.js:251
 msgid "Transaction Details"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:313
-#: admin/src/pages/transactions/TransactionDetailsCard.js:289
+#: admin/src/pages/transactions/TransactionDetailsCard.js:290
 msgid "Payment method"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:318
-#: admin/src/pages/transactions/TransactionDetailsCard.js:293
+#: admin/src/pages/transactions/TransactionDetailsCard.js:294
 msgid "Billing address"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:353
+#: admin/src/pages/transactions/TransactionDetailsCard.js:354
 msgid "Payment Breakdown"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:360
-#: admin/src/pages/transactions/TransactionDetailsCard.js:359
+#: admin/src/pages/transactions/TransactionDetailsCard.js:360
 msgid "Donation amount"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:366
+#: admin/src/pages/transactions/TransactionDetailsCard.js:367
 msgid "Processing fee"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:368
+#: admin/src/pages/transactions/TransactionDetailsCard.js:369
 msgid "Stripe fees deducted from this payment"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:390
+#: admin/src/pages/transactions/TransactionDetailsCard.js:391
 msgid "Fee recovered"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:389
-#: admin/src/pages/transactions/TransactionDetailsCard.js:392
+#: admin/src/pages/transactions/TransactionDetailsCard.js:393
 msgid "The donor covered processing fees so you receive the full donation."
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:414
+#: admin/src/pages/transactions/TransactionDetailsCard.js:415
 msgid "Mission tip"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:416
+#: admin/src/pages/transactions/TransactionDetailsCard.js:417
 msgid "Optional tip from the donor to support the Mission platform. Doesn't affect your payout."
 msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:435
-#: admin/src/pages/transactions/TransactionDetailsCard.js:445
+#: admin/src/pages/transactions/TransactionDetailsCard.js:446
 msgid "Net amount"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:469
+#: admin/src/pages/transactions/TransactionDetailsCard.js:470
 msgid "Additional Info"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:493
+#: admin/src/pages/transactions/TransactionDetailsCard.js:489
 msgid "No additional info"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:452
-#: admin/src/pages/transactions/TransactionDetailsCard.js:534
+#: admin/src/pages/transactions/TransactionDetailsCard.js:526
 msgid "Payment Data"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:540
+#: admin/src/pages/transactions/TransactionDetailsCard.js:532
 msgid "Payment gateway"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:545
+#: admin/src/pages/transactions/TransactionDetailsCard.js:537
 msgid "Stripe payment"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:475
-#: admin/src/pages/transactions/TransactionDetailsCard.js:563
+#: admin/src/pages/transactions/TransactionDetailsCard.js:555
 msgid "Stripe customer"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:491
-#: admin/src/pages/transactions/TransactionDetailsCard.js:581
+#: admin/src/pages/transactions/TransactionDetailsCard.js:573
 msgid "Source"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/src/pages/transactions/TransactionDetailsCard.js:602
+#: admin/src/pages/transactions/TransactionDetailsCard.js:594
 msgid "IP address"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:512
-#: admin/src/pages/transactions/TransactionDetailsCard.js:612
+#: admin/src/pages/transactions/TransactionDetailsCard.js:604
 msgid "Mode"
 msgstr ""
 
@@ -10013,8 +10054,8 @@ msgstr ""
 
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:250
-#: admin/build/mission-admin.js:319
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:26
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:102
 #: admin/src/pages/transactions/TransactionActivityCard.js:8
@@ -10023,7 +10064,7 @@ msgid "Payment completed"
 msgstr ""
 
 #: admin/build/mission-admin.js:248
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:28
 #: admin/src/pages/transactions/TransactionActivityCard.js:14
 msgid "Status changed"
@@ -10104,7 +10145,7 @@ msgid "Failed to update subscription."
 msgstr ""
 
 #: admin/build/mission-admin.js:250
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/subscriptions/SubscriptionDetail.js:362
 #: admin/src/pages/transactions/TransactionDetail.js:404
 msgid "Only visible to your team."
@@ -10836,7 +10877,7 @@ msgstr ""
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
 #: admin/src/pages/tools/ExportPanel.js:30
-#: admin/src/pages/tools/ImportPanel.js:40
+#: admin/src/pages/tools/import-types.js:31
 msgid "Dedications"
 msgstr ""
 
@@ -10852,8 +10893,12 @@ msgstr ""
 
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
+#: admin/build/mission-admin.js:278
+#: admin/build/mission-admin.js:284
 #: admin/src/pages/tools/ExportPanel.js:148
-#: admin/src/pages/tools/ImportPanel.js:505
+#: admin/src/pages/tools/ImportPanel.js:423
+#: admin/src/pages/tools/ImportZipResults.js:16
+#: admin/src/pages/tools/ImportZipReview.js:93
 msgid "Data type"
 msgstr ""
 
@@ -10930,811 +10975,926 @@ msgid "Download ZIP"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:47
+#: admin/src/pages/tools/import-components.js:7
 msgid "Skip duplicates"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:48
+#: admin/src/pages/tools/import-components.js:8
 msgid "If a matching record already exists, skip the imported row."
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:55
+#: admin/src/pages/tools/import-components.js:15
 msgid "Update existing"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:56
+#: admin/src/pages/tools/import-components.js:16
 msgid "If a match is found, update the existing record with the imported data."
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:359
+#: admin/src/pages/tools/import-components.js:152
+msgid "Import Options"
+msgstr ""
+
+#: admin/build/mission-admin.js:276
+#: admin/src/pages/tools/import-components.js:155
+msgid "Choose how to handle records that already exist."
+msgstr ""
+
+#: admin/build/mission-admin.js:276
+#: admin/src/pages/tools/ImportZipResults.js:17
+msgid "Imported"
+msgstr ""
+
+#: admin/build/mission-admin.js:276
+#: admin/src/pages/tools/ImportZipResults.js:18
+msgid "Updated"
+msgstr ""
+
+#: admin/build/mission-admin.js:276
+#: admin/src/pages/tools/ImportZipResults.js:19
+msgid "Skipped"
+msgstr ""
+
+#: admin/build/mission-admin.js:276
+#: admin/build/mission-admin.js:278
+#: admin/src/pages/tools/ImportZipResults.js:20
+#: admin/src/pages/tools/ImportZipReview.js:96
+msgid "With errors"
+msgstr ""
+
+#. translators: 1: number of new records, 2: number of existing records
+#: admin/build/mission-admin.js:277
+#: admin/src/pages/tools/ImportZipReview.js:51
+msgid "This will import %1$d new records and update %2$d existing ones. This action cannot be undone."
+msgstr ""
+
+#. translators: 1: number of new records, 2: number of duplicates
+#: admin/build/mission-admin.js:278
+#: admin/src/pages/tools/ImportZipReview.js:60
+msgid "This will import %1$d new records and skip %2$d duplicates. This action cannot be undone."
+msgstr ""
+
+#: admin/build/mission-admin.js:278
+#: admin/build/mission-admin.js:287
+#: admin/src/pages/tools/ImportPanel.js:698
+#: admin/src/pages/tools/ImportZipReview.js:73
+msgid "File Summary"
+msgstr ""
+
+#: admin/build/mission-admin.js:278
+#: admin/src/pages/tools/ImportZipReview.js:76
+msgid "Review what is in your export before importing it."
+msgstr ""
+
+#: admin/build/mission-admin.js:278
+#: admin/src/pages/tools/ImportZipReview.js:94
+msgid "New"
+msgstr ""
+
+#: admin/build/mission-admin.js:278
+#: admin/src/pages/tools/ImportZipReview.js:95
+msgid "Already exist"
+msgstr ""
+
+#. translators: %d: number of rows
+#: admin/build/mission-admin.js:279
+#: admin/src/pages/tools/ImportZipReview.js:128
+msgid "%d rows have no Charge ID, so they are added as new every time you import this file."
+msgstr ""
+
+#. translators: %d: number of rows
+#: admin/build/mission-admin.js:280
+#: admin/src/pages/tools/ImportZipReview.js:136
+msgid "%d rows have no Subscription ID, so they are added as new every time you import this file."
+msgstr ""
+
+#. translators: %s: comma-separated file names
+#: admin/build/mission-admin.js:281
+#: admin/src/pages/tools/ImportZipReview.js:151
+msgid "These files will be ignored: %s"
+msgstr ""
+
+#. translators: 1: data type, 2: row number
+#: admin/build/mission-admin.js:282
+#: admin/build/mission-admin.js:305
+#: admin/src/pages/tools/ImportPanel.js:1422
+#: admin/src/pages/tools/ImportZipReview.js:172
+msgid "%1$s, row %2$d:"
+msgstr ""
+
+#. translators: %d: number of errors and warnings
+#: admin/build/mission-admin.js:283
+#: admin/src/pages/tools/ImportZipReview.js:189
+msgid "Show all %d issues"
+msgstr ""
+
+#: admin/build/mission-admin.js:283
+#: admin/src/pages/tools/ImportZipReview.js:203
+msgid "Everything is imported in the right order, so donations, fundraisers, and teams stay linked to their campaigns. Raised totals update once the donations are in. Donors and fundraisers are not emailed."
+msgstr ""
+
+#. translators: %d: number of records
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportZipReview.js:222
+msgid "Import %d records"
+msgstr ""
+
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:258
 msgid "The import could not be started."
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:436
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:341
 msgid "Could not validate the file."
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:480
-msgid "Import Data"
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:381
+msgid "Drag and drop your export ZIP file here"
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:483
-msgid "Upload a CSV or JSON file to import data into Mission."
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:385
+msgid "Drag and drop your CSV or JSON file here"
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:527
-msgid "Supported columns:"
-msgstr ""
-
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:537
-msgid "Required:"
-msgstr ""
-
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:547
-msgid "(donor_id may be used instead of donor_email)"
-msgstr ""
-
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:556
-msgid "(gateway_transaction_id / Charge ID may be used instead of transaction_id)"
-msgstr ""
-
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:605
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:390
 msgid "Reading file…"
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:606
-msgid "Drag and drop your file here"
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:398
+msgid "Import Data"
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:614
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:401
+msgid "Upload the ZIP from Export All Data, or choose a data type to import a CSV or JSON file."
+msgstr ""
+
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:432
+msgctxt "import data type"
+msgid "All"
+msgstr ""
+
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:449
+msgid "Supported columns:"
+msgstr ""
+
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:459
+msgid "Required:"
+msgstr ""
+
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:469
+msgid "(donor_id may be used instead of donor_email)"
+msgstr ""
+
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:478
+msgid "(gateway_transaction_id / Charge ID may be used instead of transaction_id)"
+msgstr ""
+
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:532
 msgid "or"
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:624
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:542
 msgid "Browse files"
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:629
-msgid "Supports .csv and .json files up to 10MB"
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:548
+msgid "Supports the .zip file from Export All Data, up to 10 MB"
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:647
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:552
+msgid "Supports .csv and .json files up to 10 MB"
+msgstr ""
+
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:570
 msgid "Download Templates"
 msgstr ""
 
-#: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:650
+#: admin/build/mission-admin.js:284
+#: admin/src/pages/tools/ImportPanel.js:573
 msgid "Need a template? Download a blank CSV with the correct column headers."
 msgstr ""
 
 #. translators: 1: new row count, 2: duplicate count, 3: data type
-#: admin/build/mission-admin.js:277
-#: admin/src/pages/tools/ImportPanel.js:710
+#: admin/build/mission-admin.js:285
+#: admin/src/pages/tools/ImportPanel.js:653
 msgid "This will import %1$d new %3$s and skip %2$d duplicates. This action cannot be undone."
 msgstr ""
 
 #. translators: 1: new row count, 2: duplicate count, 3: data type
-#: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportPanel.js:721
+#: admin/build/mission-admin.js:286
+#: admin/src/pages/tools/ImportPanel.js:664
 msgid "This will import %1$d new %3$s and update %2$d existing records. This action cannot be undone."
 msgstr ""
 
 #. translators: %d: number of rows being skipped due to errors
-#: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:736
+#: admin/build/mission-admin.js:287
+#: admin/src/pages/tools/ImportPanel.js:679
 msgid "%d row(s) with errors will be skipped."
 msgstr ""
 
-#: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:755
-msgid "File Summary"
-msgstr ""
-
-#: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:758
+#: admin/build/mission-admin.js:287
+#: admin/src/pages/tools/ImportPanel.js:701
 msgid "Review the data before importing."
 msgstr ""
 
-#: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:806
+#: admin/build/mission-admin.js:287
+#: admin/src/pages/tools/ImportPanel.js:722
 msgid "rows detected"
 msgstr ""
 
-#: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:819
+#: admin/build/mission-admin.js:287
+#: admin/src/pages/tools/ImportPanel.js:735
 msgid "columns matched"
 msgstr ""
 
 #. translators: 1: error count, 2: warning count
-#: admin/build/mission-admin.js:280
-#: admin/src/pages/tools/ImportPanel.js:841
+#: admin/build/mission-admin.js:288
+#: admin/src/pages/tools/ImportPanel.js:757
 msgid "%1$d error(s), %2$d warning(s)"
 msgstr ""
 
-#: admin/build/mission-admin.js:280
-#: admin/src/pages/tools/ImportPanel.js:848
+#: admin/build/mission-admin.js:288
+#: admin/src/pages/tools/ImportPanel.js:764
 msgid "warnings"
 msgstr ""
 
 #. translators: %d: row number
-#: admin/build/mission-admin.js:281
-#: admin/build/mission-admin.js:283
-#: admin/build/mission-admin.js:297
-#: admin/src/pages/tools/ImportPanel.js:869
-#: admin/src/pages/tools/ImportPanel.js:899
-#: admin/src/pages/tools/ImportPanel.js:1531
+#: admin/build/mission-admin.js:289
+#: admin/build/mission-admin.js:291
+#: admin/build/mission-admin.js:306
+#: admin/src/pages/tools/ImportPanel.js:785
+#: admin/src/pages/tools/ImportPanel.js:815
+#: admin/src/pages/tools/ImportPanel.js:1431
 msgid "Row %d:"
 msgstr ""
 
 #. translators: %d: number of additional errors
-#: admin/build/mission-admin.js:282
-#: admin/src/pages/tools/ImportPanel.js:883
+#: admin/build/mission-admin.js:290
+#: admin/src/pages/tools/ImportPanel.js:799
 msgid "And %d more errors."
 msgstr ""
 
 #. translators: %d: number of additional warnings
-#: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:913
+#: admin/build/mission-admin.js:292
+#: admin/src/pages/tools/ImportPanel.js:829
 msgid "And %d more warnings."
 msgstr ""
 
 #. translators: 1: count, 2: type label
-#: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:929
+#: admin/build/mission-admin.js:293
+#: admin/src/pages/tools/ImportPanel.js:845
 msgid "%1$d %2$s"
 msgstr ""
 
-#: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:935
+#: admin/build/mission-admin.js:293
+#: admin/src/pages/tools/ImportPanel.js:851
 msgid "already exist in your database (matched by Charge ID)"
 msgstr ""
 
-#: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:940
+#: admin/build/mission-admin.js:293
+#: admin/src/pages/tools/ImportPanel.js:856
 msgid "already exist in your database (matched by title)"
 msgstr ""
 
-#: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:945
+#: admin/build/mission-admin.js:293
+#: admin/src/pages/tools/ImportPanel.js:861
 msgid "already exist in your database (matched by campaign and name)"
 msgstr ""
 
-#: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:950
+#: admin/build/mission-admin.js:293
+#: admin/src/pages/tools/ImportPanel.js:866
 msgid "already exist in your database (matched by campaign and donor email)"
 msgstr ""
 
-#: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:955
+#: admin/build/mission-admin.js:293
+#: admin/src/pages/tools/ImportPanel.js:871
 msgid "already exist in your database (matched by Subscription ID)"
 msgstr ""
 
-#: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:960
+#: admin/build/mission-admin.js:293
+#: admin/src/pages/tools/ImportPanel.js:876
 msgid "already exist in your database (matched by transaction)"
 msgstr ""
 
-#: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:965
+#: admin/build/mission-admin.js:293
+#: admin/src/pages/tools/ImportPanel.js:881
 msgid "already exist in your database (matched by email)"
 msgstr ""
 
 #. translators: %d: number of rows
-#: admin/build/mission-admin.js:286
-#: admin/src/pages/tools/ImportPanel.js:979
+#: admin/build/mission-admin.js:294
+#: admin/src/pages/tools/ImportPanel.js:895
 msgid "%d rows have no Charge ID"
 msgstr ""
 
-#: admin/build/mission-admin.js:286
-#: admin/src/pages/tools/ImportPanel.js:986
+#: admin/build/mission-admin.js:294
+#: admin/src/pages/tools/ImportPanel.js:902
 msgid "and will be imported as new transactions every time. Remove these rows from your CSV before re-running if you don't want duplicates."
 msgstr ""
 
 #. translators: %d: number of rows
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1000
+#: admin/build/mission-admin.js:295
+#: admin/src/pages/tools/ImportPanel.js:916
 msgid "%d rows have no Subscription ID"
 msgstr ""
 
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1007
+#: admin/build/mission-admin.js:295
+#: admin/src/pages/tools/ImportPanel.js:923
 msgid "and will be imported as new subscriptions every time. Remove these rows from your CSV before re-running if you don't want duplicates."
 msgstr ""
 
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1024
+#: admin/build/mission-admin.js:295
+#: admin/src/pages/tools/ImportPanel.js:940
 msgid "Each campaign creates its own campaign page. Raised totals, donor counts, and transaction counts start at zero and update automatically as you import or record transactions."
 msgstr ""
 
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1038
+#: admin/build/mission-admin.js:295
+#: admin/src/pages/tools/ImportPanel.js:954
 msgid "Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent."
 msgstr ""
 
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1052
+#: admin/build/mission-admin.js:295
+#: admin/src/pages/tools/ImportPanel.js:968
 msgid "Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent."
 msgstr ""
 
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1066
+#: admin/build/mission-admin.js:295
+#: admin/src/pages/tools/ImportPanel.js:982
 msgid "Imported subscriptions are records only. No payments are charged, and renewal counts start at zero. A subscription only renews automatically if its Subscription ID matches a live subscription at your payment gateway."
 msgstr ""
 
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1080
+#: admin/build/mission-admin.js:295
+#: admin/src/pages/tools/ImportPanel.js:996
 msgid "Each dedication attaches to an existing transaction, matched by Charge ID or transaction ID. Import transactions first; rows whose transaction cannot be found are skipped. No notification emails are sent when dedications are imported."
 msgstr ""
 
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1092
-msgid "Import Options"
-msgstr ""
-
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1095
-msgid "Choose how to handle records that already exist."
-msgstr ""
-
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1129
+#: admin/build/mission-admin.js:295
+#: admin/src/pages/tools/ImportPanel.js:1014
 msgid "Data Preview"
 msgstr ""
 
-#: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1132
+#: admin/build/mission-admin.js:295
+#: admin/src/pages/tools/ImportPanel.js:1017
 msgid "First 5 rows from your uploaded file."
 msgstr ""
 
 #. translators: 1: number, 2: type label
-#: admin/build/mission-admin.js:288
-#: admin/src/pages/tools/ImportPanel.js:1214
+#: admin/build/mission-admin.js:296
+#: admin/src/pages/tools/ImportPanel.js:1072
 msgid "Update %1$d %2$s"
 msgstr ""
 
 #. translators: 1: number, 2: type label
-#: admin/build/mission-admin.js:289
-#: admin/src/pages/tools/ImportPanel.js:1220
+#: admin/build/mission-admin.js:297
+#: admin/src/pages/tools/ImportPanel.js:1078
 msgid "Import %1$d %2$s"
 msgstr ""
 
-#: admin/build/mission-admin.js:289
-#: admin/build/mission-admin.js:291
-#: admin/build/mission-admin.js:312
-#: admin/src/pages/tools/ImportPanel.js:1293
-#: admin/src/pages/tools/ImportPanel.js:1367
+#. translators: %s: data type label
+#: admin/build/mission-admin.js:298
+#: admin/src/pages/tools/ImportPanel.js:1125
+msgid "Importing your %s"
+msgstr ""
+
+#: admin/build/mission-admin.js:298
+#: admin/build/mission-admin.js:299
+#: admin/build/mission-admin.js:321
+#: admin/src/pages/tools/ImportPanel.js:1129
+#: admin/src/pages/tools/ImportPanel.js:1234
 #: admin/src/pages/tools/migration/ProgressTimeline.js:120
 msgid "Cancelling…"
 msgstr ""
 
-#. translators: %s: data type label
-#: admin/build/mission-admin.js:290
-#: admin/src/pages/tools/ImportPanel.js:1296
-msgid "Importing your %s"
+#: admin/build/mission-admin.js:298
+#: admin/src/pages/tools/ImportPanel.js:1131
+msgid "Importing your data"
 msgstr ""
 
 #. translators: 1: processed rows, 2: total rows
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1304
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1171
 msgid "%1$d of %2$d rows processed"
 msgstr ""
 
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1311
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1178
 msgid "Starting up…"
 msgstr ""
 
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1319
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1186
 msgid "imported"
 msgstr ""
 
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1327
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1194
 msgid "updated"
 msgstr ""
 
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1335
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1202
 msgid "skipped"
 msgstr ""
 
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1344
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1211
 msgid "errors"
 msgstr ""
 
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1350
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1217
 msgid "You can safely leave this page — the import keeps running in the background. Come back any time to check progress."
 msgstr ""
 
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1368
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1235
 msgid "Cancel import"
 msgstr ""
 
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1389
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1263
 msgid "Import failed"
 msgstr ""
 
-#: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1393
+#: admin/build/mission-admin.js:299
+#: admin/src/pages/tools/ImportPanel.js:1267
 msgid "Something went wrong while running the import."
 msgstr ""
 
 #. translators: 1: imported, 2: updated, 3: skipped
-#: admin/build/mission-admin.js:292
-#: admin/src/pages/tools/ImportPanel.js:1404
+#: admin/build/mission-admin.js:300
+#: admin/src/pages/tools/ImportPanel.js:1280
 msgid "%1$d imported, %2$d updated, %3$d skipped before the failure."
 msgstr ""
 
-#: admin/build/mission-admin.js:292
-#: admin/src/pages/tools/ImportPanel.js:1420
+#: admin/build/mission-admin.js:300
+#: admin/src/pages/tools/ImportPanel.js:1296
 msgid "Try again"
 msgstr ""
 
 #. translators: 1: count, 2: data type
-#: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:1441
+#: admin/build/mission-admin.js:301
+#: admin/src/pages/tools/ImportPanel.js:1322
 msgid "%1$d %2$s were successfully imported."
 msgstr ""
 
 #. translators: %d: count
-#: admin/build/mission-admin.js:294
-#: admin/src/pages/tools/ImportPanel.js:1454
+#: admin/build/mission-admin.js:302
+#: admin/src/pages/tools/ImportPanel.js:1335
 msgid "%d existing records were updated."
 msgstr ""
 
 #. translators: %d: count
-#: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:1466
+#: admin/build/mission-admin.js:303
+#: admin/src/pages/tools/ImportPanel.js:1347
 msgid "%d duplicates were skipped."
 msgstr ""
 
 #. translators: %d: count
-#: admin/build/mission-admin.js:296
-#: admin/src/pages/tools/ImportPanel.js:1475
+#: admin/build/mission-admin.js:304
+#: admin/src/pages/tools/ImportPanel.js:1356
 msgid "%d rows failed to import."
 msgstr ""
 
-#: admin/build/mission-admin.js:296
-#: admin/src/pages/tools/ImportPanel.js:1515
+#: admin/build/mission-admin.js:304
+#: admin/src/pages/tools/ImportPanel.js:1401
 msgid "Import complete"
 msgstr ""
 
-#: admin/build/mission-admin.js:296
-#: admin/src/pages/tools/ImportPanel.js:1523
+#: admin/build/mission-admin.js:304
+#: admin/src/pages/tools/ImportPanel.js:1413
 msgid "Show error details"
 msgstr ""
 
 #. translators: %s: data type label
-#: admin/build/mission-admin.js:298
-#: admin/src/pages/tools/ImportPanel.js:1546
+#: admin/build/mission-admin.js:307
+#: admin/src/pages/tools/ImportPanel.js:1454
 msgid "View %s"
 msgstr ""
 
-#: admin/build/mission-admin.js:298
-#: admin/src/pages/tools/ImportPanel.js:1556
+#: admin/build/mission-admin.js:307
+#: admin/src/pages/tools/ImportPanel.js:1464
 msgid "Import more data"
 msgstr ""
 
-#: admin/build/mission-admin.js:298
+#: admin/build/mission-admin.js:307
 #: admin/src/pages/tools/logs-utils.js:6
 msgid "All levels"
 msgstr ""
 
-#: admin/build/mission-admin.js:298
+#: admin/build/mission-admin.js:307
 #: admin/src/pages/tools/logs-utils.js:7
 msgid "Info"
 msgstr ""
 
-#: admin/build/mission-admin.js:298
+#: admin/build/mission-admin.js:307
 #: admin/src/pages/tools/logs-utils.js:8
 msgid "Warnings"
 msgstr ""
 
-#: admin/build/mission-admin.js:298
-#: admin/build/mission-admin.js:313
+#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:322
 #: admin/src/pages/tools/logs-utils.js:9
 #: admin/src/pages/tools/migration/MigrationReport.js:133
 msgid "Errors"
 msgstr ""
 
-#: admin/build/mission-admin.js:298
+#: admin/build/mission-admin.js:307
 #: admin/src/pages/tools/logs-utils.js:13
 msgid "All categories"
 msgstr ""
 
-#: admin/build/mission-admin.js:298
+#: admin/build/mission-admin.js:307
 #: admin/src/pages/tools/logs-utils.js:14
 msgid "Payment"
 msgstr ""
 
-#: admin/build/mission-admin.js:298
+#: admin/build/mission-admin.js:307
 #: admin/src/pages/tools/logs-utils.js:15
 msgid "Webhook"
 msgstr ""
 
-#: admin/build/mission-admin.js:298
+#: admin/build/mission-admin.js:307
 #: admin/src/pages/tools/logs-utils.js:21
 msgid "System"
 msgstr ""
 
 #. translators: %s: number of log entries.
-#: admin/build/mission-admin.js:301
+#: admin/build/mission-admin.js:310
 #: admin/src/pages/tools/LogsFilterBar.js:47
 msgid "%s entry"
 msgid_plural "%s entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/build/mission-admin.js:301
+#: admin/build/mission-admin.js:310
 #: admin/src/pages/tools/LogsFilterBar.js:83
 msgid "Search logs…"
 msgstr ""
 
-#: admin/build/mission-admin.js:301
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:310
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/tools/LogsFilterBar.js:98
 #: admin/src/pages/tools/LogsPanel.js:262
 msgid "Clear logs"
 msgstr ""
 
-#: admin/build/mission-admin.js:301
+#: admin/build/mission-admin.js:310
 #: admin/src/pages/tools/LogsPanel.js:209
 msgid "No log entries match your filters."
 msgstr ""
 
-#: admin/build/mission-admin.js:301
+#: admin/build/mission-admin.js:310
 #: admin/src/pages/tools/LogsPanel.js:213
 msgid "No log entries yet."
 msgstr ""
 
 #. translators: %s: number of remaining log entries.
-#: admin/build/mission-admin.js:304
+#: admin/build/mission-admin.js:313
 #: admin/src/pages/tools/LogsPanel.js:240
 msgid "Load more (%s remaining)"
 msgstr ""
 
-#: admin/build/mission-admin.js:304
+#: admin/build/mission-admin.js:313
 #: admin/src/pages/tools/LogsPanel.js:253
 msgid "Clear all logs"
 msgstr ""
 
 #. translators: %s: total number of log entries to delete.
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/tools/LogsPanel.js:256
 msgid "This will permanently delete all %s log entries."
 msgstr ""
 
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/tools/migration/SourceList.js:12
 msgid "Migrate from another plugin"
 msgstr ""
 
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/tools/migration/SourceList.js:15
 msgid "Mission can bring over your donors, transactions, campaigns, and subscriptions. GiveWP migration is ready today, and support for more plugins is on the way."
 msgstr ""
 
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/tools/migration/SourceList.js:41
 msgid "No data from this plugin was found on your site."
 msgstr ""
 
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/tools/migration/SourceList.js:69
 msgid "Don't see your plugin? You can use the <a>Import</a> tool to manually upload a CSV file with your data."
 msgstr ""
 
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/tools/migration/MigrationStepper.js:6
 msgid "Scan"
 msgstr ""
 
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/tools/migration/MigrationStepper.js:7
 msgid "Migrate"
 msgstr ""
 
-#: admin/build/mission-admin.js:307
+#: admin/build/mission-admin.js:316
 #: admin/src/pages/tools/migration/MigrationStepper.js:8
 msgid "Review"
 msgstr ""
 
 #. translators: %s: source plugin name.
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/IntroStage.js:28
 msgid "Migrate from %s to Mission"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/IntroStage.js:33
 msgid "Bring your donors, transactions, campaigns, and subscriptions with you. Mission scans your site first and flags anything that needs attention before a single record is written."
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/IntroStage.js:43
 msgid "Back up before you begin."
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/IntroStage.js:45
 msgid "The migration writes new records to your database, and a quick backup means you can always rewind."
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/IntroStage.js:67
 msgid "Scanning your site…"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/IntroStage.js:68
 msgid "Scan My Site"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/IntroStage.js:78
 msgid "Choose a different plugin"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/ScanResults.js:79
 msgid "Scan results"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/ScanResults.js:82
 msgid "Your site is ready. Review what will be migrated below."
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/ScanResults.js:95
 msgid "Scanning…"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/ScanResults.js:96
 msgid "Run again"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/ScanResults.js:102
 msgid "System status"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/ScanResults.js:136
 msgid "What will be migrated"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/ScanResults.js:155
 #: blocks/build/donation-form/index.js:3
 #: blocks/src/donation-form/edit/tabs/CustomFieldsTab.js:253
 msgid "Options"
 msgstr ""
 
-#: admin/build/mission-admin.js:308
+#: admin/build/mission-admin.js:317
 #: admin/src/pages/tools/migration/ScanResults.js:172
 msgid "Include test-mode donations"
 msgstr ""
 
 #. translators: 1: test transaction count, 2: test subscription count, 3: source plugin name.
-#: admin/build/mission-admin.js:309
+#: admin/build/mission-admin.js:318
 #: admin/src/pages/tools/migration/ScanResults.js:180
 msgid "%3$s has %1$s test-mode donations and %2$s test-mode subscriptions made in test/sandbox mode."
 msgstr ""
 
 #. translators: %s: source plugin name.
-#: admin/build/mission-admin.js:310
+#: admin/build/mission-admin.js:319
 #: admin/src/pages/tools/migration/ScanResults.js:207
 msgid "Mission copies your data. Nothing is deleted from %s, and existing Mission data is not affected."
 msgstr ""
 
-#: admin/build/mission-admin.js:310
+#: admin/build/mission-admin.js:319
 #: admin/src/pages/tools/migration/ScanResults.js:229
 msgid "Start Migration"
 msgstr ""
 
-#: admin/build/mission-admin.js:310
+#: admin/build/mission-admin.js:319
 #: admin/src/pages/tools/migration/ProgressTimeline.js:10
 msgid "Finishing up"
 msgstr ""
 
-#: admin/build/mission-admin.js:310
+#: admin/build/mission-admin.js:319
 #: admin/src/pages/tools/migration/ProgressTimeline.js:28
 msgid "Queued"
 msgstr ""
 
-#: admin/build/mission-admin.js:310
+#: admin/build/mission-admin.js:319
 #: admin/src/pages/tools/migration/ProgressTimeline.js:36
 msgid "Working…"
 msgstr ""
 
 #. translators: %s: number of records processed.
-#: admin/build/mission-admin.js:311
+#: admin/build/mission-admin.js:320
 #: admin/src/pages/tools/migration/ProgressTimeline.js:43
 msgid "%s processed"
 msgstr ""
 
 #. translators: 1: processed count, 2: total count.
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/tools/migration/ProgressTimeline.js:49
 msgid "%1$s / %2$s"
 msgstr ""
 
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/tools/migration/ProgressTimeline.js:94
 msgid "Removing migrated data"
 msgstr ""
 
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/tools/migration/ProgressTimeline.js:95
 msgid "Migration in progress"
 msgstr ""
 
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/tools/migration/ProgressTimeline.js:98
 msgid "You can safely leave this page. The migration keeps running in the background, and you can come back any time to check progress."
 msgstr ""
 
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/tools/migration/ProgressTimeline.js:121
 msgid "Cancel migration"
 msgstr ""
 
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/tools/migration/MigrationReport.js:68
 msgid "Migration complete"
 msgstr ""
 
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/tools/migration/MigrationReport.js:70
 msgid "Migration failed"
 msgstr ""
 
-#: admin/build/mission-admin.js:312
+#: admin/build/mission-admin.js:321
 #: admin/src/pages/tools/migration/MigrationReport.js:72
 msgid "Migration cancelled"
 msgstr ""
 
 #. translators: %s: source plugin name.
-#: admin/build/mission-admin.js:313
+#: admin/build/mission-admin.js:322
 #: admin/src/pages/tools/migration/MigrationReport.js:78
 msgid "All your %s data has been moved to Mission. Review the migration receipt below."
 msgstr ""
 
-#: admin/build/mission-admin.js:313
+#: admin/build/mission-admin.js:322
 #: admin/src/pages/tools/migration/MigrationReport.js:85
 msgid "The migration stopped before finishing. Anything already migrated is listed below, and you can remove it with Reset migration."
 msgstr ""
 
-#: admin/build/mission-admin.js:313
+#: admin/build/mission-admin.js:322
 #: admin/src/pages/tools/migration/MigrationReport.js:96
 msgid "Migration receipt"
 msgstr ""
 
-#: admin/build/mission-admin.js:313
+#: admin/build/mission-admin.js:322
 #: admin/src/pages/tools/migration/MigrationReport.js:99
 msgid "How many records were migrated, out of everything found in the scan."
 msgstr ""
 
-#: admin/build/mission-admin.js:313
+#: admin/build/mission-admin.js:322
 #: admin/src/pages/tools/migration/MigrationReport.js:149
 msgid "Show details"
 msgstr ""
 
 #. translators: 1: record type, 2: source record ID.
-#: admin/build/mission-admin.js:314
+#: admin/build/mission-admin.js:323
 #: admin/src/pages/tools/migration/MigrationReport.js:157
 msgid "%1$s #%2$d:"
 msgstr ""
 
-#: admin/build/mission-admin.js:314
+#: admin/build/mission-admin.js:323
 #: admin/src/pages/tools/migration/MigrationReport.js:178
 msgid "Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it."
 msgstr ""
 
-#: admin/build/mission-admin.js:314
+#: admin/build/mission-admin.js:323
 #: admin/src/pages/tools/migration/MigrationReport.js:193
 #: admin/src/pages/tools/MigrationPanel.js:375
 msgid "Reset migration"
 msgstr ""
 
-#: admin/build/mission-admin.js:314
+#: admin/build/mission-admin.js:323
 #: admin/src/pages/tools/migration/MigrationReport.js:200
 msgid "Migrate another plugin"
 msgstr ""
 
-#: admin/build/mission-admin.js:314
+#: admin/build/mission-admin.js:323
 #: admin/src/pages/tools/MigrationPanel.js:161
 msgid "Migrated data has been removed."
 msgstr ""
 
-#: admin/build/mission-admin.js:314
+#: admin/build/mission-admin.js:323
 #: admin/src/pages/tools/MigrationPanel.js:168
 msgid "The reset did not finish. Try again from the receipt."
 msgstr ""
 
-#: admin/build/mission-admin.js:314
+#: admin/build/mission-admin.js:323
 #: admin/src/pages/tools/MigrationPanel.js:210
 msgid "The scan could not be completed."
 msgstr ""
 
-#: admin/build/mission-admin.js:314
+#: admin/build/mission-admin.js:323
 #: admin/src/pages/tools/MigrationPanel.js:248
 msgid "The migration could not be started."
 msgstr ""
 
-#: admin/build/mission-admin.js:314
+#: admin/build/mission-admin.js:323
 #: admin/src/pages/tools/MigrationPanel.js:294
 msgid "The reset could not be started."
 msgstr ""
 
 #. translators: %s: source plugin name.
-#: admin/build/mission-admin.js:315
+#: admin/build/mission-admin.js:324
 #: admin/src/pages/tools/MigrationPanel.js:378
 msgid "This permanently deletes every donor, transaction, campaign, and subscription this migration created in Mission. Records that existed in Mission before the migration are kept, and your %s data is not touched."
 msgstr ""
 
-#: admin/build/mission-admin.js:315
+#: admin/build/mission-admin.js:324
 #: admin/src/pages/tools/MigrationPanel.js:384
 msgid "Delete migrated data"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
+#: admin/build/mission-admin.js:324
 #: admin/src/pages/tools/StatusPanel.js:49
 msgid "Mission Environment"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:51
 #: admin/src/pages/tools/StatusPanel.js:307
 msgid "Mission version"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:52
 #: admin/src/pages/tools/StatusPanel.js:311
 msgid "Database version"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
+#: admin/build/mission-admin.js:324
 #: admin/src/pages/tools/StatusPanel.js:53
 msgid "Stripe connections"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:54
 #: admin/src/pages/tools/StatusPanel.js:319
 msgid "Webhook endpoint"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:57
 #: admin/src/pages/tools/StatusPanel.js:338
 #: blocks/build/campaign-grid/index.js:2
@@ -11742,206 +11902,206 @@ msgstr ""
 msgid "Active campaigns"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:58
 #: admin/src/pages/tools/StatusPanel.js:342
 msgid "Total donors"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:59
 #: admin/src/pages/tools/StatusPanel.js:346
 msgid "Total transactions"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
+#: admin/build/mission-admin.js:324
 #: admin/src/pages/tools/StatusPanel.js:60
 msgid "Log directory"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:64
 #: admin/src/pages/tools/StatusPanel.js:560
 msgid "WordPress Environment"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:66
 #: admin/src/pages/tools/StatusPanel.js:354
 msgid "Site URL"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:67
 #: admin/src/pages/tools/StatusPanel.js:358
 msgid "Home URL"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:68
 #: admin/src/pages/tools/StatusPanel.js:362
 msgid "WordPress version"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:69
 #: admin/src/pages/tools/StatusPanel.js:370
 msgid "Multisite"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:70
 #: admin/src/pages/tools/StatusPanel.js:376
 msgid "Memory limit"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:71
 #: admin/src/pages/tools/StatusPanel.js:384
 msgid "Debug mode"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:72
 #: admin/src/pages/tools/StatusPanel.js:390
 msgid "Cron"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:73
 #: admin/src/pages/tools/StatusPanel.js:404
 msgid "Language"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:74
 #: admin/src/pages/tools/StatusPanel.js:408
 msgid "Timezone"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:78
 #: admin/src/pages/tools/StatusPanel.js:565
 msgid "Server Environment"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:80
 #: admin/src/pages/tools/StatusPanel.js:429
 msgid "Server software"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:81
 #: admin/src/pages/tools/StatusPanel.js:433
 msgid "PHP version"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:82
 #: admin/src/pages/tools/StatusPanel.js:441
 msgid "PHP memory limit"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:83
 #: admin/src/pages/tools/StatusPanel.js:445
 msgid "PHP max execution time"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:326
 #: admin/src/pages/tools/StatusPanel.js:84
 #: admin/src/pages/tools/StatusPanel.js:458
 msgid "PHP max input vars"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:326
 #: admin/src/pages/tools/StatusPanel.js:85
 #: admin/src/pages/tools/StatusPanel.js:462
 msgid "PHP max upload size"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:326
 #: admin/src/pages/tools/StatusPanel.js:86
 #: admin/src/pages/tools/StatusPanel.js:466
 msgid "MySQL version"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:326
 #: admin/src/pages/tools/StatusPanel.js:87
 #: admin/src/pages/tools/StatusPanel.js:470
 msgid "cURL version"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:326
 #: admin/src/pages/tools/StatusPanel.js:88
 #: admin/src/pages/tools/StatusPanel.js:474
 msgid "fsockopen / cURL"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:93
 #: admin/src/pages/tools/StatusPanel.js:570
 msgid "Database"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
+#: admin/build/mission-admin.js:324
 #: admin/src/pages/tools/StatusPanel.js:94
 msgid "Active Plugins"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/StatusPanel.js:95
 #: admin/src/pages/tools/StatusPanel.js:584
 msgid "Theme"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/StatusPanel.js:127
 #: admin/src/pages/tools/StatusPanel.js:694
 msgid "System Status"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/StatusPanel.js:133
 #: admin/src/pages/tools/StatusPanel.js:700
 msgid "Copy this report when contacting support."
 msgstr ""
 
-#: admin/build/mission-admin.js:315
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/StatusPanel.js:157
 #: admin/src/pages/tools/StatusPanel.js:741
 msgid "Copy system report"
 msgstr ""
 
-#: admin/build/mission-admin.js:315
+#: admin/build/mission-admin.js:324
 #: admin/src/pages/tools/StatusPanel.js:234
 msgid "Stripe connection"
 msgid_plural "Stripe connections"
@@ -11949,807 +12109,807 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: stripe mode (test or live)
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:265
 msgid "%s mode"
 msgstr ""
 
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:288
 msgid "Not connected"
 msgstr ""
 
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:301
 msgid "Not configured"
 msgstr ""
 
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:327
 #: admin/src/pages/tools/StatusPanel.js:386
 #: admin/src/pages/tools/StatusPanel.js:394
 msgid "Enabled"
 msgstr ""
 
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:330
 #: admin/src/pages/tools/StatusPanel.js:387
 #: admin/src/pages/tools/StatusPanel.js:399
 msgid "Disabled"
 msgstr ""
 
-#: admin/build/mission-admin.js:316
+#: admin/build/mission-admin.js:325
 #: admin/src/pages/tools/StatusPanel.js:418
 msgid "Available"
 msgstr ""
 
 #. translators: %s: number of seconds
-#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:326
 #: admin/src/pages/tools/StatusPanel.js:448
 msgid "%s second"
 msgid_plural "%s seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:326
 #: admin/src/pages/tools/StatusPanel.js:484
 msgid "Database prefix"
 msgstr ""
 
-#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:326
 #: admin/src/pages/tools/StatusPanel.js:488
 msgid "Total database size"
 msgstr ""
 
-#: admin/build/mission-admin.js:317
+#: admin/build/mission-admin.js:326
 #: admin/src/pages/tools/StatusPanel.js:492
 msgid "Mission tables size"
 msgstr ""
 
 #. translators: %s: plugin author name
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:512
 msgid "by %s"
 msgstr ""
 
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:524
 msgid "Version"
 msgstr ""
 
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:528
 msgid "Author"
 msgstr ""
 
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:532
 msgid "Child theme"
 msgstr ""
 
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:538
 msgid "Block theme"
 msgstr ""
 
-#: admin/build/mission-admin.js:318
+#: admin/build/mission-admin.js:327
 #: admin/src/pages/tools/StatusPanel.js:552
 msgid "Mission Donation Platform Environment"
 msgstr ""
 
 #. translators: %d: number of active plugins
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/StatusPanel.js:577
 msgid "Active Plugins (%d)"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:38
 msgid "Error"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:50
 msgid "Error:"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:57
 msgid "Request"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:61
 #: admin/src/pages/tools/WebhookDeliveryLog.js:82
 msgid "Headers"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:71
 #: admin/src/pages/tools/WebhookDeliveryLog.js:92
 msgid "Body"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:78
 msgid "Response"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:196
 msgid "Back to Webhooks"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:210
 #: admin/src/pages/tools/WebhooksPanel.js:434
 msgid "Delivery Log"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:227
 msgid "delivery"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:228
 msgid "deliveries"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:258
 msgid "No deliveries recorded yet."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:267
 msgid "Event"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:269
 msgid "Duration"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:270
 msgid "Attempt"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookDeliveryLog.js:301
 msgid "Load More"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:187
 msgid "Edit Webhook"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:188
 #: admin/src/pages/tools/WebhooksPanel.js:135
 #: admin/src/pages/tools/WebhooksPanel.js:609
 msgid "Add Webhook"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:213
 msgid "Endpoint URL"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:230
 msgid "The URL that will receive POST requests when events occur."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:248
 msgid "e.g. Zapier integration, CRM sync"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:259
 #: admin/src/pages/tools/WebhooksPanel.js:145
 msgid "Events"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:306
 msgid "Search events…"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:317
 msgid "No matching events"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:335
 msgid "Deselect All"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:336
 msgid "Select All"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:373
 msgid "Choose which events trigger this webhook."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:385
 #: admin/src/pages/tools/WebhooksPanel.js:394
 msgid "Signing Secret"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:415
 msgid "Regenerate"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:419
 msgid "Used to verify webhook payloads. Regenerating will invalidate the current secret."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhookModal.js:448
 msgid "Save Webhook"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:114
 msgid "webhook"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:115
 msgid "webhooks"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:144
 msgid "Endpoint"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:177
 msgid "Delete Webhook"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:179
 msgid "Delete the webhook"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:259
 msgid "All events"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:262
 msgid "event"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:263
 msgid "events"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:300
 msgid "Click to reveal full URL"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:311
 msgid "Secret"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:410
 msgid "Send Test Ping"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:524
 msgid "Ping successful"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:540
 msgid "Ping failed"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:584
 msgid "No webhooks configured yet"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/tools/WebhooksPanel.js:587
 msgid "Webhooks send real-time notifications to external services when events happen in Mission, like a new donation or a canceled subscription."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/Tools.js:16
 msgid "Export"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/Tools.js:36
 msgid "Import"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/Tools.js:56
 msgid "Migration"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/Tools.js:77
 msgid "Features"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/Tools.js:98
 msgid "Webhooks"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/Tools.js:116
 msgid "Logs"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/Tools.js:158
 msgid "Cleanup"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:129
 msgid "Remove donor"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:279
 msgid "Please select a donor."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
-#: admin/build/mission-admin.js:327
+#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:336
 #: admin/src/pages/transactions/AddDonationDrawer.js:317
 #: admin/src/pages/transactions/TransactionDetail.js:495
 msgid "Please enter a valid amount."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:425
 msgid "Save Donation"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:432
 #: admin/src/pages/transactions/TransactionList.js:462
 msgid "Add Donation"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:441
 msgid "Test mode is active. This donation will be recorded as a test transaction."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:471
 msgid "Search by name or email…"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:490
 msgid "No donors found."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:510
 msgid "Add a new donor"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:599
 msgid "Select an existing donor instead"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:667
 msgid "Notes"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:686
 msgid "Billing Address"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/AddDonationDrawer.js:785
 msgid "Send donation receipt email to donor"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:266
 msgid "Mail — pending"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:270
 msgid "Mail — sent"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:274
 msgid "Email — sent"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:278
 msgid "Has dedication"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:328
 msgid "refund"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:329
 msgid "refunds"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:391
 #: admin/src/pages/transactions/TransactionList.js:447
 msgid "View and manage all donations."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:401
 #: admin/src/pages/transactions/TransactionList.js:468
 msgid "Total Revenue"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
 #: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Dashboard.js:181
 #: admin/src/pages/transactions/TransactionList.js:405
 #: admin/src/pages/transactions/TransactionList.js:474
 msgid "Total Donations"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:482
 msgid "Across all campaigns"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:413
 #: admin/src/pages/transactions/TransactionList.js:489
 msgid "Refunds"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:422
 msgid "No transactions yet"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionList.js:426
 msgid "Transactions will appear here once donors start giving."
 msgstr ""
 
-#: admin/build/mission-admin.js:319
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/transactions/TransactionActivityCard.js:7
 #: admin/src/pages/transactions/TransactionActivityCard.js:148
 msgid "Payment initiated"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionActivityCard.js:10
 msgid "Refund initiated"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/transactions/TransactionActivityCard.js:11
 #: admin/src/pages/transactions/TransactionActivityCard.js:133
 msgid "Refund completed"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionActivityCard.js:12
 msgid "Partial refund"
 msgstr ""
 
-#: admin/build/mission-admin.js:319
+#: admin/build/mission-admin.js:328
 #: admin/src/pages/transactions/TransactionActivityCard.js:13
 msgid "Receipt sent"
 msgstr ""
 
 #. translators: %s: email address
-#: admin/build/mission-admin.js:320
+#: admin/build/mission-admin.js:329
 #: admin/src/pages/transactions/TransactionActivityCard.js:66
 msgid "Sent to %s"
 msgstr ""
 
 #. translators: %s: name of the person who took the action
-#: admin/build/mission-admin.js:321
+#: admin/build/mission-admin.js:330
 #: admin/src/pages/transactions/TransactionActivityCard.js:76
 #: admin/src/pages/transactions/TransactionActivityCard.js:117
 msgid "By %s"
 msgstr ""
 
 #. translators: 1: refunded amount, 2: payment method, e.g. "Visa •••• 4242"
-#: admin/build/mission-admin.js:322
+#: admin/build/mission-admin.js:331
 #: admin/src/pages/transactions/TransactionActivityCard.js:86
 msgid "%1$s returned to %2$s"
 msgstr ""
 
 #. translators: %s: refunded amount
-#: admin/build/mission-admin.js:323
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:332
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/transactions/TransactionActivityCard.js:94
 #: admin/src/pages/transactions/TransactionActivityCard.js:104
 msgid "%s returned"
 msgstr ""
 
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/transactions/TransactionDetail.js:45
 msgid "This transaction is part of a recurring subscription."
 msgstr ""
 
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/transactions/TransactionDetail.js:55
 msgid "View Subscription"
 msgstr ""
 
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/transactions/TransactionDetail.js:100
 msgid "Failed to load transaction."
 msgstr ""
 
-#: admin/build/mission-admin.js:324
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:333
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:117
 #: admin/src/pages/transactions/TransactionDetail.js:156
 #: admin/src/pages/transactions/TransactionDetail.js:190
 msgid "Transaction updated."
 msgstr ""
 
-#: admin/build/mission-admin.js:324
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:333
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:126
 #: admin/src/pages/transactions/TransactionDetail.js:169
 #: admin/src/pages/transactions/TransactionDetail.js:199
 msgid "Failed to update transaction."
 msgstr ""
 
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/transactions/TransactionDetail.js:237
 #: admin/src/pages/transactions/TransactionDetail.js:255
 msgid "Back to Transactions"
 msgstr ""
 
-#: admin/build/mission-admin.js:324
+#: admin/build/mission-admin.js:333
 #: admin/src/pages/transactions/TransactionDetail.js:260
 msgid "Resend Receipt"
 msgstr ""
 
 #. translators: %s: recipient email address
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:273
 msgid "Receipt sent to %s"
 msgstr ""
 
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:283
 msgid "Failed to send receipt."
 msgstr ""
 
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:292
 msgid "Refund"
 msgstr ""
 
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:316
 msgid "Export CSV"
 msgstr ""
 
-#: admin/build/mission-admin.js:325
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:334
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:327
 #: admin/src/pages/transactions/TransactionDetail.js:559
 msgid "Delete Transaction"
 msgstr ""
 
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:385
 msgid "Donor Notes"
 msgstr ""
 
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:386
 msgid "Visible to the donor. Sent via email when added."
 msgstr ""
 
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:391
 msgid "Send Note to Donor?"
 msgstr ""
 
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:392
 msgid "This note will be emailed to the donor. Are you sure you want to send it?"
 msgstr ""
 
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:396
 msgid "Send Note"
 msgstr ""
 
-#: admin/build/mission-admin.js:325
+#: admin/build/mission-admin.js:334
 #: admin/src/pages/transactions/TransactionDetail.js:415
 msgid "Refund Transaction"
 msgstr ""
 
 #. translators: %s: formatted total amount
-#: admin/build/mission-admin.js:326
+#: admin/build/mission-admin.js:335
 #: admin/src/pages/transactions/TransactionDetail.js:423
 msgid "Original amount: %s"
 msgstr ""
 
 #. translators: %s: already refunded amount
-#: admin/build/mission-admin.js:327
+#: admin/build/mission-admin.js:336
 #: admin/src/pages/transactions/TransactionDetail.js:430
 msgid "%s already refunded"
 msgstr ""
 
-#: admin/build/mission-admin.js:327
+#: admin/build/mission-admin.js:336
 #: admin/src/pages/transactions/TransactionDetail.js:505
 msgid "Amount exceeds refundable balance."
 msgstr ""
 
 #. translators: %s: refunded amount
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:529
 msgid "%s refunded successfully"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:539
 msgid "Failed to process refund."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:550
 msgid "Process Refund"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:565
 msgid "Are you sure you want to delete transaction"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:600
 msgid "Change Status to Refunded?"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:609
 msgid "This will only update the status on this record — it will not issue a refund through Stripe. The donor will not receive any money back."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:615
 msgid "To process an actual refund, use the Refund action from the Actions menu or refund directly in your Stripe dashboard."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:636
 msgid "Update Status Only"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Dashboard.js:157
 msgid "Mission Dashboard"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Dashboard.js:163
 msgid "Your donation activity at a glance"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:222
 msgid "Stripe connected successfully!"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:373
 msgid "Donation forms that use this account will use your default account instead."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:383
 msgid "New donations will go through another connected account instead."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:378
 msgid "This site will stop taking donations until you connect Stripe again."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:281
 msgid "Settings saved."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:405
 msgid "Configure your Mission plugin"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:414
 msgid "Connecting to Stripe…"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:343
 msgid "Default Stripe account updated."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:354
 msgid "Failed to update the default account."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:468
 #: admin/src/pages/Settings.js:507
 msgid "Change Currency"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:473
 msgid "Make sure this matches the default currency on your Stripe account. Mismatched currencies may cause payment failures."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:516
 msgid "Disconnect Stripe"
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:522
 msgid "Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:316
 msgid "Stripe disconnected."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Settings.js:324
 msgid "Failed to disconnect Stripe."
 msgstr ""
 
-#: admin/build/mission-admin.js:328
+#: admin/build/mission-admin.js:337
 #: admin/src/pages/Tools.js:209
 msgid "Utilities and configuration for Mission"
 msgstr ""

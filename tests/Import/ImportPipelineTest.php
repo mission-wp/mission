@@ -13,6 +13,7 @@
 namespace MissionDP\Tests\Import;
 
 use MissionDP\Database\DatabaseModule;
+use MissionDP\Export\ExportArchive;
 use MissionDP\Export\ExportService;
 use MissionDP\Import\ColumnMapper;
 use MissionDP\Import\ImportService;
@@ -24,6 +25,7 @@ use MissionDP\Models\ImportJob;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Team;
 use MissionDP\Models\Transaction;
+use MissionDP\Models\Tribute;
 use MissionDP\P2P\FundraiserPostType;
 use MissionDP\P2P\TeamPostType;
 use MissionDP\Settings\SettingsService;
@@ -1141,6 +1143,274 @@ class ImportPipelineTest extends WP_UnitTestCase {
 
 		$records = ( new ExportService( new SettingsService() ) )->get_records( 'teams', [] );
 		$this->assertCount( 101, $records['rows'] );
+	}
+
+	// -------------------------------------------------------------------------
+	// Export All ZIP
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Export everything to a ZIP file and return its path.
+	 *
+	 * @param string $format Export format.
+	 * @return string
+	 */
+	private function export_zip( string $format = 'csv' ): string {
+		$service = new ExportService( new SettingsService() );
+		$path    = ( new ExportArchive( $service ) )->build( $service->get_formatter( $format ) )['path'];
+
+		$this->temp_files[] = $path;
+
+		return $path;
+	}
+
+	/**
+	 * Create a ZIP from file names and contents and return its path.
+	 *
+	 * @param array<string, string> $files Contents keyed by name.
+	 * @return string
+	 */
+	private function make_zip( array $files ): string {
+		$path               = wp_tempnam( 'mission-test-zip' );
+		$this->temp_files[] = $path;
+
+		$zip = new \ZipArchive();
+		$zip->open( $path, \ZipArchive::OVERWRITE );
+		foreach ( $files as $name => $content ) {
+			$zip->addFromString( $name, $content );
+		}
+		$zip->close();
+
+		return $path;
+	}
+
+	/**
+	 * Validate a ZIP.
+	 *
+	 * @param string $path ZIP path.
+	 * @return array|\WP_Error
+	 */
+	private function validate_zip( string $path ): array|\WP_Error {
+		return $this->service->validate_file(
+			[
+				'tmp_name' => $path,
+				'name'     => 'mission-export.zip',
+				'size'     => filesize( $path ),
+				'type'     => 'application/zip',
+				'error'    => 0,
+			],
+			ImportService::ALL_TYPES
+		);
+	}
+
+	/**
+	 * Tick each of a ZIP import's jobs in turn until the import ends.
+	 *
+	 * @param string $bundle_id ZIP import token.
+	 * @return array Final status payload.
+	 */
+	private function run_zip_to_completion( string $bundle_id ): array {
+		for ( $i = 0; $i < 50; $i++ ) {
+			$status = $this->service->get_job_status( $bundle_id, $this->user_id );
+
+			if ( in_array( $status['status'], ImportJob::TERMINAL_STATUSES, true ) ) {
+				return $status;
+			}
+
+			foreach ( $status['parts'] as $part ) {
+				if ( ! in_array( $part['status'], ImportJob::TERMINAL_STATUSES, true ) ) {
+					do_action( 'missiondp_import_tick', $part['job_id'] );
+					break;
+				}
+			}
+		}
+
+		$this->fail( 'The ZIP import did not finish.' );
+	}
+
+	/**
+	 * Everything in the ZIP arrives on another site, linked to the right records.
+	 *
+	 * @dataProvider export_formats
+	 *
+	 * @param string $format Export format.
+	 */
+	public function test_export_zip_moves_everything_to_another_site( string $format ): void {
+		$campaign              = $this->p2p_campaign( 'Fun Run' );
+		$campaign->goal_amount = 10000;
+		$campaign->save();
+		$deleted = new Campaign( [ 'title' => 'Old Gala' ] );
+		$deleted->save();
+
+		$jane = $this->donor( 'jane@example.com' );
+		$omar = $this->donor( 'omar@example.com' );
+		$team = Team::register( $campaign->id, 'Red Team', 30000 );
+		$page = Fundraiser::register( $campaign->id, $jane->id, 20000 );
+		$page->join_team( $team, true );
+
+		$gift = [
+			'status'       => 'completed',
+			'donor_id'     => $omar->id,
+			'amount'       => 6000,
+			'total_amount' => 6000,
+		];
+		$card = new Transaction( $gift + [ 'campaign_id' => $campaign->id, 'fundraiser_id' => $page->id, 'gateway_transaction_id' => 'ch_zip_1' ] );
+		$card->save();
+		// Neither of these can be recognized on another site: one has no Charge ID
+		// for its dedication to name, the other's campaign is gone.
+		$check = new Transaction( $gift + [ 'campaign_id' => $campaign->id ] );
+		$check->save();
+		$orphan = new Transaction( $gift + [ 'campaign_id' => $deleted->id, 'gateway_transaction_id' => 'ch_zip_2' ] );
+		$orphan->save();
+		( new Tribute( [ 'transaction_id' => $check->id, 'honoree_name' => 'Grandma Rose' ] ) )->save_silent();
+		( new Tribute( [ 'transaction_id' => $card->id, 'honoree_name' => 'Uncle Bob' ] ) )->save_silent();
+		$deleted_id = $deleted->id;
+		$deleted->delete();
+
+		$path = $this->export_zip( $format );
+
+		// The other site already uses the same IDs for unrelated records.
+		foreach ( Tribute::query() as $tribute ) {
+			$tribute->delete();
+		}
+		foreach ( Transaction::query() as $transaction ) {
+			$transaction->delete();
+		}
+		$campaign->delete();
+		$jane->delete();
+		$omar->delete();
+
+		global $wpdb;
+		$stranger = $this->donor( 'stranger@example.com' );
+		$decoy    = new Campaign( [ 'title' => 'Unrelated' ] );
+		$decoy->save();
+		$wpdb->update( "{$wpdb->prefix}missiondp_campaigns", [ 'id' => $deleted_id ], [ 'id' => $decoy->id ] );
+		$other = new Transaction( [ 'donor_id' => $stranger->id ] + $gift );
+		$other->save_silent();
+		$wpdb->update( "{$wpdb->prefix}missiondp_transactions", [ 'id' => $check->id ], [ 'id' => $other->id ] );
+
+		$emails = [];
+		add_filter(
+			'pre_wp_mail',
+			static function ( $sent, array $mail ) use ( &$emails ) {
+				$emails[] = $mail['subject'];
+				return true;
+			},
+			10,
+			2
+		);
+
+		$preview = $this->validate_zip( $path );
+		$this->assertSame( [ 'donors', 'campaigns', 'teams', 'fundraisers', 'transactions', 'tributes' ], array_column( $preview['parts'], 'type' ) );
+		$this->assertSame( 10, $preview['rows_importable'] );
+		$this->assertSame( 0, $preview['duplicates'] );
+
+		$started = $this->service->start_import( $preview['file_id'], 'skip', $this->user_id );
+		$result  = $this->run_zip_to_completion( $started['job_id'] );
+
+		$this->assertSame( 'completed', $result['status'], wp_json_encode( $result ) );
+		$this->assertSame( [ 10, 0, 100 ], [ $result['imported'], $result['errors'], $result['percentage'] ], wp_json_encode( $result ) );
+
+		$fundraiser = $this->fundraiser_in( 'Fun Run', 'jane@example.com' );
+		$this->assertSame( 6000, $fundraiser->total_raised );
+		$this->assertSame( 'Red Team', $fundraiser->team()->name );
+		$this->assertSame( 12000, Campaign::find_by_title( 'Fun Run' )->total_raised );
+
+		$this->assertNull( Transaction::find_by_gateway_transaction_id( 'ch_zip_2' )->campaign_id );
+		$this->assertNull( Tribute::find_by_transaction_id( $check->id ), 'The dedication landed on an unrelated donation.' );
+
+		$dedicated = array_map(
+			static fn( Tribute $tribute ): array => [ $tribute->honoree_name, Transaction::find( $tribute->transaction_id )->donor()->email ],
+			Tribute::query( [ 'orderby' => 'id', 'order' => 'ASC' ] )
+		);
+		$this->assertEqualsCanonicalizing( [ [ 'Grandma Rose', 'omar@example.com' ], [ 'Uncle Bob', 'omar@example.com' ] ], $dedicated );
+
+		$this->assertSame( [], $emails );
+		$this->assertSame( [], glob( wp_get_upload_dir()['basedir'] . '/mission-imports/mdp_job_*' ) );
+
+		// Importing the same ZIP again only repeats the donation nothing can identify.
+		$preview = $this->validate_zip( $path );
+		$this->assertSame( 8, $preview['duplicates'] );
+	}
+
+	/**
+	 * Export files are found in a folder that was compressed again.
+	 */
+	public function test_zip_files_are_found_by_name(): void {
+		$preview = $this->validate_zip(
+			$this->make_zip(
+				[
+					'__MACOSX/mission-export/._mission-donors.csv' => 'junk',
+					'mission-export/'                          => '',
+					'mission-export/.DS_Store'                 => 'junk',
+					'mission-export/notes.txt'                 => 'junk',
+					'mission-export/mission-campaigns.csv'     => "Title\n",
+					'mission-export/mission-teams.json'        => '[]',
+					'mission-export/mission-donors-export-2026-12-30.csv' => "Email\nzip@example.com\n",
+				]
+			)
+		);
+
+		$this->assertSame( [ 'donors' ], array_column( $preview['parts'], 'type' ) );
+		$this->assertSame( [ 'notes.txt' ], $preview['ignored_files'] );
+	}
+
+	/**
+	 * A ZIP that can't be imported says why.
+	 */
+	public function test_unusable_zips_are_refused(): void {
+		$too_big = "Email\n" . str_repeat( 'a', ImportService::MAX_BYTES );
+		$cases   = [
+			'could not be opened'                 => $this->write_csv( [ 'Email' ], [] ),
+			'No Mission export files'             => $this->make_zip( [ 'photo.jpg' => 'junk' ] ),
+			'no records to import'                => $this->make_zip( [ 'mission-donors.csv' => "Email\n" ] ),
+			'mission-donors.json: The JSON file'  => $this->make_zip( [ 'mission-donors.json' => '{oops' ] ),
+			'mission-donors.csv is larger'        => $this->make_zip( [ 'mission-donors.csv' => $too_big ] ),
+		];
+
+		foreach ( $cases as $message => $path ) {
+			$error = $this->validate_zip( $path );
+			$this->assertWPError( $error );
+			$this->assertStringContainsString( $message, $error->get_error_message() );
+		}
+	}
+
+	/**
+	 * Cancelling a ZIP import, or one type failing, stops the types after it.
+	 */
+	public function test_zip_import_stops_when_cancelled_or_failed(): void {
+		add_filter( 'mission_import_batch_size', static fn(): int => 1, 20 );
+
+		$path = $this->make_zip(
+			[
+				'mission-donors.csv'       => "Email\nzip1@example.com\nzip2@example.com\n",
+				'mission-campaigns.csv'    => "Title\nZip One\nZip Two\n",
+				'mission-transactions.csv' => "Amount,Donor Email\n10,zip1@example.com\n",
+			]
+		);
+
+		foreach ( [ 'cancelled', 'failed' ] as $outcome ) {
+			$started = $this->service->start_import( $this->validate_zip( $path )['file_id'], 'skip', $this->user_id );
+			// Finishes the donors, which starts the campaigns.
+			do_action( 'missiondp_import_tick', $started['parts'][0]['job_id'] );
+			$campaigns = Campaign::count();
+
+			if ( 'cancelled' === $outcome ) {
+				$result = $this->service->cancel_job( $started['job_id'], $this->user_id );
+			} else {
+				unlink( ImportJob::find_by_job_id( $started['parts'][1]['job_id'] )->file_path );
+				do_action( 'missiondp_import_tick', $started['parts'][1]['job_id'] );
+				$result = $this->service->get_job_status( $started['job_id'], $this->user_id );
+			}
+
+			$this->assertSame( $outcome, $result['status'] );
+			$this->assertSame( [ 'completed', $outcome, 'cancelled' ], array_column( $result['parts'], 'status' ) );
+
+			// A tick already scheduled for the cancelled job deletes its file.
+			do_action( 'missiondp_import_tick', $started['parts'][1]['job_id'] );
+			$this->assertSame( [ $campaigns, 0 ], [ Campaign::count(), Transaction::count() ] );
+			$this->assertSame( [], glob( wp_get_upload_dir()['basedir'] . '/mission-imports/mdp_job_*' ) );
+		}
 	}
 
 	/**

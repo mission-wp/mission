@@ -2,6 +2,7 @@
 
 ## 1.6.6 (Unreleased)
 
+* Feature: Import everything at once by uploading the ZIP from Export All Data
 * Feature: Export and import fundraisers and teams, with their campaigns, captains, and donation credit
 * Fix: Peer-to-peer campaigns now stay peer-to-peer when you export and import them
 * Fix: Campaigns now keep their milestones when you export and import them

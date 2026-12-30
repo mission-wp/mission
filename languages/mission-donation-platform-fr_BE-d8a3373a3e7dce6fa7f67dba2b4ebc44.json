@@ -378,9 +378,6 @@
 			"No": [
 				"Non"
 			],
-			"Only .csv and .json files are supported.": [
-				"Seuls les fichiers .csv et .json sont pris en charge."
-			],
 			"File exceeds the 10 MB limit.": [
 				"Le fichier dépasse la limite de 10 Mo."
 			],
@@ -2758,9 +2755,6 @@
 			"Import Data": [
 				"Importer des données"
 			],
-			"Upload a CSV or JSON file to import data into Mission.": [
-				"Téléversez un fichier CSV ou JSON pour importer des données dans Mission."
-			],
 			"Supported columns:": [
 				"Colonnes prises en charge :"
 			],
@@ -2776,17 +2770,11 @@
 			"Reading file…": [
 				"Lecture du fichier…"
 			],
-			"Drag and drop your file here": [
-				"Glissez-déposez votre fichier ici"
-			],
 			"or": [
 				"ou"
 			],
 			"Browse files": [
 				"Parcourir les fichiers"
-			],
-			"Supports .csv and .json files up to 10MB": [
-				"Fichiers .csv et .json acceptés, jusqu’à 10 Mo"
 			],
 			"Download Templates": [
 				"Télécharger les modèles"
@@ -3747,6 +3735,81 @@
 			],
 			"Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent.": [
 				"Importez d’abord les donateurs, les campagnes et les équipes. Chaque collecteur rejoint la campagne de pair à pair indiquée sur sa ligne et obtient sa propre page. Les totaux collectés partent de zéro et se mettent à jour lorsque vous importez les transactions. Aucun e-mail n’est envoyé."
+			],
+			"Imported": [
+				"Importés"
+			],
+			"Updated": [
+				"Mis à jour"
+			],
+			"Skipped": [
+				"Ignorés"
+			],
+			"This will import %1$d new records and update %2$d existing ones. This action cannot be undone.": [
+				"Cette opération importera %1$d nouveaux enregistrements et mettra à jour %2$d enregistrements existants. Cette action est irréversible."
+			],
+			"This will import %1$d new records and skip %2$d duplicates. This action cannot be undone.": [
+				"Cette opération importera %1$d nouveaux enregistrements et ignorera %2$d doublons. Cette action est irréversible."
+			],
+			"Review what is in your export before importing it.": [
+				"Vérifiez le contenu de votre exportation avant de l’importer."
+			],
+			"New": [
+				"Nouveaux"
+			],
+			"Already exist": [
+				"Existent déjà"
+			],
+			"With errors": [
+				"Avec erreurs"
+			],
+			"%d rows have no Charge ID, so they are added as new every time you import this file.": [
+				"%d lignes n’ont pas d’ID de paiement et sont donc ajoutées comme nouvelles à chaque importation de ce fichier."
+			],
+			"%d rows have no Subscription ID, so they are added as new every time you import this file.": [
+				"%d lignes n’ont pas d’ID d’abonnement et sont donc ajoutées comme nouvelles à chaque importation de ce fichier."
+			],
+			"These files will be ignored: %s": [
+				"Ces fichiers seront ignorés : %s"
+			],
+			"%1$s, row %2$d:": [
+				"%1$s, ligne %2$d :"
+			],
+			"Show all %d issues": [
+				"Afficher les %d problèmes"
+			],
+			"Everything is imported in the right order, so donations, fundraisers, and teams stay linked to their campaigns. Raised totals update once the donations are in. Donors and fundraisers are not emailed.": [
+				"Tout est importé dans le bon ordre : les dons, les collecteurs et les équipes restent liés à leurs campagnes. Les totaux collectés sont mis à jour une fois les dons importés. Aucun e-mail n’est envoyé aux donateurs ni aux collecteurs."
+			],
+			"Import %d records": [
+				"Importer %d enregistrements"
+			],
+			"Importing your data": [
+				"Importation de vos données"
+			],
+			"Only .zip files are supported. To import a CSV or JSON file, choose its data type first.": [
+				"Seuls les fichiers .zip sont pris en charge. Pour importer un fichier CSV ou JSON, choisissez d’abord son type de données."
+			],
+			"Only .csv and .json files are supported. To import a ZIP, choose \"All\" as the data type.": [
+				"Seuls les fichiers .csv et .json sont pris en charge. Pour importer un ZIP, choisissez « Tous » comme type de données."
+			],
+			"Drag and drop your export ZIP file here": [
+				"Glissez-déposez ici votre ZIP d’exportation"
+			],
+			"Drag and drop your CSV or JSON file here": [
+				"Glissez-déposez ici votre fichier CSV ou JSON"
+			],
+			"Upload the ZIP from Export All Data, or choose a data type to import a CSV or JSON file.": [
+				"Téléversez le ZIP obtenu avec « Exporter toutes les données », ou choisissez un type de données pour importer un fichier CSV ou JSON."
+			],
+			"import data type\u0004All": [
+				"Tous"
+			],
+			"Supports the .zip file from Export All Data, up to 10 MB": [
+				"Fichier .zip de « Exporter toutes les données » accepté, jusqu’à 10 Mo"
+			],
+			"Supports .csv and .json files up to 10 MB": [
+				"Fichiers .csv et .json acceptés, jusqu’à 10 Mo"
 			]
 		}
 	}
