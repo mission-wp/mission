@@ -8,6 +8,7 @@
  */
 
 const interactivity = require( '@wordpress/interactivity' );
+const tipGuard = require( '@shared/tip-guard' );
 
 // Import the view module — this calls store() and populates _mockStores.
 require( '../view' );
@@ -677,6 +678,27 @@ describe( 'Stripe Elements', () => {
       stripe.submit.mockReturnValue( new Promise( () => {} ) );
       run( storeDef.actions.submit() );
       expect( ctx.paymentError ).toBe( '' );
+    } );
+
+    it( "sends exactly the chosen amount to the form's account", async () => {
+      // The tip section is showing, so no tip means the donor chose 0%.
+      jest.spyOn( tipGuard, 'isTipSuppressed' ).mockReturnValue( false );
+      Object.assign( ctx, {
+        selectedAmount: 5000,
+        selectedTipPercent: 0,
+        stripeAccountId: 'acct_second',
+      } );
+      global.fetch.mockClear();
+      await run( storeDef.actions.submit() );
+
+      const [ , options ] = global.fetch.mock.calls[ 0 ];
+      expect( JSON.parse( options.body ) ).toMatchObject( {
+        donation_amount: 5000,
+        fee_amount: 0,
+        tip_amount: 0,
+        tip_hidden: false,
+        stripe_account_id: 'acct_second',
+      } );
     } );
 
     it( 'does not depend on a login token that can expire', async () => {

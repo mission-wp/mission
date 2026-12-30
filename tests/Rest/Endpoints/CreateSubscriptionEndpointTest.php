@@ -43,6 +43,13 @@ class CreateSubscriptionEndpointTest extends WP_UnitTestCase {
 	private ?array $last_api_body = null;
 
 	/**
+	 * Authorization header of the last Mission API request.
+	 *
+	 * @var string
+	 */
+	private string $last_api_auth = '';
+
+	/**
 	 * Create tables once for all tests in this class.
 	 */
 	public static function set_up_before_class(): void {
@@ -149,6 +156,7 @@ class CreateSubscriptionEndpointTest extends WP_UnitTestCase {
 		}
 
 		$this->last_api_body = json_decode( $args['body'], true );
+		$this->last_api_auth = (string) ( $args['headers']['Authorization'] ?? '' );
 
 		return [
 			'response' => [ 'code' => 200 ],
@@ -248,6 +256,28 @@ class CreateSubscriptionEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'tip', $this->last_api_body['fee_mode'] );
 		$this->assertFalse( $this->last_api_body['tip_hidden'] );
 		$this->assertSame( '', $this->last_api_body['page_url'] );
+	}
+
+	/**
+	 * Test a recurring donation is charged through the account chosen on the form.
+	 */
+	public function test_honors_form_selected_account_id(): void {
+		( new SettingsService() )->add_stripe_account(
+			[
+				'site_id'           => 'site_second',
+				'site_token'        => 'tok_second',
+				'account_id'        => 'acct_second',
+				'connection_status' => 'connected',
+				'charges_enabled'   => true,
+			]
+		);
+
+		$this->make_request( [ 'stripe_account_id' => 'acct_second' ] );
+		$this->assertSame( 'Bearer tok_second', $this->last_api_auth );
+
+		// Forms without a choice keep using the default account.
+		$this->make_request();
+		$this->assertSame( 'Bearer tok_test_abc123', $this->last_api_auth );
 	}
 
 	/**

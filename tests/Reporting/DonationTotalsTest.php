@@ -193,6 +193,17 @@ class DonationTotalsTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Giving twice to a campaign counts two donations but one donor.
+	 */
+	public function test_second_gift_does_not_count_the_donor_twice(): void {
+		$this->give();
+		$this->give();
+
+		$this->assert_donor( 10000, 1500, 2 );
+		$this->assert_campaign( $this->campaign, 10000, 2, 1 );
+	}
+
+	/**
 	 * Moving one of a donor's two donations leaves them counted in both campaigns.
 	 */
 	public function test_campaign_change_keeps_remaining_donor(): void {

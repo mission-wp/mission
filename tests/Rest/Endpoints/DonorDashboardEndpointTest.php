@@ -1166,4 +1166,24 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( '-$20.00', $data['refunded'] );
 		$this->assertSame( '$30.00', $data['total'] );
 	}
+
+	/**
+	 * A donor cannot download another donor's receipt.
+	 */
+	public function test_transaction_receipt_rejects_another_donor(): void {
+		$transaction = $this->create_transaction( [ 'donor_id' => $this->create_other_donor()->id ] );
+
+		// Sending a PDF ends the request, and the test run with it, so fail here instead.
+		$this->add_tracked_action(
+			'mission_receipt_html',
+			static function () {
+				throw new \RuntimeException( 'The receipt was rendered.' );
+			}
+		);
+
+		$response = $this->dispatch_get( "/mission-donation-platform/v1/donor-dashboard/transactions/{$transaction->id}/receipt" );
+
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+	}
 }
