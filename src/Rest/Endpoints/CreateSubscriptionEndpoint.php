@@ -332,6 +332,18 @@ class CreateSubscriptionEndpoint {
 			);
 		}
 
+		$attribution = DonationAttribution::resolve(
+			(int) $request->get_param( 'campaign_id' ),
+			(int) $request->get_param( 'fundraiser_id' ),
+			(int) $request->get_param( 'team_id' )
+		);
+
+		$closed_error = DonationAttribution::closed_campaign_error( $attribution['campaign_id'] );
+
+		if ( $closed_error ) {
+			return $closed_error;
+		}
+
 		$tip_hidden = $this->apply_tip_hidden_override( $request );
 		$page_url   = $this->resolve_page_url( $request );
 
@@ -452,11 +464,6 @@ class CreateSubscriptionEndpoint {
 
 		$payment_intent_id = explode( '_secret_', $body['client_secret'] )[0];
 
-		$attribution = DonationAttribution::resolve(
-			(int) $request->get_param( 'campaign_id' ),
-			(int) $request->get_param( 'fundraiser_id' ),
-			(int) $request->get_param( 'team_id' )
-		);
 		$campaign_id = $attribution['campaign_id'];
 
 		// Use the original request amounts for records (before fee absorption).

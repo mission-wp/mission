@@ -655,6 +655,27 @@ class Campaign extends Model {
 	}
 
 	/**
+	 * Whether this campaign takes donations right now.
+	 *
+	 * An ended campaign stops unless its "Stop accepting donations" setting is off.
+	 *
+	 * @return bool
+	 */
+	public function accepts_donations(): bool {
+		// stop_donations_on_end defaults to enabled when the meta is missing.
+		$stop_on_end = $this->get_meta( 'stop_donations_on_end' );
+		$accepts     = ! $this->has_ended() || ( '' !== $stop_on_end && ! $stop_on_end );
+
+		/**
+		 * Filters whether a campaign takes donations right now.
+		 *
+		 * @param bool     $accepts  Whether donations are accepted.
+		 * @param Campaign $campaign The campaign.
+		 */
+		return (bool) apply_filters( 'mission_campaign_accepts_donations', $accepts, $this );
+	}
+
+	/**
 	 * Whether visitors see the "campaign ended" message instead of the campaign page.
 	 *
 	 * @return bool
@@ -672,10 +693,7 @@ class Campaign extends Model {
 	 * replaces the donation form.
 	 */
 	public function close_page_if_ended(): void {
-		// stop_donations_on_end defaults to enabled when the meta is missing.
-		$stop_donations = $this->get_meta( 'stop_donations_on_end' );
-
-		if ( $this->has_ended() && ( '' === $stop_donations || $stop_donations ) && ! $this->shows_ended_message() ) {
+		if ( $this->has_ended() && ! $this->accepts_donations() && ! $this->shows_ended_message() ) {
 			$this->set_campaign_page_enabled( false );
 		}
 	}

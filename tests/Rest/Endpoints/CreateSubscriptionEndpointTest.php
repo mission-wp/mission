@@ -193,6 +193,22 @@ class CreateSubscriptionEndpointTest extends WP_UnitTestCase {
 	// =========================================================================
 
 	/**
+	 * Test an ended campaign refuses new recurring donations before anyone is charged.
+	 */
+	public function test_ended_campaign_refuses_donations(): void {
+		$campaign         = Campaign::find( $this->campaign_id );
+		$campaign->status = Campaign::STATUS_ENDED;
+		$campaign->save();
+
+		$response = $this->make_request();
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'campaign_closed', $response->get_data()['code'] );
+		$this->assertNull( $this->last_api_body );
+		$this->assertSame( 0, Subscription::count() );
+	}
+
+	/**
 	 * Test a subscription and its first transaction are created as pending.
 	 */
 	public function test_creates_pending_subscription_and_transaction(): void {

@@ -352,17 +352,17 @@ msgstr "Don le plus élevé"
 msgid "Total Raised"
 msgstr "Total collecté"
 
-#: blocks/build/donation-form/index.php:66
-#: blocks/build/donation-form/index.php:286
-#: blocks/src/donation-form/index.php:66
-#: blocks/src/donation-form/index.php:286
+#: blocks/build/donation-form/index.php:89
+#: blocks/build/donation-form/index.php:309
+#: blocks/src/donation-form/index.php:89
+#: blocks/src/donation-form/index.php:309
 #: blocks/build/donation-form/index.js:1
 #: blocks/src/donation-form/edit/FormPreview.js:103
 msgid "One Time"
 msgstr "Ponctuel"
 
-#: blocks/build/donation-form/index.php:71
-#: blocks/src/donation-form/index.php:71
+#: blocks/build/donation-form/index.php:94
+#: blocks/src/donation-form/index.php:94
 #: src/DonorDashboard/DashboardContextBuilder.php:88
 #: admin/build/mission-admin.js:188
 #: admin/src/constants.js:76
@@ -372,9 +372,9 @@ msgstr "Ponctuel"
 msgid "Weekly"
 msgstr "Hebdomadaire"
 
-#: blocks/build/donation-form/index.php:72
+#: blocks/build/donation-form/index.php:95
 #: blocks/build/donor-wall/index.php:90
-#: blocks/src/donation-form/index.php:72
+#: blocks/src/donation-form/index.php:95
 #: blocks/src/donor-wall/index.php:90
 #: src/DonorDashboard/DashboardContextBuilder.php:89
 #: src/Rest/Endpoints/EmailTestEndpoint.php:152
@@ -388,9 +388,9 @@ msgstr "Hebdomadaire"
 msgid "Monthly"
 msgstr "Mensuel"
 
-#: blocks/build/donation-form/index.php:73
+#: blocks/build/donation-form/index.php:96
 #: blocks/build/donor-wall/index.php:91
-#: blocks/src/donation-form/index.php:73
+#: blocks/src/donation-form/index.php:96
 #: blocks/src/donor-wall/index.php:91
 #: src/DonorDashboard/DashboardContextBuilder.php:90
 #: admin/build/mission-admin.js:188
@@ -403,9 +403,9 @@ msgstr "Mensuel"
 msgid "Quarterly"
 msgstr "Trimestriel"
 
-#: blocks/build/donation-form/index.php:74
+#: blocks/build/donation-form/index.php:97
 #: blocks/build/donor-wall/index.php:92
-#: blocks/src/donation-form/index.php:74
+#: blocks/src/donation-form/index.php:97
 #: blocks/src/donor-wall/index.php:92
 #: src/DonorDashboard/DashboardContextBuilder.php:91
 #: admin/build/mission-admin.js:188
@@ -418,36 +418,36 @@ msgstr "Trimestriel"
 msgid "Annually"
 msgstr "Annuel"
 
-#: blocks/build/donation-form/index.php:98
-#: blocks/src/donation-form/index.php:98
+#: blocks/build/donation-form/index.php:121
+#: blocks/src/donation-form/index.php:121
 #: blocks/build/donation-form/index.js:1
 #: blocks/src/donation-form/edit/FormPreview.js:25
 msgid "Choose Your Weekly Gift"
 msgstr "Choisissez votre don hebdomadaire"
 
-#: blocks/build/donation-form/index.php:99
-#: blocks/src/donation-form/index.php:99
+#: blocks/build/donation-form/index.php:122
+#: blocks/src/donation-form/index.php:122
 #: blocks/build/donation-form/index.js:1
 #: blocks/src/donation-form/edit/FormPreview.js:26
 msgid "Choose Your Monthly Gift"
 msgstr "Choisissez votre don mensuel"
 
-#: blocks/build/donation-form/index.php:100
-#: blocks/src/donation-form/index.php:100
+#: blocks/build/donation-form/index.php:123
+#: blocks/src/donation-form/index.php:123
 #: blocks/build/donation-form/index.js:1
 #: blocks/src/donation-form/edit/FormPreview.js:27
 msgid "Choose Your Quarterly Gift"
 msgstr "Choisissez votre don trimestriel"
 
-#: blocks/build/donation-form/index.php:101
-#: blocks/src/donation-form/index.php:101
+#: blocks/build/donation-form/index.php:124
+#: blocks/src/donation-form/index.php:124
 #: blocks/build/donation-form/index.js:1
 #: blocks/src/donation-form/edit/FormPreview.js:28
 msgid "Choose Your Annual Gift"
 msgstr "Choisissez votre don annuel"
 
-#: blocks/build/donation-form/index.php:103
-#: blocks/src/donation-form/index.php:103
+#: blocks/build/donation-form/index.php:126
+#: blocks/src/donation-form/index.php:126
 #: blocks/build/donation-form/index.js:1
 #: blocks/build/donation-form/index.js:3
 #: blocks/src/donation-form/edit/FormPreview.js:64
@@ -455,120 +455,120 @@ msgstr "Choisissez votre don annuel"
 msgid "Choose Your Gift"
 msgstr "Choisissez votre don"
 
-#: blocks/build/donation-form/index.php:213
-#: blocks/src/donation-form/index.php:213
+#: blocks/build/donation-form/index.php:236
+#: blocks/src/donation-form/index.php:236
 msgid "Select options"
 msgstr "Sélectionnez des options"
 
-#: blocks/build/donation-form/index.php:214
-#: blocks/src/donation-form/index.php:214
+#: blocks/build/donation-form/index.php:237
+#: blocks/src/donation-form/index.php:237
 msgid "Remove notification"
 msgstr "Retirer la notification"
 
-#: blocks/build/donation-form/index.php:215
-#: blocks/src/donation-form/index.php:215
+#: blocks/build/donation-form/index.php:238
+#: blocks/src/donation-form/index.php:238
 msgid "Notify someone of this tribute"
 msgstr "Informer quelqu’un de cet hommage"
 
-#: blocks/build/donation-form/index.php:217
-#: blocks/src/donation-form/index.php:217
+#: blocks/build/donation-form/index.php:240
+#: blocks/src/donation-form/index.php:240
 #: admin/build/mission-admin.js:188
 #: admin/src/constants.js:83
 msgid "/wk"
 msgstr "/sem."
 
-#: blocks/build/donation-form/index.php:218
+#: blocks/build/donation-form/index.php:241
 #: blocks/build/donor-wall/index.php:85
-#: blocks/src/donation-form/index.php:218
+#: blocks/src/donation-form/index.php:241
 #: blocks/src/donor-wall/index.php:85
 #: admin/build/mission-admin.js:188
 #: admin/src/constants.js:84
 msgid "/mo"
 msgstr "/mois"
 
-#: blocks/build/donation-form/index.php:219
+#: blocks/build/donation-form/index.php:242
 #: blocks/build/donor-wall/index.php:86
-#: blocks/src/donation-form/index.php:219
+#: blocks/src/donation-form/index.php:242
 #: blocks/src/donor-wall/index.php:86
 #: admin/build/mission-admin.js:188
 #: admin/src/constants.js:85
 msgid "/qtr"
 msgstr "/trim."
 
-#: blocks/build/donation-form/index.php:220
+#: blocks/build/donation-form/index.php:243
 #: blocks/build/donor-wall/index.php:87
-#: blocks/src/donation-form/index.php:220
+#: blocks/src/donation-form/index.php:243
 #: blocks/src/donor-wall/index.php:87
 #: admin/build/mission-admin.js:188
 #: admin/src/constants.js:86
 msgid "/yr"
 msgstr "/an"
 
-#: blocks/build/donation-form/index.php:222
-#: blocks/src/donation-form/index.php:222
+#: blocks/build/donation-form/index.php:245
+#: blocks/src/donation-form/index.php:245
 #: src/P2P/SignupModal.php:136
 msgid "Payment element not loaded. Please refresh the page."
 msgstr "Le module de paiement n’est pas chargé. Veuillez actualiser la page."
 
-#: blocks/build/donation-form/index.php:223
-#: blocks/src/donation-form/index.php:223
+#: blocks/build/donation-form/index.php:246
+#: blocks/src/donation-form/index.php:246
 #: src/P2P/SignupModal.php:134
 msgid "Failed to create payment. Please try again."
 msgstr "Échec de la création du paiement. Veuillez réessayer."
 
-#: blocks/build/donation-form/index.php:224
-#: blocks/src/donation-form/index.php:224
+#: blocks/build/donation-form/index.php:247
+#: blocks/src/donation-form/index.php:247
 msgid "An unexpected error occurred. Please try again."
 msgstr "Une erreur inattendue s’est produite. Veuillez réessayer."
 
-#: blocks/build/donation-form/index.php:225
-#: blocks/src/donation-form/index.php:225
+#: blocks/build/donation-form/index.php:248
+#: blocks/src/donation-form/index.php:248
 #: src/DonorDashboard/DashboardStrings.php:74
 #: src/P2P/SignupModal.php:132
 msgid "Payment system unavailable. Please refresh and try again."
 msgstr "Système de paiement indisponible. Veuillez actualiser la page et réessayer."
 
-#: blocks/build/donation-form/index.php:226
-#: blocks/src/donation-form/index.php:226
+#: blocks/build/donation-form/index.php:249
+#: blocks/src/donation-form/index.php:249
 #: src/P2P/SignupModal.php:133
 msgid "Payment processing is not available right now. Please try again later."
 msgstr "Le traitement des paiements n’est pas disponible pour le moment. Veuillez réessayer plus tard."
 
-#: blocks/build/donation-form/index.php:227
-#: blocks/src/donation-form/index.php:227
+#: blocks/build/donation-form/index.php:250
+#: blocks/src/donation-form/index.php:250
 msgid "Payment processing is not available. The site owner needs to reconnect Stripe in the Mission settings."
 msgstr "Le traitement des paiements n’est pas disponible. Le propriétaire du site doit reconnecter Stripe dans les réglages de Mission."
 
-#: blocks/build/donation-form/index.php:246
-#: blocks/src/donation-form/index.php:246
+#: blocks/build/donation-form/index.php:269
+#: blocks/src/donation-form/index.php:269
 #: src/P2P/templates/signup-modal.php:312
 msgid "Test mode active: Donations in test mode are not processed"
 msgstr "Mode test actif : les dons effectués en mode test ne sont pas traités"
 
-#: blocks/build/donation-form/index.php:299
-#: blocks/src/donation-form/index.php:299
+#: blocks/build/donation-form/index.php:322
+#: blocks/src/donation-form/index.php:322
 #: blocks/build/donation-form/index.js:1
 #: blocks/src/donation-form/edit/FormPreview.js:106
 msgid "Ongoing"
 msgstr "Récurrent"
 
-#: blocks/build/donation-form/index.php:313
-#: blocks/src/donation-form/index.php:313
+#: blocks/build/donation-form/index.php:336
+#: blocks/src/donation-form/index.php:336
 #: blocks/build/donation-form/index.js:1
 #: blocks/src/donation-form/edit/FormPreview.js:114
 msgid "Give"
 msgstr "Donner"
 
-#: blocks/build/donation-form/index.php:320
-#: blocks/src/donation-form/index.php:320
+#: blocks/build/donation-form/index.php:343
+#: blocks/src/donation-form/index.php:343
 msgid "Select frequency"
 msgstr "Sélectionnez la fréquence"
 
-#: blocks/build/donation-form/index.php:382
-#: blocks/build/donation-form/index.php:966
+#: blocks/build/donation-form/index.php:405
+#: blocks/build/donation-form/index.php:989
 #: blocks/build/donor-dashboard/parts/recurring.php:188
-#: blocks/src/donation-form/index.php:382
-#: blocks/src/donation-form/index.php:966
+#: blocks/src/donation-form/index.php:405
+#: blocks/src/donation-form/index.php:989
 #: blocks/src/donor-dashboard/parts/recurring.php:188
 #: src/Admin/DeactivationSurvey.php:199
 #: src/P2P/templates/signup-modal.php:274
@@ -578,28 +578,28 @@ msgstr "Sélectionnez la fréquence"
 msgid "Other"
 msgstr "Autre"
 
-#: blocks/build/donation-form/index.php:394
-#: blocks/src/donation-form/index.php:394
+#: blocks/build/donation-form/index.php:417
+#: blocks/src/donation-form/index.php:417
 #: src/P2P/templates/signup-modal.php:277
 msgid "Custom amount"
 msgstr "Montant libre"
 
 #. translators: %s: formatted minimum amount
-#: blocks/build/donation-form/index.php:407
-#: blocks/src/donation-form/index.php:407
+#: blocks/build/donation-form/index.php:430
+#: blocks/src/donation-form/index.php:430
 msgid "Minimum donation is %s"
 msgstr "Le don minimum est de %s"
 
-#: blocks/build/donation-form/index.php:423
-#: blocks/src/donation-form/index.php:423
+#: blocks/build/donation-form/index.php:446
+#: blocks/src/donation-form/index.php:446
 msgid "Dedicate this gift in honor or memory of someone"
 msgstr "Dédier ce don en l’honneur ou à la mémoire de quelqu’un"
 
-#: blocks/build/donation-form/index.php:433
+#: blocks/build/donation-form/index.php:456
 #: blocks/build/donor-dashboard/parts/fundraiser-detail.php:129
 #: blocks/build/recent-donors/index.php:105
 #: blocks/build/top-donors/index.php:107
-#: blocks/src/donation-form/index.php:433
+#: blocks/src/donation-form/index.php:456
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:129
 #: blocks/src/recent-donors/index.php:105
 #: blocks/src/top-donors/index.php:107
@@ -612,11 +612,11 @@ msgstr "Dédier ce don en l’honneur ou à la mémoire de quelqu’un"
 msgid "In honor of"
 msgstr "En l’honneur de"
 
-#: blocks/build/donation-form/index.php:434
+#: blocks/build/donation-form/index.php:457
 #: blocks/build/donor-dashboard/parts/fundraiser-detail.php:130
 #: blocks/build/recent-donors/index.php:104
 #: blocks/build/top-donors/index.php:106
-#: blocks/src/donation-form/index.php:434
+#: blocks/src/donation-form/index.php:457
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:130
 #: blocks/src/recent-donors/index.php:104
 #: blocks/src/top-donors/index.php:106
@@ -629,8 +629,8 @@ msgstr "En l’honneur de"
 msgid "In memory of"
 msgstr "À la mémoire de"
 
-#: blocks/build/donation-form/index.php:440
-#: blocks/src/donation-form/index.php:440
+#: blocks/build/donation-form/index.php:463
+#: blocks/src/donation-form/index.php:463
 #: admin/build/mission-admin.js:240
 #: admin/build/mission-admin.js:244
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:216
@@ -638,14 +638,14 @@ msgstr "À la mémoire de"
 msgid "Honoree name"
 msgstr "Nom de la personne honorée"
 
-#: blocks/build/donation-form/index.php:447
-#: blocks/src/donation-form/index.php:447
+#: blocks/build/donation-form/index.php:470
+#: blocks/src/donation-form/index.php:470
 msgid "Please provide the honoree's name."
 msgstr "Veuillez indiquer le nom de la personne honorée."
 
-#: blocks/build/donation-form/index.php:460
+#: blocks/build/donation-form/index.php:483
 #: blocks/build/donor-dashboard/parts/profile.php:56
-#: blocks/src/donation-form/index.php:460
+#: blocks/src/donation-form/index.php:483
 #: blocks/src/donor-dashboard/parts/profile.php:56
 #: src/Export/ExportService.php:102
 #: src/Export/ExportService.php:516
@@ -671,8 +671,8 @@ msgstr "Veuillez indiquer le nom de la personne honorée."
 msgid "Email"
 msgstr "E-mail"
 
-#: blocks/build/donation-form/index.php:470
-#: blocks/src/donation-form/index.php:470
+#: blocks/build/donation-form/index.php:493
+#: blocks/src/donation-form/index.php:493
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:275
 #: admin/src/pages/tools/ExportPanel.js:237
@@ -680,50 +680,50 @@ msgstr "E-mail"
 msgid "Mail"
 msgstr "Courrier postal"
 
-#: blocks/build/donation-form/index.php:476
-#: blocks/src/donation-form/index.php:476
+#: blocks/build/donation-form/index.php:499
+#: blocks/src/donation-form/index.php:499
 msgid "Personal Message"
 msgstr "Message personnel"
 
-#: blocks/build/donation-form/index.php:476
-#: blocks/src/donation-form/index.php:476
+#: blocks/build/donation-form/index.php:499
+#: blocks/src/donation-form/index.php:499
 #: src/P2P/templates/signup-modal.php:174
 msgid "(optional)"
 msgstr "(facultatif)"
 
-#: blocks/build/donation-form/index.php:482
-#: blocks/src/donation-form/index.php:482
+#: blocks/build/donation-form/index.php:505
+#: blocks/src/donation-form/index.php:505
 msgid "Add a personal message to include in the notification"
 msgstr "Ajoutez un message personnel à inclure dans la notification"
 
-#: blocks/build/donation-form/index.php:490
-#: blocks/build/donation-form/index.php:521
-#: blocks/src/donation-form/index.php:490
-#: blocks/src/donation-form/index.php:521
+#: blocks/build/donation-form/index.php:513
+#: blocks/build/donation-form/index.php:544
+#: blocks/src/donation-form/index.php:513
+#: blocks/src/donation-form/index.php:544
 msgid "Recipient Name"
 msgstr "Nom du destinataire"
 
-#: blocks/build/donation-form/index.php:500
-#: blocks/build/donation-form/index.php:531
-#: blocks/src/donation-form/index.php:500
-#: blocks/src/donation-form/index.php:531
+#: blocks/build/donation-form/index.php:523
+#: blocks/build/donation-form/index.php:554
+#: blocks/src/donation-form/index.php:523
+#: blocks/src/donation-form/index.php:554
 msgid "Please provide the recipient's name."
 msgstr "Veuillez indiquer le nom du destinataire."
 
-#: blocks/build/donation-form/index.php:503
-#: blocks/src/donation-form/index.php:503
+#: blocks/build/donation-form/index.php:526
+#: blocks/src/donation-form/index.php:526
 msgid "Recipient Email"
 msgstr "E-mail du destinataire"
 
-#: blocks/build/donation-form/index.php:513
-#: blocks/build/donation-form/index.php:863
-#: blocks/src/donation-form/index.php:513
-#: blocks/src/donation-form/index.php:863
+#: blocks/build/donation-form/index.php:536
+#: blocks/build/donation-form/index.php:886
+#: blocks/src/donation-form/index.php:536
+#: blocks/src/donation-form/index.php:886
 msgid "Please provide a valid email address."
 msgstr "Veuillez indiquer une adresse e-mail valide."
 
-#: blocks/build/donation-form/index.php:534
-#: blocks/src/donation-form/index.php:534
+#: blocks/build/donation-form/index.php:557
+#: blocks/src/donation-form/index.php:557
 #: src/Export/ExportService.php:561
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
@@ -738,61 +738,61 @@ msgstr "Veuillez indiquer une adresse e-mail valide."
 msgid "Country"
 msgstr "Pays"
 
-#: blocks/build/donation-form/index.php:536
-#: blocks/src/donation-form/index.php:536
+#: blocks/build/donation-form/index.php:559
+#: blocks/src/donation-form/index.php:559
 msgid "United States"
 msgstr "États-Unis"
 
-#: blocks/build/donation-form/index.php:537
-#: blocks/src/donation-form/index.php:537
+#: blocks/build/donation-form/index.php:560
+#: blocks/src/donation-form/index.php:560
 msgid "Canada"
 msgstr "Canada"
 
-#: blocks/build/donation-form/index.php:538
-#: blocks/src/donation-form/index.php:538
+#: blocks/build/donation-form/index.php:561
+#: blocks/src/donation-form/index.php:561
 msgid "United Kingdom"
 msgstr "Royaume-Uni"
 
-#: blocks/build/donation-form/index.php:539
-#: blocks/src/donation-form/index.php:539
+#: blocks/build/donation-form/index.php:562
+#: blocks/src/donation-form/index.php:562
 msgid "Australia"
 msgstr "Australie"
 
-#: blocks/build/donation-form/index.php:540
-#: blocks/src/donation-form/index.php:540
+#: blocks/build/donation-form/index.php:563
+#: blocks/src/donation-form/index.php:563
 msgid "Germany"
 msgstr "Allemagne"
 
-#: blocks/build/donation-form/index.php:541
-#: blocks/src/donation-form/index.php:541
+#: blocks/build/donation-form/index.php:564
+#: blocks/src/donation-form/index.php:564
 msgid "France"
 msgstr "France"
 
-#: blocks/build/donation-form/index.php:542
-#: blocks/src/donation-form/index.php:542
+#: blocks/build/donation-form/index.php:565
+#: blocks/src/donation-form/index.php:565
 msgid "New Zealand"
 msgstr "Nouvelle-Zélande"
 
-#: blocks/build/donation-form/index.php:543
-#: blocks/src/donation-form/index.php:543
+#: blocks/build/donation-form/index.php:566
+#: blocks/src/donation-form/index.php:566
 msgid "Ireland"
 msgstr "Irlande"
 
-#: blocks/build/donation-form/index.php:544
-#: blocks/src/donation-form/index.php:544
+#: blocks/build/donation-form/index.php:567
+#: blocks/src/donation-form/index.php:567
 msgid "Netherlands"
 msgstr "Pays-Bas"
 
-#: blocks/build/donation-form/index.php:548
-#: blocks/src/donation-form/index.php:548
+#: blocks/build/donation-form/index.php:571
+#: blocks/src/donation-form/index.php:571
 #: admin/build/mission-admin.js:231
 #: admin/src/components/onboarding/StepDetails.js:22
 msgid "Street Address"
 msgstr "Numéro et rue"
 
-#: blocks/build/donation-form/index.php:553
+#: blocks/build/donation-form/index.php:576
 #: blocks/build/donor-dashboard/parts/profile.php:148
-#: blocks/src/donation-form/index.php:553
+#: blocks/src/donation-form/index.php:576
 #: blocks/src/donor-dashboard/parts/profile.php:148
 #: src/Export/ExportService.php:546
 #: admin/build/mission-admin.js:231
@@ -809,30 +809,30 @@ msgstr "Numéro et rue"
 msgid "City"
 msgstr "Ville"
 
-#: blocks/build/donation-form/index.php:557
-#: blocks/src/donation-form/index.php:557
+#: blocks/build/donation-form/index.php:580
+#: blocks/src/donation-form/index.php:580
 msgid "State / Province"
 msgstr "État / Province"
 
-#: blocks/build/donation-form/index.php:561
-#: blocks/src/donation-form/index.php:561
+#: blocks/build/donation-form/index.php:584
+#: blocks/src/donation-form/index.php:584
 msgid "Postal Code"
 msgstr "Code postal"
 
-#: blocks/build/donation-form/index.php:587
-#: blocks/src/donation-form/index.php:587
+#: blocks/build/donation-form/index.php:610
+#: blocks/src/donation-form/index.php:610
 msgid "Add a comment to my donation"
 msgstr "Ajouter un commentaire à mon don"
 
-#: blocks/build/donation-form/index.php:596
-#: blocks/src/donation-form/index.php:596
+#: blocks/build/donation-form/index.php:619
+#: blocks/src/donation-form/index.php:619
 msgid "Leave a message (optional)"
 msgstr "Laissez un message (facultatif)"
 
-#: blocks/build/donation-form/index.php:607
-#: blocks/build/donation-form/index.php:759
-#: blocks/src/donation-form/index.php:607
-#: blocks/src/donation-form/index.php:759
+#: blocks/build/donation-form/index.php:630
+#: blocks/build/donation-form/index.php:782
+#: blocks/src/donation-form/index.php:630
+#: blocks/src/donation-form/index.php:782
 #: src/P2P/templates/signup-modal.php:89
 #: src/P2P/templates/signup-modal.php:115
 #: admin/build/mission-admin.js:177
@@ -846,10 +846,10 @@ msgstr "Laissez un message (facultatif)"
 msgid "Continue"
 msgstr "Continuer"
 
-#: blocks/build/donation-form/index.php:622
-#: blocks/build/donation-form/index.php:774
-#: blocks/src/donation-form/index.php:622
-#: blocks/src/donation-form/index.php:774
+#: blocks/build/donation-form/index.php:645
+#: blocks/build/donation-form/index.php:797
+#: blocks/src/donation-form/index.php:645
+#: blocks/src/donation-form/index.php:797
 #: src/P2P/templates/signup-modal.php:236
 #: src/P2P/templates/signup-modal.php:289
 #: admin/build/mission-admin.js:177
@@ -861,20 +861,20 @@ msgstr "Continuer"
 msgid "Back"
 msgstr "Retour"
 
-#: blocks/build/donation-form/index.php:624
-#: blocks/src/donation-form/index.php:624
+#: blocks/build/donation-form/index.php:647
+#: blocks/src/donation-form/index.php:647
 #: blocks/build/donation-form/index.js:3
 #: blocks/src/donation-form/edit/tabs/AppearanceTab.js:138
 msgid "Additional Information"
 msgstr "Informations complémentaires"
 
-#: blocks/build/donation-form/index.php:690
-#: blocks/src/donation-form/index.php:690
+#: blocks/build/donation-form/index.php:713
+#: blocks/src/donation-form/index.php:713
 msgid "Select an option"
 msgstr "Sélectionnez une option"
 
-#: blocks/build/donation-form/index.php:748
-#: blocks/src/donation-form/index.php:748
+#: blocks/build/donation-form/index.php:771
+#: blocks/src/donation-form/index.php:771
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:319
@@ -888,24 +888,24 @@ msgstr "Sélectionnez une option"
 msgid "This field is required."
 msgstr "Ce champ est obligatoire."
 
-#: blocks/build/donation-form/index.php:776
-#: blocks/src/donation-form/index.php:776
+#: blocks/build/donation-form/index.php:799
+#: blocks/src/donation-form/index.php:799
 msgid "Complete Your Gift"
 msgstr "Finalisez votre don"
 
-#: blocks/build/donation-form/index.php:790
-#: blocks/build/donation-form/index.php:793
+#: blocks/build/donation-form/index.php:813
+#: blocks/build/donation-form/index.php:816
 #: blocks/build/donor-dashboard/parts/recurring.php:146
-#: blocks/src/donation-form/index.php:790
-#: blocks/src/donation-form/index.php:793
+#: blocks/src/donation-form/index.php:813
+#: blocks/src/donation-form/index.php:816
 #: blocks/src/donor-dashboard/parts/recurring.php:146
 #: src/P2P/templates/signup-modal.php:294
 msgid "processing fee"
 msgstr "frais de traitement"
 
-#: blocks/build/donation-form/index.php:795
+#: blocks/build/donation-form/index.php:818
 #: blocks/build/donor-dashboard/parts/recurring.php:148
-#: blocks/src/donation-form/index.php:795
+#: blocks/src/donation-form/index.php:818
 #: blocks/src/donor-dashboard/parts/recurring.php:148
 #: src/P2P/templates/signup-modal.php:295
 #: admin/build/mission-admin.js:183
@@ -919,23 +919,23 @@ msgstr "frais de traitement"
 msgid "Edit"
 msgstr "Modifier"
 
-#: blocks/build/donation-form/index.php:802
-#: blocks/src/donation-form/index.php:802
+#: blocks/build/donation-form/index.php:825
+#: blocks/src/donation-form/index.php:825
 #: src/P2P/templates/signup-modal.php:298
 msgid "Payment processors take a cut of each transaction. You have the option to cover these fees so 100% of your gift can go to the cause you care about."
 msgstr "Les prestataires de paiement prélèvent une part de chaque transaction. Vous pouvez choisir de couvrir ces frais afin que 100 % de votre don revienne à la cause qui vous tient à cœur."
 
-#: blocks/build/donation-form/index.php:809
+#: blocks/build/donation-form/index.php:832
 #: blocks/build/donor-dashboard/parts/recurring.php:160
-#: blocks/src/donation-form/index.php:809
+#: blocks/src/donation-form/index.php:832
 #: blocks/src/donor-dashboard/parts/recurring.php:160
 #: src/P2P/templates/signup-modal.php:301
 msgid "I want to cover the fee"
 msgstr "Je souhaite couvrir les frais"
 
-#: blocks/build/donation-form/index.php:822
+#: blocks/build/donation-form/index.php:845
 #: blocks/build/donor-dashboard/parts/profile.php:24
-#: blocks/src/donation-form/index.php:822
+#: blocks/src/donation-form/index.php:845
 #: blocks/src/donor-dashboard/parts/profile.php:24
 #: src/Export/ExportService.php:521
 #: admin/build/mission-admin.js:231
@@ -947,16 +947,16 @@ msgstr "Je souhaite couvrir les frais"
 msgid "First Name"
 msgstr "Prénom"
 
-#: blocks/build/donation-form/index.php:833
-#: blocks/build/donation-form/index.php:847
-#: blocks/src/donation-form/index.php:833
-#: blocks/src/donation-form/index.php:847
+#: blocks/build/donation-form/index.php:856
+#: blocks/build/donation-form/index.php:870
+#: blocks/src/donation-form/index.php:856
+#: blocks/src/donation-form/index.php:870
 msgid "This field is incomplete."
 msgstr "Ce champ est incomplet."
 
-#: blocks/build/donation-form/index.php:836
+#: blocks/build/donation-form/index.php:859
 #: blocks/build/donor-dashboard/parts/profile.php:40
-#: blocks/src/donation-form/index.php:836
+#: blocks/src/donation-form/index.php:859
 #: blocks/src/donor-dashboard/parts/profile.php:40
 #: src/Export/ExportService.php:526
 #: admin/build/mission-admin.js:231
@@ -968,122 +968,122 @@ msgstr "Ce champ est incomplet."
 msgid "Last Name"
 msgstr "Nom"
 
-#: blocks/build/donation-form/index.php:852
-#: blocks/src/donation-form/index.php:852
+#: blocks/build/donation-form/index.php:875
+#: blocks/src/donation-form/index.php:875
 msgid "Email Address"
 msgstr "Adresse e-mail"
 
-#: blocks/build/donation-form/index.php:867
-#: blocks/src/donation-form/index.php:867
+#: blocks/build/donation-form/index.php:890
+#: blocks/src/donation-form/index.php:890
 msgid "Phone Number"
 msgstr "Numéro de téléphone"
 
-#: blocks/build/donation-form/index.php:878
-#: blocks/src/donation-form/index.php:878
+#: blocks/build/donation-form/index.php:901
+#: blocks/src/donation-form/index.php:901
 msgid "Please provide a phone number."
 msgstr "Veuillez indiquer un numéro de téléphone."
 
-#: blocks/build/donation-form/index.php:892
-#: blocks/src/donation-form/index.php:892
+#: blocks/build/donation-form/index.php:915
+#: blocks/src/donation-form/index.php:915
 msgid "Make my donation anonymous"
 msgstr "Rendre mon don anonyme"
 
-#: blocks/build/donation-form/index.php:914
-#: blocks/src/donation-form/index.php:914
+#: blocks/build/donation-form/index.php:937
+#: blocks/src/donation-form/index.php:937
 msgid "Donations are not available right now. Please check back soon."
 msgstr "Les dons ne sont pas disponibles pour le moment. Veuillez revenir un peu plus tard."
 
-#: blocks/build/donation-form/index.php:929
-#: blocks/src/donation-form/index.php:929
+#: blocks/build/donation-form/index.php:952
+#: blocks/src/donation-form/index.php:952
 msgid "Dismiss error"
 msgstr "Fermer le message d’erreur"
 
-#: blocks/build/donation-form/index.php:943
-#: blocks/src/donation-form/index.php:943
+#: blocks/build/donation-form/index.php:966
+#: blocks/src/donation-form/index.php:966
 #: src/P2P/templates/signup-modal.php:325
 msgid "An optional tip keeps this free donation platform running"
 msgstr "Une contribution volontaire permet de faire vivre cette plateforme de dons gratuite"
 
-#: blocks/build/donation-form/index.php:951
-#: blocks/src/donation-form/index.php:951
+#: blocks/build/donation-form/index.php:974
+#: blocks/src/donation-form/index.php:974
 #: src/P2P/templates/signup-modal.php:327
 msgid "Select tip amount"
 msgstr "Sélectionnez le montant de la contribution"
 
-#: blocks/build/donation-form/index.php:977
+#: blocks/build/donation-form/index.php:1000
 #: blocks/build/donor-dashboard/parts/recurring.php:199
-#: blocks/src/donation-form/index.php:977
+#: blocks/src/donation-form/index.php:1000
 #: blocks/src/donor-dashboard/parts/recurring.php:199
 #: src/P2P/templates/signup-modal.php:343
 msgid "Help keep this platform free"
 msgstr "Aidez cette plateforme à rester gratuite"
 
-#: blocks/build/donation-form/index.php:980
+#: blocks/build/donation-form/index.php:1003
 #: blocks/build/donor-dashboard/parts/recurring.php:202
-#: blocks/src/donation-form/index.php:980
+#: blocks/src/donation-form/index.php:1003
 #: blocks/src/donor-dashboard/parts/recurring.php:202
 #: src/P2P/templates/signup-modal.php:347
 msgid "Decrease tip"
 msgstr "Diminuer la contribution"
 
-#: blocks/build/donation-form/index.php:991
+#: blocks/build/donation-form/index.php:1014
 #: blocks/build/donor-dashboard/parts/recurring.php:213
-#: blocks/src/donation-form/index.php:991
+#: blocks/src/donation-form/index.php:1014
 #: blocks/src/donor-dashboard/parts/recurring.php:213
 #: src/P2P/templates/signup-modal.php:350
 msgid "Custom tip amount"
 msgstr "Montant libre de la contribution"
 
-#: blocks/build/donation-form/index.php:994
+#: blocks/build/donation-form/index.php:1017
 #: blocks/build/donor-dashboard/parts/recurring.php:216
-#: blocks/src/donation-form/index.php:994
+#: blocks/src/donation-form/index.php:1017
 #: blocks/src/donor-dashboard/parts/recurring.php:216
 #: src/P2P/templates/signup-modal.php:352
 msgid "Increase tip"
 msgstr "Augmenter la contribution"
 
-#: blocks/build/donation-form/index.php:1013
-#: blocks/src/donation-form/index.php:1013
+#: blocks/build/donation-form/index.php:1036
+#: blocks/src/donation-form/index.php:1036
 #: blocks/build/donation-form/index.js:3
 #: blocks/src/donation-form/edit/tabs/AppearanceTab.js:192
 msgid "Donate"
 msgstr "Donner"
 
-#: blocks/build/donation-form/index.php:1015
-#: blocks/src/donation-form/index.php:1015
+#: blocks/build/donation-form/index.php:1038
+#: blocks/src/donation-form/index.php:1038
 #: src/P2P/templates/signup-modal.php:360
 msgid "Processing"
 msgstr "Traitement en cours"
 
-#: blocks/build/donation-form/index.php:1024
-#: blocks/src/donation-form/index.php:1024
+#: blocks/build/donation-form/index.php:1047
+#: blocks/src/donation-form/index.php:1047
 #: src/P2P/templates/signup-modal.php:319
 msgid "This is taking longer than expected. If nothing happens shortly, refresh the page and try again. Your card is only charged when a payment completes."
 msgstr "L’opération prend plus de temps que prévu. Si rien ne se passe d’ici peu, actualisez la page et réessayez. Votre carte n’est débitée que lorsqu’un paiement aboutit."
 
-#: blocks/build/donation-form/index.php:1047
-#: blocks/src/donation-form/index.php:1047
+#: blocks/build/donation-form/index.php:1070
+#: blocks/src/donation-form/index.php:1070
 #: src/P2P/templates/signup-modal.php:368
 #: blocks/build/donation-form/index.js:4
 #: blocks/src/donation-form/edit/Edit.js:19
 msgid "Thank you!"
 msgstr "Merci !"
 
-#: blocks/build/donation-form/index.php:1049
-#: blocks/src/donation-form/index.php:1049
+#: blocks/build/donation-form/index.php:1072
+#: blocks/src/donation-form/index.php:1072
 #: blocks/build/donation-form/index.js:4
 #: blocks/src/donation-form/edit/Edit.js:26
 msgid "Your donation has been processed successfully. You will receive a confirmation email shortly."
 msgstr "Votre don a bien été traité. Vous recevrez un e-mail de confirmation sous peu."
 
-#: blocks/build/donation-form/index.php:1052
-#: blocks/src/donation-form/index.php:1052
+#: blocks/build/donation-form/index.php:1075
+#: blocks/src/donation-form/index.php:1075
 msgid "Your recurring donation has been set up successfully. You will receive a confirmation email shortly."
 msgstr "Votre don récurrent a bien été mis en place. Vous recevrez un e-mail de confirmation sous peu."
 
 #. translators: %s: Mission brand name
-#: blocks/build/donation-form/index.php:1071
-#: blocks/src/donation-form/index.php:1071
+#: blocks/build/donation-form/index.php:1094
+#: blocks/src/donation-form/index.php:1094
 msgid "Secure donation powered by %s"
 msgstr "Don sécurisé propulsé par %s"
 
@@ -6002,44 +6002,44 @@ msgstr "L’abonnement ne correspond pas à cette transaction."
 msgid "A valid email address is required."
 msgstr "Une adresse e-mail valide est requise."
 
-#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:333
+#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:345
 msgid "Fee amount cannot exceed the donation amount."
 msgstr "Le montant des frais ne peut pas dépasser le montant du don."
 
-#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:360
-#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:370
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:373
+#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:372
+#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:382
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:385
 msgid "Stripe is not connected. Please connect Stripe in the plugin settings."
 msgstr "Stripe n’est pas connecté. Veuillez connecter Stripe dans les réglages de l’extension."
 
-#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:411
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:420
+#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:423
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:432
 #: src/Rest/Endpoints/StripeConnectEndpoint.php:178
 msgid "Could not reach the Mission API."
 msgstr "Impossible de joindre l’API Mission."
 
-#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:422
+#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:434
 msgid "Failed to create payment intent."
 msgstr "Échec de la création de l’intention de paiement."
 
 #. translators: %s: formatted donation amount (e.g. "$50.00")
-#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:590
+#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:596
 msgid "%s donation."
 msgstr "Don de %s."
 
-#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:593
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:642
+#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:599
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:649
 msgid "Donor covered processing fees."
 msgstr "Le donateur a couvert les frais de traitement."
 
 #. translators: %s: formatted tip amount (e.g. "$1.23")
-#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:601
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:650
+#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:607
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:657
 msgid "The %s application fee is a tip from the donor to Mission, not a charge to your organization."
 msgstr "Les frais d’application de %s sont une contribution volontaire du donateur à Mission, et non des frais facturés à votre organisation."
 
-#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:607
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:656
+#: src/Rest/Endpoints/CreatePaymentIntentEndpoint.php:613
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:663
 msgid "Includes 3% platform fee."
 msgstr "Inclut 3 % de frais de plateforme."
 
@@ -6047,28 +6047,28 @@ msgstr "Inclut 3 % de frais de plateforme."
 msgid "Invalid recurring frequency. Must be weekly, monthly, quarterly, or annually."
 msgstr "Fréquence de récurrence non valide. Elle doit être hebdomadaire, mensuelle, trimestrielle ou annuelle."
 
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:431
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:443
 msgid "Failed to create subscription."
 msgstr "Impossible de créer l’abonnement."
 
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:630
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:637
 msgid "weekly"
 msgstr "hebdomadaire"
 
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:631
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:638
 msgid "monthly"
 msgstr "mensuel"
 
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:632
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:639
 msgid "quarterly"
 msgstr "trimestriel"
 
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:633
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:640
 msgid "annual"
 msgstr "annuel"
 
 #. translators: 1: formatted donation amount, 2: frequency label
-#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:639
+#: src/Rest/Endpoints/CreateSubscriptionEndpoint.php:646
 msgid "%1$s %2$s recurring donation."
 msgstr "Don récurrent %2$s de %1$s."
 
@@ -14220,3 +14220,9 @@ msgstr "Cette campagne est terminée. Merci à toutes les personnes qui l’ont 
 #: src/Campaigns/templates/campaign-ended.php:20
 msgid "Support Another Campaign"
 msgstr "Soutenir une autre campagne"
+
+#: blocks/build/donation-form/index.php:75
+#: blocks/src/donation-form/index.php:75
+#: src/Rest/DonationAttribution.php:88
+msgid "This campaign is no longer accepting donations."
+msgstr "Cette campagne n’accepte plus de dons."

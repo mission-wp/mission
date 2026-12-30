@@ -10,6 +10,7 @@ namespace MissionDP\Rest;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Team;
+use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,5 +65,28 @@ class DonationAttribution {
 			'fundraiser_id' => null,
 			'team_id'       => null,
 		];
+	}
+
+	/**
+	 * Get the error for a donation to a campaign that has stopped taking them.
+	 *
+	 * Only for starting a payment. One already under way may have charged the
+	 * donor, so confirming it must go through even if the campaign just closed.
+	 *
+	 * @param int|null $campaign_id Resolved campaign ID.
+	 * @return WP_Error|null Null when the donation can go ahead.
+	 */
+	public static function closed_campaign_error( ?int $campaign_id ): ?WP_Error {
+		$campaign = $campaign_id ? Campaign::find( $campaign_id ) : null;
+
+		if ( ! $campaign || $campaign->accepts_donations() ) {
+			return null;
+		}
+
+		return new WP_Error(
+			'campaign_closed',
+			__( 'This campaign is no longer accepting donations.', 'mission-donation-platform' ),
+			[ 'status' => 400 ]
+		);
 	}
 }

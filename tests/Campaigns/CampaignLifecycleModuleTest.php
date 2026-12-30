@@ -467,6 +467,25 @@ class CampaignLifecycleModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test the campaign's forms on other pages close when it ends, and reopen with it.
+	 */
+	public function test_ending_a_campaign_closes_its_forms_everywhere(): void {
+		$campaign = $this->create_campaign();
+		$form     = sprintf( '<!-- wp:mission-donation-platform/donation-form {"campaignId":%d} /-->', $campaign->id );
+		$notice   = 'This campaign is no longer accepting donations.';
+
+		$this->lifecycle->transition_status( $campaign, 'ended', 'test' );
+		$closed = do_blocks( $form );
+		$this->assertStringContainsString( $notice, $closed );
+		$this->assertStringNotContainsString( '<button', $closed );
+
+		$this->lifecycle->transition_status( $campaign, 'active', 'test' );
+		$open = do_blocks( $form );
+		$this->assertStringNotContainsString( $notice, $open );
+		$this->assertStringContainsString( '<button', $open );
+	}
+
+	/**
 	 * Render a campaign's page content the way a visitor gets it.
 	 *
 	 * @param Campaign $campaign The campaign.

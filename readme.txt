@@ -218,6 +218,7 @@ This plugin connects to the following third-party services:
 = 1.6.6 =
 * Fix: Peer-to-peer campaigns now stay peer-to-peer when you export and import them
 * Fix: The "campaign ended" message now appears on ended campaign pages, with links to your active campaigns
+* Fix: When a campaign ends and is set to stop accepting donations, its forms now close everywhere on your site
 * Tweak: Donations above $1,000 now start with a smaller suggested tip
 
 = 1.6.5 =

@@ -10,6 +10,7 @@ namespace MissionDP\Tests\Rest\Endpoints;
 use MissionDP\Database\DatabaseModule;
 use MissionDP\Models\ActivityLog;
 use MissionDP\Models\Campaign;
+use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Transaction;
 use MissionDP\Models\Tribute;
@@ -745,6 +746,38 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$txn      = Transaction::find( $response->get_data()['transaction_id'] );
 
 		$this->assertNull( $txn->campaign_id );
+	}
+
+	/**
+	 * Test an ended campaign refuses donations, however they reach it, before anyone is charged.
+	 */
+	public function test_ended_campaign_refuses_donations(): void {
+		$campaign         = Campaign::find( $this->campaign_id );
+		$campaign->status = Campaign::STATUS_ENDED;
+		$campaign->save();
+
+		$fundraiser = new Fundraiser(
+			[
+				'campaign_id' => $campaign->id,
+				'donor_id'    => 1,
+				'status'      => Fundraiser::STATUS_ACTIVE,
+			]
+		);
+		$fundraiser->save();
+
+		foreach ( [ [], [ 'campaign_id' => 0, 'fundraiser_id' => $fundraiser->id ] ] as $params ) {
+			$response = $this->make_request( $params );
+
+			$this->assertSame( 400, $response->get_status() );
+			$this->assertSame( 'campaign_closed', $response->get_data()['code'] );
+		}
+
+		$this->assertNull( $this->last_api_body );
+		$this->assertSame( 0, Transaction::count() );
+
+		// Donations keep coming in when the campaign is set to allow them.
+		$campaign->update_meta( 'stop_donations_on_end', false );
+		$this->assertSame( 200, $this->make_request()->get_status() );
 	}
 
 	// =========================================================================

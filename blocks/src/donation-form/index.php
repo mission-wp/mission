@@ -11,6 +11,7 @@
 use MissionDP\Blocks\DonationFormSettings;
 use MissionDP\Currency\Currency;
 use MissionDP\DonorDashboard\PrimaryColorResolver;
+use MissionDP\Models\Campaign;
 use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Team;
 use MissionDP\Settings\SettingsService;
@@ -58,6 +59,28 @@ if ( $fundraiser_id ) {
 $block_classes = [ 'mission-donation-form' ];
 if ( ! empty( $attributes['align'] ) ) {
 	$block_classes[] = 'align' . $attributes['align'];
+}
+
+$form_campaign = ! empty( $settings['campaignId'] ) ? Campaign::find( (int) $settings['campaignId'] ) : null;
+
+if ( $form_campaign && ! $form_campaign->accepts_donations() ) {
+	/**
+	 * Filters the notice shown in place of a closed campaign's donation form.
+	 *
+	 * @param string   $message  The notice.
+	 * @param Campaign $campaign The closed campaign.
+	 */
+	$closed_message = apply_filters(
+		'mission_donation_form_closed_message',
+		__( 'This campaign is no longer accepting donations.', 'mission-donation-platform' ),
+		$form_campaign
+	);
+	?>
+	<section <?php echo get_block_wrapper_attributes( [ 'class' => implode( ' ', $block_classes ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core function, self-escaping. ?>>
+		<p class="mission-df-closed"><?php echo esc_html( $closed_message ); ?></p>
+	</section>
+	<?php
+	return;
 }
 
 // Recurring frequency options.
