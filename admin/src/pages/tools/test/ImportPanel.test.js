@@ -315,6 +315,43 @@ describe( 'ImportPanel', () => {
     expect( callsTo( 'import/status' ) ).toBe( initial + 3 );
   } );
 
+  it( 'ignores a slow status answer that is older than the one shown', async () => {
+    let answerFirstPoll;
+    let polls = 0;
+    mockRoutes( {
+      'import/validate': VALIDATION_FIXTURE,
+      'import/start': jobFixture( { status: 'queued', processed_rows: 0 } ),
+      'import/status': () => {
+        polls++;
+        return 1 === polls
+          ? new Promise( ( resolve ) => ( answerFirstPoll = resolve ) )
+          : jobFixture( {
+              status: 'completed',
+              processed_rows: 10,
+              imported: 10,
+              percentage: 100,
+            } );
+      },
+    } );
+    const { container } = await renderPanel();
+    await startImport( container );
+
+    await act( async () => {
+      jest.advanceTimersByTime( 2000 );
+    } );
+    expect( polls ).toBe( 2 );
+
+    await act( async () => {
+      answerFirstPoll( jobFixture( { status: 'queued', imported: 0 } ) );
+    } );
+    await act( async () => {
+      jest.advanceTimersByTime( 6000 );
+    } );
+
+    expect( screen.getByText( 'Import complete' ) ).toBeTruthy();
+    expect( polls ).toBe( 2 );
+  } );
+
   it( 'reaches the success state and stops polling when the job completes', async () => {
     mockRoutes( {
       'import/validate': VALIDATION_FIXTURE,

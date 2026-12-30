@@ -145,20 +145,36 @@ export default function ImportPanel() {
       stopPolling();
       return undefined;
     }
+    // On some servers a poll runs part of the import before it answers, so
+    // its numbers can be older than those of a later poll.
+    let sent = 0;
+    let shown = 0;
+    let stopped = false;
     const tick = () => {
+      const current = ++sent;
       apiFetch( {
         path: `/mission-donation-platform/v1/import/status?job_id=${ encodeURIComponent(
           jobId
         ) }`,
+        // Browsers hold back a second request for a cacheable URL until the first ends.
+        cache: 'no-store',
       } )
-        .then( ( data ) => setJobStatus( data ) )
+        .then( ( data ) => {
+          if ( ! stopped && current > shown ) {
+            shown = current;
+            setJobStatus( data );
+          }
+        } )
         .catch( () => {
           // Network blip — keep polling.
         } );
     };
     tick();
     pollTimer.current = setInterval( tick, POLL_INTERVAL_MS );
-    return () => stopPolling();
+    return () => {
+      stopped = true;
+      stopPolling();
+    };
   }, [ jobId, jobStatusStatus, stopPolling ] );
 
   // Animate displayedPercent toward the real backend percent on a time-shaped

@@ -423,6 +423,11 @@ class ImportService {
 
 		$this->begin_job( $jobs[0] );
 
+		// Elsewhere the runner would hold up this response, so the first status poll starts it.
+		if ( function_exists( 'fastcgi_finish_request' ) ) {
+			$this->kick_queue_runner();
+		}
+
 		return $is_zip ? ImportBundle::find( $bundle_id, $user_id )->to_array() : $jobs[0]->to_array();
 	}
 
@@ -488,7 +493,6 @@ class ImportService {
 
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
 			as_enqueue_async_action( 'missiondp_import_tick', [ $job->job_id ], 'mission-import' );
-			$this->kick_queue_runner();
 		} else {
 			do_action( 'missiondp_import_tick', $job->job_id );
 		}
@@ -510,6 +514,7 @@ class ImportService {
 
 		if ( $waiting && ImportJob::STATUS_COMPLETED === $job->status ) {
 			$this->begin_job( $waiting[0] );
+			$this->kick_queue_runner();
 			return;
 		}
 
