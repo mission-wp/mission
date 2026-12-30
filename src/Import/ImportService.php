@@ -102,13 +102,14 @@ class ImportService {
 		$this->storage  = new ImportFileStorage();
 		$this->touched  = new TouchedEntityTracker();
 		$this->id_map   = new TransactionIdMap();
+		$images         = new ImageCopier();
 
 		$this->importers = [
 			'donors'        => new Importers\DonorImporter( $validator, $this->values, $this->resolver ),
 			'transactions'  => new Importers\TransactionImporter( $validator, $this->values, $this->resolver, $this->touched, $this->id_map ),
-			'campaigns'     => new Importers\CampaignImporter( $validator, $this->values, $this->resolver ),
-			'teams'         => new Importers\TeamImporter( $validator, $this->values, $this->resolver ),
-			'fundraisers'   => new Importers\FundraiserImporter( $validator, $this->values, $this->resolver ),
+			'campaigns'     => new Importers\CampaignImporter( $validator, $this->values, $this->resolver, $images ),
+			'teams'         => new Importers\TeamImporter( $validator, $this->values, $this->resolver, $images ),
+			'fundraisers'   => new Importers\FundraiserImporter( $validator, $this->values, $this->resolver, $images ),
 			'subscriptions' => new Importers\SubscriptionImporter( $validator, $this->values, $this->resolver ),
 			'tributes'      => new Importers\TributeImporter( $validator, $this->values, $this->resolver, $this->id_map ),
 		];
@@ -603,8 +604,9 @@ class ImportService {
 
 		$deltas = $importer->process( $batch['rows'], $job->duplicate_strategy, $batch['start_row'], $job );
 
-		$deltas['processed'] = count( $batch['rows'] );
-		$deltas['eof']       = $batch['eof'];
+		// An importer can stop early and leave rows for the next batch.
+		$deltas['processed'] = $deltas['processed'] ?? count( $batch['rows'] );
+		$deltas['eof']       = $batch['eof'] && count( $batch['rows'] ) === $deltas['processed'];
 
 		return $deltas;
 	}

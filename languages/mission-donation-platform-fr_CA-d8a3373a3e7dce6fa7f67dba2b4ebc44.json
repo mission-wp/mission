@@ -3810,6 +3810,12 @@
 			],
 			"Supports .csv and .json files up to 10 MB": [
 				"Fichiers .csv et .json acceptés, jusqu’à 10 Mo"
+			],
+			"Images are copied to your media library from the site they are on now, so keep that site online until the import is done.": [
+				"Les images sont copiées dans votre médiathèque depuis le site où elles se trouvent actuellement. Gardez donc ce site en ligne jusqu’à la fin de l’importation."
+			],
+			"Some images could not be copied. Show details": [
+				"Certaines images n’ont pas pu être copiées. Afficher les détails"
 			]
 		}
 	}

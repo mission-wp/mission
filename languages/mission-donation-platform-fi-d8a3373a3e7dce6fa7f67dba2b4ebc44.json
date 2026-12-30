@@ -3810,6 +3810,12 @@
 			],
 			"Supports .csv and .json files up to 10 MB": [
 				"Tukee .csv- ja .json-tiedostoja, joiden koko on enintään 10 Mt"
+			],
+			"Images are copied to your media library from the site they are on now, so keep that site online until the import is done.": [
+				"Kuvat kopioidaan mediakirjastoosi sivustolta, jolla ne ovat nyt, joten pidä sivusto verkossa, kunnes tuonti on valmis."
+			],
+			"Some images could not be copied. Show details": [
+				"Joitakin kuvia ei voitu kopioida. Näytä tiedot"
 			]
 		}
 	}

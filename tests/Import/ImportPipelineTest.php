@@ -1109,27 +1109,172 @@ class ImportPipelineTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Answer image downloads with a test photo.
+	 *
+	 * Addresses containing "missing" are not found, and nothing at offline.example answers.
+	 *
+	 * @return \ArrayObject<int, string> The addresses requested so far.
+	 */
+	private function serve_images(): \ArrayObject {
+		$requests = new \ArrayObject();
+
+		add_filter(
+			'pre_http_request',
+			static function ( $response, array $args, string $url ) use ( $requests ) {
+				$requests[] = $url;
+
+				if ( str_contains( $url, 'offline.example' ) ) {
+					return new \WP_Error( 'http_request_failed', 'Timed out.' );
+				}
+
+				$found = ! str_contains( $url, 'missing' );
+				if ( $found ) {
+					copy( DIR_TESTDATA . '/images/canola.jpg', $args['filename'] );
+				}
+
+				return [
+					'headers'  => [],
+					'body'     => '',
+					'response' => [ 'code' => $found ? 200 : 404, 'message' => '' ],
+					'cookies'  => [],
+					'filename' => $args['filename'],
+				];
+			},
+			10,
+			3
+		);
+
+		return $requests;
+	}
+
+	/**
 	 * An image ID means a different picture on another site, so files carry the
 	 * address. Images from this site's own library go back to being IDs.
 	 */
-	public function test_page_images_travel_as_addresses(): void {
+	public function test_images_travel_as_addresses(): void {
+		$requests   = $this->serve_images();
 		$campaign   = $this->p2p_campaign( 'Fun Run' );
 		$attachment = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		$team       = Team::register( $campaign->id, 'Red Team', 1000 );
 		$team->cover_image = (string) $attachment;
 		$team->save();
+		$campaign->set_image( $attachment );
 
-		$path = $this->export_to_file( 'teams', 'csv' );
-		$this->assertStringContainsString( wp_get_attachment_url( $attachment ), file_get_contents( $path ) );
+		$teams     = $this->export_to_file( 'teams', 'csv' );
+		$campaigns = $this->export_to_file( 'campaigns', 'csv' );
+		$this->assertStringContainsString( wp_get_attachment_url( $attachment ), file_get_contents( $teams ) );
+		$this->assertStringContainsString( wp_get_attachment_url( $attachment ), file_get_contents( $campaigns ) );
+		$this->assertStringNotContainsString( 'image_id', file_get_contents( $campaigns ) );
 
-		$team->delete();
-		$this->import_csv( $path, 'teams' );
+		$campaign->delete();
+		$this->import_csv( $campaigns, 'campaigns' );
+		$this->import_csv( $teams, 'teams' );
+
+		$campaign = Campaign::find_by_title( 'Fun Run' );
+		$this->assertSame( $attachment, $campaign->get_image_id() );
 		$this->assertSame( (string) $attachment, Team::find_by_name( $campaign->id, 'Red Team' )->cover_image );
+		$this->assertCount( 0, $requests );
 
-		$elsewhere = 'https://old-site.example/wp-content/uploads/team.jpg';
-		$this->import_csv( $this->write_csv( [ 'Campaign Title', 'Name', 'Cover Image' ], [ [ 'Fun Run', 'Blue Team', $elsewhere ], [ 'Fun Run', 'Lost Team', '999999' ] ] ), 'teams' );
-		$this->assertSame( $elsewhere, Team::find_by_name( $campaign->id, 'Blue Team' )->cover_image );
-		$this->assertSame( '', Team::find_by_name( $campaign->id, 'Lost Team' )->cover_image );
+		wp_delete_attachment( $attachment, true );
+	}
+
+	/**
+	 * Images on another site are copied here once, and one that can't be is left out with a note.
+	 */
+	public function test_images_are_copied_from_the_old_site(): void {
+		$requests = $this->serve_images();
+		$photo    = 'https://old-site.example/wp-content/uploads/photo.jpg';
+		$file     = $this->write_csv(
+			[ 'Title', 'Type', 'Image' ],
+			[
+				[ 'Fun Run', 'p2p', $photo ],
+				[ 'Gala', 'standard', 'https://old-site.example/uploads/missing.jpg' ],
+				[ 'Walk', 'standard', $photo ],
+			]
+		);
+
+		$job     = $this->import_csv( $file, 'campaigns' );
+		$run     = Campaign::find_by_title( 'Fun Run' );
+		$copy    = $run->get_image_id();
+		$details = $job->decode_error_details();
+
+		$this->assertSame( [ 3, 0 ], [ $job->imported, $job->errors ] );
+		$this->assertTrue( wp_attachment_is_image( $copy ) );
+		$this->assertStringContainsString( wp_get_upload_dir()['baseurl'], $run->get_image_url( 'full' ) );
+		$this->assertSame( $this->user_id, (int) get_post( $copy )->post_author );
+		$this->assertSame( $copy, Campaign::find_by_title( 'Walk' )->get_image_id() );
+		$this->assertNull( Campaign::find_by_title( 'Gala' )->get_image_id() );
+		$this->assertCount( 1, $details );
+		$this->assertStringContainsString( 'missing.jpg', $details[0]['message'] );
+		$this->assertCount( 2, $requests );
+
+		// Skipped rows don't download anything, and updates reuse the copy.
+		$this->import_csv( $file, 'campaigns' );
+		$this->assertCount( 2, $requests );
+		$this->import_csv( $file, 'campaigns', 'update' );
+		$this->assertCount( 3, $requests );
+		$this->assertSame( $copy, Campaign::find_by_title( 'Fun Run' )->get_image_id() );
+
+		// Files from before 1.6.6 only have the ID from the old site.
+		$old = $this->write_csv( [ 'Title', 'meta:image_id' ], [ [ 'Old File', (string) $copy ] ] );
+		$job = $this->import_csv( $old, 'campaigns' );
+		$this->assertNull( Campaign::find_by_title( 'Old File' )->get_image_id() );
+		$this->assertCount( 1, $job->decode_error_details() );
+
+		// Fundraisers and teams.
+		$this->donor( 'jane@example.com' );
+		$job  = $this->import_csv( $this->write_csv( [ 'Campaign Title', 'Name', 'Cover Image' ], [ [ 'Fun Run', 'Blue Team', $photo ], [ 'Fun Run', 'Lost Team', '999999' ] ] ), 'teams' );
+		$this->import_csv( $this->write_csv( [ 'Campaign Title', 'Donor Email', 'Profile Image' ], [ [ 'Fun Run', 'jane@example.com', $photo ] ] ), 'fundraisers' );
+		$this->assertSame( (string) $copy, Team::find_by_name( $run->id, 'Blue Team' )->cover_image );
+		$this->assertSame( '', Team::find_by_name( $run->id, 'Lost Team' )->cover_image );
+		$this->assertCount( 1, $job->decode_error_details() );
+		$this->assertSame( (string) $copy, $this->fundraiser_in( 'Fun Run', 'jane@example.com' )->profile_image );
+
+		wp_delete_attachment( $copy, true );
+	}
+
+	/**
+	 * A site that is down only holds up the import briefly, and is only mentioned once.
+	 */
+	public function test_images_on_an_offline_site_are_given_up_on(): void {
+		$requests = $this->serve_images();
+		$rows     = [];
+		for ( $i = 1; $i <= 5; $i++ ) {
+			$rows[] = [ "Campaign {$i}", "https://offline.example/{$i}.jpg" ];
+		}
+
+		$job = $this->import_csv( $this->write_csv( [ 'Title', 'Image' ], $rows ), 'campaigns' );
+
+		$this->assertSame( [ 5, 0 ], [ $job->imported, $job->errors ] );
+		$this->assertCount( 2, $requests );
+		$this->assertCount( 2, $job->decode_error_details() );
+	}
+
+	/**
+	 * When copying images uses up a batch's time, the next batch starts at the first row left.
+	 */
+	public function test_slow_images_are_spread_over_batches(): void {
+		$this->serve_images();
+		add_filter( 'mission_import_image_seconds', '__return_zero' );
+
+		$this->p2p_campaign( 'Fun Run' );
+		$photos = static fn( int $i ): string => "https://old-site.example/{$i}.jpg";
+		$files  = [
+			'campaigns' => $this->write_csv( [ 'Title', 'Image' ], [ [ 'One', $photos( 1 ) ], [ 'Two', $photos( 2 ) ], [ 'Three', $photos( 3 ) ] ] ),
+			'teams'     => $this->write_csv( [ 'Campaign Title', 'Name', 'Cover Image' ], [ [ 'Fun Run', 'One', $photos( 4 ) ], [ 'Fun Run', 'Two', $photos( 5 ) ], [ 'Fun Run', 'Three', $photos( 6 ) ] ] ),
+		];
+
+		foreach ( $files as $type => $file ) {
+			$job_id = $this->start_import_for( $file, $type )['job_id'];
+			$this->assertSame( 1, ImportJob::find_by_job_id( $job_id )->processed_rows );
+
+			$job = $this->run_job_to_completion( $job_id );
+			$this->assertSame( [ 3, 3, 0, 0 ], [ $job->processed_rows, $job->imported, $job->skipped, $job->errors ] );
+		}
+
+		$copies = get_posts( [ 'post_type' => 'attachment', 'post_status' => 'inherit', 'posts_per_page' => -1, 'fields' => 'ids' ] );
+		$this->assertCount( 6, $copies );
+		array_map( static fn( int $id ) => wp_delete_attachment( $id, true ), $copies );
 	}
 
 	/**

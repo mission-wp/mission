@@ -2,6 +2,7 @@ import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
   DuplicateOptions,
+  ImageNote,
   ImportActions,
   ImportFileInfo,
   InfoIcon,
@@ -204,6 +205,7 @@ export default function ImportZipReview( {
             'Everything is imported in the right order, so donations, fundraisers, and teams stay linked to their campaigns. Raised totals update once the donations are in. Donors and fundraisers are not emailed.',
             'mission-donation-platform'
           ) }
+          <ImageNote />
         </div>
       </div>
 

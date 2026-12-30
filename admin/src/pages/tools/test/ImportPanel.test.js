@@ -388,6 +388,26 @@ describe( 'ImportPanel', () => {
     expect( callsTo( 'import/status' ) ).toBe( settled );
   } );
 
+  it( 'mentions images that were left out when no row failed', async () => {
+    mockRoutes( {
+      'import/validate': VALIDATION_FIXTURE,
+      'import/start': jobFixture( {
+        status: 'completed',
+        percentage: 100,
+        error_details: [ { row: 3, message: 'Left out: photo.jpg' } ],
+      } ),
+    } );
+    const { container } = await renderPanel();
+    await startImport( container );
+    await act( async () => {
+      jest.advanceTimersByTime( 6000 );
+    } );
+
+    expect( screen.getByText( /images could not be copied/ ) ).toBeTruthy();
+    expect( screen.getByText( 'Left out: photo.jpg' ) ).toBeTruthy();
+    expect( screen.queryByText( 'Show error details' ) ).toBeNull();
+  } );
+
   it( 'reaches the failed state with the backend error message', async () => {
     mockRoutes( {
       'import/validate': VALIDATION_FIXTURE,

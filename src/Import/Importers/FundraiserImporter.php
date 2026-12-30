@@ -65,7 +65,7 @@ class FundraiserImporter extends P2PRowImporter {
 		}
 
 		if ( $this->row_provides( $row, [ 'profile_image' ] ) ) {
-			$prepared['profile_image'] = $this->values->parse_image( (string) $row['profile_image'] );
+			$prepared['profile_image'] = trim( (string) $row['profile_image'] );
 		}
 
 		return $prepared;

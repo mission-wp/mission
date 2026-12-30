@@ -7,6 +7,10 @@
 
 namespace MissionDP\Import\Importers;
 
+use MissionDP\Import\EntityResolver;
+use MissionDP\Import\ImageCopier;
+use MissionDP\Import\RowValueParser;
+use MissionDP\Import\Validators\RowValidator;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Fundraiser;
 use MissionDP\Models\ImportJob;
@@ -24,6 +28,20 @@ defined( 'ABSPATH' ) || exit;
  * @internal Serves the import pipeline; ImportService is the public API.
  */
 abstract class P2PRowImporter extends RowImporter {
+
+	private const IMAGE_FIELDS = [ 'cover_image', 'profile_image' ];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param RowValidator   $validator Row validator.
+	 * @param RowValueParser $values    Value coercion for raw cell values.
+	 * @param EntityResolver $resolver  ID resolution with per-batch lookup caches.
+	 * @param ImageCopier    $images    Copies images to the media library.
+	 */
+	public function __construct( RowValidator $validator, RowValueParser $values, EntityResolver $resolver, private ImageCopier $images ) {
+		parent::__construct( $validator, $values, $resolver );
+	}
 
 	/**
 	 * The import type this class handles.
@@ -85,12 +103,13 @@ abstract class P2PRowImporter extends RowImporter {
 	 * @param array<int, array<string, string>> $rows      Mapped rows.
 	 * @param string                            $strategy  Duplicate strategy (skip/update).
 	 * @param int                               $start_row 1-based row number of the first row.
-	 * @param ImportJob                         $job       The job being processed (unused).
+	 * @param ImportJob                         $job       The job being processed.
 	 *
-	 * @return array{imported: int, skipped: int, updated: int, errors: int, error_details: array<int, array{row: int, message: string}>}
+	 * @return array{processed: int, imported: int, skipped: int, updated: int, errors: int, error_details: array<int, array{row: int, message: string}>}
 	 */
 	public function process( array $rows, string $strategy, int $start_row, ImportJob $job ): array {
 		$result = [
+			'processed'     => 0,
 			'imported'      => 0,
 			'skipped'       => 0,
 			'updated'       => 0,
@@ -99,8 +118,14 @@ abstract class P2PRowImporter extends RowImporter {
 		];
 
 		$this->resolver->reset();
+		$this->images->start_batch( $job->user_id );
 
 		foreach ( $rows as $i => $row ) {
+			if ( $this->images->is_out_of_time() ) {
+				break;
+			}
+
+			++$result['processed'];
 			$row_number = $start_row + $i;
 
 			try {
@@ -108,6 +133,8 @@ abstract class P2PRowImporter extends RowImporter {
 			} catch ( \Throwable $e ) {
 				$outcome = new WP_Error( 'import_failed', $e->getMessage() );
 			}
+
+			array_push( $result['error_details'], ...$this->images->take_notes( $row_number ) );
 
 			if ( ! is_wp_error( $outcome ) ) {
 				++$result[ $outcome ];
@@ -161,6 +188,17 @@ abstract class P2PRowImporter extends RowImporter {
 			return 'skipped';
 		}
 
+		foreach ( self::IMAGE_FIELDS as $field ) {
+			$image = (string) ( $prepared[ $field ] ?? '' );
+			unset( $prepared[ $field ] );
+
+			$attachment_id = '' !== $image ? $this->images->copy( $image ) : null;
+
+			if ( $attachment_id ) {
+				$prepared[ $field ] = (string) $attachment_id;
+			}
+		}
+
 		$saved = $existing
 			? ( $this->update( $existing, $prepared, $row ) ? $existing : null )
 			: $this->create( $prepared, $row );
@@ -194,7 +232,7 @@ abstract class P2PRowImporter extends RowImporter {
 		}
 
 		if ( $this->row_provides( $row, [ 'cover_image' ] ) ) {
-			$prepared['cover_image'] = $this->values->parse_image( (string) $row['cover_image'] );
+			$prepared['cover_image'] = trim( (string) $row['cover_image'] );
 		}
 
 		$date_created = $this->values->parse_date( (string) ( $row['date_created'] ?? '' ) );

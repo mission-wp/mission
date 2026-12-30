@@ -280,8 +280,8 @@ msgstr "Donación principal"
 #: blocks/build/campaign-statistics/index.php:64
 #: blocks/src/campaign-statistics/index.php:64
 #: src/DonorDashboard/FundraisersContextBuilder.php:427
-#: src/Export/ExportService.php:853
-#: src/Export/ExportService.php:869
+#: src/Export/ExportService.php:858
+#: src/Export/ExportService.php:874
 #: src/Export/P2PColumns.php:46
 #: src/Export/P2PColumns.php:71
 #: admin/build/mission-admin.js:183
@@ -1437,7 +1437,7 @@ msgstr "Hacer capitán"
 #: admin/src/pages/campaigns/tabs/EditPageTab.js:203
 #: admin/src/pages/teams/TeamMembersCard.js:144
 #: admin/src/pages/teams/TeamMembersCard.js:245
-#: admin/src/pages/tools/import-components.js:134
+#: admin/src/pages/tools/import-components.js:148
 #: admin/src/pages/transactions/DedicationSection.js:266
 msgid "Remove"
 msgstr "Eliminar"
@@ -1520,7 +1520,7 @@ msgstr "Donante"
 #: src/Export/ExportService.php:153
 #: src/Export/ExportService.php:212
 #: src/Export/ExportService.php:718
-#: src/Export/ExportService.php:973
+#: src/Export/ExportService.php:978
 #: src/Receipts/templates/annual-receipt.php:101
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -1734,8 +1734,8 @@ msgstr "Campaña"
 #: src/Email/templates/admin-new-donation.php:68
 #: src/Export/ExportService.php:244
 #: src/Export/ExportService.php:677
-#: src/Export/ExportService.php:835
-#: src/Export/ExportService.php:1078
+#: src/Export/ExportService.php:840
+#: src/Export/ExportService.php:1083
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -1762,8 +1762,8 @@ msgstr "Tipo"
 #: src/Export/ExportService.php:195
 #: src/Export/ExportService.php:222
 #: src/Export/ExportService.php:672
-#: src/Export/ExportService.php:896
-#: src/Export/ExportService.php:937
+#: src/Export/ExportService.php:901
+#: src/Export/ExportService.php:942
 #: src/Export/P2PColumns.php:40
 #: src/Export/P2PColumns.php:67
 #: src/Export/P2PColumns.php:91
@@ -1945,7 +1945,7 @@ msgstr "Verificación enviada a"
 #: admin/src/pages/teams/TeamMembersCard.js:235
 #: admin/src/pages/tools/ComingSoonPanel.js:314
 #: admin/src/pages/tools/ConfirmationModal.js:60
-#: admin/src/pages/tools/import-components.js:216
+#: admin/src/pages/tools/import-components.js:230
 #: admin/src/pages/tools/WebhookModal.js:434
 #: admin/src/pages/transactions/AddDonationDrawer.js:412
 #: admin/src/pages/transactions/DedicationSection.js:589
@@ -2149,7 +2149,7 @@ msgstr "En pausa"
 #: src/Email/templates/renewal-receipt.php:43
 #: src/Email/templates/subscription-activated.php:43
 #: src/Export/ExportService.php:217
-#: src/Export/ExportService.php:998
+#: src/Export/ExportService.php:1003
 #: admin/build/mission-admin.js:234
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:248
@@ -3587,7 +3587,7 @@ msgid "Donation"
 msgstr "Donación"
 
 #: src/Email/templates/admin-mail-dedication.php:60
-#: src/Export/ExportService.php:1088
+#: src/Export/ExportService.php:1093
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/transactions/DedicationSection.js:352
 msgid "Message"
@@ -3987,8 +3987,8 @@ msgstr "Primera donación"
 #: src/Export/ExportService.php:530
 #: src/Export/ExportService.php:667
 #: src/Export/ExportService.php:815
-#: src/Export/ExportService.php:932
-#: src/Export/ExportService.php:1063
+#: src/Export/ExportService.php:937
+#: src/Export/ExportService.php:1068
 #: src/Export/P2PColumns.php:31
 #: src/Export/P2PColumns.php:61
 #: admin/build/mission-admin.js:233
@@ -4015,7 +4015,7 @@ msgid "Honoree"
 msgstr "Homenajeado"
 
 #: src/Export/ExportService.php:254
-#: src/Export/ExportService.php:1093
+#: src/Export/ExportService.php:1098
 msgid "Notify Method"
 msgstr "Método de notificación"
 
@@ -4049,8 +4049,8 @@ msgstr "Propina total"
 
 #: src/Export/ExportService.php:603
 #: src/Export/ExportService.php:629
-#: src/Export/ExportService.php:858
-#: src/Export/ExportService.php:874
+#: src/Export/ExportService.php:863
+#: src/Export/ExportService.php:879
 #: src/Export/P2PColumns.php:47
 msgid "Transaction Count"
 msgstr "Número de transacciones"
@@ -4067,9 +4067,9 @@ msgstr "Última transacción"
 
 #: src/Export/ExportService.php:646
 #: src/Export/ExportService.php:783
-#: src/Export/ExportService.php:911
-#: src/Export/ExportService.php:1033
-#: src/Export/ExportService.php:1138
+#: src/Export/ExportService.php:916
+#: src/Export/ExportService.php:1038
+#: src/Export/ExportService.php:1143
 #: src/Export/P2PColumns.php:49
 #: src/Export/P2PColumns.php:73
 #: admin/build/mission-admin.js:250
@@ -4079,15 +4079,15 @@ msgstr "Fecha de creación"
 
 #: src/Export/ExportService.php:651
 #: src/Export/ExportService.php:798
-#: src/Export/ExportService.php:916
-#: src/Export/ExportService.php:1048
+#: src/Export/ExportService.php:921
+#: src/Export/ExportService.php:1053
 #: src/Export/P2PColumns.php:50
 #: src/Export/P2PColumns.php:74
 msgid "Date Modified"
 msgstr "Fecha de modificación"
 
 #: src/Export/ExportService.php:682
-#: src/Export/ExportService.php:942
+#: src/Export/ExportService.php:947
 #: src/Export/P2PColumns.php:34
 msgid "Donor ID"
 msgstr "ID de donante"
@@ -4101,29 +4101,29 @@ msgid "Parent ID"
 msgstr "ID principal"
 
 #: src/Export/ExportService.php:702
-#: src/Export/ExportService.php:952
+#: src/Export/ExportService.php:957
 msgid "Source Post ID"
 msgstr "ID de la entrada de origen"
 
 #: src/Export/ExportService.php:707
-#: src/Export/ExportService.php:957
+#: src/Export/ExportService.php:962
 #: src/Export/P2PColumns.php:32
 #: src/Export/P2PColumns.php:62
 msgid "Campaign ID"
 msgstr "ID de campaña"
 
 #: src/Export/ExportService.php:723
-#: src/Export/ExportService.php:978
+#: src/Export/ExportService.php:983
 msgid "Fee Amount"
 msgstr "Importe de la comisión"
 
 #: src/Export/ExportService.php:728
-#: src/Export/ExportService.php:983
+#: src/Export/ExportService.php:988
 msgid "Tip Amount"
 msgstr "Importe de la propina"
 
 #: src/Export/ExportService.php:733
-#: src/Export/ExportService.php:988
+#: src/Export/ExportService.php:993
 msgid "Total Amount"
 msgstr "Importe total"
 
@@ -4132,8 +4132,8 @@ msgid "Amount Refunded"
 msgstr "Importe reembolsado"
 
 #: src/Export/ExportService.php:743
-#: src/Export/ExportService.php:886
-#: src/Export/ExportService.php:993
+#: src/Export/ExportService.php:891
+#: src/Export/ExportService.php:998
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:324
@@ -4147,7 +4147,7 @@ msgid "Currency"
 msgstr "Moneda"
 
 #: src/Export/ExportService.php:748
-#: src/Export/ExportService.php:1003
+#: src/Export/ExportService.php:1008
 #: admin/build/mission-admin.js:244
 #: admin/src/pages/settings/GeneralPanel.js:148
 msgid "Payment Gateway"
@@ -4158,17 +4158,17 @@ msgid "Gateway Transaction ID"
 msgstr "ID de transacción de la pasarela"
 
 #: src/Export/ExportService.php:758
-#: src/Export/ExportService.php:1008
+#: src/Export/ExportService.php:1013
 msgid "Gateway Subscription ID"
 msgstr "ID de suscripción de la pasarela"
 
 #: src/Export/ExportService.php:763
-#: src/Export/ExportService.php:1013
+#: src/Export/ExportService.php:1018
 msgid "Gateway Customer ID"
 msgstr "ID de cliente de la pasarela"
 
 #: src/Export/ExportService.php:773
-#: src/Export/ExportService.php:1028
+#: src/Export/ExportService.php:1033
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:525
 #: admin/src/pages/transactions/TransactionDetailsCard.js:617
@@ -4204,13 +4204,13 @@ msgstr "Título"
 msgid "Description"
 msgstr "Descripción"
 
-#: src/Export/ExportService.php:840
+#: src/Export/ExportService.php:845
 #: admin/build/mission-admin.js:231
 #: admin/src/components/onboarding/StepCampaign.js:118
 msgid "Goal Amount"
 msgstr "Importe de la meta"
 
-#: src/Export/ExportService.php:845
+#: src/Export/ExportService.php:850
 #: admin/build/mission-admin.js:192
 #: admin/build/mission-admin.js:231
 #: admin/src/components/onboarding/StepCampaign.js:98
@@ -4218,85 +4218,85 @@ msgstr "Importe de la meta"
 msgid "Goal Type"
 msgstr "Tipo de meta"
 
-#: src/Export/ExportService.php:863
-#: src/Export/ExportService.php:879
+#: src/Export/ExportService.php:868
+#: src/Export/ExportService.php:884
 #: src/Export/P2PColumns.php:48
 msgid "Donor Count"
 msgstr "Número de donantes"
 
-#: src/Export/ExportService.php:891
+#: src/Export/ExportService.php:896
 msgid "Show in Listings"
 msgstr "Mostrar en los listados"
 
-#: src/Export/ExportService.php:901
+#: src/Export/ExportService.php:906
 msgid "Date Start"
 msgstr "Fecha de inicio"
 
-#: src/Export/ExportService.php:906
+#: src/Export/ExportService.php:911
 msgid "Date End"
 msgstr "Fecha de fin"
 
-#: src/Export/ExportService.php:968
+#: src/Export/ExportService.php:973
 msgid "Initial Transaction ID"
 msgstr "ID de la transacción inicial"
 
-#: src/Export/ExportService.php:1018
+#: src/Export/ExportService.php:1023
 msgid "Renewal Count"
 msgstr "Número de renovaciones"
 
-#: src/Export/ExportService.php:1023
+#: src/Export/ExportService.php:1028
 msgid "Total Renewed"
 msgstr "Total renovado"
 
-#: src/Export/ExportService.php:1038
+#: src/Export/ExportService.php:1043
 msgid "Date Next Renewal"
 msgstr "Fecha de la próxima renovación"
 
-#: src/Export/ExportService.php:1043
+#: src/Export/ExportService.php:1048
 msgid "Date Cancelled"
 msgstr "Fecha de cancelación"
 
-#: src/Export/ExportService.php:1068
+#: src/Export/ExportService.php:1073
 msgid "Transaction ID"
 msgstr "ID de transacción"
 
-#: src/Export/ExportService.php:1083
+#: src/Export/ExportService.php:1088
 msgid "Honoree Name"
 msgstr "Nombre del homenajeado"
 
-#: src/Export/ExportService.php:1098
+#: src/Export/ExportService.php:1103
 msgid "Notify Name"
 msgstr "Nombre del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1103
+#: src/Export/ExportService.php:1108
 msgid "Notify Email"
 msgstr "Correo electrónico del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1108
+#: src/Export/ExportService.php:1113
 msgid "Notify Address"
 msgstr "Dirección del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1113
+#: src/Export/ExportService.php:1118
 msgid "Notify City"
 msgstr "Ciudad del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1118
+#: src/Export/ExportService.php:1123
 msgid "Notify State"
 msgstr "Provincia del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1123
+#: src/Export/ExportService.php:1128
 msgid "Notify Zip"
 msgstr "Código postal del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1128
+#: src/Export/ExportService.php:1133
 msgid "Notify Country"
 msgstr "País del destinatario de la notificación"
 
-#: src/Export/ExportService.php:1133
+#: src/Export/ExportService.php:1138
 msgid "Notification Sent"
 msgstr "Notificación enviada"
 
-#: src/Export/ExportService.php:1196
+#: src/Export/ExportService.php:1201
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:325
 #: admin/build/mission-admin.js:327
@@ -4307,7 +4307,7 @@ msgstr "Notificación enviada"
 msgid "Yes"
 msgstr "Sí"
 
-#: src/Export/ExportService.php:1196
+#: src/Export/ExportService.php:1201
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:325
 #: admin/build/mission-admin.js:327
@@ -4391,65 +4391,65 @@ msgstr "No se puede escribir en el directorio de subidas."
 msgid "Could not create the import storage directory."
 msgstr "No se ha podido crear el directorio de almacenamiento de la importación."
 
-#: src/Import/ImportService.php:180
+#: src/Import/ImportService.php:181
 #: src/Rest/Endpoints/ImportEndpoint.php:152
 #: src/Rest/Endpoints/ImportEndpoint.php:174
 #: src/Rest/Endpoints/ImportEndpoint.php:286
 msgid "Unsupported import type."
 msgstr "Tipo de importación no compatible."
 
-#: src/Import/ImportService.php:184
+#: src/Import/ImportService.php:185
 msgid "File upload failed."
 msgstr "Error al subir el archivo."
 
-#: src/Import/ImportService.php:188
+#: src/Import/ImportService.php:189
 msgid "Uploaded file is not readable."
 msgstr "El archivo subido no se puede leer."
 
-#: src/Import/ImportService.php:192
+#: src/Import/ImportService.php:193
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:318
+#: admin/src/pages/tools/ImportPanel.js:335
 msgid "File exceeds the 10 MB limit."
 msgstr "El archivo supera el límite de 10 MB."
 
-#: src/Import/ImportService.php:293
+#: src/Import/ImportService.php:294
 msgid "No header row was detected in the file."
 msgstr "No se ha detectado ninguna fila de cabeceras en el archivo."
 
-#: src/Import/ImportService.php:365
+#: src/Import/ImportService.php:366
 msgid "Invalid duplicate strategy."
 msgstr "Estrategia de duplicados no válida."
 
-#: src/Import/ImportService.php:369
+#: src/Import/ImportService.php:370
 msgid "You must be signed in to start an import."
 msgstr "Debes acceder para iniciar una importación."
 
-#: src/Import/ImportService.php:378
+#: src/Import/ImportService.php:379
 msgid "The uploaded file has expired. Please upload it again."
 msgstr "El archivo subido ha caducado. Por favor, súbelo de nuevo."
 
-#: src/Import/ImportService.php:382
+#: src/Import/ImportService.php:383
 msgid "The uploaded file could not be read."
 msgstr "El archivo subido no se ha podido leer."
 
-#: src/Import/ImportService.php:386
+#: src/Import/ImportService.php:387
 msgid "This import type is not yet supported."
 msgstr "Este tipo de importación aún no es compatible."
 
-#: src/Import/ImportService.php:396
+#: src/Import/ImportService.php:397
 msgid "An import is already running for this data type. Resume or cancel it before starting another."
 msgstr "Ya hay una importación en curso para este tipo de datos. Reanúdala o cancélala antes de iniciar otra."
 
-#: src/Import/ImportService.php:623
-#: src/Import/ImportService.php:648
+#: src/Import/ImportService.php:630
+#: src/Import/ImportService.php:655
 msgid "Import job not found."
 msgstr "No se ha encontrado la tarea de importación."
 
-#: src/Import/ImportService.php:712
+#: src/Import/ImportService.php:719
 msgid "Import file is no longer available."
 msgstr "El archivo de importación ya no está disponible."
 
-#: src/Import/ImportService.php:718
+#: src/Import/ImportService.php:725
 msgid "Unknown file format."
 msgstr "Formato de archivo desconocido."
 
@@ -5774,6 +5774,7 @@ msgstr "Detalles"
 msgid "Goal & Timeline"
 msgstr "Meta y cronograma"
 
+#: src/Export/ExportService.php:835
 #: admin/build/mission-admin.js:177
 #: admin/src/pages/campaigns/CampaignCreateModal.js:25
 msgid "Image"
@@ -6976,7 +6977,7 @@ msgstr "Crear ahora"
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:306
 #: admin/src/components/onboarding/StepDone.js:187
-#: admin/src/pages/tools/ImportPanel.js:1447
+#: admin/src/pages/tools/ImportPanel.js:1472
 msgid "Go to Dashboard"
 msgstr "Ir al panel"
 
@@ -9045,9 +9046,9 @@ msgstr "Descarga tus datos de Mission como un archivo."
 #: admin/build/mission-admin.js:278
 #: admin/build/mission-admin.js:284
 #: admin/src/pages/tools/ExportPanel.js:148
-#: admin/src/pages/tools/ImportPanel.js:423
+#: admin/src/pages/tools/ImportPanel.js:440
 #: admin/src/pages/tools/ImportZipResults.js:16
-#: admin/src/pages/tools/ImportZipReview.js:93
+#: admin/src/pages/tools/ImportZipReview.js:94
 msgid "Data type"
 msgstr "Tipo de datos"
 
@@ -9132,113 +9133,113 @@ msgid "If a match is found, update the existing record with the imported data."
 msgstr "Si se encuentra una coincidencia, se actualiza el registro existente con los datos importados."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:258
+#: admin/src/pages/tools/ImportPanel.js:275
 msgid "The import could not be started."
 msgstr "No se ha podido iniciar la importación."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:341
+#: admin/src/pages/tools/ImportPanel.js:358
 msgid "Could not validate the file."
 msgstr "No se ha podido validar el archivo."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:398
+#: admin/src/pages/tools/ImportPanel.js:415
 msgid "Import Data"
 msgstr "Importar datos"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:449
+#: admin/src/pages/tools/ImportPanel.js:466
 msgid "Supported columns:"
 msgstr "Columnas compatibles:"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:459
+#: admin/src/pages/tools/ImportPanel.js:476
 msgid "Required:"
 msgstr "Obligatorias:"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:469
+#: admin/src/pages/tools/ImportPanel.js:486
 msgid "(donor_id may be used instead of donor_email)"
 msgstr "(donor_id puede usarse en lugar de donor_email)"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:478
+#: admin/src/pages/tools/ImportPanel.js:495
 msgid "(gateway_transaction_id / Charge ID may be used instead of transaction_id)"
 msgstr "(gateway_transaction_id / ID de cargo puede usarse en lugar de transaction_id)"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:390
+#: admin/src/pages/tools/ImportPanel.js:407
 msgid "Reading file…"
 msgstr "Leyendo el archivo…"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:532
+#: admin/src/pages/tools/ImportPanel.js:549
 msgid "or"
 msgstr "o"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:542
+#: admin/src/pages/tools/ImportPanel.js:559
 msgid "Browse files"
 msgstr "Buscar archivos"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:570
+#: admin/src/pages/tools/ImportPanel.js:587
 msgid "Download Templates"
 msgstr "Descargar plantillas"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:573
+#: admin/src/pages/tools/ImportPanel.js:590
 msgid "Need a template? Download a blank CSV with the correct column headers."
 msgstr "¿Necesitas una plantilla? Descarga un CSV en blanco con las cabeceras de columna correctas."
 
 #. translators: 1: new row count, 2: duplicate count, 3: data type
 #: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:653
+#: admin/src/pages/tools/ImportPanel.js:670
 msgid "This will import %1$d new %3$s and skip %2$d duplicates. This action cannot be undone."
 msgstr "Esto importará %1$d %3$s y omitirá %2$d duplicados. Esta acción no se puede deshacer."
 
 #. translators: 1: new row count, 2: duplicate count, 3: data type
 #: admin/build/mission-admin.js:286
-#: admin/src/pages/tools/ImportPanel.js:664
+#: admin/src/pages/tools/ImportPanel.js:681
 msgid "This will import %1$d new %3$s and update %2$d existing records. This action cannot be undone."
 msgstr "Esto importará %1$d %3$s y actualizará %2$d registros existentes. Esta acción no se puede deshacer."
 
 #. translators: %d: number of rows being skipped due to errors
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:679
+#: admin/src/pages/tools/ImportPanel.js:696
 msgid "%d row(s) with errors will be skipped."
 msgstr "Se omitirán %d fila(s) con errores."
 
 #: admin/build/mission-admin.js:278
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:698
-#: admin/src/pages/tools/ImportZipReview.js:73
+#: admin/src/pages/tools/ImportPanel.js:715
+#: admin/src/pages/tools/ImportZipReview.js:74
 msgid "File Summary"
 msgstr "Resumen del archivo"
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:701
+#: admin/src/pages/tools/ImportPanel.js:718
 msgid "Review the data before importing."
 msgstr "Revisa los datos antes de importar."
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:722
+#: admin/src/pages/tools/ImportPanel.js:739
 msgid "rows detected"
 msgstr "filas detectadas"
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:735
+#: admin/src/pages/tools/ImportPanel.js:752
 msgid "columns matched"
 msgstr "columnas coincidentes"
 
 #. translators: 1: error count, 2: warning count
 #: admin/build/mission-admin.js:288
-#: admin/src/pages/tools/ImportPanel.js:757
+#: admin/src/pages/tools/ImportPanel.js:774
 msgid "%1$d error(s), %2$d warning(s)"
 msgstr "%1$d error(es), %2$d aviso(s)"
 
 #: admin/build/mission-admin.js:288
-#: admin/src/pages/tools/ImportPanel.js:764
+#: admin/src/pages/tools/ImportPanel.js:781
 msgid "warnings"
 msgstr "avisos"
 
@@ -9246,243 +9247,243 @@ msgstr "avisos"
 #: admin/build/mission-admin.js:289
 #: admin/build/mission-admin.js:291
 #: admin/build/mission-admin.js:306
-#: admin/src/pages/tools/ImportPanel.js:785
-#: admin/src/pages/tools/ImportPanel.js:815
-#: admin/src/pages/tools/ImportPanel.js:1431
+#: admin/src/pages/tools/ImportPanel.js:802
+#: admin/src/pages/tools/ImportPanel.js:832
+#: admin/src/pages/tools/ImportPanel.js:1456
 msgid "Row %d:"
 msgstr "Fila %d:"
 
 #. translators: %d: number of additional errors
 #: admin/build/mission-admin.js:290
-#: admin/src/pages/tools/ImportPanel.js:799
+#: admin/src/pages/tools/ImportPanel.js:816
 msgid "And %d more errors."
 msgstr "Y %d errores más."
 
 #. translators: %d: number of additional warnings
 #: admin/build/mission-admin.js:292
-#: admin/src/pages/tools/ImportPanel.js:829
+#: admin/src/pages/tools/ImportPanel.js:846
 msgid "And %d more warnings."
 msgstr "Y %d avisos más."
 
 #. translators: 1: count, 2: type label
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:845
+#: admin/src/pages/tools/ImportPanel.js:862
 msgid "%1$d %2$s"
 msgstr "%1$d %2$s"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:851
+#: admin/src/pages/tools/ImportPanel.js:868
 msgid "already exist in your database (matched by Charge ID)"
 msgstr "ya existen en tu base de datos (coincidencia por ID de cargo)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:856
+#: admin/src/pages/tools/ImportPanel.js:873
 msgid "already exist in your database (matched by title)"
 msgstr "ya existen en tu base de datos (coincidencia por título)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:871
+#: admin/src/pages/tools/ImportPanel.js:888
 msgid "already exist in your database (matched by Subscription ID)"
 msgstr "ya existen en tu base de datos (coincidencia por ID de suscripción)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:876
+#: admin/src/pages/tools/ImportPanel.js:893
 msgid "already exist in your database (matched by transaction)"
 msgstr "ya existen en tu base de datos (coincidencia por transacción)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:881
+#: admin/src/pages/tools/ImportPanel.js:898
 msgid "already exist in your database (matched by email)"
 msgstr "ya existen en tu base de datos (coincidencia por correo electrónico)"
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:294
-#: admin/src/pages/tools/ImportPanel.js:895
+#: admin/src/pages/tools/ImportPanel.js:912
 msgid "%d rows have no Charge ID"
 msgstr "%d filas no tienen ID de cargo"
 
 #: admin/build/mission-admin.js:294
-#: admin/src/pages/tools/ImportPanel.js:902
+#: admin/src/pages/tools/ImportPanel.js:919
 msgid "and will be imported as new transactions every time. Remove these rows from your CSV before re-running if you don't want duplicates."
 msgstr "y se importarán como transacciones nuevas cada vez. Elimina estas filas de tu CSV antes de volver a ejecutar la importación si no quieres duplicados."
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:916
+#: admin/src/pages/tools/ImportPanel.js:933
 msgid "%d rows have no Subscription ID"
 msgstr "%d filas no tienen ID de suscripción"
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:923
+#: admin/src/pages/tools/ImportPanel.js:940
 msgid "and will be imported as new subscriptions every time. Remove these rows from your CSV before re-running if you don't want duplicates."
 msgstr "y se importarán como suscripciones nuevas cada vez. Elimina estas filas de tu CSV antes de volver a ejecutar la importación si no quieres duplicados."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:940
+#: admin/src/pages/tools/ImportPanel.js:957
 msgid "Each campaign creates its own campaign page. Raised totals, donor counts, and transaction counts start at zero and update automatically as you import or record transactions."
 msgstr "Cada campaña crea su propia página de campaña. Los totales recaudados, los recuentos de donantes y los recuentos de transacciones empiezan en cero y se actualizan automáticamente a medida que importas o registras transacciones."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:982
+#: admin/src/pages/tools/ImportPanel.js:1002
 msgid "Imported subscriptions are records only. No payments are charged, and renewal counts start at zero. A subscription only renews automatically if its Subscription ID matches a live subscription at your payment gateway."
 msgstr "Las suscripciones importadas son solo registros. No se cobra ningún pago y los recuentos de renovaciones empiezan en cero. Una suscripción solo se renueva automáticamente si su ID de suscripción coincide con una suscripción activa en tu pasarela de pago."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:996
+#: admin/src/pages/tools/ImportPanel.js:1016
 msgid "Each dedication attaches to an existing transaction, matched by Charge ID or transaction ID. Import transactions first; rows whose transaction cannot be found are skipped. No notification emails are sent when dedications are imported."
 msgstr "Cada dedicatoria se asocia a una transacción existente, con coincidencia por ID de cargo o ID de transacción. Importa primero las transacciones; las filas cuya transacción no se encuentre se omiten. No se envían correos electrónicos de notificación cuando se importan dedicatorias."
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/import-components.js:152
+#: admin/src/pages/tools/import-components.js:166
 msgid "Import Options"
 msgstr "Opciones de importación"
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/import-components.js:155
+#: admin/src/pages/tools/import-components.js:169
 msgid "Choose how to handle records that already exist."
 msgstr "Elige cómo gestionar los registros que ya existen."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:1014
+#: admin/src/pages/tools/ImportPanel.js:1034
 msgid "Data Preview"
 msgstr "Vista previa de los datos"
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:1017
+#: admin/src/pages/tools/ImportPanel.js:1037
 msgid "First 5 rows from your uploaded file."
 msgstr "Las primeras 5 filas de tu archivo subido."
 
 #. translators: 1: number, 2: type label
 #: admin/build/mission-admin.js:296
-#: admin/src/pages/tools/ImportPanel.js:1072
+#: admin/src/pages/tools/ImportPanel.js:1092
 msgid "Update %1$d %2$s"
 msgstr "Actualizar %1$d %2$s"
 
 #. translators: 1: number, 2: type label
 #: admin/build/mission-admin.js:297
-#: admin/src/pages/tools/ImportPanel.js:1078
+#: admin/src/pages/tools/ImportPanel.js:1098
 msgid "Import %1$d %2$s"
 msgstr "Importar %1$d %2$s"
 
 #: admin/build/mission-admin.js:298
 #: admin/build/mission-admin.js:299
 #: admin/build/mission-admin.js:321
-#: admin/src/pages/tools/ImportPanel.js:1129
-#: admin/src/pages/tools/ImportPanel.js:1234
+#: admin/src/pages/tools/ImportPanel.js:1149
+#: admin/src/pages/tools/ImportPanel.js:1254
 #: admin/src/pages/tools/migration/ProgressTimeline.js:120
 msgid "Cancelling…"
 msgstr "Cancelando…"
 
 #. translators: %s: data type label
 #: admin/build/mission-admin.js:298
-#: admin/src/pages/tools/ImportPanel.js:1125
+#: admin/src/pages/tools/ImportPanel.js:1145
 msgid "Importing your %s"
 msgstr "Importando tus %s"
 
 #. translators: 1: processed rows, 2: total rows
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1171
+#: admin/src/pages/tools/ImportPanel.js:1191
 msgid "%1$d of %2$d rows processed"
 msgstr "%1$d de %2$d filas procesadas"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1178
+#: admin/src/pages/tools/ImportPanel.js:1198
 msgid "Starting up…"
 msgstr "Iniciando…"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1186
+#: admin/src/pages/tools/ImportPanel.js:1206
 msgid "imported"
 msgstr "importadas"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1194
+#: admin/src/pages/tools/ImportPanel.js:1214
 msgid "updated"
 msgstr "actualizadas"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1202
+#: admin/src/pages/tools/ImportPanel.js:1222
 msgid "skipped"
 msgstr "omitidas"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1211
+#: admin/src/pages/tools/ImportPanel.js:1231
 msgid "errors"
 msgstr "errores"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1217
+#: admin/src/pages/tools/ImportPanel.js:1237
 msgid "You can safely leave this page — the import keeps running in the background. Come back any time to check progress."
 msgstr "Puedes salir de esta página con total tranquilidad; la importación sigue ejecutándose en segundo plano. Vuelve en cualquier momento para comprobar el progreso."
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1235
+#: admin/src/pages/tools/ImportPanel.js:1255
 msgid "Cancel import"
 msgstr "Cancelar la importación"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1263
+#: admin/src/pages/tools/ImportPanel.js:1283
 msgid "Import failed"
 msgstr "La importación ha fallado"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1267
+#: admin/src/pages/tools/ImportPanel.js:1287
 msgid "Something went wrong while running the import."
 msgstr "Algo ha ido mal al ejecutar la importación."
 
 #. translators: 1: imported, 2: updated, 3: skipped
 #: admin/build/mission-admin.js:300
-#: admin/src/pages/tools/ImportPanel.js:1280
+#: admin/src/pages/tools/ImportPanel.js:1300
 msgid "%1$d imported, %2$d updated, %3$d skipped before the failure."
 msgstr "%1$d importadas, %2$d actualizadas, %3$d omitidas antes del fallo."
 
 #: admin/build/mission-admin.js:300
-#: admin/src/pages/tools/ImportPanel.js:1296
+#: admin/src/pages/tools/ImportPanel.js:1316
 msgid "Try again"
 msgstr "Inténtalo de nuevo"
 
 #. translators: 1: count, 2: data type
 #: admin/build/mission-admin.js:301
-#: admin/src/pages/tools/ImportPanel.js:1322
+#: admin/src/pages/tools/ImportPanel.js:1342
 msgid "%1$d %2$s were successfully imported."
 msgstr "%1$d %2$s se han importado correctamente."
 
 #. translators: %d: count
 #: admin/build/mission-admin.js:302
-#: admin/src/pages/tools/ImportPanel.js:1335
+#: admin/src/pages/tools/ImportPanel.js:1355
 msgid "%d existing records were updated."
 msgstr "Se han actualizado %d registros existentes."
 
 #. translators: %d: count
 #: admin/build/mission-admin.js:303
-#: admin/src/pages/tools/ImportPanel.js:1347
+#: admin/src/pages/tools/ImportPanel.js:1367
 msgid "%d duplicates were skipped."
 msgstr "Se han omitido %d duplicados."
 
 #. translators: %d: count
 #: admin/build/mission-admin.js:304
-#: admin/src/pages/tools/ImportPanel.js:1356
+#: admin/src/pages/tools/ImportPanel.js:1376
 msgid "%d rows failed to import."
 msgstr "%d filas no se han podido importar."
 
 #: admin/build/mission-admin.js:304
-#: admin/src/pages/tools/ImportPanel.js:1401
+#: admin/src/pages/tools/ImportPanel.js:1421
 msgid "Import complete"
 msgstr "Importación completada"
 
 #: admin/build/mission-admin.js:304
-#: admin/src/pages/tools/ImportPanel.js:1413
+#: admin/src/pages/tools/ImportPanel.js:1434
 msgid "Show error details"
 msgstr "Mostrar los detalles de los errores"
 
 #. translators: %s: data type label
 #: admin/build/mission-admin.js:307
-#: admin/src/pages/tools/ImportPanel.js:1454
+#: admin/src/pages/tools/ImportPanel.js:1479
 msgid "View %s"
 msgstr "Ver %s"
 
 #: admin/build/mission-admin.js:307
-#: admin/src/pages/tools/ImportPanel.js:1464
+#: admin/src/pages/tools/ImportPanel.js:1489
 msgid "Import more data"
 msgstr "Importar más datos"
 
@@ -14177,13 +14178,13 @@ msgid "Your last payment did not go through. Please check your payment method to
 msgstr "Tu último pago no se ha completado. Revisa tu método de pago para mantener activa esta donación."
 
 #: src/Export/ExportService.php:687
-#: src/Export/ExportService.php:947
+#: src/Export/ExportService.php:952
 #: src/Export/P2PColumns.php:35
 msgid "Donor Email"
 msgstr "Correo electrónico del donante"
 
 #: src/Export/ExportService.php:712
-#: src/Export/ExportService.php:962
+#: src/Export/ExportService.php:967
 #: src/Export/P2PColumns.php:33
 #: src/Export/P2PColumns.php:63
 msgid "Campaign Title"
@@ -14327,7 +14328,7 @@ msgstr "La fila indica un recaudador, pero ninguna campaña."
 msgid "No fundraiser \"%s\" in this campaign. Import fundraisers first."
 msgstr "No hay ningún recaudador «%s» en esta campaña. Importa primero los recaudadores."
 
-#: src/Import/Importers/P2PRowImporter.php:169
+#: src/Import/Importers/P2PRowImporter.php:207
 msgid "This row could not be saved."
 msgstr "No se ha podido guardar esta fila."
 
@@ -14352,22 +14353,22 @@ msgid "Download all donors, campaigns, teams, fundraisers, transactions, subscri
 msgstr "Descarga todos los donantes, campañas, equipos, recaudadores, transacciones, suscripciones y dedicatorias en un único archivo ZIP."
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:861
+#: admin/src/pages/tools/ImportPanel.js:878
 msgid "already exist in your database (matched by campaign and name)"
 msgstr "ya existen en tu base de datos (coincidencia por campaña y nombre)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:866
+#: admin/src/pages/tools/ImportPanel.js:883
 msgid "already exist in your database (matched by campaign and donor email)"
 msgstr "ya existen en tu base de datos (coincidencia por campaña y correo electrónico del donante)"
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:954
+#: admin/src/pages/tools/ImportPanel.js:972
 msgid "Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent."
 msgstr "Importa primero las campañas. Cada equipo se une a la campaña entre pares indicada en su fila. Los capitanes se asignan al importar los recaudadores y los totales recaudados provienen de las transacciones. No se envía ningún correo electrónico."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:968
+#: admin/src/pages/tools/ImportPanel.js:987
 msgid "Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent."
 msgstr "Importa primero los donantes, las campañas y los equipos. Cada recaudador se une a la campaña entre pares indicada en su fila y obtiene su propia página. Los totales recaudados empiezan en cero y se actualizan al importar las transacciones. No se envía ningún correo electrónico."
 
@@ -14375,7 +14376,7 @@ msgstr "Importa primero los donantes, las campañas y los equipos. Cada recaudad
 msgid "The donation for this dedication was not imported."
 msgstr "La donación de esta dedicatoria no se importó."
 
-#: src/Import/ImportService.php:254
+#: src/Import/ImportService.php:255
 msgid "The files in this ZIP have no records to import."
 msgstr "Los archivos de este ZIP no tienen registros que importar."
 
@@ -14418,125 +14419,145 @@ msgstr "Omitidos"
 
 #. translators: 1: number of new records, 2: number of existing records
 #: admin/build/mission-admin.js:277
-#: admin/src/pages/tools/ImportZipReview.js:51
+#: admin/src/pages/tools/ImportZipReview.js:52
 msgid "This will import %1$d new records and update %2$d existing ones. This action cannot be undone."
 msgstr "Esto importará %1$d registros nuevos y actualizará %2$d existentes. Esta acción no se puede deshacer."
 
 #. translators: 1: number of new records, 2: number of duplicates
 #: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportZipReview.js:60
+#: admin/src/pages/tools/ImportZipReview.js:61
 msgid "This will import %1$d new records and skip %2$d duplicates. This action cannot be undone."
 msgstr "Esto importará %1$d registros nuevos y omitirá %2$d duplicados. Esta acción no se puede deshacer."
 
 #: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportZipReview.js:76
+#: admin/src/pages/tools/ImportZipReview.js:77
 msgid "Review what is in your export before importing it."
 msgstr "Revisa el contenido de tu exportación antes de importarla."
 
 #: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportZipReview.js:94
+#: admin/src/pages/tools/ImportZipReview.js:95
 msgid "New"
 msgstr "Nuevos"
 
 #: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportZipReview.js:95
+#: admin/src/pages/tools/ImportZipReview.js:96
 msgid "Already exist"
 msgstr "Ya existen"
 
 #: admin/build/mission-admin.js:276
 #: admin/build/mission-admin.js:278
 #: admin/src/pages/tools/ImportZipResults.js:20
-#: admin/src/pages/tools/ImportZipReview.js:96
+#: admin/src/pages/tools/ImportZipReview.js:97
 msgid "With errors"
 msgstr "Con errores"
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportZipReview.js:128
+#: admin/src/pages/tools/ImportZipReview.js:129
 msgid "%d rows have no Charge ID, so they are added as new every time you import this file."
 msgstr "%d filas no tienen ID de cargo, así que se añaden como nuevas cada vez que importas este archivo."
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:280
-#: admin/src/pages/tools/ImportZipReview.js:136
+#: admin/src/pages/tools/ImportZipReview.js:137
 msgid "%d rows have no Subscription ID, so they are added as new every time you import this file."
 msgstr "%d filas no tienen ID de suscripción, así que se añaden como nuevas cada vez que importas este archivo."
 
 #. translators: %s: comma-separated file names
 #: admin/build/mission-admin.js:281
-#: admin/src/pages/tools/ImportZipReview.js:151
+#: admin/src/pages/tools/ImportZipReview.js:152
 msgid "These files will be ignored: %s"
 msgstr "Estos archivos se ignorarán: %s"
 
 #. translators: 1: data type, 2: row number
 #: admin/build/mission-admin.js:282
 #: admin/build/mission-admin.js:305
-#: admin/src/pages/tools/ImportPanel.js:1422
-#: admin/src/pages/tools/ImportZipReview.js:172
+#: admin/src/pages/tools/ImportPanel.js:1447
+#: admin/src/pages/tools/ImportZipReview.js:173
 msgid "%1$s, row %2$d:"
 msgstr "%1$s, fila %2$d:"
 
 #. translators: %d: number of errors and warnings
 #: admin/build/mission-admin.js:283
-#: admin/src/pages/tools/ImportZipReview.js:189
+#: admin/src/pages/tools/ImportZipReview.js:190
 msgid "Show all %d issues"
 msgstr "Mostrar los %d problemas"
 
 #: admin/build/mission-admin.js:283
-#: admin/src/pages/tools/ImportZipReview.js:203
+#: admin/src/pages/tools/ImportZipReview.js:204
 msgid "Everything is imported in the right order, so donations, fundraisers, and teams stay linked to their campaigns. Raised totals update once the donations are in. Donors and fundraisers are not emailed."
 msgstr "Todo se importa en el orden correcto, así que las donaciones, los recaudadores y los equipos siguen vinculados a sus campañas. Los totales recaudados se actualizan cuando terminan de importarse las donaciones. No se envían correos a los donantes ni a los recaudadores."
 
 #. translators: %d: number of records
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportZipReview.js:222
+#: admin/src/pages/tools/ImportZipReview.js:224
 msgid "Import %d records"
 msgstr "Importar %d registros"
 
 #: admin/build/mission-admin.js:298
-#: admin/src/pages/tools/ImportPanel.js:1131
+#: admin/src/pages/tools/ImportPanel.js:1151
 msgid "Importing your data"
 msgstr "Importando tus datos"
 
-#: src/Import/ImportService.php:197
+#: src/Import/ImportService.php:198
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:304
+#: admin/src/pages/tools/ImportPanel.js:321
 msgid "Only .zip files are supported. To import a CSV or JSON file, choose its data type first."
 msgstr "Solo se admiten archivos .zip. Para importar un archivo CSV o JSON, elige primero su tipo de datos."
 
-#: src/Import/ImportService.php:198
+#: src/Import/ImportService.php:199
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:308
+#: admin/src/pages/tools/ImportPanel.js:325
 msgid "Only .csv and .json files are supported. To import a ZIP, choose \"All\" as the data type."
 msgstr "Solo se admiten archivos .csv y .json. Para importar un ZIP, elige «Todos» como tipo de datos."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:381
+#: admin/src/pages/tools/ImportPanel.js:398
 msgid "Drag and drop your export ZIP file here"
 msgstr "Arrastra y suelta aquí tu ZIP de exportación"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:385
+#: admin/src/pages/tools/ImportPanel.js:402
 msgid "Drag and drop your CSV or JSON file here"
 msgstr "Arrastra y suelta aquí tu archivo CSV o JSON"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:401
+#: admin/src/pages/tools/ImportPanel.js:418
 msgid "Upload the ZIP from Export All Data, or choose a data type to import a CSV or JSON file."
 msgstr "Sube el ZIP de «Exportar todos los datos», o elige un tipo de datos para importar un archivo CSV o JSON."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:432
+#: admin/src/pages/tools/ImportPanel.js:449
 msgctxt "import data type"
 msgid "All"
 msgstr "Todos"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:548
+#: admin/src/pages/tools/ImportPanel.js:565
 msgid "Supports the .zip file from Export All Data, up to 10 MB"
 msgstr "Admite el archivo .zip de «Exportar todos los datos», de hasta 10 MB"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:552
+#: admin/src/pages/tools/ImportPanel.js:569
 msgid "Supports .csv and .json files up to 10 MB"
 msgstr "Admite archivos .csv y .json de hasta 10 MB"
+
+#. translators: %s: image address or ID
+#: src/Import/ImageCopier.php:121
+msgid "This image could not be copied, so it was left out: %s"
+msgstr "Esta imagen no se pudo copiar, así que se omitió: %s"
+
+#. translators: %s: website address, e.g. example.org
+#: src/Import/ImageCopier.php:130
+msgid "Images on %s could not be reached, so they were left out."
+msgstr "No se pudo acceder a las imágenes de %s, así que se omitieron."
+
+#: admin/build/mission-admin.js:276
+#: admin/src/pages/tools/import-components.js:101
+msgid "Images are copied to your media library from the site they are on now, so keep that site online until the import is done."
+msgstr "Las imágenes se copian a tu biblioteca de medios desde el sitio donde están ahora, así que mantén ese sitio en línea hasta que termine la importación."
+
+#: admin/build/mission-admin.js:304
+#: admin/src/pages/tools/ImportPanel.js:1435
+msgid "Some images could not be copied. Show details"
+msgstr "Algunas imágenes no se pudieron copiar. Mostrar detalles"

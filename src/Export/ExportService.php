@@ -831,6 +831,11 @@ class ExportService {
 				'type'  => 'string',
 			],
 			[
+				'key'   => 'image',
+				'label' => __( 'Image', 'mission-donation-platform' ),
+				'type'  => 'string',
+			],
+			[
 				'key'   => 'type',
 				'label' => __( 'Type', 'mission-donation-platform' ),
 				'type'  => 'string',
@@ -1212,6 +1217,10 @@ class ExportService {
 	 * @return array<string, mixed> Values keyed by column key.
 	 */
 	private function linked_values( string $type, Model $model, array $related ): array {
+		if ( 'campaigns' === $type ) {
+			return [ 'image' => $this->image_url( (string) $model->get_image_id() ) ];
+		}
+
 		if ( ! in_array( $type, [ 'transactions', 'subscriptions', 'fundraisers', 'teams' ], true ) ) {
 			return [];
 		}
@@ -1345,6 +1354,11 @@ class ExportService {
 			foreach ( array_keys( $model->get_all_meta() ) as $key ) {
 				$keys[ $key ] = true;
 			}
+		}
+
+		// The image has its own column, since its ID means nothing on another site.
+		if ( 'campaigns' === $type ) {
+			unset( $keys['image_id'] );
 		}
 
 		$meta_keys = array_keys( $keys );

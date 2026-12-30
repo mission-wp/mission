@@ -93,6 +93,20 @@ export function DownloadIcon() {
 }
 
 /**
+ * Reminder for files that can hold images.
+ */
+export function ImageNote() {
+  return (
+    <div>
+      { __(
+        'Images are copied to your media library from the site they are on now, so keep that site online until the import is done.',
+        'mission-donation-platform'
+      ) }
+    </div>
+  );
+}
+
+/**
  * The uploaded file's name and size, with a button to remove it.
  *
  * @param {Object}   props          Component props.

@@ -263,8 +263,8 @@ msgstr "Suurin lahjoitus"
 #: blocks/build/campaign-statistics/index.php:64
 #: blocks/src/campaign-statistics/index.php:64
 #: src/DonorDashboard/FundraisersContextBuilder.php:427
-#: src/Export/ExportService.php:853
-#: src/Export/ExportService.php:869
+#: src/Export/ExportService.php:858
+#: src/Export/ExportService.php:874
 #: src/Export/P2PColumns.php:46
 #: src/Export/P2PColumns.php:71
 #: admin/build/mission-admin.js:183
@@ -1318,7 +1318,7 @@ msgstr "Päivämäärä"
 #: src/Export/ExportService.php:153
 #: src/Export/ExportService.php:212
 #: src/Export/ExportService.php:718
-#: src/Export/ExportService.php:973
+#: src/Export/ExportService.php:978
 #: src/Receipts/templates/annual-receipt.php:101
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -1414,8 +1414,8 @@ msgstr "Kampanja"
 #: src/Email/templates/admin-new-donation.php:68
 #: src/Export/ExportService.php:244
 #: src/Export/ExportService.php:677
-#: src/Export/ExportService.php:835
-#: src/Export/ExportService.php:1078
+#: src/Export/ExportService.php:840
+#: src/Export/ExportService.php:1083
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -1442,8 +1442,8 @@ msgstr "Tyyppi"
 #: src/Export/ExportService.php:195
 #: src/Export/ExportService.php:222
 #: src/Export/ExportService.php:672
-#: src/Export/ExportService.php:896
-#: src/Export/ExportService.php:937
+#: src/Export/ExportService.php:901
+#: src/Export/ExportService.php:942
 #: src/Export/P2PColumns.php:40
 #: src/Export/P2PColumns.php:67
 #: src/Export/P2PColumns.php:91
@@ -1625,7 +1625,7 @@ msgstr "Vahvistus lähetetty osoitteeseen"
 #: admin/src/pages/teams/TeamMembersCard.js:235
 #: admin/src/pages/tools/ComingSoonPanel.js:314
 #: admin/src/pages/tools/ConfirmationModal.js:60
-#: admin/src/pages/tools/import-components.js:216
+#: admin/src/pages/tools/import-components.js:230
 #: admin/src/pages/tools/WebhookModal.js:434
 #: admin/src/pages/transactions/AddDonationDrawer.js:412
 #: admin/src/pages/transactions/DedicationSection.js:589
@@ -1829,7 +1829,7 @@ msgstr "Keskeytetty"
 #: src/Email/templates/renewal-receipt.php:43
 #: src/Email/templates/subscription-activated.php:43
 #: src/Export/ExportService.php:217
-#: src/Export/ExportService.php:998
+#: src/Export/ExportService.php:1003
 #: admin/build/mission-admin.js:234
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:248
@@ -2730,7 +2730,7 @@ msgid "Donation"
 msgstr "Lahjoitus"
 
 #: src/Email/templates/admin-mail-dedication.php:60
-#: src/Export/ExportService.php:1088
+#: src/Export/ExportService.php:1093
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/transactions/DedicationSection.js:352
 msgid "Message"
@@ -3080,8 +3080,8 @@ msgstr "Ensimmäinen lahjoitus"
 #: src/Export/ExportService.php:530
 #: src/Export/ExportService.php:667
 #: src/Export/ExportService.php:815
-#: src/Export/ExportService.php:932
-#: src/Export/ExportService.php:1063
+#: src/Export/ExportService.php:937
+#: src/Export/ExportService.php:1068
 #: src/Export/P2PColumns.php:31
 #: src/Export/P2PColumns.php:61
 #: admin/build/mission-admin.js:233
@@ -3126,7 +3126,7 @@ msgid "Honoree"
 msgstr "Kunnianosoituksen kohde"
 
 #: src/Export/ExportService.php:254
-#: src/Export/ExportService.php:1093
+#: src/Export/ExportService.php:1098
 msgid "Notify Method"
 msgstr "Ilmoitustapa"
 
@@ -3160,8 +3160,8 @@ msgstr "Tuki yhteensä"
 
 #: src/Export/ExportService.php:603
 #: src/Export/ExportService.php:629
-#: src/Export/ExportService.php:858
-#: src/Export/ExportService.php:874
+#: src/Export/ExportService.php:863
+#: src/Export/ExportService.php:879
 #: src/Export/P2PColumns.php:47
 msgid "Transaction Count"
 msgstr "Maksutapahtumien määrä"
@@ -3178,9 +3178,9 @@ msgstr "Viimeisin maksutapahtuma"
 
 #: src/Export/ExportService.php:646
 #: src/Export/ExportService.php:783
-#: src/Export/ExportService.php:911
-#: src/Export/ExportService.php:1033
-#: src/Export/ExportService.php:1138
+#: src/Export/ExportService.php:916
+#: src/Export/ExportService.php:1038
+#: src/Export/ExportService.php:1143
 #: src/Export/P2PColumns.php:49
 #: src/Export/P2PColumns.php:73
 #: admin/build/mission-admin.js:250
@@ -3190,15 +3190,15 @@ msgstr "Luontipäivä"
 
 #: src/Export/ExportService.php:651
 #: src/Export/ExportService.php:798
-#: src/Export/ExportService.php:916
-#: src/Export/ExportService.php:1048
+#: src/Export/ExportService.php:921
+#: src/Export/ExportService.php:1053
 #: src/Export/P2PColumns.php:50
 #: src/Export/P2PColumns.php:74
 msgid "Date Modified"
 msgstr "Muokkauspäivä"
 
 #: src/Export/ExportService.php:682
-#: src/Export/ExportService.php:942
+#: src/Export/ExportService.php:947
 #: src/Export/P2PColumns.php:34
 msgid "Donor ID"
 msgstr "Lahjoittajan tunnus"
@@ -3212,29 +3212,29 @@ msgid "Parent ID"
 msgstr "Ylätason tunnus"
 
 #: src/Export/ExportService.php:702
-#: src/Export/ExportService.php:952
+#: src/Export/ExportService.php:957
 msgid "Source Post ID"
 msgstr "Lähdeartikkelin tunnus"
 
 #: src/Export/ExportService.php:707
-#: src/Export/ExportService.php:957
+#: src/Export/ExportService.php:962
 #: src/Export/P2PColumns.php:32
 #: src/Export/P2PColumns.php:62
 msgid "Campaign ID"
 msgstr "Kampanjan tunnus"
 
 #: src/Export/ExportService.php:723
-#: src/Export/ExportService.php:978
+#: src/Export/ExportService.php:983
 msgid "Fee Amount"
 msgstr "Palkkion summa"
 
 #: src/Export/ExportService.php:728
-#: src/Export/ExportService.php:983
+#: src/Export/ExportService.php:988
 msgid "Tip Amount"
 msgstr "Tuen summa"
 
 #: src/Export/ExportService.php:733
-#: src/Export/ExportService.php:988
+#: src/Export/ExportService.php:993
 msgid "Total Amount"
 msgstr "Kokonaissumma"
 
@@ -3243,8 +3243,8 @@ msgid "Amount Refunded"
 msgstr "Hyvitetty summa"
 
 #: src/Export/ExportService.php:743
-#: src/Export/ExportService.php:886
-#: src/Export/ExportService.php:993
+#: src/Export/ExportService.php:891
+#: src/Export/ExportService.php:998
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:324
@@ -3258,7 +3258,7 @@ msgid "Currency"
 msgstr "Valuutta"
 
 #: src/Export/ExportService.php:748
-#: src/Export/ExportService.php:1003
+#: src/Export/ExportService.php:1008
 #: admin/build/mission-admin.js:244
 #: admin/src/pages/settings/GeneralPanel.js:148
 msgid "Payment Gateway"
@@ -3269,17 +3269,17 @@ msgid "Gateway Transaction ID"
 msgstr "Maksunvälittäjän maksutapahtumatunnus"
 
 #: src/Export/ExportService.php:758
-#: src/Export/ExportService.php:1008
+#: src/Export/ExportService.php:1013
 msgid "Gateway Subscription ID"
 msgstr "Maksunvälittäjän tilaustunnus"
 
 #: src/Export/ExportService.php:763
-#: src/Export/ExportService.php:1013
+#: src/Export/ExportService.php:1018
 msgid "Gateway Customer ID"
 msgstr "Maksunvälittäjän asiakastunnus"
 
 #: src/Export/ExportService.php:773
-#: src/Export/ExportService.php:1028
+#: src/Export/ExportService.php:1033
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:525
 #: admin/src/pages/transactions/TransactionDetailsCard.js:617
@@ -3315,13 +3315,13 @@ msgstr "Otsikko"
 msgid "Description"
 msgstr "Kuvaus"
 
-#: src/Export/ExportService.php:840
+#: src/Export/ExportService.php:845
 #: admin/build/mission-admin.js:231
 #: admin/src/components/onboarding/StepCampaign.js:118
 msgid "Goal Amount"
 msgstr "Tavoitesumma"
 
-#: src/Export/ExportService.php:845
+#: src/Export/ExportService.php:850
 #: admin/build/mission-admin.js:192
 #: admin/build/mission-admin.js:231
 #: admin/src/components/onboarding/StepCampaign.js:98
@@ -3329,85 +3329,85 @@ msgstr "Tavoitesumma"
 msgid "Goal Type"
 msgstr "Tavoitteen tyyppi"
 
-#: src/Export/ExportService.php:863
-#: src/Export/ExportService.php:879
+#: src/Export/ExportService.php:868
+#: src/Export/ExportService.php:884
 #: src/Export/P2PColumns.php:48
 msgid "Donor Count"
 msgstr "Lahjoittajien määrä"
 
-#: src/Export/ExportService.php:891
+#: src/Export/ExportService.php:896
 msgid "Show in Listings"
 msgstr "Näytä listauksissa"
 
-#: src/Export/ExportService.php:901
+#: src/Export/ExportService.php:906
 msgid "Date Start"
 msgstr "Alkamispäivä"
 
-#: src/Export/ExportService.php:906
+#: src/Export/ExportService.php:911
 msgid "Date End"
 msgstr "Päättymispäivä"
 
-#: src/Export/ExportService.php:968
+#: src/Export/ExportService.php:973
 msgid "Initial Transaction ID"
 msgstr "Alkuperäisen maksutapahtuman tunnus"
 
-#: src/Export/ExportService.php:1018
+#: src/Export/ExportService.php:1023
 msgid "Renewal Count"
 msgstr "Uusintojen määrä"
 
-#: src/Export/ExportService.php:1023
+#: src/Export/ExportService.php:1028
 msgid "Total Renewed"
 msgstr "Uusittu yhteensä"
 
-#: src/Export/ExportService.php:1038
+#: src/Export/ExportService.php:1043
 msgid "Date Next Renewal"
 msgstr "Seuraavan uusinnan päivämäärä"
 
-#: src/Export/ExportService.php:1043
+#: src/Export/ExportService.php:1048
 msgid "Date Cancelled"
 msgstr "Peruutuspäivä"
 
-#: src/Export/ExportService.php:1068
+#: src/Export/ExportService.php:1073
 msgid "Transaction ID"
 msgstr "Maksutapahtuman tunnus"
 
-#: src/Export/ExportService.php:1083
+#: src/Export/ExportService.php:1088
 msgid "Honoree Name"
 msgstr "Muistettavan nimi"
 
-#: src/Export/ExportService.php:1098
+#: src/Export/ExportService.php:1103
 msgid "Notify Name"
 msgstr "Ilmoituksen saajan nimi"
 
-#: src/Export/ExportService.php:1103
+#: src/Export/ExportService.php:1108
 msgid "Notify Email"
 msgstr "Ilmoituksen saajan sähköposti"
 
-#: src/Export/ExportService.php:1108
+#: src/Export/ExportService.php:1113
 msgid "Notify Address"
 msgstr "Ilmoituksen saajan osoite"
 
-#: src/Export/ExportService.php:1113
+#: src/Export/ExportService.php:1118
 msgid "Notify City"
 msgstr "Ilmoituksen saajan kaupunki"
 
-#: src/Export/ExportService.php:1118
+#: src/Export/ExportService.php:1123
 msgid "Notify State"
 msgstr "Ilmoituksen saajan osavaltio"
 
-#: src/Export/ExportService.php:1123
+#: src/Export/ExportService.php:1128
 msgid "Notify Zip"
 msgstr "Ilmoituksen saajan postinumero"
 
-#: src/Export/ExportService.php:1128
+#: src/Export/ExportService.php:1133
 msgid "Notify Country"
 msgstr "Ilmoituksen saajan maa"
 
-#: src/Export/ExportService.php:1133
+#: src/Export/ExportService.php:1138
 msgid "Notification Sent"
 msgstr "Ilmoitus lähetetty"
 
-#: src/Export/ExportService.php:1196
+#: src/Export/ExportService.php:1201
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:325
 #: admin/build/mission-admin.js:327
@@ -3418,7 +3418,7 @@ msgstr "Ilmoitus lähetetty"
 msgid "Yes"
 msgstr "Kyllä"
 
-#: src/Export/ExportService.php:1196
+#: src/Export/ExportService.php:1201
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:325
 #: admin/build/mission-admin.js:327
@@ -3502,65 +3502,65 @@ msgstr "Latauskansioon ei voi kirjoittaa."
 msgid "Could not create the import storage directory."
 msgstr "Tuonnin tallennuskansiota ei voitu luoda."
 
-#: src/Import/ImportService.php:180
+#: src/Import/ImportService.php:181
 #: src/Rest/Endpoints/ImportEndpoint.php:152
 #: src/Rest/Endpoints/ImportEndpoint.php:174
 #: src/Rest/Endpoints/ImportEndpoint.php:286
 msgid "Unsupported import type."
 msgstr "Tuontityyppiä ei tueta."
 
-#: src/Import/ImportService.php:184
+#: src/Import/ImportService.php:185
 msgid "File upload failed."
 msgstr "Tiedoston lataus epäonnistui."
 
-#: src/Import/ImportService.php:188
+#: src/Import/ImportService.php:189
 msgid "Uploaded file is not readable."
 msgstr "Ladattua tiedostoa ei voi lukea."
 
-#: src/Import/ImportService.php:192
+#: src/Import/ImportService.php:193
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:318
+#: admin/src/pages/tools/ImportPanel.js:335
 msgid "File exceeds the 10 MB limit."
 msgstr "Tiedosto ylittää 10 Mt:n rajan."
 
-#: src/Import/ImportService.php:293
+#: src/Import/ImportService.php:294
 msgid "No header row was detected in the file."
 msgstr "Tiedostosta ei havaittu otsikkoriviä."
 
-#: src/Import/ImportService.php:365
+#: src/Import/ImportService.php:366
 msgid "Invalid duplicate strategy."
 msgstr "Virheellinen kaksoiskappaleiden käsittelytapa."
 
-#: src/Import/ImportService.php:369
+#: src/Import/ImportService.php:370
 msgid "You must be signed in to start an import."
 msgstr "Sinun on kirjauduttava sisään aloittaaksesi tuonnin."
 
-#: src/Import/ImportService.php:378
+#: src/Import/ImportService.php:379
 msgid "The uploaded file has expired. Please upload it again."
 msgstr "Ladattu tiedosto on vanhentunut. Lataa se uudelleen."
 
-#: src/Import/ImportService.php:382
+#: src/Import/ImportService.php:383
 msgid "The uploaded file could not be read."
 msgstr "Ladattua tiedostoa ei voitu lukea."
 
-#: src/Import/ImportService.php:386
+#: src/Import/ImportService.php:387
 msgid "This import type is not yet supported."
 msgstr "Tätä tuontityyppiä ei vielä tueta."
 
-#: src/Import/ImportService.php:396
+#: src/Import/ImportService.php:397
 msgid "An import is already running for this data type. Resume or cancel it before starting another."
 msgstr "Tälle tietotyypille on jo käynnissä tuonti. Jatka tai peruuta se ennen uuden aloittamista."
 
-#: src/Import/ImportService.php:623
-#: src/Import/ImportService.php:648
+#: src/Import/ImportService.php:630
+#: src/Import/ImportService.php:655
 msgid "Import job not found."
 msgstr "Tuontityötä ei löytynyt."
 
-#: src/Import/ImportService.php:712
+#: src/Import/ImportService.php:719
 msgid "Import file is no longer available."
 msgstr "Tuontitiedosto ei ole enää saatavilla."
 
-#: src/Import/ImportService.php:718
+#: src/Import/ImportService.php:725
 msgid "Unknown file format."
 msgstr "Tuntematon tiedostomuoto."
 
@@ -4627,7 +4627,7 @@ msgstr "Vaihda"
 #: admin/src/pages/campaigns/tabs/EditPageTab.js:203
 #: admin/src/pages/teams/TeamMembersCard.js:144
 #: admin/src/pages/teams/TeamMembersCard.js:245
-#: admin/src/pages/tools/import-components.js:134
+#: admin/src/pages/tools/import-components.js:148
 #: admin/src/pages/transactions/DedicationSection.js:266
 msgid "Remove"
 msgstr "Poista"
@@ -4671,6 +4671,7 @@ msgstr "Tiedot"
 msgid "Goal & Timeline"
 msgstr "Tavoite ja aikataulu"
 
+#: src/Export/ExportService.php:835
 #: admin/build/mission-admin.js:177
 #: admin/src/pages/campaigns/CampaignCreateModal.js:25
 msgid "Image"
@@ -5839,7 +5840,7 @@ msgstr "Luo nyt"
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:306
 #: admin/src/components/onboarding/StepDone.js:187
-#: admin/src/pages/tools/ImportPanel.js:1447
+#: admin/src/pages/tools/ImportPanel.js:1472
 msgid "Go to Dashboard"
 msgstr "Siirry hallintapaneeliin"
 
@@ -7819,9 +7820,9 @@ msgstr "Lataa Mission-tietosi tiedostona."
 #: admin/build/mission-admin.js:278
 #: admin/build/mission-admin.js:284
 #: admin/src/pages/tools/ExportPanel.js:148
-#: admin/src/pages/tools/ImportPanel.js:423
+#: admin/src/pages/tools/ImportPanel.js:440
 #: admin/src/pages/tools/ImportZipResults.js:16
-#: admin/src/pages/tools/ImportZipReview.js:93
+#: admin/src/pages/tools/ImportZipReview.js:94
 msgid "Data type"
 msgstr "Tietotyyppi"
 
@@ -7906,113 +7907,113 @@ msgid "If a match is found, update the existing record with the imported data."
 msgstr "Jos vastaavuus löytyy, päivitä olemassa oleva tietue tuoduilla tiedoilla."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:258
+#: admin/src/pages/tools/ImportPanel.js:275
 msgid "The import could not be started."
 msgstr "Tuontia ei voitu aloittaa."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:341
+#: admin/src/pages/tools/ImportPanel.js:358
 msgid "Could not validate the file."
 msgstr "Tiedostoa ei voitu vahvistaa."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:398
+#: admin/src/pages/tools/ImportPanel.js:415
 msgid "Import Data"
 msgstr "Tuo tiedot"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:449
+#: admin/src/pages/tools/ImportPanel.js:466
 msgid "Supported columns:"
 msgstr "Tuetut sarakkeet:"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:459
+#: admin/src/pages/tools/ImportPanel.js:476
 msgid "Required:"
 msgstr "Pakollinen:"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:469
+#: admin/src/pages/tools/ImportPanel.js:486
 msgid "(donor_id may be used instead of donor_email)"
 msgstr "(donor_id-kenttää voi käyttää donor_email-kentän sijaan)"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:478
+#: admin/src/pages/tools/ImportPanel.js:495
 msgid "(gateway_transaction_id / Charge ID may be used instead of transaction_id)"
 msgstr "(gateway_transaction_id / Charge ID -kenttää voi käyttää transaction_id-kentän sijaan)"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:390
+#: admin/src/pages/tools/ImportPanel.js:407
 msgid "Reading file…"
 msgstr "Luetaan tiedostoa…"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:532
+#: admin/src/pages/tools/ImportPanel.js:549
 msgid "or"
 msgstr "tai"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:542
+#: admin/src/pages/tools/ImportPanel.js:559
 msgid "Browse files"
 msgstr "Selaa tiedostoja"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:570
+#: admin/src/pages/tools/ImportPanel.js:587
 msgid "Download Templates"
 msgstr "Lataa mallipohjat"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:573
+#: admin/src/pages/tools/ImportPanel.js:590
 msgid "Need a template? Download a blank CSV with the correct column headers."
 msgstr "Tarvitsetko mallipohjan? Lataa tyhjä CSV-tiedosto oikeilla sarakeotsikoilla."
 
 #. translators: 1: new row count, 2: duplicate count, 3: data type
 #: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:653
+#: admin/src/pages/tools/ImportPanel.js:670
 msgid "This will import %1$d new %3$s and skip %2$d duplicates. This action cannot be undone."
 msgstr "Tämä tuo %1$d uutta %3$s ja ohittaa %2$d kaksoiskappaletta. Tätä toimintoa ei voi kumota."
 
 #. translators: 1: new row count, 2: duplicate count, 3: data type
 #: admin/build/mission-admin.js:286
-#: admin/src/pages/tools/ImportPanel.js:664
+#: admin/src/pages/tools/ImportPanel.js:681
 msgid "This will import %1$d new %3$s and update %2$d existing records. This action cannot be undone."
 msgstr "Tämä tuo %1$d uutta %3$s ja päivittää %2$d olemassa olevaa tietuetta. Tätä toimintoa ei voi kumota."
 
 #. translators: %d: number of rows being skipped due to errors
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:679
+#: admin/src/pages/tools/ImportPanel.js:696
 msgid "%d row(s) with errors will be skipped."
 msgstr "%d riviä, joissa on virheitä, ohitetaan."
 
 #: admin/build/mission-admin.js:278
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:698
-#: admin/src/pages/tools/ImportZipReview.js:73
+#: admin/src/pages/tools/ImportPanel.js:715
+#: admin/src/pages/tools/ImportZipReview.js:74
 msgid "File Summary"
 msgstr "Tiedoston yhteenveto"
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:701
+#: admin/src/pages/tools/ImportPanel.js:718
 msgid "Review the data before importing."
 msgstr "Tarkista tiedot ennen tuontia."
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:722
+#: admin/src/pages/tools/ImportPanel.js:739
 msgid "rows detected"
 msgstr "riviä havaittu"
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:735
+#: admin/src/pages/tools/ImportPanel.js:752
 msgid "columns matched"
 msgstr "saraketta täsmätty"
 
 #. translators: 1: error count, 2: warning count
 #: admin/build/mission-admin.js:288
-#: admin/src/pages/tools/ImportPanel.js:757
+#: admin/src/pages/tools/ImportPanel.js:774
 msgid "%1$d error(s), %2$d warning(s)"
 msgstr "%1$d virhettä, %2$d varoitusta"
 
 #: admin/build/mission-admin.js:288
-#: admin/src/pages/tools/ImportPanel.js:764
+#: admin/src/pages/tools/ImportPanel.js:781
 msgid "warnings"
 msgstr "varoitukset"
 
@@ -8020,243 +8021,243 @@ msgstr "varoitukset"
 #: admin/build/mission-admin.js:289
 #: admin/build/mission-admin.js:291
 #: admin/build/mission-admin.js:306
-#: admin/src/pages/tools/ImportPanel.js:785
-#: admin/src/pages/tools/ImportPanel.js:815
-#: admin/src/pages/tools/ImportPanel.js:1431
+#: admin/src/pages/tools/ImportPanel.js:802
+#: admin/src/pages/tools/ImportPanel.js:832
+#: admin/src/pages/tools/ImportPanel.js:1456
 msgid "Row %d:"
 msgstr "Rivi %d:"
 
 #. translators: %d: number of additional errors
 #: admin/build/mission-admin.js:290
-#: admin/src/pages/tools/ImportPanel.js:799
+#: admin/src/pages/tools/ImportPanel.js:816
 msgid "And %d more errors."
 msgstr "Ja %d muuta virhettä."
 
 #. translators: %d: number of additional warnings
 #: admin/build/mission-admin.js:292
-#: admin/src/pages/tools/ImportPanel.js:829
+#: admin/src/pages/tools/ImportPanel.js:846
 msgid "And %d more warnings."
 msgstr "Ja %d muuta varoitusta."
 
 #. translators: 1: count, 2: type label
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:845
+#: admin/src/pages/tools/ImportPanel.js:862
 msgid "%1$d %2$s"
 msgstr "%1$d %2$s"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:851
+#: admin/src/pages/tools/ImportPanel.js:868
 msgid "already exist in your database (matched by Charge ID)"
 msgstr "on jo tietokannassasi (täsmätty Charge ID:n perusteella)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:856
+#: admin/src/pages/tools/ImportPanel.js:873
 msgid "already exist in your database (matched by title)"
 msgstr "on jo tietokannassasi (täsmätty otsikon perusteella)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:871
+#: admin/src/pages/tools/ImportPanel.js:888
 msgid "already exist in your database (matched by Subscription ID)"
 msgstr "on jo tietokannassasi (täsmätty Subscription ID:n perusteella)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:876
+#: admin/src/pages/tools/ImportPanel.js:893
 msgid "already exist in your database (matched by transaction)"
 msgstr "on jo tietokannassasi (täsmätty maksutapahtuman perusteella)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:881
+#: admin/src/pages/tools/ImportPanel.js:898
 msgid "already exist in your database (matched by email)"
 msgstr "on jo tietokannassasi (täsmätty sähköpostin perusteella)"
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:294
-#: admin/src/pages/tools/ImportPanel.js:895
+#: admin/src/pages/tools/ImportPanel.js:912
 msgid "%d rows have no Charge ID"
 msgstr "%d rivillä ei ole Charge ID:tä"
 
 #: admin/build/mission-admin.js:294
-#: admin/src/pages/tools/ImportPanel.js:902
+#: admin/src/pages/tools/ImportPanel.js:919
 msgid "and will be imported as new transactions every time. Remove these rows from your CSV before re-running if you don't want duplicates."
 msgstr "ja ne tuodaan uusina maksutapahtumina joka kerta. Poista nämä rivit CSV-tiedostostasi ennen uudelleenajoa, jos et halua kaksoiskappaleita."
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:916
+#: admin/src/pages/tools/ImportPanel.js:933
 msgid "%d rows have no Subscription ID"
 msgstr "%d rivillä ei ole Subscription ID:tä"
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:923
+#: admin/src/pages/tools/ImportPanel.js:940
 msgid "and will be imported as new subscriptions every time. Remove these rows from your CSV before re-running if you don't want duplicates."
 msgstr "ja ne tuodaan uusina tilauksina joka kerta. Poista nämä rivit CSV-tiedostostasi ennen uudelleenajoa, jos et halua kaksoiskappaleita."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:940
+#: admin/src/pages/tools/ImportPanel.js:957
 msgid "Each campaign creates its own campaign page. Raised totals, donor counts, and transaction counts start at zero and update automatically as you import or record transactions."
 msgstr "Jokainen kampanja luo oman kampanjasivunsa. Kerätyt kokonaissummat, lahjoittajamäärät ja maksutapahtumamäärät alkavat nollasta ja päivittyvät automaattisesti, kun tuot tai kirjaat maksutapahtumia."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:982
+#: admin/src/pages/tools/ImportPanel.js:1002
 msgid "Imported subscriptions are records only. No payments are charged, and renewal counts start at zero. A subscription only renews automatically if its Subscription ID matches a live subscription at your payment gateway."
 msgstr "Tuodut tilaukset ovat vain tietueita. Maksuja ei veloiteta, ja uudistusmäärät alkavat nollasta. Tilaus uudistuu automaattisesti vain, jos sen Subscription ID vastaa aktiivista tilausta maksupalvelussasi."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:996
+#: admin/src/pages/tools/ImportPanel.js:1016
 msgid "Each dedication attaches to an existing transaction, matched by Charge ID or transaction ID. Import transactions first; rows whose transaction cannot be found are skipped. No notification emails are sent when dedications are imported."
 msgstr "Jokainen omistus liittyy olemassa olevaan maksutapahtumaan, joka täsmätään Charge ID:n tai maksutapahtuman tunnuksen perusteella. Tuo maksutapahtumat ensin; rivit, joiden maksutapahtumaa ei löydy, ohitetaan. Omistusten tuonnin yhteydessä ei lähetetä ilmoitussähköposteja."
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/import-components.js:152
+#: admin/src/pages/tools/import-components.js:166
 msgid "Import Options"
 msgstr "Tuontiasetukset"
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/import-components.js:155
+#: admin/src/pages/tools/import-components.js:169
 msgid "Choose how to handle records that already exist."
 msgstr "Valitse, miten jo olemassa olevia tietueita käsitellään."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:1014
+#: admin/src/pages/tools/ImportPanel.js:1034
 msgid "Data Preview"
 msgstr "Tietojen esikatselu"
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:1017
+#: admin/src/pages/tools/ImportPanel.js:1037
 msgid "First 5 rows from your uploaded file."
 msgstr "Ensimmäiset 5 riviä lataamastasi tiedostosta."
 
 #. translators: 1: number, 2: type label
 #: admin/build/mission-admin.js:296
-#: admin/src/pages/tools/ImportPanel.js:1072
+#: admin/src/pages/tools/ImportPanel.js:1092
 msgid "Update %1$d %2$s"
 msgstr "Päivitä %1$d %2$s"
 
 #. translators: 1: number, 2: type label
 #: admin/build/mission-admin.js:297
-#: admin/src/pages/tools/ImportPanel.js:1078
+#: admin/src/pages/tools/ImportPanel.js:1098
 msgid "Import %1$d %2$s"
 msgstr "Tuo %1$d %2$s"
 
 #: admin/build/mission-admin.js:298
 #: admin/build/mission-admin.js:299
 #: admin/build/mission-admin.js:321
-#: admin/src/pages/tools/ImportPanel.js:1129
-#: admin/src/pages/tools/ImportPanel.js:1234
+#: admin/src/pages/tools/ImportPanel.js:1149
+#: admin/src/pages/tools/ImportPanel.js:1254
 #: admin/src/pages/tools/migration/ProgressTimeline.js:120
 msgid "Cancelling…"
 msgstr "Peruutetaan…"
 
 #. translators: %s: data type label
 #: admin/build/mission-admin.js:298
-#: admin/src/pages/tools/ImportPanel.js:1125
+#: admin/src/pages/tools/ImportPanel.js:1145
 msgid "Importing your %s"
 msgstr "Tuodaan kohdetta %s"
 
 #. translators: 1: processed rows, 2: total rows
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1171
+#: admin/src/pages/tools/ImportPanel.js:1191
 msgid "%1$d of %2$d rows processed"
 msgstr "%1$d / %2$d riviä käsitelty"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1178
+#: admin/src/pages/tools/ImportPanel.js:1198
 msgid "Starting up…"
 msgstr "Käynnistetään…"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1186
+#: admin/src/pages/tools/ImportPanel.js:1206
 msgid "imported"
 msgstr "tuotu"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1194
+#: admin/src/pages/tools/ImportPanel.js:1214
 msgid "updated"
 msgstr "päivitetty"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1202
+#: admin/src/pages/tools/ImportPanel.js:1222
 msgid "skipped"
 msgstr "ohitettu"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1211
+#: admin/src/pages/tools/ImportPanel.js:1231
 msgid "errors"
 msgstr "virheet"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1217
+#: admin/src/pages/tools/ImportPanel.js:1237
 msgid "You can safely leave this page — the import keeps running in the background. Come back any time to check progress."
 msgstr "Voit turvallisesti poistua tältä sivulta. Tuonti jatkuu taustalla. Palaa milloin tahansa tarkistamaan edistyminen."
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1235
+#: admin/src/pages/tools/ImportPanel.js:1255
 msgid "Cancel import"
 msgstr "Peruuta tuonti"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1263
+#: admin/src/pages/tools/ImportPanel.js:1283
 msgid "Import failed"
 msgstr "Tuonti epäonnistui"
 
 #: admin/build/mission-admin.js:299
-#: admin/src/pages/tools/ImportPanel.js:1267
+#: admin/src/pages/tools/ImportPanel.js:1287
 msgid "Something went wrong while running the import."
 msgstr "Jokin meni pieleen tuontia suoritettaessa."
 
 #. translators: 1: imported, 2: updated, 3: skipped
 #: admin/build/mission-admin.js:300
-#: admin/src/pages/tools/ImportPanel.js:1280
+#: admin/src/pages/tools/ImportPanel.js:1300
 msgid "%1$d imported, %2$d updated, %3$d skipped before the failure."
 msgstr "%1$d tuotu, %2$d päivitetty, %3$d ohitettu ennen epäonnistumista."
 
 #: admin/build/mission-admin.js:300
-#: admin/src/pages/tools/ImportPanel.js:1296
+#: admin/src/pages/tools/ImportPanel.js:1316
 msgid "Try again"
 msgstr "Yritä uudelleen"
 
 #. translators: 1: count, 2: data type
 #: admin/build/mission-admin.js:301
-#: admin/src/pages/tools/ImportPanel.js:1322
+#: admin/src/pages/tools/ImportPanel.js:1342
 msgid "%1$d %2$s were successfully imported."
 msgstr "%1$d %2$s tuotiin onnistuneesti."
 
 #. translators: %d: count
 #: admin/build/mission-admin.js:302
-#: admin/src/pages/tools/ImportPanel.js:1335
+#: admin/src/pages/tools/ImportPanel.js:1355
 msgid "%d existing records were updated."
 msgstr "%d olemassa olevaa tietuetta päivitettiin."
 
 #. translators: %d: count
 #: admin/build/mission-admin.js:303
-#: admin/src/pages/tools/ImportPanel.js:1347
+#: admin/src/pages/tools/ImportPanel.js:1367
 msgid "%d duplicates were skipped."
 msgstr "%d kaksoiskappaletta ohitettiin."
 
 #. translators: %d: count
 #: admin/build/mission-admin.js:304
-#: admin/src/pages/tools/ImportPanel.js:1356
+#: admin/src/pages/tools/ImportPanel.js:1376
 msgid "%d rows failed to import."
 msgstr "%d riviä ei voitu tuoda."
 
 #: admin/build/mission-admin.js:304
-#: admin/src/pages/tools/ImportPanel.js:1401
+#: admin/src/pages/tools/ImportPanel.js:1421
 msgid "Import complete"
 msgstr "Tuonti valmis"
 
 #: admin/build/mission-admin.js:304
-#: admin/src/pages/tools/ImportPanel.js:1413
+#: admin/src/pages/tools/ImportPanel.js:1434
 msgid "Show error details"
 msgstr "Näytä virheen tiedot"
 
 #. translators: %s: data type label
 #: admin/build/mission-admin.js:307
-#: admin/src/pages/tools/ImportPanel.js:1454
+#: admin/src/pages/tools/ImportPanel.js:1479
 msgid "View %s"
 msgstr "Näytä %s"
 
 #: admin/build/mission-admin.js:307
-#: admin/src/pages/tools/ImportPanel.js:1464
+#: admin/src/pages/tools/ImportPanel.js:1489
 msgid "Import more data"
 msgstr "Tuo lisää tietoja"
 
@@ -14177,13 +14178,13 @@ msgid "Your last payment did not go through. Please check your payment method to
 msgstr "Viimeisin maksusi ei onnistunut. Tarkista maksutapasi, jotta lahjoituksesi jatkuu."
 
 #: src/Export/ExportService.php:687
-#: src/Export/ExportService.php:947
+#: src/Export/ExportService.php:952
 #: src/Export/P2PColumns.php:35
 msgid "Donor Email"
 msgstr "Lahjoittajan sähköposti"
 
 #: src/Export/ExportService.php:712
-#: src/Export/ExportService.php:962
+#: src/Export/ExportService.php:967
 #: src/Export/P2PColumns.php:33
 #: src/Export/P2PColumns.php:63
 msgid "Campaign Title"
@@ -14327,7 +14328,7 @@ msgstr "Rivillä on varainkerääjä mutta ei kampanjaa."
 msgid "No fundraiser \"%s\" in this campaign. Import fundraisers first."
 msgstr "Tässä kampanjassa ei ole varainkerääjää \"%s\". Tuo varainkerääjät ensin."
 
-#: src/Import/Importers/P2PRowImporter.php:169
+#: src/Import/Importers/P2PRowImporter.php:207
 msgid "This row could not be saved."
 msgstr "Tätä riviä ei voitu tallentaa."
 
@@ -14352,22 +14353,22 @@ msgid "Download all donors, campaigns, teams, fundraisers, transactions, subscri
 msgstr "Lataa kaikki lahjoittajat, kampanjat, tiimit, varainkerääjät, maksutapahtumat, tilaukset ja omistukset yhtenä ZIP-tiedostona."
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:861
+#: admin/src/pages/tools/ImportPanel.js:878
 msgid "already exist in your database (matched by campaign and name)"
 msgstr "on jo tietokannassasi (täsmätty kampanjan ja nimen perusteella)"
 
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:866
+#: admin/src/pages/tools/ImportPanel.js:883
 msgid "already exist in your database (matched by campaign and donor email)"
 msgstr "on jo tietokannassasi (täsmätty kampanjan ja lahjoittajan sähköpostin perusteella)"
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:954
+#: admin/src/pages/tools/ImportPanel.js:972
 msgid "Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent."
 msgstr "Tuo kampanjat ensin. Jokainen tiimi liitetään rivillään nimettyyn vertaisvarainkeruukampanjaan. Kapteenit asetetaan, kun tuot varainkerääjät, ja kerätyt summat lasketaan maksutapahtumista. Sähköposteja ei lähetetä."
 
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:968
+#: admin/src/pages/tools/ImportPanel.js:987
 msgid "Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent."
 msgstr "Tuo lahjoittajat, kampanjat ja tiimit ensin. Jokainen varainkerääjä liitetään rivillään nimettyyn vertaisvarainkeruukampanjaan ja saa oman sivun. Kerätyt summat alkavat nollasta ja päivittyvät, kun tuot maksutapahtumat. Sähköposteja ei lähetetä."
 
@@ -14375,7 +14376,7 @@ msgstr "Tuo lahjoittajat, kampanjat ja tiimit ensin. Jokainen varainkerääjä l
 msgid "The donation for this dedication was not imported."
 msgstr "Tähän omistukseen liittyvää lahjoitusta ei tuotu."
 
-#: src/Import/ImportService.php:254
+#: src/Import/ImportService.php:255
 msgid "The files in this ZIP have no records to import."
 msgstr "Tämän ZIP-tiedoston tiedostoissa ei ole tuotavia tietueita."
 
@@ -14418,125 +14419,145 @@ msgstr "Ohitettu"
 
 #. translators: 1: number of new records, 2: number of existing records
 #: admin/build/mission-admin.js:277
-#: admin/src/pages/tools/ImportZipReview.js:51
+#: admin/src/pages/tools/ImportZipReview.js:52
 msgid "This will import %1$d new records and update %2$d existing ones. This action cannot be undone."
 msgstr "Tämä tuo %1$d uutta tietuetta ja päivittää %2$d olemassa olevaa. Tätä toimintoa ei voi kumota."
 
 #. translators: 1: number of new records, 2: number of duplicates
 #: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportZipReview.js:60
+#: admin/src/pages/tools/ImportZipReview.js:61
 msgid "This will import %1$d new records and skip %2$d duplicates. This action cannot be undone."
 msgstr "Tämä tuo %1$d uutta tietuetta ja ohittaa %2$d kaksoiskappaletta. Tätä toimintoa ei voi kumota."
 
 #: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportZipReview.js:76
+#: admin/src/pages/tools/ImportZipReview.js:77
 msgid "Review what is in your export before importing it."
 msgstr "Tarkista viennin sisältö ennen sen tuontia."
 
 #: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportZipReview.js:94
+#: admin/src/pages/tools/ImportZipReview.js:95
 msgid "New"
 msgstr "Uusia"
 
 #: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportZipReview.js:95
+#: admin/src/pages/tools/ImportZipReview.js:96
 msgid "Already exist"
 msgstr "Jo olemassa"
 
 #: admin/build/mission-admin.js:276
 #: admin/build/mission-admin.js:278
 #: admin/src/pages/tools/ImportZipResults.js:20
-#: admin/src/pages/tools/ImportZipReview.js:96
+#: admin/src/pages/tools/ImportZipReview.js:97
 msgid "With errors"
 msgstr "Virheellisiä"
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportZipReview.js:128
+#: admin/src/pages/tools/ImportZipReview.js:129
 msgid "%d rows have no Charge ID, so they are added as new every time you import this file."
 msgstr "%d rivillä ei ole Charge ID:tä, joten ne lisätään uusina aina, kun tuot tämän tiedoston."
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:280
-#: admin/src/pages/tools/ImportZipReview.js:136
+#: admin/src/pages/tools/ImportZipReview.js:137
 msgid "%d rows have no Subscription ID, so they are added as new every time you import this file."
 msgstr "%d rivillä ei ole Subscription ID:tä, joten ne lisätään uusina aina, kun tuot tämän tiedoston."
 
 #. translators: %s: comma-separated file names
 #: admin/build/mission-admin.js:281
-#: admin/src/pages/tools/ImportZipReview.js:151
+#: admin/src/pages/tools/ImportZipReview.js:152
 msgid "These files will be ignored: %s"
 msgstr "Nämä tiedostot ohitetaan: %s"
 
 #. translators: 1: data type, 2: row number
 #: admin/build/mission-admin.js:282
 #: admin/build/mission-admin.js:305
-#: admin/src/pages/tools/ImportPanel.js:1422
-#: admin/src/pages/tools/ImportZipReview.js:172
+#: admin/src/pages/tools/ImportPanel.js:1447
+#: admin/src/pages/tools/ImportZipReview.js:173
 msgid "%1$s, row %2$d:"
 msgstr "%1$s, rivi %2$d:"
 
 #. translators: %d: number of errors and warnings
 #: admin/build/mission-admin.js:283
-#: admin/src/pages/tools/ImportZipReview.js:189
+#: admin/src/pages/tools/ImportZipReview.js:190
 msgid "Show all %d issues"
 msgstr "Näytä kaikki %d ongelmaa"
 
 #: admin/build/mission-admin.js:283
-#: admin/src/pages/tools/ImportZipReview.js:203
+#: admin/src/pages/tools/ImportZipReview.js:204
 msgid "Everything is imported in the right order, so donations, fundraisers, and teams stay linked to their campaigns. Raised totals update once the donations are in. Donors and fundraisers are not emailed."
 msgstr "Kaikki tuodaan oikeassa järjestyksessä, joten lahjoitukset, varainkerääjät ja tiimit pysyvät liitettyinä kampanjoihinsa. Kerätyt summat päivittyvät, kun lahjoitukset on tuotu. Lahjoittajille ja varainkerääjille ei lähetetä sähköpostia."
 
 #. translators: %d: number of records
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportZipReview.js:222
+#: admin/src/pages/tools/ImportZipReview.js:224
 msgid "Import %d records"
 msgstr "Tuo %d tietuetta"
 
 #: admin/build/mission-admin.js:298
-#: admin/src/pages/tools/ImportPanel.js:1131
+#: admin/src/pages/tools/ImportPanel.js:1151
 msgid "Importing your data"
 msgstr "Tuodaan tietojasi"
 
-#: src/Import/ImportService.php:197
+#: src/Import/ImportService.php:198
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:304
+#: admin/src/pages/tools/ImportPanel.js:321
 msgid "Only .zip files are supported. To import a CSV or JSON file, choose its data type first."
 msgstr "Vain .zip-tiedostoja tuetaan. Jos haluat tuoda CSV- tai JSON-tiedoston, valitse ensin sen tietotyyppi."
 
-#: src/Import/ImportService.php:198
+#: src/Import/ImportService.php:199
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:308
+#: admin/src/pages/tools/ImportPanel.js:325
 msgid "Only .csv and .json files are supported. To import a ZIP, choose \"All\" as the data type."
 msgstr "Vain .csv- ja .json-tiedostoja tuetaan. Jos haluat tuoda ZIP-tiedoston, valitse tietotyypiksi ”Kaikki”."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:381
+#: admin/src/pages/tools/ImportPanel.js:398
 msgid "Drag and drop your export ZIP file here"
 msgstr "Vedä ja pudota viennin ZIP-tiedosto tähän"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:385
+#: admin/src/pages/tools/ImportPanel.js:402
 msgid "Drag and drop your CSV or JSON file here"
 msgstr "Vedä ja pudota CSV- tai JSON-tiedosto tähän"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:401
+#: admin/src/pages/tools/ImportPanel.js:418
 msgid "Upload the ZIP from Export All Data, or choose a data type to import a CSV or JSON file."
 msgstr "Lähetä Vie kaikki tiedot -toiminnon ZIP-tiedosto tai valitse tietotyyppi, jos haluat tuoda CSV- tai JSON-tiedoston."
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:432
+#: admin/src/pages/tools/ImportPanel.js:449
 msgctxt "import data type"
 msgid "All"
 msgstr "Kaikki"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:548
+#: admin/src/pages/tools/ImportPanel.js:565
 msgid "Supports the .zip file from Export All Data, up to 10 MB"
 msgstr "Tukee Vie kaikki tiedot -toiminnon .zip-tiedostoa, jonka koko on enintään 10 Mt"
 
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:552
+#: admin/src/pages/tools/ImportPanel.js:569
 msgid "Supports .csv and .json files up to 10 MB"
 msgstr "Tukee .csv- ja .json-tiedostoja, joiden koko on enintään 10 Mt"
+
+#. translators: %s: image address or ID
+#: src/Import/ImageCopier.php:121
+msgid "This image could not be copied, so it was left out: %s"
+msgstr "Tätä kuvaa ei voitu kopioida, joten se jätettiin pois: %s"
+
+#. translators: %s: website address, e.g. example.org
+#: src/Import/ImageCopier.php:130
+msgid "Images on %s could not be reached, so they were left out."
+msgstr "Sivuston %s kuviin ei saatu yhteyttä, joten ne jätettiin pois."
+
+#: admin/build/mission-admin.js:276
+#: admin/src/pages/tools/import-components.js:101
+msgid "Images are copied to your media library from the site they are on now, so keep that site online until the import is done."
+msgstr "Kuvat kopioidaan mediakirjastoosi sivustolta, jolla ne ovat nyt, joten pidä sivusto verkossa, kunnes tuonti on valmis."
+
+#: admin/build/mission-admin.js:304
+#: admin/src/pages/tools/ImportPanel.js:1435
+msgid "Some images could not be copied. Show details"
+msgstr "Joitakin kuvia ei voitu kopioida. Näytä tiedot"

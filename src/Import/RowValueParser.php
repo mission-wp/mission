@@ -65,28 +65,6 @@ class RowValueParser {
 	}
 
 	/**
-	 * Convert an image cell into a stored image value.
-	 *
-	 * An address in this site's media library becomes its attachment ID, any
-	 * other address is kept, and an ID that isn't an image here is dropped.
-	 *
-	 * @param string $value Image address or attachment ID.
-	 * @return string Attachment ID, address, or an empty string.
-	 */
-	public function parse_image( string $value ): string {
-		$value = trim( $value );
-
-		if ( ctype_digit( $value ) ) {
-			return wp_attachment_is_image( (int) $value ) ? $value : '';
-		}
-
-		$url           = esc_url_raw( $value );
-		$attachment_id = '' !== $url ? attachment_url_to_postid( $url ) : 0;
-
-		return $attachment_id ? (string) $attachment_id : $url;
-	}
-
-	/**
 	 * The site's configured currency code.
 	 *
 	 * Read per call rather than cached: the handler's ImportService instance

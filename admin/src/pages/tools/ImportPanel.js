@@ -10,6 +10,7 @@ import {
   CheckIcon,
   DownloadIcon,
   DuplicateOptions,
+  ImageNote,
   ImportActions,
   ImportFileInfo,
   InfoIcon,
@@ -957,6 +958,7 @@ export default function ImportPanel() {
                 'Each campaign creates its own campaign page. Raised totals, donor counts, and transaction counts start at zero and update automatically as you import or record transactions.',
                 'mission-donation-platform'
               ) }
+              <ImageNote />
             </div>
           </div>
         ) }
@@ -971,6 +973,7 @@ export default function ImportPanel() {
                 'Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent.',
                 'mission-donation-platform'
               ) }
+              <ImageNote />
             </div>
           </div>
         ) }
@@ -985,6 +988,7 @@ export default function ImportPanel() {
                 'Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent.',
                 'mission-donation-platform'
               ) }
+              <ImageNote />
             </div>
           </div>
         ) }
@@ -1423,10 +1427,15 @@ export default function ImportPanel() {
                 { lines.join( ' ' ) }
               </div>
             ) }
-            { errors > 0 && errorDetails.length > 0 && (
+            { errorDetails.length > 0 && (
               <details className="mission-import-success__errors">
                 <summary>
-                  { __( 'Show error details', 'mission-donation-platform' ) }
+                  { errors > 0
+                    ? __( 'Show error details', 'mission-donation-platform' )
+                    : __(
+                        'Some images could not be copied. Show details',
+                        'mission-donation-platform'
+                      ) }
                 </summary>
                 <ul>
                   { errorDetails.map( ( e, idx ) => (
