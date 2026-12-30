@@ -28,6 +28,7 @@ import {
   calculateFee,
   calculateTip,
   defaultFixedFee,
+  getTipTier,
   PLATFORM_FEE_RATE,
 } from '@shared/fees';
 import {
@@ -105,7 +106,7 @@ export function resetGiftState() {
   state.giftPickerOpen = false;
   state.giftFeeCovered = true;
   state.showGiftFeeDetails = false;
-  state.giftTipPercent = 15;
+  state.giftTipPercent = null;
   state.giftTipMenuOpen = false;
   state.isCustomGiftTip = false;
   state.customGiftTipAmount = 0;
@@ -161,6 +162,28 @@ function giftFeeAmount( amount ) {
 }
 
 /**
+ * The tip tier for the current gift.
+ *
+ * @return {{ defaultPercent: number, options: number[] }} Tip tier.
+ */
+function giftTipTier() {
+  return getTipTier( giftEffectiveAmount(), currency() );
+}
+
+/**
+ * The tip percentage in effect: the donor's pick, or the default for the
+ * gift amount while they haven't picked one (null).
+ *
+ * @param {number} amount Donation amount in minor units.
+ * @return {number} Tip percentage.
+ */
+function giftTipPercent( amount ) {
+  return (
+    state.giftTipPercent ?? getTipTier( amount, currency() ).defaultPercent
+  );
+}
+
+/**
  * The tip in minor units (custom or percentage of the gift).
  *
  * @param {number} amount Donation amount in minor units.
@@ -173,7 +196,7 @@ function giftTipAmount( amount ) {
   if ( state.isCustomGiftTip ) {
     return Math.max( 0, state.customGiftTipAmount || 0 );
   }
-  return calculateTip( amount, state.giftTipPercent, currency() );
+  return calculateTip( amount, giftTipPercent( amount ), currency() );
 }
 
 /**
@@ -201,7 +224,7 @@ const { state, callbacks } = store( 'mission-donation-platform/p2p-signup', {
     giftPickerOpen: false,
     giftFeeCovered: true,
     showGiftFeeDetails: false,
-    giftTipPercent: 15,
+    giftTipPercent: null,
     giftTipMenuOpen: false,
     isCustomGiftTip: false,
     customGiftTipAmount: 0,
@@ -279,7 +302,7 @@ const { state, callbacks } = store( 'mission-donation-platform/p2p-signup', {
         }
         return '0%';
       }
-      return `${ state.giftTipPercent }%`;
+      return `${ giftTipPercent( giftEffectiveAmount() ) }%`;
     },
   },
 
@@ -338,7 +361,7 @@ const { state, callbacks } = store( 'mission-donation-platform/p2p-signup', {
       if ( ! isTrustedEvent( event ) ) {
         return;
       }
-      state.giftTipPercent = getContext().tipPercent;
+      state.giftTipPercent = giftTipTier().options[ getContext().tipOption ];
       state.isCustomGiftTip = false;
       state.giftTipMenuOpen = false;
     },
@@ -350,7 +373,7 @@ const { state, callbacks } = store( 'mission-donation-platform/p2p-signup', {
         state.isCustomGiftTip = true;
         state.customGiftTipAmount = calculateTip(
           giftEffectiveAmount(),
-          15,
+          giftTipTier().defaultPercent,
           currency()
         );
       }
@@ -669,8 +692,12 @@ const { state, callbacks } = store( 'mission-donation-platform/p2p-signup', {
     isGiftTipOptionActive() {
       return (
         ! state.isCustomGiftTip &&
-        getContext().tipPercent === state.giftTipPercent
+        giftTipPercent( giftEffectiveAmount() ) ===
+          giftTipTier().options[ getContext().tipOption ]
       );
+    },
+    giftTipOptionLabel() {
+      return `${ giftTipTier().options[ getContext().tipOption ] }%`;
     },
     giftPresetLabel() {
       return formatAmount( getContext().preset, currency(), {

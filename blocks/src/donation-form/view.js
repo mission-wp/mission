@@ -16,7 +16,9 @@ import {
   getFeeParams,
   calculateFee,
   calculateTip,
+  getFormTipTier,
   getTipAmount,
+  getTipPercent,
   getPaymentStep,
   validateCustomFields,
   resolveSubmitTip,
@@ -566,7 +568,7 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
       }
       event.stopPropagation();
       const ctx = getContext();
-      ctx.selectedTipPercent = ctx.tipPercent;
+      ctx.selectedTipPercent = getFormTipTier( ctx ).options[ ctx.tipOption ];
       ctx.isCustomTip = false;
       ctx.customTipAmount = 0;
       ctx.tipMenuOpen = false;
@@ -579,7 +581,11 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
       const ctx = getContext();
       ctx.isCustomTip = true;
       const amount = getEffectiveAmount( ctx );
-      ctx.customTipAmount = calculateTip( amount, 15, ctx.settings.currency );
+      ctx.customTipAmount = calculateTip(
+        amount,
+        getFormTipTier( ctx ).defaultPercent,
+        ctx.settings.currency
+      );
       ctx.selectedTipPercent = 0;
       ctx.tipMenuOpen = false;
     },
@@ -1146,11 +1152,19 @@ const { callbacks } = store( 'mission-donation-platform/donation-form', {
           pct === Math.floor( pct ) ? `${ pct }%` : `${ pct.toFixed( 1 ) }%`;
         return label;
       }
-      return ctx.selectedTipPercent ? `${ ctx.selectedTipPercent }%` : '0%';
+      return `${ getTipPercent( ctx, getEffectiveAmount( ctx ) ) }%`;
     },
     isTipOptionActive() {
       const ctx = getContext();
-      return ! ctx.isCustomTip && ctx.selectedTipPercent === ctx.tipPercent;
+      return (
+        ! ctx.isCustomTip &&
+        getTipPercent( ctx, getEffectiveAmount( ctx ) ) ===
+          getFormTipTier( ctx ).options[ ctx.tipOption ]
+      );
+    },
+    tipOptionLabel() {
+      const ctx = getContext();
+      return `${ getFormTipTier( ctx ).options[ ctx.tipOption ] }%`;
     },
     customTipDisplayValue() {
       const ctx = getContext();

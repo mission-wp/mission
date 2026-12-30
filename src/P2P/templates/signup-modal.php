@@ -330,9 +330,9 @@ $share_buttons = [
 											<span class="mission-su__tip-chevron" aria-hidden="true"></span>
 										</button>
 										<div class="mission-su__tip-menu" data-wp-bind--hidden="!state.giftTipMenuOpen" hidden>
-											<button type="button" class="mission-su__tip-option" data-wp-context='{"tipPercent":20}' data-wp-on--click="actions.selectGiftTipPercent" data-wp-class--is-active="callbacks.isGiftTipOptionActive">20%</button>
-											<button type="button" class="mission-su__tip-option" data-wp-context='{"tipPercent":15}' data-wp-on--click="actions.selectGiftTipPercent" data-wp-class--is-active="callbacks.isGiftTipOptionActive">15%</button>
-											<button type="button" class="mission-su__tip-option" data-wp-context='{"tipPercent":10}' data-wp-on--click="actions.selectGiftTipPercent" data-wp-class--is-active="callbacks.isGiftTipOptionActive">10%</button>
+											<button type="button" class="mission-su__tip-option" data-wp-context='{"tipOption":0}' data-wp-on--click="actions.selectGiftTipPercent" data-wp-class--is-active="callbacks.isGiftTipOptionActive" data-wp-text="callbacks.giftTipOptionLabel">20%</button>
+											<button type="button" class="mission-su__tip-option" data-wp-context='{"tipOption":1}' data-wp-on--click="actions.selectGiftTipPercent" data-wp-class--is-active="callbacks.isGiftTipOptionActive" data-wp-text="callbacks.giftTipOptionLabel">15%</button>
+											<button type="button" class="mission-su__tip-option" data-wp-context='{"tipOption":2}' data-wp-on--click="actions.selectGiftTipPercent" data-wp-class--is-active="callbacks.isGiftTipOptionActive" data-wp-text="callbacks.giftTipOptionLabel">10%</button>
 											<button type="button" class="mission-su__tip-option" data-wp-class--is-active="state.isCustomGiftTip" data-wp-on--click="actions.selectGiftCustomTip"><?php esc_html_e( 'Other', 'mission-donation-platform' ); ?></button>
 										</div>
 									</div>
