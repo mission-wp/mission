@@ -524,6 +524,37 @@ class CampaignsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test turning the "campaign ended" message off doesn't bring back the donation form.
+	 */
+	public function test_turning_off_ended_message_respects_stopped_donations(): void {
+		wp_set_current_user( $this->admin_id );
+
+		foreach ( [ 'draft' => true, 'publish' => false ] as $expected => $stop_donations ) {
+			$campaign = $this->create_campaign(
+				[
+					'status'   => Campaign::STATUS_ENDED,
+					'date_end' => '2020-01-01',
+				]
+			);
+			$campaign->update_meta( 'show_ended_message', true );
+
+			$request = new WP_REST_Request( 'PUT', '/mission-donation-platform/v1/campaigns/' . $campaign->id );
+			$request->set_body_params(
+				[
+					'has_campaign_page'     => true,
+					'stop_donations_on_end' => $stop_donations,
+					'show_ended_message'    => false,
+				]
+			);
+
+			$data = $this->server->dispatch( $request )->get_data();
+
+			$this->assertSame( ! $stop_donations, $data['has_campaign_page'] );
+			$this->assertSame( $expected, get_post_status( $campaign->post_id ) );
+		}
+	}
+
+	/**
 	 * Test PUT returns 400 for negative goal amount.
 	 */
 	public function test_update_rejects_negative_goal(): void {

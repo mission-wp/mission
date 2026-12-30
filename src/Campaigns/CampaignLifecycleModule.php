@@ -225,11 +225,10 @@ class CampaignLifecycleModule {
 	 * @return void
 	 */
 	private function execute_end_actions( Campaign $campaign ): void {
-		// stop_donations_on_end defaults to enabled when the meta is missing.
-		$stop_donations = $campaign->get_meta( 'stop_donations_on_end' );
-		if ( '' === $stop_donations || $stop_donations ) {
-			$campaign->set_campaign_page_enabled( false );
-		}
+		$campaign->close_page_if_ended();
+
+		// Page caches would otherwise keep serving the donation form.
+		clean_post_cache( $campaign->post_id );
 
 		if ( $campaign->get_meta( 'remove_from_listings_on_end' ) ) {
 			$campaign->show_in_listings = false;

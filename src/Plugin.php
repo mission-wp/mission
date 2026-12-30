@@ -139,6 +139,8 @@ class Plugin {
 		$this->campaign_post_type = new Campaigns\CampaignPostType();
 		$this->campaign_post_type->init();
 
+		( new Campaigns\EndedCampaignRenderer() )->init();
+
 		$this->p2p_module = new P2P\P2PModule();
 		$this->p2p_module->init();
 

@@ -578,6 +578,8 @@ class CampaignsEndpoint {
 			);
 		}
 
+		$showed_ended_message = $campaign->shows_ended_message();
+
 		foreach ( self::UPDATABLE_META as $key ) {
 			$value = $request->get_param( $key );
 			if ( null !== $value ) {
@@ -614,6 +616,11 @@ class CampaignsEndpoint {
 		 * @param Campaign $campaign    Campaign model.
 		 */
 		do_action( 'mission_campaign_updated', $campaign->id, $campaign );
+
+		// Turning the message off must not bring the donation form back.
+		if ( $showed_ended_message ) {
+			$campaign->close_page_if_ended();
+		}
 
 		return new WP_REST_Response( $this->prepare_single_campaign( $campaign ), 200 );
 	}

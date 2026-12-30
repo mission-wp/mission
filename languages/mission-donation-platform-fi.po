@@ -14212,3 +14212,11 @@ msgstr "Asetukset on lähetettävä JSON-objektina."
 #: src/Import/Validators/RowValidator.php:145
 msgid "Type '%s' is not one of standard/p2p. A new campaign will be created as standard."
 msgstr "Tyyppi '%s' ei ole kumpikaan seuraavista: standard/p2p. Uusi kampanja luodaan tyypillä standard."
+
+#: src/Campaigns/templates/campaign-ended.php:15
+msgid "This campaign has ended. Thank you to everyone who supported it."
+msgstr "Tämä kampanja on päättynyt. Kiitos kaikille sitä tukeneille."
+
+#: src/Campaigns/templates/campaign-ended.php:20
+msgid "Support Another Campaign"
+msgstr "Tue toista kampanjaa"

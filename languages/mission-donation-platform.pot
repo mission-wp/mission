@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T17:24:40+00:00\n"
+"POT-Creation-Date: 2026-12-30T17:30:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: mission-donation-platform\n"
@@ -3366,6 +3366,14 @@ msgstr ""
 
 #: src/Campaigns/CampaignPostType.php:239
 msgid "No campaigns found in Trash."
+msgstr ""
+
+#: src/Campaigns/templates/campaign-ended.php:15
+msgid "This campaign has ended. Thank you to everyone who supported it."
+msgstr ""
+
+#: src/Campaigns/templates/campaign-ended.php:20
+msgid "Support Another Campaign"
 msgstr ""
 
 #: src/Campaigns/templates/campaign-page-p2p.php:22

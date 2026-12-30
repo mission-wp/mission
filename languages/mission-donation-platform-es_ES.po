@@ -14212,3 +14212,11 @@ msgstr "Los ajustes deben enviarse como un objeto JSON."
 #: src/Import/Validators/RowValidator.php:145
 msgid "Type '%s' is not one of standard/p2p. A new campaign will be created as standard."
 msgstr "El tipo '%s' no es uno de standard/p2p. Si la campaña es nueva, se creará como standard."
+
+#: src/Campaigns/templates/campaign-ended.php:15
+msgid "This campaign has ended. Thank you to everyone who supported it."
+msgstr "Esta campaña ha finalizado. Gracias a todas las personas que la apoyaron."
+
+#: src/Campaigns/templates/campaign-ended.php:20
+msgid "Support Another Campaign"
+msgstr "Apoya otra campaña"

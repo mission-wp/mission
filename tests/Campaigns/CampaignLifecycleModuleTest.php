@@ -428,6 +428,59 @@ class CampaignLifecycleModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test the page stays up to show the "campaign ended" message, in place of the donation form.
+	 */
+	public function test_ended_message_replaces_the_campaign_page(): void {
+		$other    = $this->create_campaign( [ 'title' => 'Still Raising' ] );
+		$campaign = $this->create_campaign();
+		$campaign->update_meta( 'show_ended_message', true );
+
+		$this->assertStringContainsString( 'mission-donation-form', $this->render_page( $campaign ) );
+
+		$this->lifecycle->transition_status( $campaign, 'ended', 'test' );
+		$this->assertSame( 'publish', get_post_status( $campaign->post_id ) );
+
+		$page = $this->render_page( $campaign );
+		$this->assertStringContainsString( 'This campaign has ended.', $page );
+		$this->assertStringContainsString( (string) get_permalink( $other->post_id ), $page );
+		$this->assertStringNotContainsString( 'mission-donation-form', $page );
+
+		// With nothing else to support, the page is only the message.
+		$other->delete();
+		$page = $this->render_page( $campaign );
+		$this->assertStringContainsString( 'This campaign has ended.', $page );
+		$this->assertStringNotContainsString( '<h2', $page );
+	}
+
+	/**
+	 * Test an ended campaign that still takes donations keeps its page unless the message is on.
+	 */
+	public function test_ended_campaign_page_is_unchanged_without_the_message(): void {
+		$campaign = $this->create_campaign();
+		$campaign->update_meta( 'stop_donations_on_end', false );
+
+		$this->lifecycle->transition_status( $campaign, 'ended', 'test' );
+
+		$page = $this->render_page( $campaign );
+		$this->assertStringContainsString( 'mission-donation-form', $page );
+		$this->assertStringNotContainsString( 'This campaign has ended.', $page );
+	}
+
+	/**
+	 * Render a campaign's page content the way a visitor gets it.
+	 *
+	 * @param Campaign $campaign The campaign.
+	 * @return string
+	 */
+	private function render_page( Campaign $campaign ): string {
+		$this->go_to( get_permalink( $campaign->post_id ) );
+		$this->assertTrue( have_posts(), 'The campaign page should be public.' );
+		the_post();
+
+		return apply_filters( 'the_content', get_the_content() );
+	}
+
+	/**
 	 * Test ending a campaign removes from listings when configured.
 	 */
 	public function test_end_actions_removes_from_listings(): void {

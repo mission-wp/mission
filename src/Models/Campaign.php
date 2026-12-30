@@ -655,6 +655,32 @@ class Campaign extends Model {
 	}
 
 	/**
+	 * Whether visitors see the "campaign ended" message instead of the campaign page.
+	 *
+	 * @return bool
+	 */
+	public function shows_ended_message(): bool {
+		return $this->has_ended()
+			&& $this->has_campaign_page()
+			&& (bool) $this->get_meta( 'show_ended_message' );
+	}
+
+	/**
+	 * Take down an ended campaign's page if it should stop taking donations.
+	 *
+	 * The page stays up while it shows the "campaign ended" message, which
+	 * replaces the donation form.
+	 */
+	public function close_page_if_ended(): void {
+		// stop_donations_on_end defaults to enabled when the meta is missing.
+		$stop_donations = $this->get_meta( 'stop_donations_on_end' );
+
+		if ( $this->has_ended() && ( '' === $stop_donations || $stop_donations ) && ! $this->shows_ended_message() ) {
+			$this->set_campaign_page_enabled( false );
+		}
+	}
+
+	/**
 	 * Trash the campaign post and delete the custom table row.
 	 *
 	 * @return bool
