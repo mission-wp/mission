@@ -79,6 +79,9 @@ class CampaignImporter extends RowImporter {
 					}
 
 					if ( 'update' === $strategy ) {
+						// A campaign's type is fixed at creation.
+						unset( $prepared['type'] );
+
 						$this->apply_update(
 							$existing,
 							$prepared,
@@ -107,6 +110,11 @@ class CampaignImporter extends RowImporter {
 
 				$campaign = new Campaign( $prepared );
 				$campaign->save();
+
+				if ( $campaign->is_p2p() ) {
+					$campaign->apply_p2p_default_settings();
+				}
+
 				$this->apply_meta( $campaign, $meta_pairs );
 				++$imported;
 			} catch ( \Throwable $e ) {
@@ -149,6 +157,11 @@ class CampaignImporter extends RowImporter {
 		$description = trim( (string) ( $row['description'] ?? '' ) );
 		if ( '' !== $description ) {
 			$prepared['description'] = $description;
+		}
+
+		$type = strtolower( trim( (string) ( $row['type'] ?? '' ) ) );
+		if ( in_array( $type, Campaign::CREATABLE_TYPES, true ) ) {
+			$prepared['type'] = $type;
 		}
 
 		$currency = strtolower( trim( (string) ( $row['currency'] ?? '' ) ) );

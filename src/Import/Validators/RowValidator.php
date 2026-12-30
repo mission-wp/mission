@@ -133,6 +133,24 @@ class RowValidator {
 			}
 		}
 
+		if ( 'campaigns' === $type && isset( $row['type'] ) ) {
+			$campaign_type = trim( (string) $row['type'] );
+
+			if ( '' !== $campaign_type && ! in_array( strtolower( $campaign_type ), Campaign::CREATABLE_TYPES, true ) ) {
+				$warnings[] = [
+					'row'      => $row_number,
+					'column'   => 'type',
+					'message'  => sprintf(
+						/* translators: %s: invalid campaign type value */
+						__( 'Type \'%s\' is not one of standard/p2p. A new campaign will be created as standard.', 'mission-donation-platform' ),
+						$campaign_type
+					),
+					'value'    => $campaign_type,
+					'severity' => 'warning',
+				];
+			}
+		}
+
 		$is_subscriptions = 'subscriptions' === $type;
 
 		if ( $is_subscriptions ) {

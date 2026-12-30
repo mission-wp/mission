@@ -634,7 +634,7 @@ class CampaignsEndpoint {
 			'goal_amount' => Args::integer(),
 			'goal_type'   => Args::enum( [ 'amount', 'donations', 'donors' ], [ 'default' => 'amount' ] ),
 			// Type is immutable after creation; 'event' is reserved for a future release and not yet creatable.
-			'type'        => Args::enum( [ Campaign::TYPE_STANDARD, Campaign::TYPE_P2P ], [ 'default' => Campaign::TYPE_STANDARD ] ),
+			'type'        => Args::enum( Campaign::CREATABLE_TYPES, [ 'default' => Campaign::TYPE_STANDARD ] ),
 			'date_start'  => [
 				'type' => [ 'string', 'null' ],
 			],

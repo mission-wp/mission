@@ -806,6 +806,11 @@ class ExportService {
 				'type'  => 'string',
 			],
 			[
+				'key'   => 'type',
+				'label' => __( 'Type', 'mission-donation-platform' ),
+				'type'  => 'string',
+			],
+			[
 				'key'   => 'goal_amount',
 				'label' => __( 'Goal Amount', 'mission-donation-platform' ),
 				'type'  => 'amount',

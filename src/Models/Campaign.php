@@ -58,6 +58,16 @@ class Campaign extends Model {
 	];
 
 	/**
+	 * Campaign types that can be created today, by hand or by import.
+	 *
+	 * @var string[]
+	 */
+	public const CREATABLE_TYPES = [
+		self::TYPE_STANDARD,
+		self::TYPE_P2P,
+	];
+
+	/**
 	 * Default peer-to-peer settings, applied as meta when a P2P campaign is
 	 * created. Booleans seed the moderation toggles; the two goals are minor
 	 * units; the placeholders suggest copy for the fundraiser/team story fields.

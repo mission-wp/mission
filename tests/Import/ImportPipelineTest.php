@@ -238,6 +238,25 @@ class ImportPipelineTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Export every record of a type to a file and return its path.
+	 *
+	 * @param string $type   Export type.
+	 * @param string $format Export format.
+	 * @return string
+	 */
+	private function export_to_file( string $type, string $format ): string {
+		$service = new ExportService( new SettingsService() );
+		$records = $service->get_records( $type, [] );
+		$temp    = wp_tempnam( 'mission-test-export' );
+		$path    = "{$temp}.{$format}";
+
+		array_push( $this->temp_files, $temp, $path );
+		file_put_contents( $path, $service->get_formatter( $format )->format( $records['columns'], $records['rows'], $type ) );
+
+		return $path;
+	}
+
+	/**
 	 * Build N donor rows.
 	 *
 	 * @param int    $count  Row count.
@@ -734,13 +753,7 @@ class ImportPipelineTest extends WP_UnitTestCase {
 			]
 		) )->save();
 
-		$service = new ExportService( new SettingsService() );
-		$records = $service->get_records( 'transactions', [] );
-		$temp    = wp_tempnam( 'mission-test-yen' );
-		$path    = "{$temp}.{$format}";
-
-		$this->temp_files = [ $temp, $path ];
-		file_put_contents( $path, $service->get_formatter( $format )->format( $records['columns'], $records['rows'], 'transactions' ) );
+		$path = $this->export_to_file( 'transactions', $format );
 
 		Transaction::query( [ 'per_page' => 1 ] )[0]->delete();
 		$this->assertSame( 0, Transaction::count() );
@@ -751,6 +764,79 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$imported = Transaction::query( [ 'per_page' => 1 ] )[0];
 		$this->assertSame( 'jpy', $imported->currency );
 		$this->assertSame( [ 5000, 750, 5750 ], [ $imported->amount, $imported->tip_amount, $imported->total_amount ] );
+	}
+
+	/**
+	 * Campaigns come back as the type they were, with their peer-to-peer settings.
+	 *
+	 * @dataProvider export_formats
+	 *
+	 * @param string $format Export format.
+	 */
+	public function test_campaign_types_survive_export_and_import( string $format ): void {
+		$p2p = new Campaign(
+			[
+				'title' => 'Fun Run',
+				'type'  => Campaign::TYPE_P2P,
+			]
+		);
+		$p2p->save();
+		$p2p->apply_p2p_default_settings();
+		$p2p->update_p2p_settings(
+			[
+				'registration_open'       => false,
+				'approval_required'       => true,
+				'default_fundraiser_goal' => 75000,
+				'story_placeholder'       => 'Why do you run?',
+			]
+		);
+		$settings = $p2p->p2p_settings();
+
+		$standard = new Campaign( [ 'title' => 'General Fund' ] );
+		$standard->save();
+
+		$path = $this->export_to_file( 'campaigns', $format );
+
+		$p2p->delete();
+		$standard->delete();
+		$this->assertSame( 0, Campaign::count() );
+
+		$job = $this->import_csv( $path, 'campaigns' );
+		$this->assertSame( 2, $job->imported );
+
+		$imported = Campaign::find_by_title( 'Fun Run' );
+		$this->assertSame( Campaign::TYPE_P2P, $imported->type );
+		$this->assertSame( $settings, $imported->p2p_settings() );
+		$this->assertSame( Campaign::TYPE_STANDARD, Campaign::find_by_title( 'General Fund' )->type );
+	}
+
+	/**
+	 * A handwritten file only needs the type; one we don't know is flagged, not dropped.
+	 */
+	public function test_campaign_type_can_be_set_by_hand(): void {
+		$path = $this->write_csv(
+			[ 'Title', 'Type' ],
+			[ [ 'Bake Sale', 'P2P' ], [ 'Winter Gala', 'gala' ] ]
+		);
+
+		$preview = $this->service->validate_file(
+			[
+				'tmp_name' => $path,
+				'name'     => basename( $path ),
+				'size'     => filesize( $path ),
+				'type'     => 'text/csv',
+				'error'    => 0,
+			],
+			'campaigns'
+		);
+		$this->assertSame( [ 'type' ], array_column( $preview['warnings'], 'column' ) );
+
+		$this->assertSame( 2, $this->import_csv( $path, 'campaigns' )->imported );
+
+		$p2p = Campaign::find_by_title( 'Bake Sale' );
+		$this->assertSame( Campaign::TYPE_P2P, $p2p->type );
+		$this->assertSame( Campaign::P2P_DEFAULT_SETTINGS, $p2p->p2p_settings() );
+		$this->assertSame( Campaign::TYPE_STANDARD, Campaign::find_by_title( 'Winter Gala' )->type );
 	}
 
 	/**
