@@ -317,6 +317,25 @@ class HasMetaTraitTest extends WP_UnitTestCase {
 		$this->assertSame( $data, $model->get_meta( 'list' ) );
 	}
 
+	/**
+	 * WordPress strips backslashes from meta it is given, which breaks saved JSON.
+	 *
+	 * @dataProvider model_provider
+	 */
+	public function test_meta_keeps_backslashes( string $class ): void {
+		$model = $this->create_model( $class );
+		$json  = wp_json_encode( [ 'label' => 'Prénom "usuel"' ] );
+		$list  = [ 'path' => 'C:\\files' ];
+
+		$model->add_meta( 'added', $json );
+		$model->update_meta( 'updated', $json );
+		$model->update_meta( 'list', $list );
+
+		$this->assertSame( $json, $model->get_meta( 'added' ) );
+		$this->assertSame( $json, $model->get_meta( 'updated' ) );
+		$this->assertSame( $list, $model->get_meta( 'list' ) );
+	}
+
 	// -------------------------------------------------------------------------
 	// Duplicate-key interaction tests.
 	// -------------------------------------------------------------------------

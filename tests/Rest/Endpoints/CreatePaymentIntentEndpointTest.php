@@ -812,10 +812,10 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 			'custom_fields'        => [
 				'company_name' => 'Acme Corp',
 				'opt_in'       => true,
-				'interests'    => [ 'education', 'healthcare' ],
+				'interests'    => [ 'éducation', 'healthcare' ],
 			],
 			'custom_fields_config' => [
-				[ 'id' => 'company_name', 'type' => 'text', 'label' => 'Company Name' ],
+				[ 'id' => 'company_name', 'type' => 'text', 'label' => 'Société "légale"' ],
 				[ 'id' => 'opt_in', 'type' => 'checkbox', 'label' => 'Opt In' ],
 				[ 'id' => 'interests', 'type' => 'multiselect', 'label' => 'Interests' ],
 			],
@@ -825,14 +825,15 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'Acme Corp', $txn->get_meta( 'custom_field_company_name' ) );
 		$this->assertSame( '1', $txn->get_meta( 'custom_field_opt_in' ) );
 		$this->assertSame(
-			wp_json_encode( [ 'education', 'healthcare' ] ),
-			$txn->get_meta( 'custom_field_interests' )
+			[ 'éducation', 'healthcare' ],
+			json_decode( $txn->get_meta( 'custom_field_interests' ), true )
 		);
 
 		// Config stored as JSON.
 		$config = json_decode( $txn->get_meta( 'custom_fields_config' ), true );
 		$this->assertCount( 3, $config );
 		$this->assertSame( 'company_name', $config[0]['id'] );
+		$this->assertSame( 'Société "légale"', $config[0]['label'] );
 	}
 
 	/**

@@ -221,6 +221,7 @@ This plugin connects to the following third-party services:
 * Fix: Campaigns now keep their milestones when you export and import them
 * Fix: The "campaign ended" message now appears on ended campaign pages, with links to your active campaigns
 * Fix: When a campaign ends and is set to stop accepting donations, its forms now close everywhere on your site
+* Fix: Custom form questions and answers now show accents and quotation marks correctly
 * Tweak: Donations above $1,000 now start with a smaller suggested tip
 
 = 1.6.5 =
