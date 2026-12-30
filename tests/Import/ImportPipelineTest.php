@@ -794,6 +794,8 @@ class ImportPipelineTest extends WP_UnitTestCase {
 
 		$standard = new Campaign( [ 'title' => 'General Fund' ] );
 		$standard->save();
+		$milestones = $standard->milestones( false );
+		$this->assertNotEmpty( $milestones );
 
 		$path = $this->export_to_file( 'campaigns', $format );
 
@@ -807,7 +809,10 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$imported = Campaign::find_by_title( 'Fun Run' );
 		$this->assertSame( Campaign::TYPE_P2P, $imported->type );
 		$this->assertSame( $settings, $imported->p2p_settings() );
-		$this->assertSame( Campaign::TYPE_STANDARD, Campaign::find_by_title( 'General Fund' )->type );
+
+		$imported = Campaign::find_by_title( 'General Fund' );
+		$this->assertSame( Campaign::TYPE_STANDARD, $imported->type );
+		$this->assertSame( $milestones, $imported->milestones( false ) );
 	}
 
 	/**

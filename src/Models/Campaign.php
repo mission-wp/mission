@@ -365,8 +365,14 @@ class Campaign extends Model {
 	 */
 	public function milestones( bool $is_test ): array {
 		$milestones = $is_test ? $this->get_meta( 'test_milestones' ) : null;
+		$milestones = $milestones ?: $this->get_meta( 'milestones' );
 
-		return ( $milestones ?: $this->get_meta( 'milestones' ) ) ?: [];
+		// Imports before 1.6.6 saved the list as JSON text.
+		if ( is_string( $milestones ) ) {
+			$milestones = json_decode( $milestones, true );
+		}
+
+		return is_array( $milestones ) ? $milestones : [];
 	}
 
 	/**
