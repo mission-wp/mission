@@ -1,6 +1,6 @@
 <?php
 /**
- * Tracks donors/campaigns touched by an import for aggregate recompute.
+ * Tracks donors, campaigns and fundraisers touched by an import for aggregate recompute.
  *
  * @package MissionDP
  */
@@ -9,28 +9,35 @@ namespace MissionDP\Import;
 
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
+use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Transaction;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Imports write rows silently (no per-row aggregate updates), so the donor and
- * campaign IDs they touch accumulate in a per-job transient and aggregates are
- * recomputed once at the end of the job.
+ * Imports write rows silently (no per-row aggregate updates), so the IDs they
+ * touch accumulate in a per-job transient and aggregates are recomputed once at
+ * the end of the job. Teams have no stored totals to rebuild.
  *
  * @internal Serves the import pipeline; ImportService is the public API.
  */
 class TouchedEntityTracker {
 
 	/**
+	 * Kinds of record to rebuild. Fundraisers are split by mode because their
+	 * milestones are recorded per mode.
+	 */
+	private const BUCKETS = [ 'donors', 'campaigns', 'fundraisers', 'test_fundraisers' ];
+
+	/**
 	 * Accumulate distinct touched IDs in a per-job transient.
 	 *
 	 * @param string $job_id Public job token.
-	 * @param string $bucket 'donors' or 'campaigns'.
-	 * @param int    $id     Donor or campaign ID.
+	 * @param string $bucket One of BUCKETS.
+	 * @param int    $id     Record ID.
 	 */
 	public function track( string $job_id, string $bucket, int $id ): void {
-		if ( $id <= 0 || ! in_array( $bucket, [ 'donors', 'campaigns' ], true ) ) {
+		if ( $id <= 0 || ! in_array( $bucket, self::BUCKETS, true ) ) {
 			return;
 		}
 
@@ -38,10 +45,7 @@ class TouchedEntityTracker {
 		$existing = get_transient( $key );
 
 		if ( ! is_array( $existing ) ) {
-			$existing = [
-				'donors'    => [],
-				'campaigns' => [],
-			];
+			$existing = array_fill_keys( self::BUCKETS, [] );
 		}
 
 		$existing[ $bucket ][] = $id;
@@ -51,8 +55,8 @@ class TouchedEntityTracker {
 	}
 
 	/**
-	 * Mark a transaction's donor and campaign as touched if the row was committed
-	 * with completed status. Touched entities get a recompute at job end.
+	 * Mark a transaction's donor, campaign and fundraiser as touched if the row was
+	 * committed with completed status. Touched entities get a recompute at job end.
 	 *
 	 * @param Transaction $transaction Inserted/updated transaction.
 	 * @param string      $job_id      Public job token.
@@ -72,11 +76,15 @@ class TouchedEntityTracker {
 		if ( $transaction->campaign_id ) {
 			$this->track( $job_id, 'campaigns', (int) $transaction->campaign_id );
 		}
+
+		if ( $transaction->fundraiser_id ) {
+			$this->track( $job_id, $transaction->is_test ? 'test_fundraisers' : 'fundraisers', (int) $transaction->fundraiser_id );
+		}
 	}
 
 	/**
-	 * Rebuild aggregates for all donors and campaigns touched by a job, then
-	 * clear the tracking transient.
+	 * Rebuild aggregates for everything touched by a job, then clear the
+	 * tracking transient.
 	 *
 	 * Called when the job transitions to completed, before mark_completed().
 	 * Idempotent — running it twice produces the same result.
@@ -99,7 +107,31 @@ class TouchedEntityTracker {
 			Campaign::recompute_aggregates( (int) $campaign_id );
 		}
 
+		$this->recompute_fundraisers( $touched );
+
 		delete_transient( $key );
+	}
+
+	/**
+	 * Rebuild fundraiser totals without congratulating anyone on old donations.
+	 *
+	 * @param array<string, int[]> $touched Touched IDs by bucket.
+	 */
+	private function recompute_fundraisers( array $touched ): void {
+		$stay_quiet = static fn(): bool => false;
+		add_filter( 'mission_announce_fundraiser_milestones', $stay_quiet );
+
+		try {
+			foreach ( $touched['fundraisers'] ?? [] as $fundraiser_id ) {
+				Fundraiser::recompute_aggregates( (int) $fundraiser_id );
+			}
+
+			foreach ( $touched['test_fundraisers'] ?? [] as $fundraiser_id ) {
+				Fundraiser::recompute_aggregates( (int) $fundraiser_id, true );
+			}
+		} finally {
+			remove_filter( 'mission_announce_fundraiser_milestones', $stay_quiet );
+		}
 	}
 
 	/**

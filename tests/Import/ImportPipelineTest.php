@@ -19,9 +19,13 @@ use MissionDP\Import\ImportService;
 use MissionDP\Import\Validators\RowValidator;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
+use MissionDP\Models\Fundraiser;
 use MissionDP\Models\ImportJob;
 use MissionDP\Models\Subscription;
+use MissionDP\Models\Team;
 use MissionDP\Models\Transaction;
+use MissionDP\P2P\FundraiserPostType;
+use MissionDP\P2P\TeamPostType;
 use MissionDP\Settings\SettingsService;
 use WP_UnitTestCase;
 
@@ -842,6 +846,301 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( Campaign::TYPE_P2P, $p2p->type );
 		$this->assertSame( Campaign::P2P_DEFAULT_SETTINGS, $p2p->p2p_settings() );
 		$this->assertSame( Campaign::TYPE_STANDARD, Campaign::find_by_title( 'Winter Gala' )->type );
+	}
+
+	// -------------------------------------------------------------------------
+	// Fundraisers and teams
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Create a peer-to-peer campaign.
+	 *
+	 * @param string $title Campaign title.
+	 * @return Campaign
+	 */
+	private function p2p_campaign( string $title ): Campaign {
+		( new FundraiserPostType() )->register();
+		( new TeamPostType() )->register();
+
+		$campaign = new Campaign(
+			[
+				'title' => $title,
+				'type'  => Campaign::TYPE_P2P,
+			]
+		);
+		$campaign->save();
+		$campaign->apply_p2p_default_settings();
+
+		return $campaign;
+	}
+
+	/**
+	 * Create a donor.
+	 *
+	 * @param string $email      Email address.
+	 * @param string $first_name First name.
+	 * @return Donor
+	 */
+	private function donor( string $email, string $first_name = 'Test' ): Donor {
+		$donor = new Donor(
+			[
+				'email'      => $email,
+				'first_name' => $first_name,
+			]
+		);
+		$donor->save();
+
+		return $donor;
+	}
+
+	/**
+	 * Find a person's fundraiser in a campaign, by the values a file carries.
+	 *
+	 * @param string $campaign_title Campaign title.
+	 * @param string $email          Fundraiser's email.
+	 * @return Fundraiser|null
+	 */
+	private function fundraiser_in( string $campaign_title, string $email ): ?Fundraiser {
+		return Fundraiser::find_by_campaign_donor(
+			Campaign::find_by_title( $campaign_title )->id,
+			Donor::find_by_email( $email )->id
+		);
+	}
+
+	/**
+	 * Two campaigns share a person and a team name, so everything has to land in
+	 * the right campaign even though no ID survives the move.
+	 *
+	 * @dataProvider export_formats
+	 *
+	 * @param string $format Export format.
+	 */
+	public function test_fundraisers_and_teams_survive_export_and_import( string $format ): void {
+		$run  = $this->p2p_campaign( 'Fun Run' );
+		$ride = $this->p2p_campaign( 'Bike Ride' );
+		$jane = $this->donor( 'jane@example.com', 'Jane' );
+		$omar = $this->donor( 'omar@example.com', 'Omar' );
+		$giver = $this->donor( 'giver@example.com', 'Giver' );
+
+		$run_team = Team::register( $run->id, 'Red Team', 500000, Team::ACCESS_PRIVATE );
+		$run_team->description = 'We run, "together"';
+		$run_team->save();
+		$ride_team = Team::register( $ride->id, 'Red Team', 20000 );
+
+		$run_jane = Fundraiser::register( $run->id, $jane->id, 100000, "First line\nSecond line", 'Go Jane' );
+		$run_jane->join_team( $run_team, true );
+		$run_jane->set_dedication( 'memory', 'Grandpa' );
+		Fundraiser::register( $run->id, $omar->id, 30000, '', '', Fundraiser::STATUS_PENDING );
+		$ride_jane = Fundraiser::register( $ride->id, $jane->id, 70000 );
+		$ride_jane->join_team( $ride_team );
+
+		$gift = [
+			'status'   => Transaction::STATUS_COMPLETED,
+			'donor_id' => $giver->id,
+		];
+		( new Transaction( $gift + [ 'campaign_id' => $run->id, 'fundraiser_id' => $run_jane->id, 'amount' => 60000, 'total_amount' => 60000, 'gateway_transaction_id' => 'ch_jane' ] ) )->save();
+		( new Transaction( $gift + [ 'campaign_id' => $run->id, 'team_id' => $run_team->id, 'amount' => 2500, 'total_amount' => 2500, 'gateway_transaction_id' => 'ch_team' ] ) )->save();
+		( new Subscription( [ 'status' => 'active', 'donor_id' => $giver->id, 'campaign_id' => $ride->id, 'fundraiser_id' => $ride_jane->id, 'amount' => 1000, 'total_amount' => 1000, 'gateway_subscription_id' => 'sub_ride' ] ) )->save();
+
+		// Import order matters: each type names records from the ones before it.
+		$types = [ 'donors', 'campaigns', 'teams', 'fundraisers', 'subscriptions', 'transactions' ];
+		$files = [];
+		foreach ( $types as $type ) {
+			$files[ $type ] = $this->export_to_file( $type, $format );
+		}
+
+		foreach ( [ Transaction::class, Subscription::class, Fundraiser::class, Team::class, Campaign::class, Donor::class ] as $class ) {
+			foreach ( $class::query() as $record ) {
+				$record->delete();
+			}
+			$this->assertSame( 0, $class::count() );
+		}
+
+		$emails = 0;
+		add_filter(
+			'pre_wp_mail',
+			static function () use ( &$emails ) {
+				++$emails;
+				return true;
+			}
+		);
+
+		foreach ( $types as $type ) {
+			$job = $this->import_csv( $files[ $type ], $type );
+			$this->assertSame( [ 0, 0 ], [ $job->errors, $job->skipped ], "{$type}: {$job->error_details}" );
+		}
+
+		$run_jane = $this->fundraiser_in( 'Fun Run', 'jane@example.com' );
+		$run_team = $run_jane->team();
+		$this->assertSame( [ 'Go Jane', "First line\nSecond line", 100000, 'active' ], [ $run_jane->headline, $run_jane->story, $run_jane->goal, $run_jane->status ] );
+		$this->assertSame( [ 'type' => 'memory', 'name' => 'Grandpa' ], $run_jane->dedication() );
+		$this->assertSame( 'publish', get_post_status( $run_jane->post_id ) );
+		$this->assertTrue( $run_jane->is_captain() );
+		$this->assertSame( $run_jane->campaign_id, $run_team->campaign_id );
+		$this->assertSame( [ 'Red Team', 'We run, "together"', 500000, Team::ACCESS_PRIVATE ], [ $run_team->name, $run_team->description, $run_team->goal, $run_team->access ] );
+
+		$omar = $this->fundraiser_in( 'Fun Run', 'omar@example.com' );
+		$this->assertSame( [ null, 'pending' ], [ $omar->team_id, $omar->status ] );
+
+		$ride_jane = $this->fundraiser_in( 'Bike Ride', 'jane@example.com' );
+		$this->assertSame( [ 70000, $ride_jane->campaign_id ], [ $ride_jane->goal, $ride_jane->team()->campaign_id ] );
+		$this->assertFalse( $ride_jane->is_captain() );
+
+		// Totals come from the imported donations, which kept their credit.
+		$this->assertSame( [ 60000, 0 ], [ $run_jane->total_raised, $ride_jane->total_raised ] );
+		$this->assertSame( 62500, $run_team->amount_raised() );
+		$this->assertSame( $ride_jane->id, Subscription::find_by_gateway_subscription_id( 'sub_ride' )->fundraiser_id );
+
+		$this->assertSame( 0, $emails, 'Importing must not email anyone.' );
+	}
+
+	/**
+	 * A handwritten file only needs a campaign and a person. Rows that can't be
+	 * tied to a peer-to-peer campaign say why instead of landing somewhere wrong.
+	 */
+	public function test_handwritten_fundraisers_and_teams(): void {
+		$this->p2p_campaign( 'Fun Run' );
+		( new Campaign( [ 'title' => 'General Fund' ] ) )->save();
+		$this->donor( 'jane@example.com' );
+		$this->donor( 'omar@example.com' );
+
+		$teams = $this->import_csv( $this->write_csv( [ 'Campaign Title', 'Name' ], [ [ 'Fun Run', 'Red Team' ], [ 'General Fund', 'Blue Team' ] ] ), 'teams' );
+		$this->assertSame( [ 1, 1 ], [ $teams->imported, $teams->errors ] );
+		$this->assertStringContainsString( 'General Fund', $teams->decode_error_details()[0]['message'] );
+
+		$path = $this->write_csv(
+			[ 'Campaign Title', 'Donor Email', 'Team Name', 'Status' ],
+			[
+				[ 'fun run', 'Jane@Example.com', 'red team', '' ],
+				[ 'Fun Run', 'omar@example.com', '', 'approved' ],
+				[ 'No Such Run', 'jane@example.com', '', '' ],
+				[ 'General Fund', 'jane@example.com', '', '' ],
+				[ '', 'jane@example.com', '', '' ],
+				[ 'Fun Run', 'nobody@example.com', '', '' ],
+				[ 'Fun Run', 'omar@example.com', 'Green Team', '' ],
+			]
+		);
+		$job  = $this->import_csv( $path, 'fundraisers' );
+		$this->assertSame( [ 2, 5 ], [ $job->imported, $job->errors ] );
+		$this->assertSame( [ 3, 4, 5, 6, 7 ], array_column( $job->decode_error_details(), 'row' ) );
+
+		$jane = $this->fundraiser_in( 'Fun Run', 'jane@example.com' );
+		$this->assertSame( [ 'Red Team', 'active' ], [ $jane->team()->name, $jane->status ] );
+		$this->assertSame( Campaign::P2P_DEFAULT_SETTINGS['default_fundraiser_goal'], $jane->goal );
+
+		// A status we don't know must not publish a page.
+		$this->assertSame( 'pending', $this->fundraiser_in( 'Fun Run', 'omar@example.com' )->status );
+	}
+
+	/**
+	 * Updating changes only what the file gives, and moves captains cleanly.
+	 */
+	public function test_updating_fundraisers_and_donation_credit(): void {
+		$campaign = $this->p2p_campaign( 'Fun Run' );
+		$red      = Team::register( $campaign->id, 'Red Team', 1000 );
+		$blue     = Team::register( $campaign->id, 'Blue Team', 1000 );
+		$jane     = Fundraiser::register( $campaign->id, $this->donor( 'jane@example.com' )->id, 100000, 'My story' );
+		$omar     = Fundraiser::register( $campaign->id, $this->donor( 'omar@example.com' )->id, 100000 );
+		$jane->join_team( $red, true );
+		( new Transaction( [ 'status' => 'completed', 'donor_id' => $jane->donor_id, 'campaign_id' => $campaign->id, 'fundraiser_id' => $jane->id, 'amount' => 5000, 'total_amount' => 5000, 'gateway_transaction_id' => 'ch_1' ] ) )->save();
+
+		$path = $this->write_csv(
+			[ 'Campaign Title', 'Donor Email', 'Team Name', 'Team Captain', 'Goal', 'Story' ],
+			[ [ 'Fun Run', 'jane@example.com', 'Blue Team', '1', '250.00', '' ] ]
+		);
+
+		$this->assertSame( 1, $this->import_csv( $path, 'fundraisers' )->skipped );
+		$this->assertSame( $red->id, $jane->fresh()->team_id );
+
+		$this->assertSame( 1, $this->import_csv( $path, 'fundraisers', 'update' )->updated );
+		$jane = $jane->fresh();
+		$this->assertSame( [ $blue->id, 25000, 'My story' ], [ $jane->team_id, $jane->goal, $jane->story ] );
+		$this->assertTrue( $jane->is_captain() );
+		$this->assertNull( $red->fresh()->captain_id );
+
+		// Moving a donation's credit rebuilds both fundraisers' totals.
+		$path = $this->write_csv(
+			[ 'Charge ID', 'Amount', 'Donor Email', 'Campaign Title', 'Fundraiser Email' ],
+			[ [ 'ch_1', '50.00', 'jane@example.com', 'Fun Run', 'omar@example.com' ] ]
+		);
+		$this->assertSame( 1, $this->import_csv( $path, 'transactions', 'update' )->updated );
+		$this->assertSame( [ 0, 5000 ], [ $jane->fresh()->total_raised, $omar->fresh()->total_raised ] );
+
+		// A donation moved to another campaign can't keep crediting a fundraiser in the old one.
+		$this->p2p_campaign( 'Bike Ride' );
+		$path = $this->write_csv(
+			[ 'Charge ID', 'Amount', 'Donor Email', 'Campaign Title' ],
+			[ [ 'ch_1', '50.00', 'jane@example.com', 'Bike Ride' ] ]
+		);
+		$this->assertSame( 1, $this->import_csv( $path, 'transactions', 'update' )->updated );
+		$this->assertNull( Transaction::find_by_gateway_transaction_id( 'ch_1' )->fundraiser_id );
+		$this->assertSame( 0, $omar->fresh()->total_raised );
+	}
+
+	/**
+	 * Milestones passed by imported donations are old news. They must not be
+	 * announced by the import or by the next real gift.
+	 */
+	public function test_imported_donations_do_not_announce_fundraiser_milestones(): void {
+		$campaign = $this->p2p_campaign( 'Fun Run' );
+		$jane     = Fundraiser::register( $campaign->id, $this->donor( 'jane@example.com' )->id, 10000 );
+		$reached  = [];
+		add_action(
+			'mission_fundraiser_milestone_reached',
+			static function ( $fundraiser, $milestone_id ) use ( &$reached ) {
+				$reached[] = $milestone_id;
+			},
+			10,
+			2
+		);
+
+		$path = $this->write_csv(
+			[ 'Charge ID', 'Amount', 'Donor Email', 'Campaign Title', 'Fundraiser Email' ],
+			[ [ 'ch_1', '60.00', 'jane@example.com', 'Fun Run', 'jane@example.com' ] ]
+		);
+		$this->assertSame( 1, $this->import_csv( $path, 'transactions' )->imported );
+		$this->assertSame( 6000, $jane->fresh()->total_raised );
+		$this->assertSame( [], $reached );
+
+		( new Transaction( [ 'status' => 'completed', 'donor_id' => $jane->donor_id, 'campaign_id' => $campaign->id, 'fundraiser_id' => $jane->id, 'amount' => 2000, 'total_amount' => 2000 ] ) )->save();
+		$this->assertSame( [ '75-pct' ], $reached );
+	}
+
+	/**
+	 * An image ID means a different picture on another site, so files carry the
+	 * address. Images from this site's own library go back to being IDs.
+	 */
+	public function test_page_images_travel_as_addresses(): void {
+		$campaign   = $this->p2p_campaign( 'Fun Run' );
+		$attachment = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		$team       = Team::register( $campaign->id, 'Red Team', 1000 );
+		$team->cover_image = (string) $attachment;
+		$team->save();
+
+		$path = $this->export_to_file( 'teams', 'csv' );
+		$this->assertStringContainsString( wp_get_attachment_url( $attachment ), file_get_contents( $path ) );
+
+		$team->delete();
+		$this->import_csv( $path, 'teams' );
+		$this->assertSame( (string) $attachment, Team::find_by_name( $campaign->id, 'Red Team' )->cover_image );
+
+		$elsewhere = 'https://old-site.example/wp-content/uploads/team.jpg';
+		$this->import_csv( $this->write_csv( [ 'Campaign Title', 'Name', 'Cover Image' ], [ [ 'Fun Run', 'Blue Team', $elsewhere ], [ 'Fun Run', 'Lost Team', '999999' ] ] ), 'teams' );
+		$this->assertSame( $elsewhere, Team::find_by_name( $campaign->id, 'Blue Team' )->cover_image );
+		$this->assertSame( '', Team::find_by_name( $campaign->id, 'Lost Team' )->cover_image );
+	}
+
+	/**
+	 * Exports hold every team, not just the first page of 100.
+	 */
+	public function test_team_export_is_not_cut_short(): void {
+		$campaign = $this->p2p_campaign( 'Fun Run' );
+		for ( $i = 1; $i <= 101; $i++ ) {
+			Team::register( $campaign->id, "Team {$i}", 1000 );
+		}
+
+		$records = ( new ExportService( new SettingsService() ) )->get_records( 'teams', [] );
+		$this->assertCount( 101, $records['rows'] );
 	}
 
 	/**

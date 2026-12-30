@@ -85,10 +85,41 @@ trait HasShellPost {
 	 * @return int|bool New ID on insert, true on update, false on failure.
 	 */
 	public function save(): int|bool {
+		return $this->save_with_shell_post( fn(): int|bool => parent::save() );
+	}
+
+	/**
+	 * Save without firing the created event.
+	 *
+	 * For imports, which must not send emails or log activity for every row.
+	 *
+	 * @return int|bool New ID on insert, true on update, false on failure.
+	 */
+	public function save_silent(): int|bool {
+		return $this->save_with_shell_post(
+			function (): int|bool {
+				if ( $this->id ) {
+					return static::store()->update( $this );
+				}
+
+				$this->id = static::store()->create_silent( $this );
+
+				return $this->id;
+			}
+		);
+	}
+
+	/**
+	 * Write the row and its shell post in the order that keeps them in step.
+	 *
+	 * @param callable(): (int|bool) $save_row Writes the row.
+	 * @return int|bool Whatever the row write returned.
+	 */
+	private function save_with_shell_post( callable $save_row ): int|bool {
 		if ( ! $this->post_id ) {
 			$this->sync_shell_post();
 
-			$result = parent::save();
+			$result = $save_row();
 
 			if ( ! $result && $this->post_id ) {
 				wp_delete_post( $this->post_id, true );
@@ -99,7 +130,7 @@ trait HasShellPost {
 			return $result;
 		}
 
-		$result = parent::save();
+		$result = $save_row();
 
 		if ( $result ) {
 			$this->sync_shell_post();

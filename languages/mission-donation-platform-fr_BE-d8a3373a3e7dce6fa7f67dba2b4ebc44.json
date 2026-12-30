@@ -2734,9 +2734,6 @@
 			"Export All Data": [
 				"Exporter toutes les données"
 			],
-			"Download all donors, transactions, campaigns, and subscriptions as a single ZIP file.": [
-				"Téléchargez l’ensemble des donateurs, transactions, campagnes et abonnements dans un seul fichier ZIP."
-			],
 			"Download ZIP": [
 				"Télécharger le ZIP"
 			],
@@ -3735,6 +3732,21 @@
 			],
 			"Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time.": [
 				"Les dons récurrents se poursuivront dans Stripe, où vous pouvez les gérer, mais les nouveaux paiements ne seront pas enregistrés ici tant que vous n’aurez pas reconnecté le compte. Vous pouvez le reconnecter à tout moment."
+			],
+			"Download all donors, campaigns, teams, fundraisers, transactions, subscriptions, and dedications as a single ZIP file.": [
+				"Téléchargez tous les donateurs, campagnes, équipes, collecteurs, transactions, abonnements et dédicaces dans un seul fichier ZIP."
+			],
+			"already exist in your database (matched by campaign and name)": [
+				"existent déjà dans votre base de données (correspondance par campagne et par nom)"
+			],
+			"already exist in your database (matched by campaign and donor email)": [
+				"existent déjà dans votre base de données (correspondance par campagne et par e-mail du donateur)"
+			],
+			"Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent.": [
+				"Importez d’abord les campagnes. Chaque équipe rejoint la campagne de pair à pair indiquée sur sa ligne. Les capitaines sont définis lors de l’importation des collecteurs et les totaux collectés proviennent des transactions. Aucun e-mail n’est envoyé."
+			],
+			"Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent.": [
+				"Importez d’abord les donateurs, les campagnes et les équipes. Chaque collecteur rejoint la campagne de pair à pair indiquée sur sa ligne et obtient sa propre page. Les totaux collectés partent de zéro et se mettent à jour lorsque vous importez les transactions. Aucun e-mail n’est envoyé."
 			]
 		}
 	}

@@ -226,10 +226,9 @@ class ExportEndpoint {
 			);
 		}
 
-		$types       = [ 'donors', 'transactions', 'campaigns', 'subscriptions', 'tributes' ];
 		$total_count = 0;
 
-		foreach ( $types as $type ) {
+		foreach ( $this->export->get_types() as $type ) {
 			$result       = $this->export->get_records( $type, [] );
 			$content      = $formatter->format( $result['columns'], $result['rows'], $type );
 			$total_count += count( $result['rows'] );
@@ -319,7 +318,11 @@ class ExportEndpoint {
 	private function invalid_type_error(): WP_Error {
 		return new WP_Error(
 			'invalid_type',
-			__( 'Invalid export type. Must be one of: donors, transactions, campaigns, subscriptions, tributes.', 'mission-donation-platform' ),
+			sprintf(
+				/* translators: %s: comma-separated list of export types */
+				__( 'Invalid export type. Must be one of: %s.', 'mission-donation-platform' ),
+				implode( ', ', $this->export->get_types() )
+			),
 			[ 'status' => 400 ]
 		);
 	}

@@ -19,10 +19,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Writes transaction rows through Transaction::save_silent() so we don't fire
- * mission_transaction_created or per-row aggregate updates. Touched donor and
- * campaign IDs are accumulated in the job's transient so the end-of-job
- * recompute can rebuild aggregates in a single pass. Duplicates are matched
- * by gateway_transaction_id.
+ * mission_transaction_created or per-row aggregate updates. Touched donor,
+ * campaign and fundraiser IDs are accumulated in the job's transient so the
+ * end-of-job recompute can rebuild aggregates in a single pass. Duplicates are
+ * matched by gateway_transaction_id.
  *
  * @internal Serves the import pipeline; ImportService is the public API.
  */
@@ -112,14 +112,24 @@ class TransactionImporter extends RowImporter {
 					}
 
 					if ( 'update' === $strategy ) {
+						// The donation may leave these records, so their totals change too.
+						$this->touched->mark_from_transaction( $existing, $job_id );
+
+						// Credit in the old campaign doesn't carry over to a new one.
+						if ( $this->row_provides( $row, [ 'campaign_id', 'campaign_title' ] ) ) {
+							$existing->set_campaign( $prepared['campaign_id'] );
+						}
+
 						$this->apply_update(
 							$existing,
 							$prepared,
 							$unfiltered,
 							$row,
 							[
-								'donor_id'    => [ 'donor_id', 'donor_email' ],
-								'campaign_id' => [ 'campaign_id', 'campaign_title' ],
+								'donor_id'      => [ 'donor_id', 'donor_email' ],
+								'campaign_id'   => [ 'campaign_id', 'campaign_title' ],
+								'fundraiser_id' => [ 'fundraiser_id', 'fundraiser_email' ],
+								'team_id'       => [ 'team_id', 'team_name' ],
 							]
 						);
 
@@ -186,6 +196,16 @@ class TransactionImporter extends RowImporter {
 			return $campaign_id;
 		}
 
+		$fundraiser_id = $this->resolver->resolve_fundraiser_id( $row, $campaign_id );
+		if ( is_wp_error( $fundraiser_id ) ) {
+			return $fundraiser_id;
+		}
+
+		$team_id = $this->resolver->resolve_team_id( $row, $campaign_id );
+		if ( is_wp_error( $team_id ) ) {
+			return $team_id;
+		}
+
 		$currency = strtolower( trim( (string) ( $row['currency'] ?? '' ) ) );
 		if ( '' === $currency ) {
 			$currency = strtolower( $this->values->site_currency() );
@@ -217,6 +237,8 @@ class TransactionImporter extends RowImporter {
 			'status'                  => $status,
 			'donor_id'                => $donor_id,
 			'campaign_id'             => $campaign_id,
+			'fundraiser_id'           => $fundraiser_id,
+			'team_id'                 => $team_id,
 			'amount'                  => $amount,
 			'fee_amount'              => $fee_amount,
 			'tip_amount'              => $tip_amount,

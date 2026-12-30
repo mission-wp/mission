@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class ImportService {
 
-	private const TYPES         = [ 'donors', 'transactions', 'campaigns', 'subscriptions', 'tributes' ];
+	private const TYPES         = [ 'donors', 'campaigns', 'teams', 'fundraisers', 'transactions', 'subscriptions', 'tributes' ];
 	private const PREVIEW_ROWS  = 5;
 	public const MAX_BYTES      = 10 * 1024 * 1024;
 	private const BATCH_DEFAULT = 200;
@@ -84,6 +84,8 @@ class ImportService {
 			'donors'        => new Importers\DonorImporter( $validator, $this->values, $this->resolver ),
 			'transactions'  => new Importers\TransactionImporter( $validator, $this->values, $this->resolver, $this->touched ),
 			'campaigns'     => new Importers\CampaignImporter( $validator, $this->values, $this->resolver ),
+			'teams'         => new Importers\TeamImporter( $validator, $this->values, $this->resolver ),
+			'fundraisers'   => new Importers\FundraiserImporter( $validator, $this->values, $this->resolver ),
 			'subscriptions' => new Importers\SubscriptionImporter( $validator, $this->values, $this->resolver ),
 			'tributes'      => new Importers\TributeImporter( $validator, $this->values, $this->resolver ),
 		];
@@ -132,6 +134,8 @@ class ImportService {
 			'donors'        => [ 'email' ],
 			'transactions'  => [ 'amount', 'donor_email' ],
 			'campaigns'     => [ 'title' ],
+			'teams'         => [ 'campaign_title', 'name' ],
+			'fundraisers'   => [ 'campaign_title', 'donor_email' ],
 			'subscriptions' => [ 'amount', 'donor_email', 'status' ],
 			'tributes'      => [ 'transaction_id' ],
 			default         => [],
@@ -273,7 +277,7 @@ class ImportService {
 			return new WP_Error( 'file_missing', __( 'The uploaded file could not be read.', 'mission-donation-platform' ), [ 'status' => 400 ] );
 		}
 
-		if ( ! in_array( $type, [ 'donors', 'transactions', 'campaigns', 'subscriptions', 'tributes' ], true ) ) {
+		if ( ! $this->is_valid_type( $type ) ) {
 			return new WP_Error( 'unsupported_type', __( 'This import type is not yet supported.', 'mission-donation-platform' ), [ 'status' => 400 ] );
 		}
 
@@ -544,15 +548,15 @@ class ImportService {
 	 * Accumulate distinct touched IDs in a per-job transient.
 	 *
 	 * @param string $job_id Public job token.
-	 * @param string $bucket 'donors' or 'campaigns'.
-	 * @param int    $id     Donor or campaign ID.
+	 * @param string $bucket Kind of record, e.g. 'donors' or 'campaigns'.
+	 * @param int    $id     Record ID.
 	 */
 	public function track_touched_entity( string $job_id, string $bucket, int $id ): void {
 		$this->touched->track( $job_id, $bucket, $id );
 	}
 
 	/**
-	 * Rebuild aggregates for all donors and campaigns touched by this job.
+	 * Rebuild aggregates for all donors, campaigns and fundraisers touched by this job.
 	 *
 	 * Called from ImportJobHandler when the job transitions to completed, before
 	 * mark_completed(). Idempotent — running it twice produces the same result.
@@ -669,6 +673,20 @@ class ImportService {
 			}
 
 			return $count;
+		}
+
+		if ( 'teams' === $type || 'fundraisers' === $type ) {
+			$ids = [];
+
+			foreach ( $rows as $i => $row ) {
+				$existing = isset( $skipped_rows_lookup[ $i + 1 ] ) ? null : $this->importers[ $type ]->find_duplicate( $row );
+
+				if ( $existing ) {
+					$ids[ $existing->id ] = true;
+				}
+			}
+
+			return count( $ids );
 		}
 
 		if ( 'subscriptions' === $type ) {

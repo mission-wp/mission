@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T17:39:03+00:00\n"
+"POT-Creation-Date: 2026-12-30T18:07:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: mission-donation-platform\n"
@@ -338,8 +338,10 @@ msgstr ""
 #: blocks/build/campaign-statistics/index.php:64
 #: blocks/src/campaign-statistics/index.php:64
 #: src/DonorDashboard/FundraisersContextBuilder.php:427
-#: src/Export/ExportService.php:828
-#: src/Export/ExportService.php:844
+#: src/Export/ExportService.php:853
+#: src/Export/ExportService.php:869
+#: src/Export/P2PColumns.php:46
+#: src/Export/P2PColumns.php:71
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:250
@@ -653,8 +655,8 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/profile.php:56
 #: blocks/src/donation-form/index.php:483
 #: blocks/src/donor-dashboard/parts/profile.php:56
-#: src/Export/ExportService.php:102
-#: src/Export/ExportService.php:516
+#: src/Export/ExportService.php:121
+#: src/Export/ExportService.php:540
 #: src/P2P/templates/signup-modal.php:105
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
@@ -669,7 +671,7 @@ msgstr ""
 #: admin/src/pages/donors/EditDonorDrawer.js:226
 #: admin/src/pages/fundraisers/FundraiserDetailsCard.js:42
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:281
-#: admin/src/pages/tools/ExportPanel.js:234
+#: admin/src/pages/tools/ExportPanel.js:242
 #: admin/src/pages/tools/logs-utils.js:16
 #: admin/src/pages/transactions/AddDonationDrawer.js:542
 #: admin/src/pages/transactions/DedicationSection.js:407
@@ -681,7 +683,7 @@ msgstr ""
 #: blocks/src/donation-form/index.php:493
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:237
+#: admin/src/pages/tools/ExportPanel.js:245
 #: admin/src/pages/transactions/DedicationSection.js:430
 msgid "Mail"
 msgstr ""
@@ -730,7 +732,7 @@ msgstr ""
 
 #: blocks/build/donation-form/index.php:557
 #: blocks/src/donation-form/index.php:557
-#: src/Export/ExportService.php:561
+#: src/Export/ExportService.php:585
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:244
@@ -800,7 +802,7 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/profile.php:148
 #: blocks/src/donation-form/index.php:576
 #: blocks/src/donor-dashboard/parts/profile.php:148
-#: src/Export/ExportService.php:546
+#: src/Export/ExportService.php:570
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:244
@@ -943,7 +945,7 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/profile.php:24
 #: blocks/src/donation-form/index.php:845
 #: blocks/src/donor-dashboard/parts/profile.php:24
-#: src/Export/ExportService.php:521
+#: src/Export/ExportService.php:545
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:319
@@ -964,7 +966,7 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/profile.php:40
 #: blocks/src/donation-form/index.php:859
 #: blocks/src/donor-dashboard/parts/profile.php:40
-#: src/Export/ExportService.php:526
+#: src/Export/ExportService.php:550
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:319
@@ -1452,7 +1454,7 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/team-detail.php:54
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:43
 #: blocks/src/donor-dashboard/parts/team-detail.php:54
-#: src/Export/ExportService.php:112
+#: src/Export/ExportService.php:131
 #: admin/build/mission-admin.js:192
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
@@ -1510,6 +1512,7 @@ msgstr ""
 
 #: blocks/build/donor-dashboard/parts/fundraiser-detail.php:90
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:90
+#: src/Export/P2PColumns.php:42
 #: admin/build/mission-admin.js:240
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:140
 msgid "Headline"
@@ -1745,8 +1748,8 @@ msgstr ""
 #: src/Email/templates/admin-recurring-renewal.php:60
 #: src/Email/templates/admin-refund.php:87
 #: src/Email/templates/donation-receipt.php:43
-#: src/Export/ExportService.php:144
-#: src/Export/ExportService.php:240
+#: src/Export/ExportService.php:163
+#: src/Export/ExportService.php:259
 #: src/Receipts/templates/annual-receipt.php:100
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -1778,10 +1781,10 @@ msgstr ""
 #: src/Email/templates/donation-receipt.php:35
 #: src/Email/templates/renewal-receipt.php:35
 #: src/Email/templates/subscription-activated.php:35
-#: src/Export/ExportService.php:134
-#: src/Export/ExportService.php:193
-#: src/Export/ExportService.php:693
-#: src/Export/ExportService.php:947
+#: src/Export/ExportService.php:153
+#: src/Export/ExportService.php:212
+#: src/Export/ExportService.php:718
+#: src/Export/ExportService.php:973
 #: src/Receipts/templates/annual-receipt.php:101
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -1820,7 +1823,9 @@ msgstr ""
 #: src/Email/templates/admin-refund.php:96
 #: src/Email/templates/admin-subscription-cancelled.php:84
 #: src/Email/templates/donation-receipt.php:52
-#: src/Export/ExportService.php:139
+#: src/Export/ExportService.php:158
+#: src/Export/P2PColumns.php:87
+#: src/Export/P2PColumns.php:103
 #: src/Receipts/templates/annual-receipt.php:102
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:231
@@ -1873,10 +1878,10 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/history.php:63
 #: blocks/src/donor-dashboard/parts/history.php:63
 #: src/Email/templates/admin-new-donation.php:68
-#: src/Export/ExportService.php:225
-#: src/Export/ExportService.php:653
-#: src/Export/ExportService.php:810
-#: src/Export/ExportService.php:1052
+#: src/Export/ExportService.php:244
+#: src/Export/ExportService.php:677
+#: src/Export/ExportService.php:835
+#: src/Export/ExportService.php:1078
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -1899,12 +1904,16 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/overview.php:112
 #: blocks/src/donor-dashboard/parts/history.php:64
 #: blocks/src/donor-dashboard/parts/overview.php:112
-#: src/Export/ExportService.php:149
-#: src/Export/ExportService.php:176
-#: src/Export/ExportService.php:203
-#: src/Export/ExportService.php:648
-#: src/Export/ExportService.php:871
-#: src/Export/ExportService.php:912
+#: src/Export/ExportService.php:168
+#: src/Export/ExportService.php:195
+#: src/Export/ExportService.php:222
+#: src/Export/ExportService.php:672
+#: src/Export/ExportService.php:896
+#: src/Export/ExportService.php:937
+#: src/Export/P2PColumns.php:40
+#: src/Export/P2PColumns.php:67
+#: src/Export/P2PColumns.php:91
+#: src/Export/P2PColumns.php:107
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:233
@@ -2035,9 +2044,9 @@ msgstr ""
 #: src/Email/templates/admin-recurring-renewal.php:33
 #: src/Email/templates/admin-refund.php:52
 #: src/Email/templates/admin-subscription-cancelled.php:34
-#: src/Export/ExportService.php:129
-#: src/Export/ExportService.php:188
-#: src/Export/ExportService.php:220
+#: src/Export/ExportService.php:148
+#: src/Export/ExportService.php:207
+#: src/Export/ExportService.php:239
 #: src/Receipts/templates/annual-receipt.php:69
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
@@ -2133,7 +2142,7 @@ msgstr ""
 #: admin/src/pages/teams/TeamMembersCard.js:235
 #: admin/src/pages/tools/ComingSoonPanel.js:314
 #: admin/src/pages/tools/ConfirmationModal.js:60
-#: admin/src/pages/tools/ImportPanel.js:1143
+#: admin/src/pages/tools/ImportPanel.js:1189
 #: admin/src/pages/tools/WebhookModal.js:434
 #: admin/src/pages/transactions/AddDonationDrawer.js:412
 #: admin/src/pages/transactions/DedicationSection.js:589
@@ -2159,7 +2168,7 @@ msgstr ""
 
 #: blocks/build/donor-dashboard/parts/profile.php:121
 #: blocks/src/donor-dashboard/parts/profile.php:121
-#: src/Export/ExportService.php:531
+#: src/Export/ExportService.php:555
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/src/pages/donors/AddDonorDrawer.js:240
@@ -2181,7 +2190,7 @@ msgstr ""
 
 #: blocks/build/donor-dashboard/parts/profile.php:159
 #: blocks/src/donor-dashboard/parts/profile.php:159
-#: src/Export/ExportService.php:551
+#: src/Export/ExportService.php:575
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/transactions/DedicationSection.js:530
 msgid "State"
@@ -2353,8 +2362,8 @@ msgstr ""
 #: src/Email/templates/admin-recurring-renewal.php:52
 #: src/Email/templates/renewal-receipt.php:43
 #: src/Email/templates/subscription-activated.php:43
-#: src/Export/ExportService.php:198
-#: src/Export/ExportService.php:972
+#: src/Export/ExportService.php:217
+#: src/Export/ExportService.php:998
 #: admin/build/mission-admin.js:234
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:248
@@ -2498,6 +2507,7 @@ msgstr ""
 #: blocks/build/donor-dashboard/parts/team-detail.php:242
 #: blocks/src/donor-dashboard/parts/team-detail.php:50
 #: blocks/src/donor-dashboard/parts/team-detail.php:242
+#: src/Export/P2PColumns.php:104
 #: admin/build/mission-admin.js:250
 #: admin/build/mission-admin.js:252
 #: admin/build/mission-admin.js:260
@@ -2547,7 +2557,7 @@ msgstr ""
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:38
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:206
 #: admin/src/pages/subscriptions/SubscriptionList.js:174
-#: admin/src/pages/tools/ExportPanel.js:258
+#: admin/src/pages/tools/ExportPanel.js:266
 #: admin/src/pages/transactions/TransactionList.js:51
 #: admin/src/pages/transactions/TransactionList.js:234
 msgid "Pending"
@@ -2688,7 +2698,7 @@ msgstr ""
 #: admin/src/pages/campaigns/tabs/EditPageTab.js:203
 #: admin/src/pages/teams/TeamMembersCard.js:144
 #: admin/src/pages/teams/TeamMembersCard.js:245
-#: admin/src/pages/tools/ImportPanel.js:786
+#: admin/src/pages/tools/ImportPanel.js:794
 #: admin/src/pages/transactions/DedicationSection.js:266
 msgid "Remove"
 msgstr ""
@@ -2762,7 +2772,7 @@ msgstr ""
 #: src/DonorDashboard/FundraisersContextBuilder.php:328
 #: src/DonorDashboard/FundraisersContextBuilder.php:552
 #: src/Email/AdminNotificationListener.php:469
-#: src/Export/ExportService.php:743
+#: src/Export/ExportService.php:768
 #: src/Reporting/ReportingService.php:620
 #: src/Reporting/ReportingService.php:785
 #: src/Reporting/ReportingService.php:1631
@@ -2866,7 +2876,7 @@ msgstr ""
 #: admin/build/mission-admin.js:190
 #: admin/build/mission-admin.js:204
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:295
-#: admin/src/pages/dashboard/ActivityFeed.js:675
+#: admin/src/pages/dashboard/ActivityFeed.js:677
 msgid "%s donation"
 msgid_plural "%s donations"
 msgstr[0] ""
@@ -3101,8 +3111,8 @@ msgstr ""
 #: admin/build/mission-admin.js:312
 #: admin/src/pages/campaigns/CampaignList.js:465
 #: admin/src/pages/campaigns/CampaignList.js:521
-#: admin/src/pages/tools/ExportPanel.js:14
-#: admin/src/pages/tools/ImportPanel.js:24
+#: admin/src/pages/tools/ExportPanel.js:10
+#: admin/src/pages/tools/ImportPanel.js:20
 #: admin/src/pages/tools/migration/MigrationReport.js:6
 #: admin/src/pages/tools/migration/ProgressTimeline.js:6
 #: admin/src/pages/tools/migration/ScanResults.js:11
@@ -3119,8 +3129,8 @@ msgstr ""
 #: admin/build/mission-admin.js:312
 #: admin/build/mission-admin.js:319
 #: admin/src/pages/campaigns/CampaignList.js:197
-#: admin/src/pages/tools/ExportPanel.js:10
-#: admin/src/pages/tools/ImportPanel.js:20
+#: admin/src/pages/tools/ExportPanel.js:22
+#: admin/src/pages/tools/ImportPanel.js:32
 #: admin/src/pages/tools/migration/MigrationReport.js:9
 #: admin/src/pages/tools/migration/ProgressTimeline.js:9
 #: admin/src/pages/tools/migration/ScanResults.js:9
@@ -3131,7 +3141,7 @@ msgstr ""
 
 #: src/Admin/AdminModule.php:375
 #: src/Admin/AdminModule.php:376
-#: src/Export/ExportService.php:171
+#: src/Export/ExportService.php:190
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:275
@@ -3153,7 +3163,11 @@ msgstr ""
 #: src/Admin/AdminModule.php:386
 #: src/P2P/FundraiserPostType.php:72
 #: admin/build/mission-admin.js:236
+#: admin/build/mission-admin.js:275
+#: admin/build/mission-admin.js:276
 #: admin/src/pages/fundraisers/FundraiserList.js:191
+#: admin/src/pages/tools/ExportPanel.js:18
+#: admin/src/pages/tools/ImportPanel.js:28
 msgid "Fundraisers"
 msgstr ""
 
@@ -3161,7 +3175,11 @@ msgstr ""
 #: src/Admin/AdminModule.php:395
 #: src/P2P/TeamPostType.php:69
 #: admin/build/mission-admin.js:250
+#: admin/build/mission-admin.js:275
+#: admin/build/mission-admin.js:276
 #: admin/src/pages/teams/TeamList.js:201
+#: admin/src/pages/tools/ExportPanel.js:14
+#: admin/src/pages/tools/ImportPanel.js:24
 msgid "Teams"
 msgstr ""
 
@@ -3178,8 +3196,8 @@ msgstr ""
 #: admin/src/pages/donors/DonorSubscriptionsCard.js:13
 #: admin/src/pages/subscriptions/SubscriptionList.js:258
 #: admin/src/pages/subscriptions/SubscriptionList.js:315
-#: admin/src/pages/tools/ExportPanel.js:18
-#: admin/src/pages/tools/ImportPanel.js:28
+#: admin/src/pages/tools/ExportPanel.js:26
+#: admin/src/pages/tools/ImportPanel.js:36
 #: admin/src/pages/tools/migration/MigrationReport.js:8
 #: admin/src/pages/tools/migration/ProgressTimeline.js:8
 #: admin/src/pages/tools/migration/ScanResults.js:14
@@ -3956,7 +3974,9 @@ msgstr ""
 
 #: src/DonorDashboard/FundraisersContextBuilder.php:285
 #: src/DonorDashboard/TeamsContextBuilder.php:241
-#: src/Export/ExportService.php:166
+#: src/Export/ExportService.php:185
+#: src/Export/P2PColumns.php:90
+#: src/Export/P2PColumns.php:106
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:242
@@ -4337,7 +4357,7 @@ msgid "Donation"
 msgstr ""
 
 #: src/Email/templates/admin-mail-dedication.php:60
-#: src/Export/ExportService.php:1062
+#: src/Export/ExportService.php:1088
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/transactions/DedicationSection.js:352
 msgid "Message"
@@ -4370,7 +4390,11 @@ msgid "Total raised"
 msgstr ""
 
 #: src/Email/templates/admin-milestone.php:72
-#: src/Export/ExportService.php:161
+#: src/Export/ExportService.php:180
+#: src/Export/P2PColumns.php:41
+#: src/Export/P2PColumns.php:69
+#: src/Export/P2PColumns.php:89
+#: src/Export/P2PColumns.php:105
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:240
@@ -4685,28 +4709,33 @@ msgstr ""
 msgid "This generous act of kindness will help %s continue making a difference."
 msgstr ""
 
-#: src/Export/ExportService.php:97
-#: src/Export/ExportService.php:156
+#: src/Export/ExportService.php:116
+#: src/Export/ExportService.php:175
+#: src/Export/P2PColumns.php:64
+#: src/Export/P2PColumns.php:86
+#: src/Export/P2PColumns.php:102
 #: admin/build/mission-admin.js:318
 #: admin/src/pages/tools/StatusPanel.js:522
 msgid "Name"
 msgstr ""
 
-#: src/Export/ExportService.php:107
+#: src/Export/ExportService.php:126
 msgid "Total Given"
 msgstr ""
 
-#: src/Export/ExportService.php:117
+#: src/Export/ExportService.php:136
 msgid "First Donation"
 msgstr ""
 
-#: src/Export/ExportService.php:124
-#: src/Export/ExportService.php:183
-#: src/Export/ExportService.php:506
-#: src/Export/ExportService.php:643
-#: src/Export/ExportService.php:790
-#: src/Export/ExportService.php:907
-#: src/Export/ExportService.php:1037
+#: src/Export/ExportService.php:143
+#: src/Export/ExportService.php:202
+#: src/Export/ExportService.php:530
+#: src/Export/ExportService.php:667
+#: src/Export/ExportService.php:815
+#: src/Export/ExportService.php:932
+#: src/Export/ExportService.php:1063
+#: src/Export/P2PColumns.php:31
+#: src/Export/P2PColumns.php:61
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:234
 #: admin/src/components/TransactionsTableCard.js:18
@@ -4714,144 +4743,155 @@ msgstr ""
 msgid "ID"
 msgstr ""
 
-#: src/Export/ExportService.php:210
+#: src/Export/ExportService.php:229
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:143
 msgid "Transaction"
 msgstr ""
 
-#: src/Export/ExportService.php:215
+#: src/Export/ExportService.php:234
 msgid "Charge ID"
 msgstr ""
 
-#: src/Export/ExportService.php:230
+#: src/Export/ExportService.php:249
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/transactions/DedicationSection.js:339
 msgid "Honoree"
 msgstr ""
 
-#: src/Export/ExportService.php:235
-#: src/Export/ExportService.php:1067
+#: src/Export/ExportService.php:254
+#: src/Export/ExportService.php:1093
 msgid "Notify Method"
 msgstr ""
 
-#: src/Export/ExportService.php:511
+#: src/Export/ExportService.php:535
 msgid "User ID"
 msgstr ""
 
-#: src/Export/ExportService.php:536
+#: src/Export/ExportService.php:560
 msgid "Address 1"
 msgstr ""
 
-#: src/Export/ExportService.php:541
+#: src/Export/ExportService.php:565
 msgid "Address 2"
 msgstr ""
 
-#: src/Export/ExportService.php:556
+#: src/Export/ExportService.php:580
 msgid "ZIP"
 msgstr ""
 
-#: src/Export/ExportService.php:569
-#: src/Export/ExportService.php:595
+#: src/Export/ExportService.php:593
+#: src/Export/ExportService.php:619
 #: admin/build/mission-admin.js:231
 #: admin/src/pages/donors/DonorList.js:98
 msgid "Total Donated"
 msgstr ""
 
-#: src/Export/ExportService.php:574
-#: src/Export/ExportService.php:600
+#: src/Export/ExportService.php:598
+#: src/Export/ExportService.php:624
 msgid "Total Tip"
 msgstr ""
 
-#: src/Export/ExportService.php:579
-#: src/Export/ExportService.php:605
-#: src/Export/ExportService.php:833
-#: src/Export/ExportService.php:849
+#: src/Export/ExportService.php:603
+#: src/Export/ExportService.php:629
+#: src/Export/ExportService.php:858
+#: src/Export/ExportService.php:874
+#: src/Export/P2PColumns.php:47
 msgid "Transaction Count"
 msgstr ""
 
-#: src/Export/ExportService.php:584
-#: src/Export/ExportService.php:610
+#: src/Export/ExportService.php:608
+#: src/Export/ExportService.php:634
 msgid "First Transaction"
 msgstr ""
 
-#: src/Export/ExportService.php:589
-#: src/Export/ExportService.php:615
+#: src/Export/ExportService.php:613
+#: src/Export/ExportService.php:639
 msgid "Last Transaction"
 msgstr ""
 
-#: src/Export/ExportService.php:622
-#: src/Export/ExportService.php:758
-#: src/Export/ExportService.php:886
-#: src/Export/ExportService.php:1007
-#: src/Export/ExportService.php:1112
+#: src/Export/ExportService.php:646
+#: src/Export/ExportService.php:783
+#: src/Export/ExportService.php:911
+#: src/Export/ExportService.php:1033
+#: src/Export/ExportService.php:1138
+#: src/Export/P2PColumns.php:49
+#: src/Export/P2PColumns.php:73
 #: admin/build/mission-admin.js:250
 #: admin/src/pages/teams/TeamList.js:135
 msgid "Date Created"
 msgstr ""
 
-#: src/Export/ExportService.php:627
-#: src/Export/ExportService.php:773
-#: src/Export/ExportService.php:891
-#: src/Export/ExportService.php:1022
+#: src/Export/ExportService.php:651
+#: src/Export/ExportService.php:798
+#: src/Export/ExportService.php:916
+#: src/Export/ExportService.php:1048
+#: src/Export/P2PColumns.php:50
+#: src/Export/P2PColumns.php:74
 msgid "Date Modified"
 msgstr ""
 
-#: src/Export/ExportService.php:658
-#: src/Export/ExportService.php:917
+#: src/Export/ExportService.php:682
+#: src/Export/ExportService.php:942
+#: src/Export/P2PColumns.php:34
 msgid "Donor ID"
 msgstr ""
 
-#: src/Export/ExportService.php:663
-#: src/Export/ExportService.php:922
+#: src/Export/ExportService.php:687
+#: src/Export/ExportService.php:947
+#: src/Export/P2PColumns.php:35
 msgid "Donor Email"
 msgstr ""
 
-#: src/Export/ExportService.php:668
+#: src/Export/ExportService.php:692
 msgid "Subscription ID"
 msgstr ""
 
-#: src/Export/ExportService.php:673
+#: src/Export/ExportService.php:697
 msgid "Parent ID"
 msgstr ""
 
-#: src/Export/ExportService.php:678
-#: src/Export/ExportService.php:927
+#: src/Export/ExportService.php:702
+#: src/Export/ExportService.php:952
 msgid "Source Post ID"
 msgstr ""
 
-#: src/Export/ExportService.php:683
-#: src/Export/ExportService.php:932
+#: src/Export/ExportService.php:707
+#: src/Export/ExportService.php:957
+#: src/Export/P2PColumns.php:32
+#: src/Export/P2PColumns.php:62
 msgid "Campaign ID"
 msgstr ""
 
-#: src/Export/ExportService.php:688
-#: src/Export/ExportService.php:937
+#: src/Export/ExportService.php:712
+#: src/Export/ExportService.php:962
+#: src/Export/P2PColumns.php:33
+#: src/Export/P2PColumns.php:63
 msgid "Campaign Title"
 msgstr ""
 
-#: src/Export/ExportService.php:698
-#: src/Export/ExportService.php:952
+#: src/Export/ExportService.php:723
+#: src/Export/ExportService.php:978
 msgid "Fee Amount"
 msgstr ""
 
-#: src/Export/ExportService.php:703
-#: src/Export/ExportService.php:957
+#: src/Export/ExportService.php:728
+#: src/Export/ExportService.php:983
 msgid "Tip Amount"
 msgstr ""
 
-#: src/Export/ExportService.php:708
-#: src/Export/ExportService.php:962
+#: src/Export/ExportService.php:733
+#: src/Export/ExportService.php:988
 msgid "Total Amount"
 msgstr ""
 
-#: src/Export/ExportService.php:713
+#: src/Export/ExportService.php:738
 msgid "Amount Refunded"
 msgstr ""
 
-#: src/Export/ExportService.php:718
-#: src/Export/ExportService.php:861
-#: src/Export/ExportService.php:967
+#: src/Export/ExportService.php:743
+#: src/Export/ExportService.php:886
+#: src/Export/ExportService.php:993
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:315
@@ -4864,56 +4904,57 @@ msgstr ""
 msgid "Currency"
 msgstr ""
 
-#: src/Export/ExportService.php:723
-#: src/Export/ExportService.php:977
+#: src/Export/ExportService.php:748
+#: src/Export/ExportService.php:1003
 #: admin/build/mission-admin.js:244
 #: admin/src/pages/settings/GeneralPanel.js:148
 msgid "Payment Gateway"
 msgstr ""
 
-#: src/Export/ExportService.php:728
+#: src/Export/ExportService.php:753
 msgid "Gateway Transaction ID"
 msgstr ""
 
-#: src/Export/ExportService.php:733
-#: src/Export/ExportService.php:982
+#: src/Export/ExportService.php:758
+#: src/Export/ExportService.php:1008
 msgid "Gateway Subscription ID"
 msgstr ""
 
-#: src/Export/ExportService.php:738
-#: src/Export/ExportService.php:987
+#: src/Export/ExportService.php:763
+#: src/Export/ExportService.php:1013
 msgid "Gateway Customer ID"
 msgstr ""
 
-#: src/Export/ExportService.php:748
-#: src/Export/ExportService.php:1002
+#: src/Export/ExportService.php:773
+#: src/Export/ExportService.php:1028
 #: admin/build/mission-admin.js:248
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:525
 #: admin/src/pages/transactions/TransactionDetailsCard.js:625
 msgid "Test"
 msgstr ""
 
-#: src/Export/ExportService.php:753
+#: src/Export/ExportService.php:778
 msgid "Donor IP"
 msgstr ""
 
-#: src/Export/ExportService.php:763
+#: src/Export/ExportService.php:788
 msgid "Date Completed"
 msgstr ""
 
-#: src/Export/ExportService.php:768
+#: src/Export/ExportService.php:793
 msgid "Date Refunded"
 msgstr ""
 
-#: src/Export/ExportService.php:795
+#: src/Export/ExportService.php:820
 msgid "Post ID"
 msgstr ""
 
-#: src/Export/ExportService.php:800
+#: src/Export/ExportService.php:825
 msgid "Title"
 msgstr ""
 
-#: src/Export/ExportService.php:805
+#: src/Export/ExportService.php:830
+#: src/Export/P2PColumns.php:65
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:319
 #: admin/src/components/onboarding/StepCampaign.js:76
@@ -4921,13 +4962,13 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-#: src/Export/ExportService.php:815
+#: src/Export/ExportService.php:840
 #: admin/build/mission-admin.js:231
 #: admin/src/components/onboarding/StepCampaign.js:118
 msgid "Goal Amount"
 msgstr ""
 
-#: src/Export/ExportService.php:820
+#: src/Export/ExportService.php:845
 #: admin/build/mission-admin.js:192
 #: admin/build/mission-admin.js:231
 #: admin/src/components/onboarding/StepCampaign.js:98
@@ -4935,84 +4976,85 @@ msgstr ""
 msgid "Goal Type"
 msgstr ""
 
-#: src/Export/ExportService.php:838
-#: src/Export/ExportService.php:854
+#: src/Export/ExportService.php:863
+#: src/Export/ExportService.php:879
+#: src/Export/P2PColumns.php:48
 msgid "Donor Count"
 msgstr ""
 
-#: src/Export/ExportService.php:866
+#: src/Export/ExportService.php:891
 msgid "Show in Listings"
 msgstr ""
 
-#: src/Export/ExportService.php:876
+#: src/Export/ExportService.php:901
 msgid "Date Start"
 msgstr ""
 
-#: src/Export/ExportService.php:881
+#: src/Export/ExportService.php:906
 msgid "Date End"
 msgstr ""
 
-#: src/Export/ExportService.php:942
+#: src/Export/ExportService.php:968
 msgid "Initial Transaction ID"
 msgstr ""
 
-#: src/Export/ExportService.php:992
+#: src/Export/ExportService.php:1018
 msgid "Renewal Count"
 msgstr ""
 
-#: src/Export/ExportService.php:997
+#: src/Export/ExportService.php:1023
 msgid "Total Renewed"
 msgstr ""
 
-#: src/Export/ExportService.php:1012
+#: src/Export/ExportService.php:1038
 msgid "Date Next Renewal"
 msgstr ""
 
-#: src/Export/ExportService.php:1017
+#: src/Export/ExportService.php:1043
 msgid "Date Cancelled"
 msgstr ""
 
-#: src/Export/ExportService.php:1042
+#: src/Export/ExportService.php:1068
 msgid "Transaction ID"
 msgstr ""
 
-#: src/Export/ExportService.php:1057
+#: src/Export/ExportService.php:1083
 msgid "Honoree Name"
 msgstr ""
 
-#: src/Export/ExportService.php:1072
+#: src/Export/ExportService.php:1098
 msgid "Notify Name"
 msgstr ""
 
-#: src/Export/ExportService.php:1077
+#: src/Export/ExportService.php:1103
 msgid "Notify Email"
 msgstr ""
 
-#: src/Export/ExportService.php:1082
+#: src/Export/ExportService.php:1108
 msgid "Notify Address"
 msgstr ""
 
-#: src/Export/ExportService.php:1087
+#: src/Export/ExportService.php:1113
 msgid "Notify City"
 msgstr ""
 
-#: src/Export/ExportService.php:1092
+#: src/Export/ExportService.php:1118
 msgid "Notify State"
 msgstr ""
 
-#: src/Export/ExportService.php:1097
+#: src/Export/ExportService.php:1123
 msgid "Notify Zip"
 msgstr ""
 
-#: src/Export/ExportService.php:1102
+#: src/Export/ExportService.php:1128
 msgid "Notify Country"
 msgstr ""
 
-#: src/Export/ExportService.php:1107
+#: src/Export/ExportService.php:1133
 msgid "Notification Sent"
 msgstr ""
 
-#: src/Export/ExportService.php:1175
+#: src/Export/ExportService.php:1196
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:316
 #: admin/build/mission-admin.js:318
@@ -5023,7 +5065,7 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
-#: src/Export/ExportService.php:1175
+#: src/Export/ExportService.php:1196
 #: admin/build/mission-admin.js:248
 #: admin/build/mission-admin.js:316
 #: admin/build/mission-admin.js:318
@@ -5034,42 +5076,139 @@ msgstr ""
 msgid "No"
 msgstr ""
 
+#: src/Export/P2PColumns.php:36
+msgid "Donor Name"
+msgstr ""
+
+#: src/Export/P2PColumns.php:37
+#: src/Export/P2PColumns.php:120
+msgid "Team ID"
+msgstr ""
+
+#: src/Export/P2PColumns.php:38
+#: src/Export/P2PColumns.php:121
+msgid "Team Name"
+msgstr ""
+
+#: src/Export/P2PColumns.php:39
+msgid "Team Captain"
+msgstr ""
+
+#: src/Export/P2PColumns.php:43
+#: admin/build/mission-admin.js:240
+#: admin/src/pages/fundraisers/StoryCard.js:46
+msgid "Story"
+msgstr ""
+
+#: src/Export/P2PColumns.php:44
+#: src/Export/P2PColumns.php:70
+msgid "Cover Image"
+msgstr ""
+
+#: src/Export/P2PColumns.php:45
+msgid "Profile Image"
+msgstr ""
+
+#: src/Export/P2PColumns.php:66
+msgid "Captain Email"
+msgstr ""
+
+#: src/Export/P2PColumns.php:68
+msgid "Access"
+msgstr ""
+
+#: src/Export/P2PColumns.php:72
+msgid "Member Count"
+msgstr ""
+
+#: src/Export/P2PColumns.php:88
+#: src/Models/Team.php:225
+#: src/P2P/TeamPostType.php:70
+#: admin/build/mission-admin.js:236
+#: admin/build/mission-admin.js:240
+#: admin/build/mission-admin.js:250
+#: admin/src/pages/fundraisers/EditFundraiserDrawer.js:167
+#: admin/src/pages/fundraisers/FundraiserDetailsCard.js:59
+#: admin/src/pages/fundraisers/FundraiserList.js:69
+#: admin/src/pages/teams/TeamList.js:36
+msgid "Team"
+msgstr ""
+
+#: src/Export/P2PColumns.php:118
+msgid "Fundraiser ID"
+msgstr ""
+
+#: src/Export/P2PColumns.php:119
+msgid "Fundraiser Email"
+msgstr ""
+
 #. translators: %d: donor ID
-#: src/Import/EntityResolver.php:75
+#: src/Import/EntityResolver.php:93
 msgid "No donor with ID %d."
 msgstr ""
 
-#: src/Import/EntityResolver.php:97
+#: src/Import/EntityResolver.php:115
 msgid "Row has no donor_email or donor_id."
 msgstr ""
 
 #. translators: %s: donor email
-#: src/Import/EntityResolver.php:101
+#: src/Import/EntityResolver.php:119
 msgid "No donor found for email \"%s\". Import donors first."
 msgstr ""
 
 #. translators: %d: campaign ID
-#: src/Import/EntityResolver.php:139
+#: src/Import/EntityResolver.php:157
 msgid "No campaign with ID %d."
 msgstr ""
 
 #. translators: %s: campaign title
-#: src/Import/EntityResolver.php:164
+#: src/Import/EntityResolver.php:182
 msgid "No campaign found with title \"%s\"."
 msgstr ""
 
+#: src/Import/EntityResolver.php:218
+msgid "Row has no campaign_title or campaign_id."
+msgstr ""
+
+#. translators: %s: campaign title
+#: src/Import/EntityResolver.php:226
+msgid "\"%s\" is not a peer-to-peer campaign."
+msgstr ""
+
+#: src/Import/EntityResolver.php:254
+msgid "Row names a team but no campaign."
+msgstr ""
+
+#. translators: %s: team name or ID
+#: src/Import/EntityResolver.php:263
+msgid "No team \"%s\" in this campaign. Import teams first."
+msgstr ""
+
+#: src/Import/EntityResolver.php:288
+msgid "Row names a fundraiser but no campaign."
+msgstr ""
+
+#. translators: %s: fundraiser email or ID
+#: src/Import/EntityResolver.php:297
+msgid "No fundraiser \"%s\" in this campaign. Import fundraisers first."
+msgstr ""
+
 #. translators: %s: Charge ID (gateway transaction id)
-#: src/Import/EntityResolver.php:196
+#: src/Import/EntityResolver.php:357
 msgid "No transaction found for Charge ID \"%s\". Import transactions first."
 msgstr ""
 
-#: src/Import/EntityResolver.php:219
+#: src/Import/EntityResolver.php:380
 msgid "Row has no transaction_id or Charge ID."
 msgstr ""
 
 #. translators: %d: transaction ID
-#: src/Import/EntityResolver.php:223
+#: src/Import/EntityResolver.php:384
 msgid "No transaction with ID %d."
+msgstr ""
+
+#: src/Import/Importers/P2PRowImporter.php:169
+msgid "This row could not be saved."
 msgstr ""
 
 #: src/Import/ImportFileReader.php:35
@@ -5092,9 +5231,9 @@ msgid "The JSON file is empty or malformed."
 msgstr ""
 
 #: src/Import/ImportFileReader.php:245
-#: src/Import/ImportService.php:171
+#: src/Import/ImportService.php:175
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:395
+#: admin/src/pages/tools/ImportPanel.js:403
 msgid "Only .csv and .json files are supported."
 msgstr ""
 
@@ -5110,156 +5249,167 @@ msgstr ""
 msgid "Could not create the import storage directory."
 msgstr ""
 
-#: src/Import/ImportService.php:151
+#: src/Import/ImportService.php:155
 #: src/Rest/Endpoints/ImportEndpoint.php:152
 #: src/Rest/Endpoints/ImportEndpoint.php:174
 #: src/Rest/Endpoints/ImportEndpoint.php:286
 msgid "Unsupported import type."
 msgstr ""
 
-#: src/Import/ImportService.php:155
+#: src/Import/ImportService.php:159
 msgid "File upload failed."
 msgstr ""
 
-#: src/Import/ImportService.php:159
+#: src/Import/ImportService.php:163
 msgid "Uploaded file is not readable."
 msgstr ""
 
-#: src/Import/ImportService.php:163
+#: src/Import/ImportService.php:167
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:405
+#: admin/src/pages/tools/ImportPanel.js:413
 msgid "File exceeds the 10 MB limit."
 msgstr ""
 
-#: src/Import/ImportService.php:182
+#: src/Import/ImportService.php:186
 msgid "No header row was detected in the file."
 msgstr ""
 
-#: src/Import/ImportService.php:255
+#: src/Import/ImportService.php:259
 msgid "Invalid duplicate strategy."
 msgstr ""
 
-#: src/Import/ImportService.php:259
+#: src/Import/ImportService.php:263
 msgid "You must be signed in to start an import."
 msgstr ""
 
-#: src/Import/ImportService.php:265
+#: src/Import/ImportService.php:269
 msgid "The uploaded file has expired. Please upload it again."
 msgstr ""
 
-#: src/Import/ImportService.php:273
+#: src/Import/ImportService.php:277
 msgid "The uploaded file could not be read."
 msgstr ""
 
-#: src/Import/ImportService.php:277
+#: src/Import/ImportService.php:281
 msgid "This import type is not yet supported."
 msgstr ""
 
-#: src/Import/ImportService.php:285
+#: src/Import/ImportService.php:289
 msgid "An import is already running for this data type. Resume or cancel it before starting another."
 msgstr ""
 
-#: src/Import/ImportService.php:439
-#: src/Import/ImportService.php:455
+#: src/Import/ImportService.php:443
+#: src/Import/ImportService.php:459
 msgid "Import job not found."
 msgstr ""
 
-#: src/Import/ImportService.php:518
+#: src/Import/ImportService.php:522
 msgid "Import file is no longer available."
 msgstr ""
 
-#: src/Import/ImportService.php:526
+#: src/Import/ImportService.php:530
 msgid "Unknown file format."
 msgstr ""
 
 #. translators: %s: column name
-#: src/Import/Validators/RowValidator.php:62
+#: src/Import/Validators/RowValidator.php:65
 msgid "Missing required value for \"%s\". Row will be skipped."
 msgstr ""
 
 #. translators: 1: column name, 2: invalid email value
-#: src/Import/Validators/RowValidator.php:87
+#: src/Import/Validators/RowValidator.php:90
 msgid "Column \"%1$s\" has invalid email '%2$s'. Row will be skipped."
 msgstr ""
 
 #. translators: %s: invalid status value
-#: src/Import/Validators/RowValidator.php:108
+#: src/Import/Validators/RowValidator.php:111
 msgid "Status '%s' is not one of pending/completed/refunded/cancelled/failed. Row will be skipped."
 msgstr ""
 
 #. translators: %s: invalid status value
-#: src/Import/Validators/RowValidator.php:127
+#: src/Import/Validators/RowValidator.php:130
 msgid "Status '%s' is not one of active/scheduled/ended. It will be set from the campaign dates."
 msgstr ""
 
 #. translators: %s: invalid campaign type value
-#: src/Import/Validators/RowValidator.php:145
+#: src/Import/Validators/RowValidator.php:148
 msgid "Type '%s' is not one of standard/p2p. A new campaign will be created as standard."
 msgstr ""
 
 #. translators: %s: invalid status value
-#: src/Import/Validators/RowValidator.php:173
+#: src/Import/Validators/RowValidator.php:176
 msgid "Status '%s' is not one of pending/active/paused/cancelled. Row will be skipped."
 msgstr ""
 
 #. translators: %s: invalid frequency value
-#: src/Import/Validators/RowValidator.php:190
+#: src/Import/Validators/RowValidator.php:193
 msgid "Frequency '%s' is not one of weekly/monthly/quarterly/annually. Will default to monthly."
 msgstr ""
 
-#: src/Import/Validators/RowValidator.php:205
+#: src/Import/Validators/RowValidator.php:208
 msgid "Active subscription has no Subscription ID, so it cannot renew automatically. It will be imported as a record only."
 msgstr ""
 
 #. translators: %s: invalid tribute type value
-#: src/Import/Validators/RowValidator.php:222
+#: src/Import/Validators/RowValidator.php:225
 msgid "Type '%s' is not one of in_honor/in_memory. Will default to in_honor."
 msgstr ""
 
 #. translators: %s: invalid email value
-#: src/Import/Validators/RowValidator.php:238
+#: src/Import/Validators/RowValidator.php:241
 msgid "Notify email '%s' is not a valid email. It will be imported as-is; no notification is sent on import."
 msgstr ""
 
 #. translators: 1: column name, 2: invalid value, 3: trailing sentence
-#: src/Import/Validators/RowValidator.php:266
+#: src/Import/Validators/RowValidator.php:273
 msgid "Column \"%1$s\" has non-numeric value '%2$s'. %3$s"
 msgstr ""
 
-#: src/Import/Validators/RowValidator.php:270
-#: src/Import/Validators/RowValidator.php:343
+#: src/Import/Validators/RowValidator.php:277
+#: src/Import/Validators/RowValidator.php:352
 msgid "Row will be skipped."
 msgstr ""
 
-#: src/Import/Validators/RowValidator.php:271
+#: src/Import/Validators/RowValidator.php:278
+#: src/Import/Validators/RowValidator.php:303
 msgid "Will be imported as zero."
 msgstr ""
 
 #. translators: 1: column name, 2: negative value, 3: trailing sentence
-#: src/Import/Validators/RowValidator.php:290
+#: src/Import/Validators/RowValidator.php:297
 msgid "Column \"%1$s\" has negative value '%2$s'. %3$s"
 msgstr ""
 
-#: src/Import/Validators/RowValidator.php:294
+#: src/Import/Validators/RowValidator.php:301
 msgid "Import refunds with the refunded status instead. Row will be skipped."
 msgstr ""
 
-#: src/Import/Validators/RowValidator.php:295
+#: src/Import/Validators/RowValidator.php:304
 msgid "It will be imported as a negative value."
 msgstr ""
 
 #. translators: 1: column name, 2: ambiguous value
-#: src/Import/Validators/RowValidator.php:310
+#: src/Import/Validators/RowValidator.php:319
 msgid "Column \"%1$s\" value '%2$s' may use a decimal comma. It will be read with the comma as a thousands separator; use a decimal point if that is wrong."
 msgstr ""
 
 #. translators: 1: column name, 2: invalid value, 3: trailing sentence
-#: src/Import/Validators/RowValidator.php:339
+#: src/Import/Validators/RowValidator.php:348
 msgid "Column \"%1$s\" has unparseable date '%2$s'. %3$s"
 msgstr ""
 
-#: src/Import/Validators/RowValidator.php:344
+#: src/Import/Validators/RowValidator.php:353
 msgid "Will be left blank."
+msgstr ""
+
+#. translators: %s: invalid status value
+#: src/Import/Validators/RowValidator.php:394
+msgid "Status '%s' is not one of active/pending/inactive. A new page will be created as pending."
+msgstr ""
+
+#. translators: %s: invalid team access value
+#: src/Import/Validators/RowValidator.php:408
+msgid "Access '%s' is not one of public/private. A new team will be created as private."
 msgstr ""
 
 #: src/Migration/MigrationService.php:83
@@ -5358,7 +5508,7 @@ msgstr ""
 msgid "This donor already has an account."
 msgstr ""
 
-#: src/Models/Fundraiser.php:333
+#: src/Models/Fundraiser.php:362
 #: src/P2P/FundraiserPostType.php:73
 #: src/Reporting/ReportingService.php:2032
 #: admin/build/mission-admin.js:236
@@ -5370,7 +5520,7 @@ msgstr ""
 
 #. translators: %s: person being honored
 #. translators: %s: honoree name
-#: src/Models/Fundraiser.php:461
+#: src/Models/Fundraiser.php:490
 #: admin/build/mission-admin.js:235
 #: admin/src/pages/shared/DetailComponents.js:196
 msgid "In memory of %s"
@@ -5378,7 +5528,7 @@ msgstr ""
 
 #. translators: %s: person being honored
 #. translators: %s: honoree name
-#: src/Models/Fundraiser.php:463
+#: src/Models/Fundraiser.php:492
 #: admin/build/mission-admin.js:236
 #: admin/src/pages/shared/DetailComponents.js:203
 msgid "In honor of %s"
@@ -5424,19 +5574,7 @@ msgstr ""
 msgid "The payment service returned an unexpected response."
 msgstr ""
 
-#: src/Models/Team.php:198
-#: src/P2P/TeamPostType.php:70
-#: admin/build/mission-admin.js:236
-#: admin/build/mission-admin.js:240
-#: admin/build/mission-admin.js:250
-#: admin/src/pages/fundraisers/EditFundraiserDrawer.js:167
-#: admin/src/pages/fundraisers/FundraiserDetailsCard.js:59
-#: admin/src/pages/fundraisers/FundraiserList.js:69
-#: admin/src/pages/teams/TeamList.js:36
-msgid "Team"
-msgstr ""
-
-#: src/Models/Team.php:399
+#: src/Models/Team.php:426
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:236
 #: admin/build/mission-admin.js:319
@@ -5446,16 +5584,16 @@ msgstr ""
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: src/Models/Team.php:409
+#: src/Models/Team.php:436
 msgid "That person is already on the team."
 msgstr ""
 
-#: src/Models/Team.php:470
-#: src/Models/Team.php:502
+#: src/Models/Team.php:497
+#: src/Models/Team.php:529
 msgid "That person is not on this team."
 msgstr ""
 
-#: src/Models/Team.php:474
+#: src/Models/Team.php:501
 #: src/Rest/Endpoints/DonorDashboard/FundraiserEndpoint.php:230
 msgid "Promote another member to captain before leaving the team."
 msgstr ""
@@ -6306,8 +6444,9 @@ msgstr ""
 msgid "Failed to create ZIP file."
 msgstr ""
 
-#: src/Rest/Endpoints/ExportEndpoint.php:322
-msgid "Invalid export type. Must be one of: donors, transactions, campaigns, subscriptions, tributes."
+#. translators: %s: comma-separated list of export types
+#: src/Rest/Endpoints/ExportEndpoint.php:323
+msgid "Invalid export type. Must be one of: %s."
 msgstr ""
 
 #: src/Rest/Endpoints/FundraisersEndpoint.php:50
@@ -7091,7 +7230,7 @@ msgstr ""
 #: admin/build/mission-admin.js:189
 #: admin/build/mission-admin.js:201
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:288
-#: admin/src/pages/dashboard/ActivityFeed.js:664
+#: admin/src/pages/dashboard/ActivityFeed.js:666
 msgid "%s donor"
 msgid_plural "%s donors"
 msgstr[0] ""
@@ -7449,405 +7588,405 @@ msgid "View all campaigns"
 msgstr ""
 
 #: admin/build/mission-admin.js:192
-#: admin/src/pages/dashboard/ActivityFeed.js:372
+#: admin/src/pages/dashboard/ActivityFeed.js:374
 msgid "another plugin"
 msgstr ""
 
 #: admin/build/mission-admin.js:192
-#: admin/src/pages/dashboard/ActivityFeed.js:1126
+#: admin/src/pages/dashboard/ActivityFeed.js:1128
 msgid "Recent Activity"
 msgstr ""
 
 #: admin/build/mission-admin.js:192
-#: admin/src/pages/dashboard/ActivityFeed.js:400
+#: admin/src/pages/dashboard/ActivityFeed.js:402
 msgid "<donor /> donated <amount /> to <campaign />"
 msgstr ""
 
 #: admin/build/mission-admin.js:192
-#: admin/src/pages/dashboard/ActivityFeed.js:413
+#: admin/src/pages/dashboard/ActivityFeed.js:415
 msgid "<donor /> donated <amount />"
 msgstr ""
 
 #. translators: %s: formatted donation amount.
 #: admin/build/mission-admin.js:195
-#: admin/src/pages/dashboard/ActivityFeed.js:423
+#: admin/src/pages/dashboard/ActivityFeed.js:425
 msgid "%s donation received"
 msgstr ""
 
 #: admin/build/mission-admin.js:195
-#: admin/src/pages/dashboard/ActivityFeed.js:427
+#: admin/src/pages/dashboard/ActivityFeed.js:429
 msgid "Donation received"
 msgstr ""
 
 #: admin/build/mission-admin.js:195
-#: admin/src/pages/dashboard/ActivityFeed.js:437
+#: admin/src/pages/dashboard/ActivityFeed.js:439
 msgid "<donor />'s <amount /><suffix /> recurring donation was processed"
 msgstr ""
 
 #: admin/build/mission-admin.js:195
-#: admin/src/pages/dashboard/ActivityFeed.js:448
+#: admin/src/pages/dashboard/ActivityFeed.js:450
 msgid "Recurring donation processed"
 msgstr ""
 
 #: admin/build/mission-admin.js:195
-#: admin/src/pages/dashboard/ActivityFeed.js:460
+#: admin/src/pages/dashboard/ActivityFeed.js:462
 msgid "<amount /> refund processed for <donor />"
 msgstr ""
 
 #. translators: %s: formatted refund amount.
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:473
+#: admin/src/pages/dashboard/ActivityFeed.js:475
 msgid "%s refund processed"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
 #: admin/build/mission-admin.js:244
-#: admin/src/pages/dashboard/ActivityFeed.js:477
+#: admin/src/pages/dashboard/ActivityFeed.js:479
 #: admin/src/pages/settings/email-templates.js:209
 msgid "Refund processed"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:491
+#: admin/src/pages/dashboard/ActivityFeed.js:493
 msgid "<donor /> started a <amount /><suffix /> recurring donation to <campaign />"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:505
+#: admin/src/pages/dashboard/ActivityFeed.js:507
 msgid "<donor /> started a <amount /><suffix /> recurring donation"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:516
+#: admin/src/pages/dashboard/ActivityFeed.js:518
 msgid "New recurring donation started"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:526
+#: admin/src/pages/dashboard/ActivityFeed.js:528
 msgid "<donor /> increased recurring donation to <amount /><suffix />"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:537
+#: admin/src/pages/dashboard/ActivityFeed.js:539
 msgid "Recurring donation amount increased"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:550
+#: admin/src/pages/dashboard/ActivityFeed.js:552
 msgid "<donor /> decreased recurring donation to <amount /><suffix />"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:561
+#: admin/src/pages/dashboard/ActivityFeed.js:563
 msgid "Recurring donation amount decreased"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:572
+#: admin/src/pages/dashboard/ActivityFeed.js:574
 msgid "<donor /> cancelled their recurring donation"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:579
+#: admin/src/pages/dashboard/ActivityFeed.js:581
 msgid "Recurring donation cancelled"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:587
+#: admin/src/pages/dashboard/ActivityFeed.js:589
 msgid "Recurring donation failed for <donor />"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:594
+#: admin/src/pages/dashboard/ActivityFeed.js:596
 msgid "Recurring donation failed"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:604
+#: admin/src/pages/dashboard/ActivityFeed.js:606
 msgid "New campaign <campaign /> was created"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:611
+#: admin/src/pages/dashboard/ActivityFeed.js:613
 msgid "New campaign created"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:621
+#: admin/src/pages/dashboard/ActivityFeed.js:623
 msgid "<campaign /> campaign has ended"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:625
+#: admin/src/pages/dashboard/ActivityFeed.js:627
 msgid "Campaign has ended"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:636
+#: admin/src/pages/dashboard/ActivityFeed.js:638
 msgid "<campaign /> is <pct />% toward its goal"
 msgstr ""
 
 #: admin/build/mission-admin.js:198
-#: admin/src/pages/dashboard/ActivityFeed.js:646
+#: admin/src/pages/dashboard/ActivityFeed.js:648
 msgid "Campaign milestone reached"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:689
+#: admin/src/pages/dashboard/ActivityFeed.js:691
 msgid "<campaign /> reached its <goal /> goal"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:701
+#: admin/src/pages/dashboard/ActivityFeed.js:703
 msgid "<campaign /> reached its goal"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:705
+#: admin/src/pages/dashboard/ActivityFeed.js:707
 msgid "Campaign reached its goal"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:714
+#: admin/src/pages/dashboard/ActivityFeed.js:716
 msgid "<donor /> became a fundraiser for <campaign />"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:723
+#: admin/src/pages/dashboard/ActivityFeed.js:725
 msgid "<donor /> became a fundraiser"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:727
+#: admin/src/pages/dashboard/ActivityFeed.js:729
 msgid "New fundraiser registered"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:735
+#: admin/src/pages/dashboard/ActivityFeed.js:737
 msgid "<donor />'s fundraising page was approved"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:742
+#: admin/src/pages/dashboard/ActivityFeed.js:744
 msgid "A fundraising page was approved"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:750
+#: admin/src/pages/dashboard/ActivityFeed.js:752
 msgid "<donor />'s fundraising page was reactivated"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:757
+#: admin/src/pages/dashboard/ActivityFeed.js:759
 msgid "A fundraising page was reactivated"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:769
+#: admin/src/pages/dashboard/ActivityFeed.js:771
 msgid "<donor /> reached <pct />% of their fundraising goal"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:781
+#: admin/src/pages/dashboard/ActivityFeed.js:783
 msgid "<donor /> reached a fundraising milestone"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:788
+#: admin/src/pages/dashboard/ActivityFeed.js:790
 msgid "Fundraiser milestone reached"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:797
+#: admin/src/pages/dashboard/ActivityFeed.js:799
 msgid "New team <team /> created for <campaign />"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:809
+#: admin/src/pages/dashboard/ActivityFeed.js:811
 msgid "New team <team /> created"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:813
+#: admin/src/pages/dashboard/ActivityFeed.js:815
 msgid "New team created"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:819
+#: admin/src/pages/dashboard/ActivityFeed.js:821
 msgid "Team <team /> was approved"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:823
+#: admin/src/pages/dashboard/ActivityFeed.js:825
 msgid "A team was approved"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:829
+#: admin/src/pages/dashboard/ActivityFeed.js:831
 msgid "Team <team /> was reactivated"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:833
+#: admin/src/pages/dashboard/ActivityFeed.js:835
 msgid "A team was reactivated"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:842
+#: admin/src/pages/dashboard/ActivityFeed.js:844
 msgid "<donor /> joined team <team />"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:851
+#: admin/src/pages/dashboard/ActivityFeed.js:853
 msgid "<donor /> joined a team"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:855
+#: admin/src/pages/dashboard/ActivityFeed.js:857
 msgid "A fundraiser joined a team"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:864
+#: admin/src/pages/dashboard/ActivityFeed.js:866
 msgid "Invitation sent to <email /> to join <team />"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:876
+#: admin/src/pages/dashboard/ActivityFeed.js:878
 msgid "Invitation sent to <email /> to join a team"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:883
+#: admin/src/pages/dashboard/ActivityFeed.js:885
 msgid "Team invitation sent"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:892
+#: admin/src/pages/dashboard/ActivityFeed.js:894
 msgid "<captain /> became captain of <team />"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:904
+#: admin/src/pages/dashboard/ActivityFeed.js:906
 msgid "<captain /> became a team captain"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:908
+#: admin/src/pages/dashboard/ActivityFeed.js:910
 msgid "Team captain changed"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:912
+#: admin/src/pages/dashboard/ActivityFeed.js:914
 msgid "Mission plugin installed"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:916
+#: admin/src/pages/dashboard/ActivityFeed.js:918
 msgid "Mission plugin activated"
 msgstr ""
 
 #: admin/build/mission-admin.js:204
-#: admin/src/pages/dashboard/ActivityFeed.js:920
+#: admin/src/pages/dashboard/ActivityFeed.js:922
 msgid "Mission plugin deactivated"
 msgstr ""
 
 #. translators: %s: new plugin version (e.g. "1.2.0").
 #: admin/build/mission-admin.js:207
-#: admin/src/pages/dashboard/ActivityFeed.js:928
+#: admin/src/pages/dashboard/ActivityFeed.js:930
 msgid "Mission plugin updated to %s"
 msgstr ""
 
 #: admin/build/mission-admin.js:207
-#: admin/src/pages/dashboard/ActivityFeed.js:932
+#: admin/src/pages/dashboard/ActivityFeed.js:934
 msgid "Mission plugin updated"
 msgstr ""
 
 #. translators: %s: source plugin name (e.g. "GiveWP").
 #: admin/build/mission-admin.js:210
-#: admin/src/pages/dashboard/ActivityFeed.js:1000
+#: admin/src/pages/dashboard/ActivityFeed.js:1002
 msgid "Migration from %s finished with no new records"
 msgstr ""
 
 #. translators: 1: admin display name, 2: source plugin name.
 #: admin/build/mission-admin.js:213
-#: admin/src/pages/dashboard/ActivityFeed.js:1011
+#: admin/src/pages/dashboard/ActivityFeed.js:1013
 msgid "%1$s migrated <count /> records from %2$s"
 msgstr ""
 
 #. translators: %s: source plugin name.
 #: admin/build/mission-admin.js:216
-#: admin/src/pages/dashboard/ActivityFeed.js:1020
+#: admin/src/pages/dashboard/ActivityFeed.js:1022
 msgid "Migrated <count /> records from %s"
 msgstr ""
 
 #. translators: 1: admin display name, 2: source plugin name.
 #: admin/build/mission-admin.js:219
-#: admin/src/pages/dashboard/ActivityFeed.js:1039
+#: admin/src/pages/dashboard/ActivityFeed.js:1041
 msgid "%1$s removed the data migrated from %2$s"
 msgstr ""
 
 #. translators: %s: source plugin name.
 #: admin/build/mission-admin.js:222
-#: admin/src/pages/dashboard/ActivityFeed.js:1048
+#: admin/src/pages/dashboard/ActivityFeed.js:1050
 msgid "Removed the data migrated from %s"
 msgstr ""
 
 #. translators: %s: source plugin name.
 #: admin/build/mission-admin.js:225
-#: admin/src/pages/dashboard/ActivityFeed.js:1059
+#: admin/src/pages/dashboard/ActivityFeed.js:1061
 msgid "Migration from %s failed"
 msgstr ""
 
 #. translators: %s: admin display name.
 #: admin/build/mission-admin.js:228
-#: admin/src/pages/dashboard/ActivityFeed.js:1076
+#: admin/src/pages/dashboard/ActivityFeed.js:1078
 msgid "%s created <name /> webhook"
 msgstr ""
 
 #. translators: %s: admin display name.
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/dashboard/ActivityFeed.js:1081
+#: admin/src/pages/dashboard/ActivityFeed.js:1083
 msgid "%s deleted <name /> webhook"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/dashboard/ActivityFeed.js:1091
+#: admin/src/pages/dashboard/ActivityFeed.js:1093
 msgid "Created <name /> webhook"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/dashboard/ActivityFeed.js:1092
+#: admin/src/pages/dashboard/ActivityFeed.js:1094
 msgid "Deleted <name /> webhook"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/dashboard/ActivityFeed.js:1097
+#: admin/src/pages/dashboard/ActivityFeed.js:1099
 msgid "Webhook created"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/dashboard/ActivityFeed.js:1098
+#: admin/src/pages/dashboard/ActivityFeed.js:1100
 msgid "Webhook deleted"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/dashboard/ActivityFeed.js:1104
+#: admin/src/pages/dashboard/ActivityFeed.js:1106
 msgid "<name /> webhook was paused automatically after repeated failures"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/dashboard/ActivityFeed.js:1111
+#: admin/src/pages/dashboard/ActivityFeed.js:1113
 msgid "A webhook was paused automatically after repeated failures"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/dashboard/ActivityFeed.js:1132
+#: admin/src/pages/dashboard/ActivityFeed.js:1134
 msgid "No activity yet"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/dashboard/ActivityFeed.js:1133
+#: admin/src/pages/dashboard/ActivityFeed.js:1135
 msgid "Activity will appear here as donations come in."
 msgstr ""
 
@@ -8570,11 +8709,6 @@ msgid "Page URL"
 msgstr ""
 
 #: admin/build/mission-admin.js:240
-#: admin/src/pages/fundraisers/StoryCard.js:46
-msgid "Story"
-msgstr ""
-
-#: admin/build/mission-admin.js:240
 #: admin/src/pages/fundraisers/StoryCard.js:38
 msgid "Failed to save the story."
 msgstr ""
@@ -9291,7 +9425,7 @@ msgstr ""
 #: admin/build/mission-admin.js:244
 #: admin/build/mission-admin.js:276
 #: admin/src/pages/settings/EmailEditor.js:203
-#: admin/src/pages/tools/ExportPanel.js:326
+#: admin/src/pages/tools/ExportPanel.js:334
 msgid "Preview"
 msgstr ""
 
@@ -10701,241 +10835,241 @@ msgstr ""
 
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ExportPanel.js:22
-#: admin/src/pages/tools/ImportPanel.js:32
+#: admin/src/pages/tools/ExportPanel.js:30
+#: admin/src/pages/tools/ImportPanel.js:40
 msgid "Dedications"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:124
+#: admin/src/pages/tools/ExportPanel.js:132
 msgid "Export Data"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:127
+#: admin/src/pages/tools/ExportPanel.js:135
 msgid "Download your Mission data as a file."
 msgstr ""
 
 #: admin/build/mission-admin.js:275
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ExportPanel.js:140
-#: admin/src/pages/tools/ImportPanel.js:497
+#: admin/src/pages/tools/ExportPanel.js:148
+#: admin/src/pages/tools/ImportPanel.js:505
 msgid "Data type"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:160
+#: admin/src/pages/tools/ExportPanel.js:168
 msgid "File format"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:181
+#: admin/src/pages/tools/ExportPanel.js:189
 msgid "From"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:196
+#: admin/src/pages/tools/ExportPanel.js:204
 msgid "To"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:206
+#: admin/src/pages/tools/ExportPanel.js:214
 msgid "Leave blank to export all."
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:222
+#: admin/src/pages/tools/ExportPanel.js:230
 msgid "Notify method"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:231
-#: admin/src/pages/tools/ExportPanel.js:255
+#: admin/src/pages/tools/ExportPanel.js:239
+#: admin/src/pages/tools/ExportPanel.js:263
 msgid "All"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:246
+#: admin/src/pages/tools/ExportPanel.js:254
 msgid "Notification status"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:261
+#: admin/src/pages/tools/ExportPanel.js:269
 msgid "Sent"
 msgstr ""
 
 #: admin/build/mission-admin.js:275
-#: admin/src/pages/tools/ExportPanel.js:287
+#: admin/src/pages/tools/ExportPanel.js:295
 msgid "will be exported"
 msgstr ""
 
 #. translators: %s: type of data being exported, e.g. "Donors"
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ExportPanel.js:315
+#: admin/src/pages/tools/ExportPanel.js:323
 msgid "Export %s"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ExportPanel.js:329
+#: admin/src/pages/tools/ExportPanel.js:337
 msgid "First 5 records that will be included in your export."
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ExportPanel.js:410
+#: admin/src/pages/tools/ExportPanel.js:418
 msgid "Export All Data"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ExportPanel.js:413
-msgid "Download all donors, transactions, campaigns, and subscriptions as a single ZIP file."
+#: admin/src/pages/tools/ExportPanel.js:421
+msgid "Download all donors, campaigns, teams, fundraisers, transactions, subscriptions, and dedications as a single ZIP file."
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ExportPanel.js:438
+#: admin/src/pages/tools/ExportPanel.js:446
 msgid "Download ZIP"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:39
+#: admin/src/pages/tools/ImportPanel.js:47
 msgid "Skip duplicates"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:40
+#: admin/src/pages/tools/ImportPanel.js:48
 msgid "If a matching record already exists, skip the imported row."
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:47
+#: admin/src/pages/tools/ImportPanel.js:55
 msgid "Update existing"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:48
+#: admin/src/pages/tools/ImportPanel.js:56
 msgid "If a match is found, update the existing record with the imported data."
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:351
+#: admin/src/pages/tools/ImportPanel.js:359
 msgid "The import could not be started."
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:428
+#: admin/src/pages/tools/ImportPanel.js:436
 msgid "Could not validate the file."
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:472
+#: admin/src/pages/tools/ImportPanel.js:480
 msgid "Import Data"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:475
+#: admin/src/pages/tools/ImportPanel.js:483
 msgid "Upload a CSV or JSON file to import data into Mission."
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:519
+#: admin/src/pages/tools/ImportPanel.js:527
 msgid "Supported columns:"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:529
+#: admin/src/pages/tools/ImportPanel.js:537
 msgid "Required:"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:539
+#: admin/src/pages/tools/ImportPanel.js:547
 msgid "(donor_id may be used instead of donor_email)"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:548
+#: admin/src/pages/tools/ImportPanel.js:556
 msgid "(gateway_transaction_id / Charge ID may be used instead of transaction_id)"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:597
+#: admin/src/pages/tools/ImportPanel.js:605
 msgid "Reading file…"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:598
+#: admin/src/pages/tools/ImportPanel.js:606
 msgid "Drag and drop your file here"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:606
+#: admin/src/pages/tools/ImportPanel.js:614
 msgid "or"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:616
+#: admin/src/pages/tools/ImportPanel.js:624
 msgid "Browse files"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:621
+#: admin/src/pages/tools/ImportPanel.js:629
 msgid "Supports .csv and .json files up to 10MB"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:639
+#: admin/src/pages/tools/ImportPanel.js:647
 msgid "Download Templates"
 msgstr ""
 
 #: admin/build/mission-admin.js:276
-#: admin/src/pages/tools/ImportPanel.js:642
+#: admin/src/pages/tools/ImportPanel.js:650
 msgid "Need a template? Download a blank CSV with the correct column headers."
 msgstr ""
 
 #. translators: 1: new row count, 2: duplicate count, 3: data type
 #: admin/build/mission-admin.js:277
-#: admin/src/pages/tools/ImportPanel.js:702
+#: admin/src/pages/tools/ImportPanel.js:710
 msgid "This will import %1$d new %3$s and skip %2$d duplicates. This action cannot be undone."
 msgstr ""
 
 #. translators: 1: new row count, 2: duplicate count, 3: data type
 #: admin/build/mission-admin.js:278
-#: admin/src/pages/tools/ImportPanel.js:713
+#: admin/src/pages/tools/ImportPanel.js:721
 msgid "This will import %1$d new %3$s and update %2$d existing records. This action cannot be undone."
 msgstr ""
 
 #. translators: %d: number of rows being skipped due to errors
 #: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:728
+#: admin/src/pages/tools/ImportPanel.js:736
 msgid "%d row(s) with errors will be skipped."
 msgstr ""
 
 #: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:747
+#: admin/src/pages/tools/ImportPanel.js:755
 msgid "File Summary"
 msgstr ""
 
 #: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:750
+#: admin/src/pages/tools/ImportPanel.js:758
 msgid "Review the data before importing."
 msgstr ""
 
 #: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:798
+#: admin/src/pages/tools/ImportPanel.js:806
 msgid "rows detected"
 msgstr ""
 
 #: admin/build/mission-admin.js:279
-#: admin/src/pages/tools/ImportPanel.js:811
+#: admin/src/pages/tools/ImportPanel.js:819
 msgid "columns matched"
 msgstr ""
 
 #. translators: 1: error count, 2: warning count
 #: admin/build/mission-admin.js:280
-#: admin/src/pages/tools/ImportPanel.js:833
+#: admin/src/pages/tools/ImportPanel.js:841
 msgid "%1$d error(s), %2$d warning(s)"
 msgstr ""
 
 #: admin/build/mission-admin.js:280
-#: admin/src/pages/tools/ImportPanel.js:840
+#: admin/src/pages/tools/ImportPanel.js:848
 msgid "warnings"
 msgstr ""
 
@@ -10943,243 +11077,263 @@ msgstr ""
 #: admin/build/mission-admin.js:281
 #: admin/build/mission-admin.js:283
 #: admin/build/mission-admin.js:297
-#: admin/src/pages/tools/ImportPanel.js:861
-#: admin/src/pages/tools/ImportPanel.js:891
-#: admin/src/pages/tools/ImportPanel.js:1483
+#: admin/src/pages/tools/ImportPanel.js:869
+#: admin/src/pages/tools/ImportPanel.js:899
+#: admin/src/pages/tools/ImportPanel.js:1531
 msgid "Row %d:"
 msgstr ""
 
 #. translators: %d: number of additional errors
 #: admin/build/mission-admin.js:282
-#: admin/src/pages/tools/ImportPanel.js:875
+#: admin/src/pages/tools/ImportPanel.js:883
 msgid "And %d more errors."
 msgstr ""
 
 #. translators: %d: number of additional warnings
 #: admin/build/mission-admin.js:284
-#: admin/src/pages/tools/ImportPanel.js:905
+#: admin/src/pages/tools/ImportPanel.js:913
 msgid "And %d more warnings."
 msgstr ""
 
 #. translators: 1: count, 2: type label
 #: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:921
+#: admin/src/pages/tools/ImportPanel.js:929
 msgid "%1$d %2$s"
 msgstr ""
 
 #: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:927
+#: admin/src/pages/tools/ImportPanel.js:935
 msgid "already exist in your database (matched by Charge ID)"
 msgstr ""
 
 #: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:932
+#: admin/src/pages/tools/ImportPanel.js:940
 msgid "already exist in your database (matched by title)"
 msgstr ""
 
 #: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:937
+#: admin/src/pages/tools/ImportPanel.js:945
+msgid "already exist in your database (matched by campaign and name)"
+msgstr ""
+
+#: admin/build/mission-admin.js:285
+#: admin/src/pages/tools/ImportPanel.js:950
+msgid "already exist in your database (matched by campaign and donor email)"
+msgstr ""
+
+#: admin/build/mission-admin.js:285
+#: admin/src/pages/tools/ImportPanel.js:955
 msgid "already exist in your database (matched by Subscription ID)"
 msgstr ""
 
 #: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:942
+#: admin/src/pages/tools/ImportPanel.js:960
 msgid "already exist in your database (matched by transaction)"
 msgstr ""
 
 #: admin/build/mission-admin.js:285
-#: admin/src/pages/tools/ImportPanel.js:947
+#: admin/src/pages/tools/ImportPanel.js:965
 msgid "already exist in your database (matched by email)"
 msgstr ""
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:286
-#: admin/src/pages/tools/ImportPanel.js:961
+#: admin/src/pages/tools/ImportPanel.js:979
 msgid "%d rows have no Charge ID"
 msgstr ""
 
 #: admin/build/mission-admin.js:286
-#: admin/src/pages/tools/ImportPanel.js:968
+#: admin/src/pages/tools/ImportPanel.js:986
 msgid "and will be imported as new transactions every time. Remove these rows from your CSV before re-running if you don't want duplicates."
 msgstr ""
 
 #. translators: %d: number of rows
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:982
+#: admin/src/pages/tools/ImportPanel.js:1000
 msgid "%d rows have no Subscription ID"
 msgstr ""
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:989
+#: admin/src/pages/tools/ImportPanel.js:1007
 msgid "and will be imported as new subscriptions every time. Remove these rows from your CSV before re-running if you don't want duplicates."
 msgstr ""
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1006
+#: admin/src/pages/tools/ImportPanel.js:1024
 msgid "Each campaign creates its own campaign page. Raised totals, donor counts, and transaction counts start at zero and update automatically as you import or record transactions."
 msgstr ""
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1020
+#: admin/src/pages/tools/ImportPanel.js:1038
+msgid "Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent."
+msgstr ""
+
+#: admin/build/mission-admin.js:287
+#: admin/src/pages/tools/ImportPanel.js:1052
+msgid "Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent."
+msgstr ""
+
+#: admin/build/mission-admin.js:287
+#: admin/src/pages/tools/ImportPanel.js:1066
 msgid "Imported subscriptions are records only. No payments are charged, and renewal counts start at zero. A subscription only renews automatically if its Subscription ID matches a live subscription at your payment gateway."
 msgstr ""
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1034
+#: admin/src/pages/tools/ImportPanel.js:1080
 msgid "Each dedication attaches to an existing transaction, matched by Charge ID or transaction ID. Import transactions first; rows whose transaction cannot be found are skipped. No notification emails are sent when dedications are imported."
 msgstr ""
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1046
+#: admin/src/pages/tools/ImportPanel.js:1092
 msgid "Import Options"
 msgstr ""
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1049
+#: admin/src/pages/tools/ImportPanel.js:1095
 msgid "Choose how to handle records that already exist."
 msgstr ""
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1083
+#: admin/src/pages/tools/ImportPanel.js:1129
 msgid "Data Preview"
 msgstr ""
 
 #: admin/build/mission-admin.js:287
-#: admin/src/pages/tools/ImportPanel.js:1086
+#: admin/src/pages/tools/ImportPanel.js:1132
 msgid "First 5 rows from your uploaded file."
 msgstr ""
 
 #. translators: 1: number, 2: type label
 #: admin/build/mission-admin.js:288
-#: admin/src/pages/tools/ImportPanel.js:1168
+#: admin/src/pages/tools/ImportPanel.js:1214
 msgid "Update %1$d %2$s"
 msgstr ""
 
 #. translators: 1: number, 2: type label
 #: admin/build/mission-admin.js:289
-#: admin/src/pages/tools/ImportPanel.js:1174
+#: admin/src/pages/tools/ImportPanel.js:1220
 msgid "Import %1$d %2$s"
 msgstr ""
 
 #: admin/build/mission-admin.js:289
 #: admin/build/mission-admin.js:291
 #: admin/build/mission-admin.js:312
-#: admin/src/pages/tools/ImportPanel.js:1247
-#: admin/src/pages/tools/ImportPanel.js:1321
+#: admin/src/pages/tools/ImportPanel.js:1293
+#: admin/src/pages/tools/ImportPanel.js:1367
 #: admin/src/pages/tools/migration/ProgressTimeline.js:120
 msgid "Cancelling…"
 msgstr ""
 
 #. translators: %s: data type label
 #: admin/build/mission-admin.js:290
-#: admin/src/pages/tools/ImportPanel.js:1250
+#: admin/src/pages/tools/ImportPanel.js:1296
 msgid "Importing your %s"
 msgstr ""
 
 #. translators: 1: processed rows, 2: total rows
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1258
+#: admin/src/pages/tools/ImportPanel.js:1304
 msgid "%1$d of %2$d rows processed"
 msgstr ""
 
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1265
+#: admin/src/pages/tools/ImportPanel.js:1311
 msgid "Starting up…"
 msgstr ""
 
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1273
+#: admin/src/pages/tools/ImportPanel.js:1319
 msgid "imported"
 msgstr ""
 
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1281
+#: admin/src/pages/tools/ImportPanel.js:1327
 msgid "updated"
 msgstr ""
 
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1289
+#: admin/src/pages/tools/ImportPanel.js:1335
 msgid "skipped"
 msgstr ""
 
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1298
+#: admin/src/pages/tools/ImportPanel.js:1344
 msgid "errors"
 msgstr ""
 
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1304
+#: admin/src/pages/tools/ImportPanel.js:1350
 msgid "You can safely leave this page — the import keeps running in the background. Come back any time to check progress."
 msgstr ""
 
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1322
+#: admin/src/pages/tools/ImportPanel.js:1368
 msgid "Cancel import"
 msgstr ""
 
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1343
+#: admin/src/pages/tools/ImportPanel.js:1389
 msgid "Import failed"
 msgstr ""
 
 #: admin/build/mission-admin.js:291
-#: admin/src/pages/tools/ImportPanel.js:1347
+#: admin/src/pages/tools/ImportPanel.js:1393
 msgid "Something went wrong while running the import."
 msgstr ""
 
 #. translators: 1: imported, 2: updated, 3: skipped
 #: admin/build/mission-admin.js:292
-#: admin/src/pages/tools/ImportPanel.js:1358
+#: admin/src/pages/tools/ImportPanel.js:1404
 msgid "%1$d imported, %2$d updated, %3$d skipped before the failure."
 msgstr ""
 
 #: admin/build/mission-admin.js:292
-#: admin/src/pages/tools/ImportPanel.js:1374
+#: admin/src/pages/tools/ImportPanel.js:1420
 msgid "Try again"
 msgstr ""
 
 #. translators: 1: count, 2: data type
 #: admin/build/mission-admin.js:293
-#: admin/src/pages/tools/ImportPanel.js:1395
+#: admin/src/pages/tools/ImportPanel.js:1441
 msgid "%1$d %2$s were successfully imported."
 msgstr ""
 
 #. translators: %d: count
 #: admin/build/mission-admin.js:294
-#: admin/src/pages/tools/ImportPanel.js:1408
+#: admin/src/pages/tools/ImportPanel.js:1454
 msgid "%d existing records were updated."
 msgstr ""
 
 #. translators: %d: count
 #: admin/build/mission-admin.js:295
-#: admin/src/pages/tools/ImportPanel.js:1420
+#: admin/src/pages/tools/ImportPanel.js:1466
 msgid "%d duplicates were skipped."
 msgstr ""
 
 #. translators: %d: count
 #: admin/build/mission-admin.js:296
-#: admin/src/pages/tools/ImportPanel.js:1429
+#: admin/src/pages/tools/ImportPanel.js:1475
 msgid "%d rows failed to import."
 msgstr ""
 
 #: admin/build/mission-admin.js:296
-#: admin/src/pages/tools/ImportPanel.js:1467
+#: admin/src/pages/tools/ImportPanel.js:1515
 msgid "Import complete"
 msgstr ""
 
 #: admin/build/mission-admin.js:296
-#: admin/src/pages/tools/ImportPanel.js:1475
+#: admin/src/pages/tools/ImportPanel.js:1523
 msgid "Show error details"
 msgstr ""
 
 #. translators: %s: data type label
 #: admin/build/mission-admin.js:298
-#: admin/src/pages/tools/ImportPanel.js:1498
+#: admin/src/pages/tools/ImportPanel.js:1546
 msgid "View %s"
 msgstr ""
 
 #: admin/build/mission-admin.js:298
-#: admin/src/pages/tools/ImportPanel.js:1508
+#: admin/src/pages/tools/ImportPanel.js:1556
 msgid "Import more data"
 msgstr ""
 

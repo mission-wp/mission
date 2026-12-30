@@ -6,12 +6,20 @@ import SkeletonBar from '@shared/components/SkeletonBar';
 const DATA_TYPES = [
   { value: 'donors', label: __( 'Donors', 'mission-donation-platform' ) },
   {
-    value: 'transactions',
-    label: __( 'Transactions', 'mission-donation-platform' ),
-  },
-  {
     value: 'campaigns',
     label: __( 'Campaigns', 'mission-donation-platform' ),
+  },
+  {
+    value: 'teams',
+    label: __( 'Teams', 'mission-donation-platform' ),
+  },
+  {
+    value: 'fundraisers',
+    label: __( 'Fundraisers', 'mission-donation-platform' ),
+  },
+  {
+    value: 'transactions',
+    label: __( 'Transactions', 'mission-donation-platform' ),
   },
   {
     value: 'subscriptions',
@@ -411,7 +419,7 @@ export default function ExportPanel() {
             </div>
             <div className="mission-tools-export-all__desc">
               { __(
-                'Download all donors, transactions, campaigns, and subscriptions as a single ZIP file.',
+                'Download all donors, campaigns, teams, fundraisers, transactions, subscriptions, and dedications as a single ZIP file.',
                 'mission-donation-platform'
               ) }
             </div>

@@ -2306,9 +2306,6 @@
 			"Export All Data": [
 				"Exportar todos los datos"
 			],
-			"Download all donors, transactions, campaigns, and subscriptions as a single ZIP file.": [
-				"Descarga todos los donantes, transacciones, campañas y suscripciones en un único archivo ZIP."
-			],
 			"Download ZIP": [
 				"Descargar ZIP"
 			],
@@ -3735,6 +3732,21 @@
 			],
 			"Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time.": [
 				"Las donaciones recurrentes continuarán en Stripe, donde puedes gestionarlas, pero los nuevos pagos no se registrarán aquí hasta que vuelvas a conectar la cuenta. Puedes volver a conectarla en cualquier momento."
+			],
+			"Download all donors, campaigns, teams, fundraisers, transactions, subscriptions, and dedications as a single ZIP file.": [
+				"Descarga todos los donantes, campañas, equipos, recaudadores, transacciones, suscripciones y dedicatorias en un único archivo ZIP."
+			],
+			"already exist in your database (matched by campaign and name)": [
+				"ya existen en tu base de datos (coincidencia por campaña y nombre)"
+			],
+			"already exist in your database (matched by campaign and donor email)": [
+				"ya existen en tu base de datos (coincidencia por campaña y correo electrónico del donante)"
+			],
+			"Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent.": [
+				"Importa primero las campañas. Cada equipo se une a la campaña entre pares indicada en su fila. Los capitanes se asignan al importar los recaudadores y los totales recaudados provienen de las transacciones. No se envía ningún correo electrónico."
+			],
+			"Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent.": [
+				"Importa primero los donantes, las campañas y los equipos. Cada recaudador se une a la campaña entre pares indicada en su fila y obtiene su propia página. Los totales recaudados empiezan en cero y se actualizan al importar las transacciones. No se envía ningún correo electrónico."
 			]
 		}
 	}

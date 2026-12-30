@@ -26,6 +26,8 @@ const importTypeLabels = {
   donors: [ 'donor', 'donors' ],
   transactions: [ 'transaction', 'transactions' ],
   campaigns: [ 'campaign', 'campaigns' ],
+  teams: [ 'team', 'teams' ],
+  fundraisers: [ 'fundraiser', 'fundraisers' ],
   subscriptions: [ 'subscription', 'subscriptions' ],
   tributes: [ 'dedication', 'dedications' ],
 };

@@ -16,12 +16,20 @@ import {
 const DATA_TYPES = [
   { value: 'donors', label: __( 'Donors', 'mission-donation-platform' ) },
   {
-    value: 'transactions',
-    label: __( 'Transactions', 'mission-donation-platform' ),
-  },
-  {
     value: 'campaigns',
     label: __( 'Campaigns', 'mission-donation-platform' ),
+  },
+  {
+    value: 'teams',
+    label: __( 'Teams', 'mission-donation-platform' ),
+  },
+  {
+    value: 'fundraisers',
+    label: __( 'Fundraisers', 'mission-donation-platform' ),
+  },
+  {
+    value: 'transactions',
+    label: __( 'Transactions', 'mission-donation-platform' ),
   },
   {
     value: 'subscriptions',
@@ -933,6 +941,16 @@ export default function ImportPanel() {
                         'already exist in your database (matched by title)',
                         'mission-donation-platform'
                       ) }
+                    { 'teams' === dataType &&
+                      __(
+                        'already exist in your database (matched by campaign and name)',
+                        'mission-donation-platform'
+                      ) }
+                    { 'fundraisers' === dataType &&
+                      __(
+                        'already exist in your database (matched by campaign and donor email)',
+                        'mission-donation-platform'
+                      ) }
                     { 'subscriptions' === dataType &&
                       __(
                         'already exist in your database (matched by Subscription ID)',
@@ -1005,6 +1023,34 @@ export default function ImportPanel() {
             <div className="mission-import-callout__text">
               { __(
                 'Each campaign creates its own campaign page. Raised totals, donor counts, and transaction counts start at zero and update automatically as you import or record transactions.',
+                'mission-donation-platform'
+              ) }
+            </div>
+          </div>
+        ) }
+
+        { 'teams' === dataType && (
+          <div className="mission-import-callout">
+            <div className="mission-import-callout__icon">
+              <InfoIcon />
+            </div>
+            <div className="mission-import-callout__text">
+              { __(
+                'Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent.',
+                'mission-donation-platform'
+              ) }
+            </div>
+          </div>
+        ) }
+
+        { 'fundraisers' === dataType && (
+          <div className="mission-import-callout">
+            <div className="mission-import-callout__icon">
+              <InfoIcon />
+            </div>
+            <div className="mission-import-callout__text">
+              { __(
+                'Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent.',
                 'mission-donation-platform'
               ) }
             </div>
@@ -1436,6 +1482,8 @@ export default function ImportPanel() {
       donors: 'mission-donation-platform-donors',
       transactions: 'mission-donation-platform-transactions',
       campaigns: 'mission-donation-platform-campaigns',
+      teams: 'mission-donation-platform-teams',
+      fundraisers: 'mission-donation-platform-fundraisers',
       subscriptions: 'mission-donation-platform-subscriptions',
     }[ dataType ];
 

@@ -9,7 +9,9 @@ namespace MissionDP\Import\Validators;
 
 use MissionDP\Constants\Frequency;
 use MissionDP\Models\Campaign;
+use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Subscription;
+use MissionDP\Models\Team;
 use MissionDP\Models\Transaction;
 
 defined( 'ABSPATH' ) || exit;
@@ -30,6 +32,7 @@ class RowValidator {
 			'transactions'  => [ 'amount' ],
 			'campaigns'     => [ 'title' ],
 			'subscriptions' => [ 'amount', 'status' ],
+			'teams'         => [ 'name' ],
 			default         => [],
 		};
 	}
@@ -244,7 +247,11 @@ class RowValidator {
 			}
 		}
 
-		foreach ( [ 'amount', 'fee_amount', 'tip_amount', 'total_amount', 'goal_amount', 'total_donated', 'total_tip' ] as $numeric ) {
+		if ( in_array( $type, [ 'fundraisers', 'teams' ], true ) ) {
+			$warnings = array_merge( $warnings, $this->validate_page_settings( $row, $row_number ) );
+		}
+
+		foreach ( [ 'amount', 'fee_amount', 'tip_amount', 'total_amount', 'goal_amount', 'goal', 'total_donated', 'total_tip' ] as $numeric ) {
 			if ( ! isset( $row[ $numeric ] ) ) {
 				continue;
 			}
@@ -292,7 +299,9 @@ class RowValidator {
 						$value,
 						$is_error
 							? __( 'Import refunds with the refunded status instead. Row will be skipped.', 'mission-donation-platform' )
-							: __( 'It will be imported as a negative value.', 'mission-donation-platform' )
+							: ( 'goal' === $numeric
+								? __( 'Will be imported as zero.', 'mission-donation-platform' )
+								: __( 'It will be imported as a negative value.', 'mission-donation-platform' ) )
 					),
 					'value'    => $value,
 					'severity' => $is_error ? 'error' : 'warning',
@@ -358,6 +367,53 @@ class RowValidator {
 		 * @param string $type       Data type.
 		 */
 		return apply_filters( "mission_import_{$type}_validate_row", $warnings, $row, $row_number, $type );
+	}
+
+	/**
+	 * Check a fundraiser or team row's status and access.
+	 *
+	 * Unknown values fall back to the choice that keeps the page out of public
+	 * view, so a typo can't publish or open anything.
+	 *
+	 * @param array<string, string> $row        Mapped row.
+	 * @param int                   $row_number Display row number.
+	 *
+	 * @return array<int, array{row: int, column: string, message: string, value: string, severity: string}>
+	 */
+	private function validate_page_settings( array $row, int $row_number ): array {
+		$warnings = [];
+		$status   = trim( (string) ( $row['status'] ?? '' ) );
+		$access   = trim( (string) ( $row['access'] ?? '' ) );
+
+		if ( '' !== $status && ! in_array( strtolower( $status ), Fundraiser::STATUSES, true ) ) {
+			$warnings[] = [
+				'row'      => $row_number,
+				'column'   => 'status',
+				'message'  => sprintf(
+					/* translators: %s: invalid status value */
+					__( 'Status \'%s\' is not one of active/pending/inactive. A new page will be created as pending.', 'mission-donation-platform' ),
+					$status
+				),
+				'value'    => $status,
+				'severity' => 'warning',
+			];
+		}
+
+		if ( '' !== $access && ! in_array( strtolower( $access ), Team::ACCESS_LEVELS, true ) ) {
+			$warnings[] = [
+				'row'      => $row_number,
+				'column'   => 'access',
+				'message'  => sprintf(
+					/* translators: %s: invalid team access value */
+					__( 'Access \'%s\' is not one of public/private. A new team will be created as private.', 'mission-donation-platform' ),
+					$access
+				),
+				'value'    => $access,
+				'severity' => 'warning',
+			];
+		}
+
+		return $warnings;
 	}
 
 	/**
