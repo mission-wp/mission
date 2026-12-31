@@ -407,6 +407,8 @@ class Donor extends Model {
 			$fundraiser->delete();
 		}
 
+		Statement::delete_for_donor( $this->id );
+
 		return parent::delete();
 	}
 }

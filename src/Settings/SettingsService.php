@@ -545,6 +545,11 @@ class SettingsService {
 					'subject' => '',
 					'body'    => '',
 				],
+				'annual_statement'                 => [
+					'enabled' => true,
+					'subject' => '',
+					'body'    => '',
+				],
 
 				'p2p_fundraiser_approved'          => [
 					'enabled' => true,

@@ -137,6 +137,7 @@ class ActivityFeedModule {
 
 		add_action( 'mission_import_completed', [ $this, 'on_import_completed' ] );
 		add_action( 'mission_data_exported', [ $this, 'on_data_exported' ], 10, 3 );
+		add_action( 'mission_statements_sent', [ $this, 'on_statements_sent' ], 10, 2 );
 
 		add_action( 'mission_cleanup_performed', [ $this, 'on_cleanup_performed' ], 10, 2 );
 
@@ -1225,6 +1226,27 @@ class ActivityFeedModule {
 				'format' => $format,
 				'count'  => $count,
 			]
+		);
+	}
+
+	/**
+	 * Log the end of a bulk send of year-end statements.
+	 *
+	 * @param int $year Calendar year the statements cover.
+	 * @param int $sent Statements emailed.
+	 *
+	 * @return void
+	 */
+	public function on_statements_sent( int $year, int $sent ): void {
+		$this->log(
+			'statements_sent',
+			'settings',
+			0,
+			[
+				'year'  => $year,
+				'count' => $sent,
+			],
+			category: 'email',
 		);
 	}
 

@@ -168,6 +168,12 @@ class EmailTemplateEndpoint {
 				$data['organization']       = '{organization}';
 				break;
 
+			case 'annual_statement':
+				$data['year']           = '{year}';
+				$data['organization']   = '{organization}';
+				$data['statements_url'] = '{donor_dashboard}';
+				break;
+
 			case 'p2p_fundraiser_approved':
 				$data['page_url'] = '{page_url}';
 				break;

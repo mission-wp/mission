@@ -75,6 +75,7 @@ class EmailTemplateEndpointTest extends WP_UnitTestCase {
 			'email_change_verification',
 			'donor_note',
 			'tribute_notification',
+			'annual_statement',
 			'p2p_fundraiser_approved',
 			'p2p_fundraiser_received_donation',
 			'p2p_fundraiser_milestone',

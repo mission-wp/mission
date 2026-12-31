@@ -38,6 +38,7 @@ class EmailModule {
 		'email_change_verification'        => 'email-change-verification',
 		'donor_note'                       => 'donor-note',
 		'tribute_notification'             => 'tribute-notification',
+		'annual_statement'                 => 'annual-statement',
 		'p2p_fundraiser_approved'          => 'p2p-fundraiser-approved',
 		'p2p_fundraiser_received_donation' => 'p2p-fundraiser-received-donation',
 		'p2p_fundraiser_milestone'         => 'p2p-fundraiser-milestone',
@@ -127,6 +128,7 @@ class EmailModule {
 			'email_change_verification'        => __( 'Verify your new email address', 'mission-donation-platform' ),
 			'donor_note'                       => __( 'A note about your donation', 'mission-donation-platform' ),
 			'tribute_notification'             => __( 'A donation has been made {tribute_type_label} {honoree_name}', 'mission-donation-platform' ),
+			'annual_statement'                 => __( 'Your {year} giving statement from {organization}', 'mission-donation-platform' ),
 			'p2p_otp_code'                     => __( 'Your verification code', 'mission-donation-platform' ),
 			'p2p_fundraiser_approved'          => __( 'Your fundraising page is live', 'mission-donation-platform' ),
 			'p2p_fundraiser_received_donation' => __( 'You received a {amount} donation!', 'mission-donation-platform' ),
@@ -280,6 +282,9 @@ class EmailModule {
 			'{campaign}'           => $data['campaign_name'] ?? '',
 			'{receipt_id}'         => isset( $data['transaction'] ) ? (string) $data['transaction']->id : '',
 
+			// Year-end statement.
+			'{year}'               => (string) ( $data['year'] ?? '' ),
+
 			// Subscription.
 			'{frequency}'          => $data['frequency_label'] ?? '',
 			'{next_renewal_date}'  => $data['next_renewal_formatted'] ?? '',
@@ -346,9 +351,10 @@ class EmailModule {
 	 * @param string $subject Email subject.
 	 * @param string $message Email message (HTML).
 	 * @param array  $headers Email headers (optional, will use defaults if not provided).
+	 * @param array  $attachments File contents to attach, keyed by the filename the recipient sees.
 	 * @return bool
 	 */
-	public function send( string $to, string $subject, string $message, array $headers = [] ): bool {
+	public function send( string $to, string $subject, string $message, array $headers = [], array $attachments = [] ): bool {
 		if ( empty( $headers ) ) {
 			$headers = $this->get_default_headers();
 		}
@@ -356,7 +362,10 @@ class EmailModule {
 		$subject = apply_filters( 'mission_email_subject', $subject, $to );
 		$message = apply_filters( 'mission_email_message', $message, $to );
 
-		$result = wp_mail( $to, $subject, $message, $headers );
+		$files  = $this->write_attachments( $attachments );
+		$result = null !== $files && wp_mail( $to, $subject, $message, $headers, $files );
+
+		array_map( 'wp_delete_file', $files ?? [] );
 
 		if ( $result ) {
 			/**
@@ -377,6 +386,55 @@ class EmailModule {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Write attachments to temporary files, because wp_mail() only takes paths.
+	 *
+	 * @param array<string, string> $attachments File contents keyed by filename.
+	 * @return array<string, string>|null Paths keyed by filename, or null if one couldn't be written.
+	 */
+	private function write_attachments( array $attachments ): ?array {
+		$files = [];
+
+		foreach ( $attachments as $filename => $contents ) {
+			// The file type sent to mail apps comes from this extension, so it can't be .tmp.
+			$files[ $filename ] = get_temp_dir() . 'mission-email-' . wp_generate_password( 20, false ) . '.' . pathinfo( $filename, PATHINFO_EXTENSION );
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- WP_Filesystem unavailable in background workers.
+			if ( strlen( $contents ) !== file_put_contents( $files[ $filename ], $contents ) ) {
+				array_map( 'wp_delete_file', $files );
+				return null;
+			}
+		}
+
+		return $files;
+	}
+
+	/**
+	 * Build and send a donor's year-end statement.
+	 *
+	 * @param Donor $donor     The donor (must have an email).
+	 * @param int   $year      Calendar year.
+	 * @param array $statement Statement from AnnualStatement::build().
+	 * @return bool Whether the email was sent.
+	 */
+	public function send_annual_statement( Donor $donor, int $year, array $statement ): bool {
+		$data            = [
+			'donor'            => $donor,
+			'year'             => $year,
+			'amount_formatted' => $statement['total'],
+			'organization'     => $this->settings->get( 'org_name', get_bloginfo( 'name' ) ),
+			'statements_url'   => $this->get_statements_url(),
+		];
+		$data['subject'] = $this->subject( 'annual_statement', $this->build_merge_tags( $data ) );
+
+		return $this->send(
+			$donor->email,
+			$data['subject'],
+			$this->render_template( 'annual-statement', $data ),
+			attachments: [ $statement['filename'] => $statement['pdf'] ],
+		);
 	}
 
 	/**
@@ -442,6 +500,21 @@ class EmailModule {
 	 */
 	public function format_amount( int $amount, string $currency ): string {
 		return Currency::format_amount( $amount, strtoupper( $currency ) );
+	}
+
+	/**
+	 * Get the donor dashboard URL where donors download their statements.
+	 *
+	 * @return string URL, or an empty string when that part of the dashboard is off.
+	 */
+	public function get_statements_url(): string {
+		$features = $this->settings->get( 'portal_features', [] );
+
+		if ( ! $this->settings->get( 'donor_portal_enabled', true ) || ! ( $features['annual_tax_summary'] ?? true ) ) {
+			return '';
+		}
+
+		return $this->get_dashboard_url() . '#receipts';
 	}
 
 	/**

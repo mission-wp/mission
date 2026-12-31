@@ -25,7 +25,7 @@ class DatabaseModule {
 	 *
 	 * @var string
 	 */
-	public const DB_VERSION = '1.4.6';
+	public const DB_VERSION = '1.4.7';
 
 	/**
 	 * Option name for storing database version.

@@ -283,17 +283,28 @@ export default function DonorList() {
               ) }
             </Text>
           </VStack>
-          <Button
-            variant="primary"
-            style={ {
-              backgroundColor: BRAND_COLOR,
-              borderColor: BRAND_COLOR,
-            } }
-            onClick={ () => setShowDrawer( true ) }
-            __next40pxDefaultSize
-          >
-            { __( 'Add Donor', 'mission-donation-platform' ) }
-          </Button>
+          <HStack spacing={ 2 } expanded={ false }>
+            <Button
+              variant="secondary"
+              href={ `${
+                window.missiondpAdmin?.adminUrl || ''
+              }admin.php?page=mission-donation-platform-tools&tab=statements` }
+              __next40pxDefaultSize
+            >
+              { __( 'Year-End Statements', 'mission-donation-platform' ) }
+            </Button>
+            <Button
+              variant="primary"
+              style={ {
+                backgroundColor: BRAND_COLOR,
+                borderColor: BRAND_COLOR,
+              } }
+              onClick={ () => setShowDrawer( true ) }
+              __next40pxDefaultSize
+            >
+              { __( 'Add Donor', 'mission-donation-platform' ) }
+            </Button>
+          </HStack>
         </HStack>
 
         <div className="mission-stats-row mission-stats-row--4">

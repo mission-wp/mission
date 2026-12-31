@@ -13,6 +13,7 @@ import { BRAND_COLOR } from '@shared/color';
 import DonorAvatar from '../../components/DonorAvatar';
 import ProfileHeader from '../../components/ProfileHeader';
 import TransactionsTableCard from '../../components/TransactionsTableCard';
+import DonorStatementsCard from './DonorStatementsCard';
 import DonorSubscriptionsCard from './DonorSubscriptionsCard';
 import DonorDetailsCard from './DonorDetailsCard';
 import NotesCard from '../../components/NotesCard';
@@ -22,6 +23,7 @@ export default function DonorDetail( { id } ) {
   const [ donor, setDonor ] = useState( null );
   const [ transactions, setTransactions ] = useState( [] );
   const [ subscriptions, setSubscriptions ] = useState( [] );
+  const [ statements, setStatements ] = useState( [] );
   const [ isLoading, setIsLoading ] = useState( true );
   const [ error, setError ] = useState( null );
   const [ showDrawer, setShowDrawer ] = useState( false );
@@ -37,18 +39,24 @@ export default function DonorDetail( { id } ) {
       setIsLoading( true );
     }
     try {
-      const [ donorData, txnData, subData ] = await Promise.all( [
-        apiFetch( { path: `/mission-donation-platform/v1/donors/${ id }` } ),
-        apiFetch( {
-          path: `/mission-donation-platform/v1/transactions?donor_id=${ id }&per_page=100`,
-        } ),
-        apiFetch( {
-          path: `/mission-donation-platform/v1/subscriptions?donor_id=${ id }&per_page=100`,
-        } ),
-      ] );
+      const [ donorData, txnData, subData, statementData ] = await Promise.all(
+        [
+          apiFetch( { path: `/mission-donation-platform/v1/donors/${ id }` } ),
+          apiFetch( {
+            path: `/mission-donation-platform/v1/transactions?donor_id=${ id }&per_page=100`,
+          } ),
+          apiFetch( {
+            path: `/mission-donation-platform/v1/subscriptions?donor_id=${ id }&per_page=100`,
+          } ),
+          apiFetch( {
+            path: `/mission-donation-platform/v1/donors/${ id }/statements`,
+          } ),
+        ]
+      );
       setDonor( donorData );
       setTransactions( txnData );
       setSubscriptions( subData );
+      setStatements( statementData );
     } catch ( err ) {
       setError(
         err.message ||
@@ -185,6 +193,13 @@ export default function DonorDetail( { id } ) {
             />
             { subscriptions.length > 0 && (
               <DonorSubscriptionsCard subscriptions={ subscriptions } />
+            ) }
+            { statements.length > 0 && (
+              <DonorStatementsCard
+                donor={ donor }
+                statements={ statements }
+                onChange={ setStatements }
+              />
             ) }
           </VStack>
           <VStack spacing={ 4 }>

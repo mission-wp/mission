@@ -223,11 +223,11 @@ defined( 'ABSPATH' ) || exit;
 			</button>
 		</div>
 
-		<!-- Annual Receipt Reminder -->
+		<!-- Year-End Statement -->
 		<div class="mission-dd-toggle-row">
 			<div>
-				<div class="mission-dd-toggle-label"><?php esc_html_e( 'Annual Receipt Reminder', 'mission-donation-platform' ); ?></div>
-				<div class="mission-dd-toggle-desc"><?php esc_html_e( 'Reminder to download your annual tax receipt in January', 'mission-donation-platform' ); ?></div>
+				<div class="mission-dd-toggle-label"><?php esc_html_e( 'Year-End Statement', 'mission-donation-platform' ); ?></div>
+				<div class="mission-dd-toggle-desc"><?php esc_html_e( 'Receive a yearly summary of your donations for your tax records', 'mission-donation-platform' ); ?></div>
 			</div>
 			<button
 				type="button"

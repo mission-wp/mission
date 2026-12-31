@@ -1597,6 +1597,125 @@ class ReportingService {
 	}
 
 	/**
+	 * Get the calendar years with donations, newest first.
+	 *
+	 * @param bool $is_test Whether to look at test donations.
+	 * @return int[] Every year from the first donation to the last.
+	 */
+	public function donation_years( bool $is_test = false ): array {
+		global $wpdb;
+
+		$range = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT MIN(date_completed) AS first_date, MAX(date_completed) AS last_date
+				FROM %i
+				WHERE status = 'completed' AND is_test = %d AND amount > amount_refunded",
+				$wpdb->prefix . 'missiondp_transactions',
+				$is_test ? 1 : 0
+			),
+			ARRAY_A
+		);
+
+		if ( empty( $range['first_date'] ) ) {
+			return [];
+		}
+
+		return range(
+			(int) get_date_from_gmt( $range['last_date'], 'Y' ),
+			(int) get_date_from_gmt( $range['first_date'], 'Y' )
+		);
+	}
+
+	/**
+	 * Count who gave in a year and where their year-end statements stand.
+	 *
+	 * "Ready" donors are the ones Statement::queue_year() would queue.
+	 *
+	 * @param int  $year    Calendar year.
+	 * @param bool $is_test Whether to count test donations.
+	 * @return array{donors: int, ready: int, sent: int, opted_out: int}
+	 */
+	public function annual_statement_counts( int $year, bool $is_test = false ): array {
+		global $wpdb;
+
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT
+					COUNT(DISTINCT d.id) AS donors,
+					COUNT(DISTINCT CASE WHEN s.status = 'sent' THEN d.id END) AS sent,
+					COUNT(DISTINCT CASE WHEN ( s.id IS NULL OR s.status = 'failed' ) AND m.meta_value = '0' THEN d.id END) AS opted_out,
+					COUNT(DISTINCT CASE WHEN ( s.id IS NULL OR s.status = 'failed' )
+						AND d.email <> ''
+						AND ( m.meta_value IS NULL OR m.meta_value <> '0' ) THEN d.id END) AS ready
+				FROM %i t
+				INNER JOIN %i d ON d.id = t.donor_id
+				LEFT JOIN %i m ON m.missiondp_donor_id = d.id AND m.meta_key = 'email_annual_reminder'
+				LEFT JOIN %i s ON s.donor_id = d.id AND s.tax_year = %d
+				WHERE t.status = 'completed'
+					AND t.is_test = %d
+					AND t.amount > t.amount_refunded
+					AND t.date_completed >= %s
+					AND t.date_completed < %s",
+				$wpdb->prefix . 'missiondp_transactions',
+				$wpdb->prefix . 'missiondp_donors',
+				$wpdb->prefix . 'missiondp_donormeta',
+				$wpdb->prefix . 'missiondp_statements',
+				$year,
+				$is_test ? 1 : 0,
+				...self::year_bounds( $year )
+			),
+			ARRAY_A
+		);
+
+		return [
+			'donors'    => (int) ( $row['donors'] ?? 0 ),
+			'ready'     => (int) ( $row['ready'] ?? 0 ),
+			'sent'      => (int) ( $row['sent'] ?? 0 ),
+			'opted_out' => (int) ( $row['opted_out'] ?? 0 ),
+		];
+	}
+
+	/**
+	 * Page through the donors who gave in a year, by ID.
+	 *
+	 * @param int  $year     Calendar year.
+	 * @param bool $is_test  Whether to look at test donations.
+	 * @param int  $after_id Only return IDs above this one.
+	 * @param int  $limit    Maximum number to return.
+	 * @return int[]
+	 */
+	public function annual_donor_ids( int $year, bool $is_test, int $after_id, int $limit ): array {
+		global $wpdb;
+
+		[ $start, $end ] = self::year_bounds( $year );
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT d.id
+				FROM %i t
+				INNER JOIN %i d ON d.id = t.donor_id
+				WHERE t.status = 'completed'
+					AND t.is_test = %d
+					AND t.amount > t.amount_refunded
+					AND t.date_completed >= %s
+					AND t.date_completed < %s
+					AND d.id > %d
+				ORDER BY d.id ASC
+				LIMIT %d",
+				$wpdb->prefix . 'missiondp_transactions',
+				$wpdb->prefix . 'missiondp_donors',
+				$is_test ? 1 : 0,
+				$start,
+				$end,
+				$after_id,
+				$limit
+			)
+		);
+
+		return array_map( 'intval', $ids );
+	}
+
+	/**
 	 * Get distinct years a donor has transactions in.
 	 *
 	 * @param int $donor_id Donor ID.

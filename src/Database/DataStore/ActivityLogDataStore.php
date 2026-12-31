@@ -115,7 +115,8 @@ class ActivityLogDataStore implements DataStoreInterface {
 	 * Query activity log entries.
 	 *
 	 * @param array<string, mixed> $args Query arguments. Results are paginated;
-	 *                                   per_page defaults to 100.
+	 *                                   per_page defaults to 100. `exclude_event`
+	 *                                   leaves out one event name.
 	 *
 	 * @return ActivityLog[]
 	 */
@@ -130,6 +131,8 @@ class ActivityLogDataStore implements DataStoreInterface {
 
 		$event     = ! empty( $args['event'] ) ? (string) $args['event'] : '';
 		$has_event = '' !== $event ? 1 : 0;
+
+		$excluded_event = ! empty( $args['exclude_event'] ) ? (string) $args['exclude_event'] : '';
 
 		$has_is_test = isset( $args['is_test'] ) ? 1 : 0;
 		$is_test     = $has_is_test ? (int) $args['is_test'] : 0;
@@ -161,6 +164,7 @@ class ActivityLogDataStore implements DataStoreInterface {
 					 WHERE ( %d = 0 OR object_type = %s )
 					   AND ( %d = 0 OR object_id = %d )
 					   AND ( %d = 0 OR event = %s )
+					   AND event <> %s
 					   AND ( %d = 0 OR is_test = %d )
 					   AND ( %d = 0 OR date_created >= %s )
 					   AND ( %d = 0 OR level = %s )
@@ -175,6 +179,7 @@ class ActivityLogDataStore implements DataStoreInterface {
 					$object_id,
 					$has_event,
 					$event,
+					$excluded_event,
 					$has_is_test,
 					$is_test,
 					$has_date_after,
@@ -199,6 +204,7 @@ class ActivityLogDataStore implements DataStoreInterface {
 					 WHERE ( %d = 0 OR object_type = %s )
 					   AND ( %d = 0 OR object_id = %d )
 					   AND ( %d = 0 OR event = %s )
+					   AND event <> %s
 					   AND ( %d = 0 OR is_test = %d )
 					   AND ( %d = 0 OR date_created >= %s )
 					   AND ( %d = 0 OR level = %s )
@@ -213,6 +219,7 @@ class ActivityLogDataStore implements DataStoreInterface {
 					$object_id,
 					$has_event,
 					$event,
+					$excluded_event,
 					$has_is_test,
 					$is_test,
 					$has_date_after,

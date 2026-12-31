@@ -390,6 +390,23 @@ class Schema {
 ) {$charset_collate};",
 
 			// ----------------------------------------------------------------
+			// Year-End Statements
+			// ----------------------------------------------------------------
+			"{$prefix}statements"          => "CREATE TABLE {$prefix}statements (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  donor_id bigint(20) unsigned NOT NULL,
+  tax_year smallint(5) unsigned NOT NULL,
+  status varchar(20) NOT NULL DEFAULT 'queued',
+  error varchar(500) NOT NULL DEFAULT '',
+  date_sent datetime DEFAULT NULL,
+  date_created datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  date_modified datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  PRIMARY KEY  (id),
+  UNIQUE KEY donor_year (donor_id, tax_year),
+  KEY year_status (tax_year, status)
+) {$charset_collate};",
+
+			// ----------------------------------------------------------------
 			// Import Jobs
 			// ----------------------------------------------------------------
 			"{$prefix}import_jobs"         => "CREATE TABLE {$prefix}import_jobs (

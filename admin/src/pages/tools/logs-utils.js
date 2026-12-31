@@ -170,6 +170,15 @@ export function buildLogMessage( entry ) {
       return `Webhook received: <strong>${ type }</strong>`;
     }
 
+    case 'statements_sent': {
+      const count = data.count || 0;
+      return `Emailed <strong>${ esc(
+        String( data.year ?? '' )
+      ) }</strong> year-end statements to ${ count } donor${
+        count !== 1 ? 's' : ''
+      }`;
+    }
+
     case 'email_sent': {
       const to = data.recipient ? esc( data.recipient ) : 'unknown';
       return `Email sent to <strong>${ to }</strong>`;

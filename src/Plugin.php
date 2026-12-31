@@ -221,6 +221,13 @@ class Plugin {
 		( new Migration\MigrationJobHandler( $migration_service ) )->register();
 		( new Migration\MigrationCleanup() )->register();
 
+		$settings   = new Settings\SettingsService();
+		$reporting  = new Reporting\ReportingService( $settings );
+		$statements = new Receipts\AnnualStatement( $reporting, $settings );
+		$sender     = new Statements\StatementSender( $statements, $this->email_module, $settings );
+		( new Statements\StatementRun( $sender, $this->email_module ) )->register();
+		( new Statements\StatementArchive( $statements, $reporting, $settings ) )->register();
+
 		add_action( 'missiondp_daily_cleanup', [ Helpers\AttemptCounter::class, 'purge_expired' ] );
 	}
 

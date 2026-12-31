@@ -902,6 +902,17 @@ class ActivityFeedModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A bulk send of statements is logged once, with its size.
+	 */
+	public function test_logs_statements_sent(): void {
+		do_action( 'mission_statements_sent', 2025, 243 );
+
+		$entries = ActivityLog::query( [ 'event' => 'statements_sent' ] );
+		$this->assertCount( 1, $entries );
+		$this->assertSame( [ 'year' => 2025, 'count' => 243 ], json_decode( $entries[0]->data, true ) );
+	}
+
+	/**
 	 * Test that a cleanup operation is logged under its operation name.
 	 */
 	public function test_logs_cleanup_performed(): void {

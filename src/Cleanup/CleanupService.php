@@ -15,6 +15,7 @@ use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Team;
 use MissionDP\P2P\FundraiserImageUploader;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Statements\StatementRun;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -529,6 +530,7 @@ class CleanupService {
 
 		update_option( 'missiondp_settings', $this->settings->get_defaults() );
 		delete_option( 'missiondp_default_campaign' );
+		delete_option( StatementRun::RUN_OPTION );
 
 		self::clear_plugin_transients();
 

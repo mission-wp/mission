@@ -294,7 +294,7 @@ class ExistingAccountLinkingTest extends WP_UnitTestCase {
 			 * @param array  $headers Headers.
 			 * @return bool
 			 */
-			public function send( string $to, string $subject, string $message, array $headers = [] ): bool {
+			public function send( string $to, string $subject, string $message, array $headers = [], array $attachments = [] ): bool {
 				$this->sent[] = $to;
 				return true;
 			}
