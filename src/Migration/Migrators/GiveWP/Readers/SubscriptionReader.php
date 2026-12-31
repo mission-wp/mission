@@ -139,6 +139,9 @@ class SubscriptionReader {
 				$source_campaign_id = $form_campaign_map[ $form_id ] ?? 0;
 			}
 
+			$profile_id               = (string) $row['profile_id'];
+			[ $gateway, $gateway_id ] = GatewayMap::for_subscription( (string) ( $m['_give_payment_gateway'] ?? '' ), $profile_id );
+
 			$record = [
 				'source_id'               => (int) $row['id'],
 				'status'                  => $status,
@@ -146,8 +149,8 @@ class SubscriptionReader {
 				'total_amount'            => $amount,
 				'currency'                => $currency,
 				'frequency'               => $mapping['frequency'],
-				'payment_gateway'         => GatewayMap::map( (string) ( $m['_give_payment_gateway'] ?? '' ) ),
-				'gateway_subscription_id' => (string) $row['profile_id'] ?: null,
+				'payment_gateway'         => $gateway,
+				'gateway_subscription_id' => $gateway_id,
 				'gateway_customer_id'     => (string) ( $m['_give_stripe_customer_id'] ?? '' ) ?: null,
 				'is_test'                 => $is_test,
 				'date_created'            => DateConverter::to_utc( $row['created'] ),
@@ -166,6 +169,10 @@ class SubscriptionReader {
 
 			if ( $status !== $give_status ) {
 				$record['meta']['_givewp_original_status'] = $give_status;
+			}
+
+			if ( null === $gateway_id && '' !== $profile_id ) {
+				$record['meta']['_givewp_profile_id'] = $profile_id;
 			}
 
 			$bill_times = (int) $row['bill_times'];

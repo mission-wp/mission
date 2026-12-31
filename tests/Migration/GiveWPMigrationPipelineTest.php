@@ -1287,4 +1287,32 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * Who charges a subscription follows from its ID, since staff can enter one
+	 * by hand under any gateway and the first donation can be gone.
+	 */
+	public function test_subscription_gateway_follows_the_real_id(): void {
+		$date    = [ '2026-09-04 09:00:00' ];
+		$typed   = $this->give_subscription( [ 'profile_id' => '2436f23b98933a71' ], $date );
+		$offline = $this->give_subscription( [ 'profile_id' => 'manual_1' ], $date, 'offline' );
+		$paypal  = $this->give_subscription( [ 'profile_id' => 'I-ABC123' ], $date, 'paypal-commerce' );
+		$orphan  = $this->give_subscription( [ 'profile_id' => 'sub_orphan' ], [] );
+		$this->migrate();
+
+		$expected = [
+			$typed['id']   => [ 'manual', null ],
+			$offline['id'] => [ 'manual', null ],
+			$paypal['id']  => [ 'paypal', 'I-ABC123' ],
+			$orphan['id']  => [ 'stripe', 'sub_orphan' ],
+		];
+		foreach ( $expected as $source_id => $gateway ) {
+			$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $source_id );
+			$this->assertSame( $gateway, [ $subscription->payment_gateway, $subscription->gateway_subscription_id ] );
+		}
+		$this->assertSame(
+			'2436f23b98933a71',
+			$this->migrated( Subscription::class, '_givewp_subscription_id', $typed['id'] )->get_meta( '_givewp_profile_id' )
+		);
+	}
+
 }

@@ -166,6 +166,7 @@ class MapsTest extends WP_UnitTestCase {
 		$this->assertSame( 'manual', GatewayMap::map( 'manual' ) );
 		$this->assertSame( 'manual', GatewayMap::map( 'offline' ) );
 		$this->assertSame( 'manual', GatewayMap::map( 'test-gateway' ) );
+		$this->assertSame( 'manual', GatewayMap::map( 'test-offsite-gateway' ) );
 		$this->assertSame( 'manual', GatewayMap::map( '' ) );
 		$this->assertSame( 'razorpay', GatewayMap::map( 'razorpay' ) );
 	}
