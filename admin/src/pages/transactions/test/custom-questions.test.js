@@ -23,7 +23,7 @@ describe( 'custom form questions', () => {
     expect( parseQuestions( undefined ) ).toEqual( [] );
   } );
 
-  it( 'repairs donations saved before 1.6.6', () => {
+  it( 'repairs donations saved before 1.7.0', () => {
     expect(
       parseQuestions( withoutBackslashes( encode( questions ) ) )
     ).toEqual( questions );

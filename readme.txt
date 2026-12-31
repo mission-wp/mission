@@ -215,7 +215,7 @@ This plugin connects to the following third-party services:
 
 == Changelog ==
 
-= 1.6.6 =
+= 1.7.0 =
 * Feature: Import everything at once by uploading the ZIP from Export All Data
 * Feature: Export and import fundraisers and teams, with their campaigns, captains, and donation credit
 * Enhancement: Campaign, fundraiser, and team images are now copied to your site when you import them

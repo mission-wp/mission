@@ -1,7 +1,7 @@
 /**
  * Read the custom form questions and answers saved with a donation.
  *
- * Before 1.6.6 the saved JSON lost its backslashes: "é" became "u00e9", and a
+ * Before 1.7.0 the saved JSON lost its backslashes: "é" became "u00e9", and a
  * quotation mark made the JSON invalid. Those donations are repaired on read.
  */
 
@@ -15,7 +15,7 @@ const SAVED_QUESTION =
 /**
  * Restore characters that lost their backslash.
  *
- * @param {string} text Text from a donation saved before 1.6.6.
+ * @param {string} text Text from a donation saved before 1.7.0.
  * @return {string} Readable text.
  */
 function restoreCharacters( text ) {

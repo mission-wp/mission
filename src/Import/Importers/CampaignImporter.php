@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 class CampaignImporter extends RowImporter {
 
 	/**
-	 * Where exports made before 1.6.6 put the image: an attachment ID that means
+	 * Where exports made before 1.7.0 put the image: an attachment ID that means
 	 * nothing on another site.
 	 */
 	private const OLD_IMAGE_COLUMN = 'meta:image_id';

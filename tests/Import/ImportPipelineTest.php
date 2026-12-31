@@ -1215,7 +1215,7 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$this->assertCount( 3, $requests );
 		$this->assertSame( $copy, Campaign::find_by_title( 'Fun Run' )->get_image_id() );
 
-		// Files from before 1.6.6 only have the ID from the old site.
+		// Files from before 1.7.0 only have the ID from the old site.
 		$old = $this->write_csv( [ 'Title', 'meta:image_id' ], [ [ 'Old File', (string) $copy ] ] );
 		$job = $this->import_csv( $old, 'campaigns' );
 		$this->assertNull( Campaign::find_by_title( 'Old File' )->get_image_id() );

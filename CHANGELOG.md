@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.6 (Unreleased)
+## 1.7.0 (Unreleased)
 
 * Feature: Import everything at once by uploading the ZIP from Export All Data
 * Feature: Export and import fundraisers and teams, with their campaigns, captains, and donation credit

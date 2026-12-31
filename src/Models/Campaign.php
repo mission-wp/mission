@@ -367,7 +367,7 @@ class Campaign extends Model {
 		$milestones = $is_test ? $this->get_meta( 'test_milestones' ) : null;
 		$milestones = $milestones ?: $this->get_meta( 'milestones' );
 
-		// Imports before 1.6.6 saved the list as JSON text.
+		// Imports before 1.7.0 saved the list as JSON text.
 		if ( is_string( $milestones ) ) {
 			$milestones = json_decode( $milestones, true );
 		}
