@@ -10,6 +10,7 @@ namespace MissionDP\Migration\Migrators\GiveWP\Readers;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Reads a foreign plugin's tables; no higher-level API exists.
 
 use MissionDP\Migration\AmountConverter;
+use MissionDP\Migration\DateConverter;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Migration\Migrators\GiveWP\Maps\FrequencyMap;
 use MissionDP\Migration\Migrators\GiveWP\Maps\GatewayMap;
@@ -155,9 +156,9 @@ class SubscriptionReader {
 				'gateway_subscription_id' => (string) $row['profile_id'] ?: null,
 				'gateway_customer_id'     => (string) ( $m['_give_stripe_customer_id'] ?? '' ) ?: null,
 				'is_test'                 => $is_test,
-				'date_created'            => (string) $row['created'],
+				'date_created'            => DateConverter::to_utc( $row['created'] ),
 				'date_next_renewal'       => in_array( $status, [ Subscription::STATUS_ACTIVE, Subscription::STATUS_PAST_DUE ], true )
-					? $this->normalize_date( $row['expiration'] ?? null )
+					? DateConverter::to_utc( $row['expiration'] ?? null )
 					: null,
 				'source_donor_id'         => (int) $row['customer_id'],
 				'source_campaign_id'      => $source_campaign_id,
@@ -259,20 +260,5 @@ class SubscriptionReader {
 		}
 
 		return isset( $this->columns[ $column ] );
-	}
-
-	/**
-	 * Normalize a source datetime, treating zeroed/empty dates as null.
-	 *
-	 * @param mixed $value Raw column value.
-	 */
-	private function normalize_date( mixed $value ): ?string {
-		$value = (string) ( $value ?? '' );
-
-		if ( '' === $value || str_starts_with( $value, '0000-00-00' ) ) {
-			return null;
-		}
-
-		return $value;
 	}
 }

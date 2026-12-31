@@ -238,9 +238,10 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 	 * @param string               $status GiveWP post status.
 	 * @param array<string, string> $meta   Donation meta rows.
 	 * @param int                  $parent Parent payment post ID (renewals).
+	 * @param string               $date   Donation date in the site's time zone; defaults to now.
 	 * @return int Payment post ID.
 	 */
-	private function give_payment( string $status, array $meta, int $parent = 0 ): int {
+	private function give_payment( string $status, array $meta, int $parent = 0, string $date = '' ): int {
 		global $wpdb;
 
 		$payment_id = self::factory()->post->create(
@@ -248,6 +249,7 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 				'post_type'   => 'give_payment',
 				'post_status' => $status,
 				'post_parent' => $parent,
+				'post_date'   => $date,
 			]
 		);
 
@@ -905,5 +907,132 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 
 		$this->assertGreaterThan( 0, $expected );
 		$this->assertSame( $expected, $actual );
+	}
+
+	/**
+	 * Seed a Chicago site whose dates show each way GiveWP stores them.
+	 *
+	 * @return array<string, int> Source IDs keyed by handle.
+	 */
+	private function seed_dated_site(): array {
+		global $wpdb;
+
+		update_option( 'timezone_string', 'America/Chicago' );
+
+		$dana = $this->give_donor( 'dana@example.com', 'Dana Reed' );
+		$meta = [
+			'_give_payment_total'    => '25.00',
+			'_give_payment_currency' => 'USD',
+			'_give_payment_gateway'  => 'manual',
+			'_give_payment_mode'     => 'live',
+			'_give_payment_donor_id' => (string) $dana,
+		];
+
+		$ids = [
+			'dana'     => $dana,
+			'new_year' => $this->give_payment( 'publish', $meta + [ '_give_completed_date' => '2026-01-01 00:20:00' ], 0, '2026-01-01 00:20:00' ),
+			// A check from March that staff typed in on June 20.
+			'typed_in' => $this->give_payment( 'publish', $meta + [ '_give_completed_date' => '2026-06-20 09:15:00' ], 0, '2026-03-15 12:00:00' ),
+			// WordPress stores no UTC date for pending posts.
+			'pending'  => $this->give_payment( 'pending', $meta, 0, '2026-05-05 10:00:00' ),
+		];
+
+		$wpdb->insert(
+			"{$wpdb->prefix}give_subscriptions",
+			[
+				'customer_id'       => $dana,
+				'recurring_amount'  => '25.00',
+				'parent_payment_id' => $ids['new_year'],
+				'created'           => '2026-01-01 00:20:00',
+				'expiration'        => '2026-08-01 00:20:00',
+				'profile_id'        => 'sub_dated',
+			]
+		);
+		$ids['subscription'] = (int) $wpdb->insert_id;
+
+		return $ids;
+	}
+
+	/**
+	 * Load the Mission record a GiveWP record became.
+	 *
+	 * @param class-string $model     Mission model class.
+	 * @param string       $key       Source stamp meta key.
+	 * @param int          $source_id GiveWP ID.
+	 */
+	private function migrated( string $model, string $key, int $source_id ): object {
+		return $model::find( $model::find_ids_by_meta( $key, [ $source_id ] )[ (string) $source_id ] );
+	}
+
+	/**
+	 * Assert every date of the seed_dated_site() data, in UTC.
+	 *
+	 * @param array<string, int> $ids Source IDs keyed by handle.
+	 */
+	private function assert_dates_are_right( array $ids ): void {
+		$new_year = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['new_year'] );
+		$this->assertSame( '2026-01-01 06:20:00', $new_year->date_created );
+		$this->assertSame( '2026-01-01 06:20:00', $new_year->date_completed );
+
+		$typed_in = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['typed_in'] );
+		$this->assertSame( '2026-03-15 17:00:00', $typed_in->date_created );
+		$this->assertSame( '2026-03-15 17:00:00', $typed_in->date_completed );
+
+		$pending = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['pending'] );
+		$this->assertSame( '2026-05-05 15:00:00', $pending->date_created );
+		$this->assertNull( $pending->date_completed );
+
+		$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $ids['subscription'] );
+		$this->assertSame( '2026-01-01 06:20:00', $subscription->date_created );
+		$this->assertSame( '2026-08-01 05:20:00', $subscription->date_next_renewal );
+
+		$dana = $this->migrated( Donor::class, '_givewp_donor_id', $ids['dana'] );
+		$this->assertSame( '2024-02-01 16:00:00', $dana->date_created );
+		$this->assertSame( '2026-01-01 06:20:00', $dana->first_transaction );
+		$this->assertSame( '2026-03-15 17:00:00', $dana->last_transaction );
+	}
+
+	// -------------------------------------------------------------------------
+	// Dates
+	// -------------------------------------------------------------------------
+
+	/**
+	 * GiveWP's local times become UTC, and a donation keeps the day it was
+	 * given rather than the day it was entered.
+	 */
+	public function test_dates_are_converted_from_the_site_time_zone(): void {
+		$ids = $this->seed_dated_site();
+		$this->migrate();
+
+		$this->assert_dates_are_right( $ids );
+	}
+
+	/**
+	 * Campaign start and end dates are calendar days in Mission, so they keep
+	 * their day, and a campaign runs through the whole of its last day.
+	 */
+	public function test_campaign_days_are_kept(): void {
+		global $wpdb;
+
+		update_option( 'timezone_string', 'America/Chicago' );
+		$today = wp_date( 'Y-m-d' );
+
+		$rows = [
+			'last_day'  => [ 'end_date' => "$today 00:00:00" ],
+			'first_day' => [ 'start_date' => "$today 23:59:59" ],
+			'over'      => [ 'end_date' => '2024-12-31 23:59:59' ],
+		];
+		foreach ( $rows as $title => $dates ) {
+			$wpdb->insert( "{$wpdb->prefix}give_campaigns", [ 'campaign_title' => $title ] + $dates );
+		}
+		$this->migrate();
+
+		$this->assertSame( Campaign::STATUS_ACTIVE, Campaign::find_by_title( 'last_day' )->status );
+		$this->assertSame( Campaign::STATUS_ACTIVE, Campaign::find_by_title( 'first_day' )->status );
+
+		$over = Campaign::find_by_title( 'over' );
+		$this->assertSame( Campaign::STATUS_ENDED, $over->status );
+		$this->assertSame( '2024-12-31 23:59:59', $over->date_end );
+		$this->assertSame( '2024-01-01 06:00:00', $over->date_created );
 	}
 }

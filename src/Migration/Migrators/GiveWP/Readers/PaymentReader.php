@@ -11,6 +11,7 @@ namespace MissionDP\Migration\Migrators\GiveWP\Readers;
 
 use MissionDP\Constants\Frequency;
 use MissionDP\Migration\AmountConverter;
+use MissionDP\Migration\DateConverter;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Migration\Migrators\GiveWP\Maps\GatewayMap;
 use MissionDP\Migration\Migrators\GiveWP\Maps\StatusMap;
@@ -39,7 +40,6 @@ class PaymentReader {
 		'_give_payment_donor_ip',
 		'_give_donation_comment',
 		'_give_fee_amount',
-		'_give_completed_date',
 		'subscription_id',
 		'_give_is_donation_recurring',
 	];
@@ -106,7 +106,7 @@ class PaymentReader {
 
 		[ $where_sql, $where_params ] = $this->build_where( $options );
 
-		$sql = "SELECT p.ID, p.post_status, p.post_date_gmt, p.post_parent FROM {$wpdb->posts} p WHERE {$where_sql} AND p.ID > %d ORDER BY p.ID ASC LIMIT %d";
+		$sql = "SELECT p.ID, p.post_status, p.post_date, p.post_date_gmt, p.post_parent FROM {$wpdb->posts} p WHERE {$where_sql} AND p.ID > %d ORDER BY p.ID ASC LIMIT %d";
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- where clause is built from static SQL with placeholders only.
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( $where_params, [ $after_id, $limit ] ) ), ARRAY_A );
@@ -128,6 +128,7 @@ class PaymentReader {
 			$status   = StatusMap::payment_status( (string) $row['post_status'] );
 			$currency = strtolower( (string) ( $m['_give_payment_currency'] ?? '' ) ) ?: strtolower( $this->currency );
 			$amount   = AmountConverter::to_minor_units( (string) ( $m['_give_payment_total'] ?? '0' ), $currency );
+			$date     = DateConverter::post_date_utc( $row );
 
 			$source_subscription_id = (int) ( $m['subscription_id'] ?? 0 );
 			$is_recurring           = $source_subscription_id > 0
@@ -152,10 +153,9 @@ class PaymentReader {
 				'is_test'                => 'test' === ( $m['_give_payment_mode'] ?? '' ),
 				'is_anonymous'           => ! empty( $m['_give_anonymous_donation'] ),
 				'donor_ip'               => (string) ( $m['_give_payment_donor_ip'] ?? '' ),
-				'date_created'           => (string) $row['post_date_gmt'],
-				'date_completed'         => Transaction::STATUS_COMPLETED === $status
-					? ( (string) ( $m['_give_completed_date'] ?? '' ) ?: (string) $row['post_date_gmt'] )
-					: null,
+				'date_created'           => $date,
+				// Not GiveWP's completed date: on gifts staff entered or imported, that is the day they did so.
+				'date_completed'         => Transaction::STATUS_COMPLETED === $status ? $date : null,
 				'source_donor_id'        => (int) ( $m['_give_payment_donor_id'] ?? 0 ),
 				'source_campaign_id'     => $source_campaign_id,
 				'source_form_id'         => $form_id,

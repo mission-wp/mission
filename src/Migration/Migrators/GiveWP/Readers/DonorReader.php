@@ -9,6 +9,7 @@ namespace MissionDP\Migration\Migrators\GiveWP\Readers;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Reads a foreign plugin's tables; no higher-level API exists.
 
+use MissionDP\Migration\DateConverter;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 
 defined( 'ABSPATH' ) || exit;
@@ -104,7 +105,7 @@ class DonorReader {
 				'state'        => (string) ( $donor_meta['_give_donor_address_billing_state_0'] ?? '' ),
 				'zip'          => (string) ( $donor_meta['_give_donor_address_billing_zip_0'] ?? '' ),
 				'country'      => substr( (string) ( $donor_meta['_give_donor_address_billing_country_0'] ?? '' ), 0, 2 ),
-				'date_created' => (string) $row['date_created'],
+				'date_created' => DateConverter::to_utc( $row['date_created'] ),
 				'meta'         => [],
 			];
 

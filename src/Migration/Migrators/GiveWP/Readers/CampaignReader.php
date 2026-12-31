@@ -10,6 +10,7 @@ namespace MissionDP\Migration\Migrators\GiveWP\Readers;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Reads a foreign plugin's tables; no higher-level API exists.
 
 use MissionDP\Migration\AmountConverter;
+use MissionDP\Migration\DateConverter;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Migration\Migrators\GiveWP\Maps\StatusMap;
 use MissionDP\Models\Campaign;
@@ -99,6 +100,11 @@ class CampaignReader {
 			$goal_type = StatusMap::campaign_goal_type( (string) ( $row['goal_type'] ?? 'amount' ) );
 			$goal      = (string) ( $row['campaign_goal'] ?? '0' );
 
+			// Mission campaigns start and end on calendar days, so these stay in site time.
+			$date_start = DateConverter::normalize( $row['start_date'] ?? null );
+			$date_end   = DateConverter::normalize( $row['end_date'] ?? null );
+			$created    = $row['date_created'] ?? null;
+
 			$records[] = [
 				'source_id'       => (int) $row['id'],
 				'source_meta_key' => '_givewp_campaign_id',
@@ -109,14 +115,13 @@ class CampaignReader {
 				'goal_amount'     => 'amount' === $goal_type
 					? AmountConverter::to_minor_units( $goal, $this->currency )
 					: (int) $goal,
-				'status'          => $this->resolve_status(
-					(string) ( $row['status'] ?? 'active' ),
-					$this->normalize_date( $row['start_date'] ?? null ),
-					$this->normalize_date( $row['end_date'] ?? null )
-				),
-				'date_start'      => $this->normalize_date( $row['start_date'] ?? null ),
-				'date_end'        => $this->normalize_date( $row['end_date'] ?? null ),
-				'date_created'    => $this->normalize_date( $row['date_created'] ?? null ),
+				'status'          => $this->resolve_status( (string) ( $row['status'] ?? 'active' ), $date_start, $date_end ),
+				'date_start'      => $date_start,
+				'date_end'        => $date_end,
+				// The peer-to-peer add-on saves this one in UTC.
+				'date_created'    => 'core' === ( $row['campaign_type'] ?? '' )
+					? DateConverter::to_utc( $created )
+					: DateConverter::normalize( $created ),
 			];
 		}
 
@@ -136,7 +141,7 @@ class CampaignReader {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT ID, post_title, post_excerpt, post_status, post_date_gmt FROM %i WHERE post_type = %s AND post_status <> %s AND ID > %d ORDER BY ID ASC LIMIT %d',
+				'SELECT ID, post_title, post_excerpt, post_status, post_date, post_date_gmt FROM %i WHERE post_type = %s AND post_status <> %s AND ID > %d ORDER BY ID ASC LIMIT %d',
 				$wpdb->posts,
 				'give_forms',
 				'trash',
@@ -174,7 +179,7 @@ class CampaignReader {
 				'status'          => 'publish' === $row['post_status'] ? Campaign::STATUS_ACTIVE : Campaign::STATUS_ENDED,
 				'date_start'      => null,
 				'date_end'        => null,
-				'date_created'    => (string) $row['post_date_gmt'],
+				'date_created'    => DateConverter::post_date_utc( $row ),
 			];
 		}
 
@@ -183,24 +188,25 @@ class CampaignReader {
 
 	/**
 	 * Map a GiveWP campaign status to a Mission status, deriving from the
-	 * date window where GiveWP's status has no Mission equivalent.
+	 * date window where GiveWP's status has no Mission equivalent. Compares
+	 * whole days, as CampaignLifecycleModule does.
 	 *
 	 * @param string      $status     GiveWP campaign status.
-	 * @param string|null $date_start Start date.
-	 * @param string|null $date_end   End date.
+	 * @param string|null $date_start Start date in site time.
+	 * @param string|null $date_end   End date in site time.
 	 */
 	private function resolve_status( string $status, ?string $date_start, ?string $date_end ): string {
-		$now = current_time( 'mysql', true );
+		$today = wp_date( 'Y-m-d' );
 
 		if ( in_array( $status, [ 'archived', 'inactive' ], true ) ) {
 			return Campaign::STATUS_ENDED;
 		}
 
-		if ( null !== $date_end && $date_end < $now ) {
+		if ( null !== $date_end && substr( $date_end, 0, 10 ) < $today ) {
 			return Campaign::STATUS_ENDED;
 		}
 
-		if ( null !== $date_start && $date_start > $now ) {
+		if ( null !== $date_start && substr( $date_start, 0, 10 ) > $today ) {
 			return Campaign::STATUS_SCHEDULED;
 		}
 
@@ -210,20 +216,5 @@ class CampaignReader {
 		}
 
 		return Campaign::STATUS_ACTIVE;
-	}
-
-	/**
-	 * Normalize a source datetime, treating zeroed/empty dates as null.
-	 *
-	 * @param mixed $value Raw column value.
-	 */
-	private function normalize_date( mixed $value ): ?string {
-		$value = (string) ( $value ?? '' );
-
-		if ( '' === $value || str_starts_with( $value, '0000-00-00' ) ) {
-			return null;
-		}
-
-		return $value;
 	}
 }
