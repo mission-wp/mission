@@ -235,6 +235,7 @@ This plugin connects to the following third-party services:
 * Fix: Buttons in customized emails now open the right page, including in emails you already customized
 * Fix: Donors can now turn off donation receipt emails from their dashboard, and the unused "Campaign Updates" option is gone
 * Fix: Exports, import templates, and receipts now download with every permalink setting
+* Fix: Donations moved from GiveWP now keep the date they were given, including ones you already moved
 * Fix: Imports now show progress from the start, can be canceled right away, and remove unused uploads within a day
 * Fix: Tools pages now fit on phone screens
 * Tweak: Donations above $1,000 now start with a smaller suggested tip
