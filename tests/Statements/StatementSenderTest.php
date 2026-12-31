@@ -354,6 +354,21 @@ class StatementSenderTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A donor who already has their statement isn't emailed again because a re-send failed.
+	 */
+	public function test_failed_resend_does_not_lead_to_a_repeat(): void {
+		$donor = $this->create_giver( 'one@example.com' );
+		$this->assertTrue( $this->sender->send_to_donor( $donor, self::YEAR ) );
+
+		$this->on_mail = static fn(): bool => false;
+		$this->assertSame( 'send_failed', $this->sender->send_to_donor( $donor, self::YEAR )->get_error_code() );
+
+		$this->on_mail = static fn(): bool => true;
+		$this->assertSame( 'nothing_to_send', $this->run->start( self::YEAR )->get_error_code() );
+		$this->assertSame( [], Statement::find_problems( self::YEAR ) );
+	}
+
+	/**
 	 * A send cut off by a crash is reported, and only repeated by hand.
 	 */
 	public function test_interrupted_send_is_not_repeated_automatically(): void {

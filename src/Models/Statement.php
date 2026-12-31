@@ -203,12 +203,15 @@ class Statement extends Model {
 	/**
 	 * Record that the email didn't go out.
 	 *
+	 * A donor who got it before stays "sent", or the next bulk send would
+	 * email them again.
+	 *
 	 * @param string $reason Message for the admin.
 	 * @return void
 	 */
 	public function mark_failed( string $reason ): void {
-		$this->status = self::STATUS_FAILED;
-		$this->error  = mb_substr( $reason, 0, 500 );
+		$this->status = $this->date_sent ? self::STATUS_SENT : self::STATUS_FAILED;
+		$this->error  = $this->date_sent ? '' : mb_substr( $reason, 0, 500 );
 		$this->save();
 	}
 }
