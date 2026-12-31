@@ -280,7 +280,12 @@ class DonorDataStoreTest extends WP_UnitTestCase {
 
 		$this->store->recompute_aggregates( $donor->id );
 
-		$this->assertEquals( $expected, $this->store->read( $donor->id ) );
+		$actual = $this->store->read( $donor->id );
+
+		// The clock may have ticked over since the totals were first saved.
+		$actual->date_modified = $expected->date_modified;
+
+		$this->assertEquals( $expected, $actual );
 	}
 
 	/**
