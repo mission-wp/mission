@@ -112,7 +112,8 @@ class SubscriptionReconciler {
 	 * @return void
 	 */
 	private function check_subscription( Subscription $subscription, string $site_token ): void {
-		if ( ! $subscription->gateway_subscription_id ) {
+		// Subscriptions moved from another plugin can be on PayPal or elsewhere.
+		if ( ! str_starts_with( (string) $subscription->gateway_subscription_id, 'sub_' ) ) {
 			return;
 		}
 

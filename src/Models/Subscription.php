@@ -291,6 +291,35 @@ class Subscription extends Model {
 	}
 
 	/**
+	 * Whether another plugin set up the subscription where it is charged.
+	 *
+	 * Payment companies only let the platform that created a subscription change
+	 * it, so Mission can record its payments but not cancel or edit it.
+	 *
+	 * @return bool
+	 */
+	public function is_managed_elsewhere(): bool {
+		$managed_elsewhere = $this->id && ! $this->is_entered_by_hand() && $this->get_meta( '_givewp_subscription_id' );
+
+		/**
+		 * Filters whether a subscription is managed outside Mission.
+		 *
+		 * @param bool         $managed_elsewhere Whether Mission can't change the subscription.
+		 * @param Subscription $subscription      The subscription.
+		 */
+		return (bool) apply_filters( 'mission_subscription_is_managed_elsewhere', $managed_elsewhere, $this );
+	}
+
+	/**
+	 * Whether staff record the payments, with nobody charging the donor.
+	 *
+	 * @return bool
+	 */
+	public function is_entered_by_hand(): bool {
+		return 'manual' === $this->payment_gateway;
+	}
+
+	/**
 	 * Activate the subscription after the initial payment succeeds.
 	 *
 	 * Sets status to active, links the initial transaction, calculates the
@@ -318,15 +347,17 @@ class Subscription extends Model {
 			return true;
 		}
 
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
+		}
+
 		$result = $this->call_mission_api( 'cancel-subscription' );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 
-		$this->status         = self::STATUS_CANCELLED;
-		$this->date_cancelled = current_time( 'mysql', true );
-		$this->save();
+		$this->record_status( self::STATUS_CANCELLED );
 
 		return true;
 	}
@@ -345,6 +376,10 @@ class Subscription extends Model {
 
 		if ( self::STATUS_ACTIVE !== $this->status ) {
 			return $this->state_error( 'subscription_not_pausable' );
+		}
+
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
 		}
 
 		$result = $this->call_mission_api( 'pause-subscription' );
@@ -375,6 +410,10 @@ class Subscription extends Model {
 			return $this->state_error( 'subscription_not_resumable' );
 		}
 
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
+		}
+
 		$result = $this->call_mission_api( 'resume-subscription' );
 
 		if ( is_wp_error( $result ) ) {
@@ -391,8 +430,8 @@ class Subscription extends Model {
 	/**
 	 * Move the subscription to a status picked by an administrator.
 	 *
-	 * Changes that affect billing go through Stripe. Subscriptions with no
-	 * Stripe side can take any status.
+	 * Changes that affect billing go through Stripe. Subscriptions Mission has
+	 * no control over can take any status, which only changes our records.
 	 *
 	 * @param string $status Target status.
 	 * @return true|WP_Error True on success, WP_Error on invalid state or API failure.
@@ -402,11 +441,17 @@ class Subscription extends Model {
 			return true;
 		}
 
+		if ( $this->is_managed_elsewhere() ) {
+			$this->record_status( $status );
+
+			return true;
+		}
+
 		if ( self::STATUS_CANCELLED === $status ) {
 			return $this->cancel();
 		}
 
-		if ( $this->gateway_subscription_id ) {
+		if ( $this->gateway_subscription_id && ! $this->is_entered_by_hand() ) {
 			if ( self::STATUS_CANCELLED === $this->status ) {
 				return $this->state_error( 'subscription_cancelled' );
 			}
@@ -422,10 +467,21 @@ class Subscription extends Model {
 			}
 		}
 
-		$this->status = $status;
-		$this->save();
+		$this->record_status( $status );
 
 		return true;
+	}
+
+	/**
+	 * Save a new status without telling the payment company.
+	 *
+	 * @param string $status New status.
+	 * @return void
+	 */
+	private function record_status( string $status ): void {
+		$this->status         = $status;
+		$this->date_cancelled = self::STATUS_CANCELLED === $status ? current_time( 'mysql', true ) : null;
+		$this->save();
 	}
 
 	/**
@@ -441,6 +497,10 @@ class Subscription extends Model {
 	public function update_amount( int $donation_amount, int $tip_amount, int $fee_amount = 0 ): bool|WP_Error {
 		if ( ! in_array( $this->status, [ self::STATUS_ACTIVE, self::STATUS_PAUSED ], true ) ) {
 			return $this->state_error( 'subscription_not_updatable' );
+		}
+
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
 		}
 
 		$old_amount = $this->amount;
@@ -495,7 +555,11 @@ class Subscription extends Model {
 			return $this->state_error( 'subscription_not_updatable' );
 		}
 
-		if ( ! $this->gateway_customer_id ) {
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
+		}
+
+		if ( ! $this->gateway_customer_id || $this->is_entered_by_hand() ) {
 			return $this->state_error( 'subscription_missing_gateway_data' );
 		}
 
@@ -519,7 +583,11 @@ class Subscription extends Model {
 			return $this->state_error( 'subscription_not_updatable' );
 		}
 
-		if ( ! $this->gateway_subscription_id ) {
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
+		}
+
+		if ( ! $this->gateway_subscription_id || $this->is_entered_by_hand() ) {
 			return $this->state_error( 'subscription_missing_gateway_data' );
 		}
 
@@ -625,7 +693,7 @@ class Subscription extends Model {
 	 * @return true|WP_Error True if the call succeeded or there is no Stripe subscription, WP_Error on failure.
 	 */
 	private function call_mission_api( string $endpoint, array $extra_data = [] ): bool|WP_Error {
-		if ( ! $this->gateway_subscription_id ) {
+		if ( ! $this->gateway_subscription_id || $this->is_entered_by_hand() ) {
 			return true;
 		}
 
@@ -696,6 +764,7 @@ class Subscription extends Model {
 			'subscription_missing_gateway_data'  => __( 'This subscription has no saved payment method to update.', 'mission-donation-platform' ),
 			'subscription_cancelled'             => __( 'This subscription was cancelled and cannot be restarted.', 'mission-donation-platform' ),
 			'subscription_paused'                => __( 'Resume this subscription before changing its status.', 'mission-donation-platform' ),
+			'subscription_managed_elsewhere'     => __( 'This recurring donation was set up in another plugin, so it can only be changed where it is charged.', 'mission-donation-platform' ),
 			'subscription_account_not_connected' => __( 'This subscription could not be changed because its Stripe account is not connected.', 'mission-donation-platform' ),
 		];
 

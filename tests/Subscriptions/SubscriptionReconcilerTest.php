@@ -229,6 +229,7 @@ class SubscriptionReconcilerTest extends WP_UnitTestCase {
 		$this->connect_stripe();
 		$this->mock_api( [ 'status' => 'canceled' ] );
 		$this->create_subscription( [ 'gateway_subscription_id' => null ] );
+		$this->create_subscription( [ 'gateway_subscription_id' => 'I-PAYPAL1' ] );
 
 		$this->reconciler->reconcile();
 

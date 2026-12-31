@@ -562,6 +562,27 @@ class CampaignLifecycleModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test a full batch of subscriptions Mission can't cancel doesn't keep the rest active.
+	 */
+	public function test_end_actions_passes_over_subscriptions_managed_elsewhere(): void {
+		$campaign = $this->create_campaign();
+		$campaign->update_meta( 'recurring_end_behavior', 'cancel' );
+
+		$ours = $this->create_campaign_subscription( $campaign->id );
+		for ( $i = 0; $i < 50; $i++ ) {
+			$this->create_campaign_subscription( $campaign->id )->update_meta( '_givewp_subscription_id', (string) ( $i + 1 ) );
+		}
+
+		$this->lifecycle->transition_status( $campaign, 'ended', 'test' );
+
+		$this->assertSame( Subscription::STATUS_CANCELLED, $ours->fresh()->status );
+		$this->assertSame(
+			50,
+			Subscription::count( [ 'campaign_id' => $campaign->id, 'status' => Subscription::STATUS_ACTIVE ] )
+		);
+	}
+
+	/**
 	 * Test ending a campaign leaves subscriptions active and terminates when the API fails.
 	 */
 	public function test_end_actions_stops_when_all_cancels_fail(): void {

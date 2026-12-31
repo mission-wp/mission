@@ -467,6 +467,62 @@ class SubscriptionTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test a subscription another plugin created refuses every change and never
+	 * calls Stripe, while an administrator can still correct our records.
+	 */
+	public function test_subscription_managed_elsewhere_only_changes_on_record(): void {
+		$sub = $this->create_gateway_subscription( 'active', [
+			'payment_gateway'     => 'stripe',
+			'gateway_customer_id' => 'cus_1',
+		] );
+		$sub->update_meta( '_givewp_subscription_id', '7' );
+		$this->fail_on_api_call();
+
+		$refused = [
+			$sub->cancel(),
+			$sub->pause(),
+			$sub->update_amount( 5000, 0 ),
+			$sub->create_setup_intent(),
+			$sub->update_payment_method( 'pm_1' ),
+		];
+		foreach ( $refused as $result ) {
+			$this->assertWPError( $result );
+			$this->assertSame( 'subscription_managed_elsewhere', $result->get_error_code() );
+		}
+		$this->assertSame( 'active', $sub->fresh()->status );
+
+		$this->assertTrue( $sub->change_status( 'cancelled' ) );
+		$this->assertSame( 'cancelled', $sub->fresh()->status );
+		$this->assertNotNull( $sub->fresh()->date_cancelled );
+
+		$this->assertTrue( $sub->change_status( 'active' ) );
+		$this->assertNull( $sub->fresh()->date_cancelled );
+	}
+
+	/**
+	 * Test a subscription staff entered by hand can be changed without calling Stripe.
+	 */
+	public function test_hand_entered_subscription_never_calls_the_api(): void {
+		$sub = $this->create_gateway_subscription( 'active', [ 'payment_gateway' => 'manual' ] );
+		$sub->update_meta( '_givewp_subscription_id', '7' );
+		$this->fail_on_api_call();
+
+		$this->assertFalse( $sub->is_managed_elsewhere() );
+		$this->assertTrue( $sub->pause() );
+		$this->assertTrue( $sub->resume() );
+		$this->assertTrue( $sub->cancel() );
+	}
+
+	/**
+	 * Fail the test when anything calls the Mission API.
+	 */
+	private function fail_on_api_call(): void {
+		add_filter( 'pre_http_request', function ( $response, $args, $url ) {
+			$this->fail( "Unexpected request to {$url}" );
+		}, 10, 3 );
+	}
+
+	/**
 	 * Test update_payment_method() returns mission_api_invalid_response when card data is missing.
 	 */
 	public function test_update_payment_method_rejects_response_without_card(): void {
