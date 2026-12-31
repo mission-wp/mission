@@ -213,6 +213,37 @@ class GiveWPMigrator implements MigratorInterface {
 		if ( ( new FundReader( $this->source ) )->funds() ) {
 			$warnings[] = __( 'Mission has no funds. Each donation will show the fund it went to in an answer named "Fund".', 'mission-donation-platform' );
 		}
+
+		/** @var SubscriptionReader $subscription_reader */
+		$subscription_reader = $this->readers()['subscriptions'];
+		$counts              = $subscription_reader->count_needing_attention();
+
+		if ( $counts['limited'] ) {
+			$warnings[] = sprintf(
+				/* translators: %s: number of recurring donations. */
+				_n(
+					'%s recurring donation ends after a set number of payments. Only GiveWP can stop it automatically, so you will need to cancel it in Stripe after the last payment. Mission lists it after the migration and emails you when it is time.',
+					'%s recurring donations end after a set number of payments. Only GiveWP can stop them automatically, so you will need to cancel them in Stripe after the last payment. Mission lists them after the migration and emails you when it is time.',
+					$counts['limited'],
+					'mission-donation-platform'
+				),
+				number_format_i18n( $counts['limited'] )
+			);
+		}
+
+		if ( $counts['unseen'] ) {
+			$warnings[] = sprintf(
+				/* translators: %s: number of recurring donations. */
+				_n(
+					'%s recurring donation is not charged through Stripe, so Mission won\'t see its new payments. It is listed after the migration.',
+					'%s recurring donations are not charged through Stripe, so Mission won\'t see their new payments. They are listed after the migration.',
+					$counts['unseen'],
+					'mission-donation-platform'
+				),
+				number_format_i18n( $counts['unseen'] )
+			);
+		}
+
 		return $warnings;
 	}
 }

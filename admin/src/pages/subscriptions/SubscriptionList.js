@@ -7,6 +7,7 @@ import StatCard, { getDelta } from '@shared/components/StatCard';
 import {
   Card,
   CardBody,
+  Notice,
   __experimentalHeading as Heading,
   __experimentalVStack as VStack,
   __experimentalText as Text,
@@ -318,6 +319,28 @@ export default function SubscriptionList() {
             { __( 'Manage recurring donations.', 'mission-donation-platform' ) }
           </Text>
         </VStack>
+
+        { summary?.to_cancel_now > 0 && (
+          <Notice status="warning" isDismissible={ false }>
+            { sprintf(
+              /* translators: %s: number of recurring donations. */
+              _n(
+                '%s recurring donation from your old donation plugin has taken its last agreed payment. Cancel it in Stripe so the donor is not charged again.',
+                '%s recurring donations from your old donation plugin have taken their last agreed payment. Cancel them in Stripe so the donors are not charged again.',
+                summary.to_cancel_now,
+                'mission-donation-platform'
+              ),
+              summary.to_cancel_now.toLocaleString()
+            ) }{ ' ' }
+            <a
+              href={ `${
+                window.missiondpAdmin?.adminUrl || ''
+              }admin.php?page=mission-donation-platform-tools&tab=migration` }
+            >
+              { __( 'Show the list', 'mission-donation-platform' ) }
+            </a>
+          </Notice>
+        ) }
 
         <div className="mission-stats-row mission-stats-row--4">
           <StatCard

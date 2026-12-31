@@ -1,5 +1,6 @@
 import { __, sprintf } from '@wordpress/i18n';
 
+import MovedSubscriptions from './MovedSubscriptions';
 import { CheckIcon, InfoIcon, WarningIcon } from './icons';
 
 const ENTITY_LABELS = {
@@ -19,6 +20,7 @@ const RECEIPT_ORDER = [
 export default function MigrationReport( {
   job,
   sourceName,
+  moved,
   onRollback,
   onMigrateAnother,
 } ) {
@@ -30,6 +32,8 @@ export default function MigrationReport( {
   const totalErrors = job?.totals?.errors || 0;
   const isCompleted = 'completed' === job?.status;
   const failedPhase = phases.find( ( phase ) => 'failed' === phase.status );
+  const needsAttention =
+    moved?.to_cancel.length > 0 || moved?.unseen.length > 0;
   const allNotes = phases.flatMap( ( phase ) =>
     ( phase.error_details || [] ).map( ( detail ) => ( {
       entity: phase.entity,
@@ -89,6 +93,8 @@ export default function MigrationReport( {
           </div>
         </div>
       </div>
+
+      <MovedSubscriptions moved={ moved } />
 
       <div className="mission-settings-card">
         <div className="mission-settings-card__header">
@@ -175,10 +181,15 @@ export default function MigrationReport( {
               <InfoIcon />
             </div>
             <div className="mission-import-callout__text">
-              { __(
-                "Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it.",
-                'mission-donation-platform'
-              ) }
+              { needsAttention
+                ? __(
+                    "Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see.",
+                    'mission-donation-platform'
+                  )
+                : __(
+                    "Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it.",
+                    'mission-donation-platform'
+                  ) }
             </div>
           </div>
         ) }

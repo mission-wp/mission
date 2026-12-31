@@ -53,6 +53,7 @@ use MissionDP\Rest\Endpoints\DonorDashboard\FundraiserEndpoint as DashboardFundr
 use MissionDP\Rest\Endpoints\DonorDashboard\TeamEndpoint as DashboardTeamEndpoint;
 use MissionDP\Rest\Endpoints\StripeWebhookEndpoint;
 use MissionDP\Rest\Endpoints\StatementsEndpoint;
+use MissionDP\Rest\Endpoints\MovedSubscriptionsEndpoint;
 use MissionDP\Rest\Endpoints\SubscriptionsEndpoint;
 use MissionDP\Rest\Endpoints\SystemStatusEndpoint;
 use MissionDP\Rest\Endpoints\TransactionsEndpoint;
@@ -66,6 +67,7 @@ use MissionDP\P2P\FundraiserImageUploader;
 use MissionDP\Email\EmailModule;
 use MissionDP\Payments\PaymentIntentVerifier;
 use MissionDP\Receipts\AnnualStatement;
+use MissionDP\Reporting\MovedSubscriptionsReport;
 use MissionDP\Settings\SettingsService;
 use MissionDP\Statements\StatementArchive;
 use MissionDP\Statements\StatementRun;
@@ -131,6 +133,7 @@ class RestModule {
 		( new NotesEndpoint() )->register();
 		( new TransactionsEndpoint( $reporting, $settings, $this->email ) )->register();
 		( new SubscriptionsEndpoint( $reporting, $settings ) )->register();
+		( new MovedSubscriptionsEndpoint( new MovedSubscriptionsReport() ) )->register();
 		( new TransactionHistoryEndpoint() )->register();
 		( new TributeEndpoint() )->register();
 		( new ActivityFeedEndpoint( $settings ) )->register();

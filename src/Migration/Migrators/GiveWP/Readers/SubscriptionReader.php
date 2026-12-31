@@ -83,6 +83,54 @@ class SubscriptionReader {
 	}
 
 	/**
+	 * Count the live subscriptions the admin has to do something about.
+	 *
+	 * @return array{limited: int, unseen: int} Ones on Stripe with a fixed number of payments, and ones that are not on Stripe.
+	 */
+	public function count_needing_attention(): array {
+		global $wpdb;
+
+		$counts = [
+			'limited' => 0,
+			'unseen'  => 0,
+		];
+
+		if ( ! $this->source->table_exists( 'subscriptions' ) ) {
+			return $counts;
+		}
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT s.*, g.meta_value AS first_gateway, m.meta_value AS first_mode
+				FROM %i s
+				LEFT JOIN %i g ON g.donation_id = s.parent_payment_id AND g.meta_key = '_give_payment_gateway'
+				LEFT JOIN %i m ON m.donation_id = s.parent_payment_id AND m.meta_key = '_give_payment_mode'
+				WHERE s.status IN ( 'active', 'failing', 'paused', 'suspended' )",
+				$this->source->table( 'subscriptions' ),
+				$this->source->table( 'donationmeta' ),
+				$this->source->table( 'donationmeta' )
+			),
+			ARRAY_A
+		);
+
+		foreach ( $rows as $row ) {
+			[ $gateway ] = GatewayMap::for_subscription( (string) $row['first_gateway'], (string) $row['profile_id'] );
+
+			if ( 'manual' === $gateway || 'test' === ( $row['payment_mode'] ?? $row['first_mode'] ) ) {
+				continue;
+			}
+
+			if ( 'stripe' !== $gateway ) {
+				++$counts['unseen'];
+			} elseif ( (int) $row['bill_times'] > 0 ) {
+				++$counts['limited'];
+			}
+		}
+
+		return $counts;
+	}
+
+	/**
 	 * Read the next batch of normalized subscription records.
 	 *
 	 * @param int                  $after_id Last processed source ID.

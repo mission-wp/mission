@@ -13,6 +13,8 @@ use MissionDP\Models\Donor;
 use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
+use MissionDP\Reporting\MovedSubscriptionsReport;
+use MissionDP\Rest\Endpoints\MovedSubscriptionsEndpoint;
 use MissionDP\Settings\SettingsService;
 use WP_REST_Request;
 use WP_UnitTestCase;
@@ -936,8 +938,38 @@ class SubscriptionsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 1500, $data['average_monthly'] );
 	}
 
+	/**
+	 * Test a subscription from GiveWP is listed until an admin marks it cancelled.
+	 */
+	public function test_moved_subscription_is_listed_until_marked_cancelled(): void {
+		$subscription = $this->create_subscription( [
+			'payment_gateway'         => 'stripe',
+			'gateway_subscription_id' => 'sub_moved',
+			'frequency'               => 'every_2_weeks',
+			'date_next_renewal'       => '2026-11-06 12:00:00',
+		] );
+		$subscription->update_meta( '_givewp_subscription_id', '7' );
+		$subscription->update_meta( '_givewp_bill_times', '1' );
+		$this->create_transaction( [ 'subscription_id' => $subscription->id ] );
+		$route = "/mission-donation-platform/v1/subscriptions/{$subscription->id}";
+
+		$detail = $this->dispatch_get( $route )->get_data();
+		$this->assertTrue( $detail['managed_elsewhere'] );
+		$this->assertSame( 0, $detail['payments_left'] );
+		$this->assertSame( 'https://dashboard.stripe.com/subscriptions/sub_moved', $detail['stripe_url'] );
+		$this->assertSame( 1, $this->dispatch_get( '/mission-donation-platform/v1/subscriptions/summary' )->get_data()['to_cancel_now'] );
+
+		$csv = ( new MovedSubscriptionsEndpoint( new MovedSubscriptionsReport() ) )->build_csv();
+		$this->assertStringContainsString( '"Cancel now"', $csv );
+		$this->assertStringContainsString( '25.00,USD,"Every 2 weeks",1,1,2026-11-06,,stripe,sub_moved', $csv );
+
+		$this->assertSame( 400, $this->dispatch_post( "{$route}/cancel" )->get_status() );
+		$this->assertSame( 200, $this->dispatch_patch( $route, [ 'status' => 'cancelled' ] )->get_status() );
+		$this->assertSame( [], $this->dispatch_get( '/mission-donation-platform/v1/subscriptions/moved' )->get_data()['to_cancel'] );
+	}
+
 	// =========================================================================
-	// Permissions — 2 tests
+	// Permissions
 	// =========================================================================
 
 	/**
@@ -958,9 +990,11 @@ class SubscriptionsEndpointTest extends WP_UnitTestCase {
 	public function test_subscriber_role_rejected(): void {
 		wp_set_current_user( $this->subscriber_id );
 
-		$response = $this->dispatch_get( '/mission-donation-platform/v1/subscriptions' );
+		foreach ( [ '', '/moved', '/moved/csv' ] as $route ) {
+			$response = $this->dispatch_get( "/mission-donation-platform/v1/subscriptions{$route}" );
 
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+			$this->assertSame( 403, $response->get_status() );
+			$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
+		}
 	}
 }

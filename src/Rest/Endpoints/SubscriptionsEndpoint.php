@@ -9,6 +9,7 @@ namespace MissionDP\Rest\Endpoints;
 
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
+use MissionDP\Reporting\MovedSubscriptionsReport;
 use MissionDP\Reporting\ReportingService;
 use MissionDP\Rest\Args;
 use MissionDP\Rest\CollectionParams;
@@ -318,7 +319,12 @@ class SubscriptionsEndpoint {
 	 * @return WP_REST_Response
 	 */
 	public function get_summary(): WP_REST_Response {
-		return new WP_REST_Response( $this->reporting->subscription_summary(), 200 );
+		$summary = $this->reporting->subscription_summary();
+
+		// Live donations that go on charging the donor, so also shown in test mode.
+		$summary['to_cancel_now'] = ( new MovedSubscriptionsReport() )->count_finished();
+
+		return new WP_REST_Response( $summary, 200 );
 	}
 
 	/**

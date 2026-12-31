@@ -714,6 +714,58 @@
   margin-top: 16px;
 }
 
+// --------------------------------
+// Moved recurring donations
+// --------------------------------
+
+.mission-moved-subscriptions__header {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+
+  > div {
+    flex: 1 1 280px;
+  }
+
+  > a {
+    text-decoration: none;
+  }
+}
+
+.mission-moved-subscriptions__group {
+  border-top: 1px solid #e8e6e1;
+  padding: 20px 0 4px;
+
+  .mission-detail-table__overflow {
+    margin-top: 12px;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+}
+
+.mission-moved-subscriptions__title {
+  font-size: 13.5px;
+  margin: 0 0 4px;
+}
+
+.mission-moved-subscriptions__due {
+  align-items: center;
+  color: #b3261e;
+  display: inline-flex;
+  font-weight: 600;
+  gap: 5px;
+}
+
+.mission-moved-subscriptions__id {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+}
+
 .mission-migration-report-actions {
   display: flex;
   align-items: center;

@@ -25,6 +25,7 @@ use MissionDP\Models\Donor;
 use MissionDP\Models\MigrationPhase;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
+use MissionDP\Reporting\MovedSubscriptionsReport;
 use WP_UnitTestCase;
 
 /**
@@ -1314,6 +1315,41 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 			'2436f23b98933a71',
 			$this->migrated( Subscription::class, '_givewp_subscription_id', $typed['id'] )->get_meta( '_givewp_profile_id' )
 		);
+	}
+
+	/**
+	 * Only live subscriptions with an end, or that Mission never hears about,
+	 * are listed. The scan announces the same numbers.
+	 */
+	public function test_subscriptions_needing_attention_are_listed(): void {
+		$dates    = [ '2026-09-04 09:00:00', '2026-10-04 09:00:00' ];
+		$next     = [ 'expiration' => '2026-11-04 09:00:00' ];
+		$finished = $this->give_subscription( $next + [ 'bill_times' => 2 ], $dates );
+		$limited  = $this->give_subscription( $next + [ 'bill_times' => 4 ], $dates );
+		$paypal   = $this->give_subscription( $next + [ 'profile_id' => 'I-ABC123' ], $dates, 'paypal-commerce' );
+
+		// None of these need anything.
+		$this->give_subscription( $next, $dates );
+		$this->give_subscription( [ 'profile_id' => 'manual_1' ], $dates, 'offline' );
+		$this->give_subscription( [ 'bill_times' => 2, 'status' => 'completed' ], $dates );
+		$this->give_subscription( [ 'bill_times' => 9, 'payment_mode' => 'test' ], [] );
+
+		$warnings = implode( ' ', $this->service->scan( 'givewp' )['warnings'] );
+		$this->assertStringContainsString( '2 recurring donations end after', $warnings );
+		$this->assertStringContainsString( '1 recurring donation is not charged through Stripe', $warnings );
+
+		$this->migrate( true );
+		$report = ( new MovedSubscriptionsReport() )->get();
+		$id_of  = fn( array $give ): int => $this->migrated( Subscription::class, '_givewp_subscription_id', $give['id'] )->id;
+
+		$this->assertSame( [ $id_of( $finished ), $id_of( $limited ) ], array_column( $report['to_cancel'], 'id' ) );
+		$this->assertSame( [ null, '2026-12-04 09:00:00' ], array_column( $report['to_cancel'], 'last_payment_date' ) );
+		$this->assertSame( [ $id_of( $paypal ) ], array_column( $report['unseen'], 'id' ) );
+		$this->assertSame( 1, $report['running'] );
+
+		// Stripe reporting a cancellation takes it off the list.
+		Subscription::find( $id_of( $finished ) )->change_status( 'cancelled' );
+		$this->assertCount( 1, ( new MovedSubscriptionsReport() )->get()['to_cancel'] );
 	}
 
 	/**

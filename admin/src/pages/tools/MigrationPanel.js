@@ -10,6 +10,7 @@ import IntroStage from './migration/IntroStage';
 import ScanResults from './migration/ScanResults';
 import ProgressTimeline from './migration/ProgressTimeline';
 import MigrationReport from './migration/MigrationReport';
+import MovedSubscriptions from './migration/MovedSubscriptions';
 
 const POLL_INTERVAL_MS = 2000;
 const TERMINAL_STATUSES = [ 'completed', 'failed', 'cancelled' ];
@@ -48,6 +49,7 @@ export default function MigrationPanel( { onSwitchTab } ) {
   const [ showRollbackConfirm, setShowRollbackConfirm ] = useState( false );
   const [ isRollingBack, setIsRollingBack ] = useState( false );
   const [ toast, setToast ] = useState( null );
+  const [ moved, setMoved ] = useState( null );
   const pollTimer = useRef( null );
 
   const isRollbackJob = 'rollback' === job?.job_type;
@@ -69,6 +71,16 @@ export default function MigrationPanel( { onSwitchTab } ) {
   }, [] );
 
   useEffect( () => () => stopPolling(), [ stopPolling ] );
+
+  const loadMoved = useCallback( () => {
+    apiFetch( { path: '/mission-donation-platform/v1/subscriptions/moved' } )
+      .then( setMoved )
+      .catch( () => {
+        // The migration itself doesn't depend on this list.
+      } );
+  }, [] );
+
+  useEffect( () => loadMoved(), [ loadMoved ] );
 
   // Prefetch sources and any existing run in parallel, then route to the
   // right view: resume a running job, show the latest receipt, or start fresh.
@@ -152,6 +164,7 @@ export default function MigrationPanel( { onSwitchTab } ) {
     }
 
     if ( isRollbackJob ) {
+      loadMoved();
       setJob( null );
       setView( 'select' );
       setToast(
@@ -175,9 +188,10 @@ export default function MigrationPanel( { onSwitchTab } ) {
     }
 
     if ( 'progress' === view ) {
+      loadMoved();
       setView( 'report' );
     }
-  }, [ jobStatus, isRollbackJob, view ] );
+  }, [ jobStatus, isRollbackJob, view, loadMoved ] );
 
   const handleSelect = ( source ) => {
     setSelected( source );
@@ -317,11 +331,14 @@ export default function MigrationPanel( { onSwitchTab } ) {
       { 'loading' === view && <SkeletonCard /> }
 
       { 'select' === view && (
-        <SourceList
-          sources={ sources }
-          onSelect={ handleSelect }
-          onSwitchTab={ onSwitchTab }
-        />
+        <>
+          <SourceList
+            sources={ sources }
+            onSelect={ handleSelect }
+            onSwitchTab={ onSwitchTab }
+          />
+          <MovedSubscriptions moved={ moved } />
+        </>
       ) }
 
       { stepForView[ view ] && (
@@ -365,6 +382,7 @@ export default function MigrationPanel( { onSwitchTab } ) {
         <MigrationReport
           job={ job }
           sourceName={ sourceName }
+          moved={ moved }
           onRollback={ () => setShowRollbackConfirm( true ) }
           onMigrateAnother={ backToSelect }
         />
