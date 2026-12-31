@@ -318,6 +318,9 @@
 			"Date Created": [
 				"Fecha de creación"
 			],
+			"Subscription ID": [
+				"ID de suscripción"
+			],
 			"Currency": [
 				"Moneda"
 			],
@@ -3949,6 +3952,131 @@
 			],
 			"Statements": [
 				"Resúmenes"
+			],
+			"Open in Stripe": [
+				"Abrir en Stripe"
+			],
+			"Cancel in Stripe after the last payment": [
+				"Cancelar en Stripe después del último pago"
+			],
+			"Mission can't see these payments": [
+				"Mission no puede ver estos pagos"
+			],
+			"Last payment": [
+				"Último pago"
+			],
+			"Daily": [
+				"Diaria"
+			],
+			"Every %d days": [
+				"Cada %d días"
+			],
+			"Every %d weeks": [
+				"Cada %d semanas"
+			],
+			"Every %d months": [
+				"Cada %d meses"
+			],
+			"Every %d years": [
+				"Cada %d años"
+			],
+			"/day": [
+				"/día"
+			],
+			"/%d days": [
+				"/%d días"
+			],
+			"/%d wk": [
+				"/%d sem"
+			],
+			"/%d mo": [
+				"/%d meses"
+			],
+			"/%d yr": [
+				"/%d años"
+			],
+			"<donor /> made the last payment of a recurring donation. Cancel it in Stripe.": [
+				"<donor /> hizo el último pago de una donación recurrente. Cancélala en Stripe."
+			],
+			"A recurring donation took its last payment. Cancel it in Stripe.": [
+				"Se hizo el último pago de una donación recurrente. Cancélala en Stripe."
+			],
+			"Last agreed payment": [
+				"Último pago acordado"
+			],
+			"Sent when a recurring donation from GiveWP takes its last payment and needs to be cancelled in Stripe": [
+				"Se envía cuando una donación recurrente de GiveWP hace su último pago y hay que cancelarla en Stripe"
+			],
+			"%s recurring donation from your old donation plugin has taken its last agreed payment. Cancel it in Stripe so the donor is not charged again.": [
+				"%s donación recurrente de tu antiguo plugin de donaciones ha hecho su último pago acordado. Cancélala en Stripe para que no se vuelva a cobrar al donante.",
+				"%s donaciones recurrentes de tu antiguo plugin de donaciones han hecho su último pago acordado. Cancélalas en Stripe para que no se vuelva a cobrar a los donantes."
+			],
+			"Show the list": [
+				"Mostrar la lista"
+			],
+			"The donor has made every payment they agreed to. Cancel this donation in Stripe, or they will be charged again on %s.": [
+				"El donante ha hecho todos los pagos acordados. Cancela esta donación en Stripe o se le volverá a cobrar el %s."
+			],
+			"This donation was set up before you moved to Mission. Stripe charges it and Mission records each payment, but it can only be changed or cancelled in Stripe. Cancel it there after the last payment on %s.": [
+				"Esta donación se creó antes de que te pasaras a Mission. Stripe la cobra y Mission registra cada pago, pero solo se puede cambiar o cancelar en Stripe. Cancélala allí después del último pago, el %s."
+			],
+			"This donation was set up before you moved to Mission. Stripe charges it and Mission records each payment, but it can only be changed or cancelled in Stripe.": [
+				"Esta donación se creó antes de que te pasaras a Mission. Stripe la cobra y Mission registra cada pago, pero solo se puede cambiar o cancelar en Stripe."
+			],
+			"This donation was set up before you moved to Mission and isn't charged through Stripe, so Mission can't see new payments. Change or cancel it where it is charged.": [
+				"Esta donación se creó antes de que te pasaras a Mission y no se cobra a través de Stripe, así que Mission no puede ver los pagos nuevos. Cámbiala o cancélala donde se cobra."
+			],
+			"Payments left": [
+				"Pagos restantes"
+			],
+			"Last agreed payment received": [
+				"Último pago acordado recibido"
+			],
+			"Admin notification sent": [
+				"Notificación al administrador enviada"
+			],
+			"Mark as Cancelled": [
+				"Marcar como cancelada"
+			],
+			"This only updates Mission's records and sends the donor the usual cancellation email. It doesn't stop the payments, so cancel the donation where it is charged first.": [
+				"Esto solo actualiza los registros de Mission y envía al donante el correo de cancelación habitual. No detiene los pagos, así que cancela antes la donación donde se cobra."
+			],
+			"Moved recurring donations": [
+				"Donaciones recurrentes migradas"
+			],
+			"Donors keep giving without doing anything. Mission didn't create these donations though, so it can't change or cancel them.": [
+				"Los donantes siguen donando sin tener que hacer nada. Pero Mission no creó estas donaciones, así que no puede cambiarlas ni cancelarlas."
+			],
+			"Download list": [
+				"Descargar lista"
+			],
+			"These donors agreed to a set number of payments. Stripe doesn't know that and will keep charging them until you cancel. Mission emails you when a donation takes its last payment.": [
+				"Estos donantes acordaron un número fijo de pagos. Stripe no lo sabe y seguirá cobrándoles hasta que canceles. Mission te envía un correo electrónico cuando una donación hace su último pago."
+			],
+			"%1$d of %2$d": [
+				"%1$d de %2$d"
+			],
+			"Cancel now": [
+				"Cancelar ahora"
+			],
+			"These aren't charged through Stripe. To bring a donor over, cancel the donation where it is charged and ask them to start a new one. You can also leave it running and enter the payments in Mission yourself.": [
+				"Estas donaciones no se cobran a través de Stripe. Para traer a un donante, cancela la donación donde se cobra y pídele que empiece una nueva. También puedes dejarla activa e introducir tú los pagos en Mission."
+			],
+			"Charged by": [
+				"Cobrado por"
+			],
+			"Leave these running": [
+				"Deja estas activas"
+			],
+			"%s donation has no end date. Mission records its payments while it is connected to the Stripe account your old plugin used. To change or cancel it, use Stripe.": [
+				"%s donación no tiene fecha de fin. Mission registra sus pagos mientras esté conectado a la cuenta de Stripe que usaba tu antiguo plugin. Para cambiarla o cancelarla, usa Stripe.",
+				"%s donaciones no tienen fecha de fin. Mission registra sus pagos mientras esté conectado a la cuenta de Stripe que usaba tu antiguo plugin. Para cambiar o cancelar una, usa Stripe."
+			],
+			"Connect Mission to the Stripe account your old plugin used, so it can record their payments.": [
+				"Conecta Mission a la cuenta de Stripe que usaba tu antiguo plugin para que pueda registrar sus pagos."
+			],
+			"Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see.": [
+				"Antes de desactivar tu antiguo plugin de donaciones, revisa las donaciones recurrentes de arriba. Mientras esté activo, seguirá deteniendo las donaciones con un número fijo de pagos y registrando los pagos que Mission no puede ver."
 			]
 		}
 	}

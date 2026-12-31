@@ -247,6 +247,9 @@
 			"Date Created": [
 				"Luontipäivä"
 			],
+			"Subscription ID": [
+				"Tilauksen tunnus"
+			],
 			"Currency": [
 				"Valuutta"
 			],
@@ -3949,6 +3952,131 @@
 			],
 			"Statements": [
 				"Yhteenvedot"
+			],
+			"Open in Stripe": [
+				"Avaa Stripessä"
+			],
+			"Cancel in Stripe after the last payment": [
+				"Peruuta Stripessä viimeisen maksun jälkeen"
+			],
+			"Mission can't see these payments": [
+				"Mission ei näe näitä maksuja"
+			],
+			"Last payment": [
+				"Viimeinen maksu"
+			],
+			"Daily": [
+				"Päivittäin"
+			],
+			"Every %d days": [
+				"%d päivän välein"
+			],
+			"Every %d weeks": [
+				"%d viikon välein"
+			],
+			"Every %d months": [
+				"%d kuukauden välein"
+			],
+			"Every %d years": [
+				"%d vuoden välein"
+			],
+			"/day": [
+				"/pv"
+			],
+			"/%d days": [
+				"/%d pv"
+			],
+			"/%d wk": [
+				"/%d vko"
+			],
+			"/%d mo": [
+				"/%d kk"
+			],
+			"/%d yr": [
+				"/%d v"
+			],
+			"<donor /> made the last payment of a recurring donation. Cancel it in Stripe.": [
+				"<donor /> teki toistuvan lahjoituksen viimeisen maksun. Peruuta lahjoitus Stripessä."
+			],
+			"A recurring donation took its last payment. Cancel it in Stripe.": [
+				"Toistuvan lahjoituksen viimeinen maksu on tehty. Peruuta lahjoitus Stripessä."
+			],
+			"Last agreed payment": [
+				"Viimeinen sovittu maksu"
+			],
+			"Sent when a recurring donation from GiveWP takes its last payment and needs to be cancelled in Stripe": [
+				"Lähetetään, kun GiveWP:stä siirretyn toistuvan lahjoituksen viimeinen maksu on tehty ja lahjoitus pitää peruuttaa Stripessä"
+			],
+			"%s recurring donation from your old donation plugin has taken its last agreed payment. Cancel it in Stripe so the donor is not charged again.": [
+				"%s vanhasta lahjoituslisäosastasi siirretty toistuva lahjoitus on saanut viimeisen sovitun maksunsa. Peruuta se Stripessä, jotta lahjoittajaa ei veloiteta uudelleen.",
+				"%s vanhasta lahjoituslisäosastasi siirrettyä toistuvaa lahjoitusta on saanut viimeisen sovitun maksunsa. Peruuta ne Stripessä, jotta lahjoittajia ei veloiteta uudelleen."
+			],
+			"Show the list": [
+				"Näytä luettelo"
+			],
+			"The donor has made every payment they agreed to. Cancel this donation in Stripe, or they will be charged again on %s.": [
+				"Lahjoittaja on tehnyt kaikki sovitut maksut. Peruuta tämä lahjoitus Stripessä, tai häntä veloitetaan uudelleen %s."
+			],
+			"This donation was set up before you moved to Mission. Stripe charges it and Mission records each payment, but it can only be changed or cancelled in Stripe. Cancel it there after the last payment on %s.": [
+				"Tämä lahjoitus luotiin ennen siirtymistäsi Missioniin. Stripe veloittaa sen ja Mission kirjaa jokaisen maksun, mutta sitä voi muuttaa tai sen voi peruuttaa vain Stripessä. Peruuta se siellä viimeisen maksun jälkeen (%s)."
+			],
+			"This donation was set up before you moved to Mission. Stripe charges it and Mission records each payment, but it can only be changed or cancelled in Stripe.": [
+				"Tämä lahjoitus luotiin ennen siirtymistäsi Missioniin. Stripe veloittaa sen ja Mission kirjaa jokaisen maksun, mutta sitä voi muuttaa tai sen voi peruuttaa vain Stripessä."
+			],
+			"This donation was set up before you moved to Mission and isn't charged through Stripe, so Mission can't see new payments. Change or cancel it where it is charged.": [
+				"Tämä lahjoitus luotiin ennen siirtymistäsi Missioniin, eikä sitä veloiteta Stripen kautta, joten Mission ei näe uusia maksuja. Muuta sitä tai peruuta se siellä, missä se veloitetaan."
+			],
+			"Payments left": [
+				"Maksuja jäljellä"
+			],
+			"Last agreed payment received": [
+				"Viimeinen sovittu maksu vastaanotettu"
+			],
+			"Admin notification sent": [
+				"Ylläpitäjän ilmoitus lähetetty"
+			],
+			"Mark as Cancelled": [
+				"Merkitse peruutetuksi"
+			],
+			"This only updates Mission's records and sends the donor the usual cancellation email. It doesn't stop the payments, so cancel the donation where it is charged first.": [
+				"Tämä päivittää vain Missionin tiedot ja lähettää lahjoittajalle tavallisen peruutusviestin. Se ei pysäytä maksuja, joten peruuta lahjoitus ensin siellä, missä se veloitetaan."
+			],
+			"Moved recurring donations": [
+				"Siirretyt toistuvat lahjoitukset"
+			],
+			"Donors keep giving without doing anything. Mission didn't create these donations though, so it can't change or cancel them.": [
+				"Lahjoitukset jatkuvat ilman, että lahjoittajien tarvitsee tehdä mitään. Mission ei kuitenkaan ole luonut näitä lahjoituksia, joten se ei voi muuttaa tai peruuttaa niitä."
+			],
+			"Download list": [
+				"Lataa luettelo"
+			],
+			"These donors agreed to a set number of payments. Stripe doesn't know that and will keep charging them until you cancel. Mission emails you when a donation takes its last payment.": [
+				"Nämä lahjoittajat sitoutuivat tiettyyn määrään maksuja. Stripe ei tiedä sitä ja jatkaa veloittamista, kunnes peruutat lahjoituksen. Mission lähettää sinulle sähköpostia, kun lahjoituksen viimeinen maksu on tehty."
+			],
+			"%1$d of %2$d": [
+				"%1$d/%2$d"
+			],
+			"Cancel now": [
+				"Peruuta nyt"
+			],
+			"These aren't charged through Stripe. To bring a donor over, cancel the donation where it is charged and ask them to start a new one. You can also leave it running and enter the payments in Mission yourself.": [
+				"Näitä ei veloiteta Stripen kautta. Jos haluat siirtää lahjoittajan, peruuta lahjoitus siellä, missä se veloitetaan, ja pyydä häntä aloittamaan uusi. Voit myös antaa sen jatkua ja kirjata maksut Missioniin itse."
+			],
+			"Charged by": [
+				"Veloittaja"
+			],
+			"Leave these running": [
+				"Anna näiden jatkua"
+			],
+			"%s donation has no end date. Mission records its payments while it is connected to the Stripe account your old plugin used. To change or cancel it, use Stripe.": [
+				"%s lahjoituksella ei ole päättymispäivää. Mission kirjaa sen maksut niin kauan kuin se on yhdistetty Stripe-tiliin, jota vanha lisäosasi käytti. Muuta tai peruuta se Stripessä.",
+				"%s lahjoituksella ei ole päättymispäivää. Mission kirjaa niiden maksut niin kauan kuin se on yhdistetty Stripe-tiliin, jota vanha lisäosasi käytti. Muuta tai peruuta lahjoitus Stripessä."
+			],
+			"Connect Mission to the Stripe account your old plugin used, so it can record their payments.": [
+				"Yhdistä Mission Stripe-tiliin, jota vanha lisäosasi käytti, jotta se voi kirjata maksut."
+			],
+			"Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see.": [
+				"Käy yllä olevat toistuvat lahjoitukset läpi ennen kuin poistat vanhan lahjoituslisäosasi käytöstä. Niin kauan kuin se on käytössä, se pysäyttää lahjoitukset, joilla on tietty maksumäärä, ja kirjaa maksut, joita Mission ei näe."
 			]
 		}
 	}
