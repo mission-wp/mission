@@ -1315,4 +1315,44 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		);
 	}
 
+	// -------------------------------------------------------------------------
+	// Funds
+	// -------------------------------------------------------------------------
+
+	/**
+	 * A donation's fund becomes an answer on the donation. Renewals without one
+	 * use the fund of their subscription, and other donations the default fund.
+	 */
+	public function test_funds_become_answers(): void {
+		global $wpdb;
+
+		$give = $this->give_subscription( [], [ '2026-09-04 09:00:00', '2026-10-04 09:00:00' ] );
+		$once = $this->give_subscription( [], [ '2026-09-05 09:00:00' ] );
+
+		// Without a second fund in use there is nothing to tell apart.
+		$wpdb->insert( "{$wpdb->prefix}give_funds", [ 'title' => 'General', 'is_default' => 1 ] );
+		$this->migrate();
+
+		$first = $this->migrated( Transaction::class, '_givewp_payment_id', $give['payments'][0] );
+		$this->assertSame( '', $first->get_meta( 'custom_fields_config' ) );
+
+		// Running it again adds what the first run left out.
+		$wpdb->insert( "{$wpdb->prefix}give_funds", [ 'title' => 'Becas "Año nuevo" &amp; más' ] );
+		$wpdb->insert( "{$wpdb->prefix}give_revenue", [ 'donation_id' => $give['payments'][0], 'fund_id' => (int) $wpdb->insert_id ] );
+		$this->migrate();
+
+		foreach ( $give['payments'] as $payment_id ) {
+			$transaction = $this->migrated( Transaction::class, '_givewp_payment_id', $payment_id );
+			$this->assertSame( 'Becas "Año nuevo" & más', $transaction->get_meta( 'custom_field_givewp_fund' ) );
+			$this->assertSame( 'Fund', json_decode( $transaction->get_meta( 'custom_fields_config' ), true )[0]['label'] );
+		}
+
+		$other = $this->migrated( Transaction::class, '_givewp_payment_id', $once['payments'][0] );
+		$this->assertSame( 'General', $other->get_meta( 'custom_field_givewp_fund' ) );
+
+		// An answer changed in Mission stays.
+		$other->update_meta( 'custom_field_givewp_fund', 'Corrected' );
+		$this->migrate();
+		$this->assertSame( 'Corrected', $other->get_meta( 'custom_field_givewp_fund' ) );
+	}
 }

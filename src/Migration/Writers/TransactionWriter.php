@@ -53,6 +53,7 @@ class TransactionWriter extends AbstractWriter {
 
 			try {
 				if ( isset( $source_map[ (string) $source_id ] ) ) {
+					$this->backfill_meta( $source_map[ (string) $source_id ], (array) ( $record['backfill_meta'] ?? [] ) );
 					++$result['skipped'];
 					continue;
 				}
@@ -139,5 +140,25 @@ class TransactionWriter extends AbstractWriter {
 		$touched->track_many( 'campaigns', $touched_campaigns );
 
 		return $result;
+	}
+
+	/**
+	 * Add details that an earlier release left behind to a donation it moved.
+	 * Never replaces a value, and leaves donations Mission already had alone.
+	 *
+	 * @param int                  $transaction_id Mission transaction ID.
+	 * @param array<string, mixed> $meta           Meta to add where missing.
+	 * @return void
+	 */
+	private function backfill_meta( int $transaction_id, array $meta ): void {
+		$transaction = $meta ? Transaction::find( $transaction_id ) : null;
+
+		if ( ! $transaction || ! $transaction->get_meta( self::CREATED_META_KEY ) ) {
+			return;
+		}
+
+		foreach ( array_diff_key( $meta, $transaction->get_all_meta() ) as $key => $value ) {
+			$transaction->update_meta( (string) $key, $value );
+		}
 	}
 }

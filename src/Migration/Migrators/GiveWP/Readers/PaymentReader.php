@@ -46,6 +46,7 @@ class PaymentReader {
 	];
 
 	private SubscriptionLookup $subscriptions;
+	private FundReader $funds;
 
 	/**
 	 * Constructor.
@@ -58,6 +59,7 @@ class PaymentReader {
 		private string $currency,
 	) {
 		$this->subscriptions = new SubscriptionLookup( $source );
+		$this->funds         = new FundReader( $source );
 	}
 
 	/**
@@ -124,6 +126,7 @@ class PaymentReader {
 		$meta        = $this->source->donation_meta( $payment_ids, self::META_KEYS );
 
 		$subscriptions     = $this->subscriptions->for_payments( $rows, $meta );
+		$funds             = $this->funds->for_payments( $payment_ids, $subscriptions );
 		$form_campaign_map = $this->source->form_campaign_map();
 		$records           = [];
 
@@ -191,10 +194,37 @@ class PaymentReader {
 				$record['meta']['_givewp_gateway'] = $original_gateway;
 			}
 
+			if ( isset( $funds[ $payment_id ] ) ) {
+				$record['backfill_meta'] = $this->fund_answer( $funds[ $payment_id ] );
+				$record['meta']         += $record['backfill_meta'];
+			}
+
 			$records[] = $record;
 		}
 
 		return $records;
+	}
+
+	/**
+	 * Store a fund the way the donation form stores a custom question.
+	 *
+	 * @param array{id: int, title: string} $fund Fund the donation went to.
+	 * @return array<string, string|int> Donation meta.
+	 */
+	private function fund_answer( array $fund ): array {
+		return [
+			'custom_field_givewp_fund' => $fund['title'],
+			'custom_fields_config'     => (string) wp_json_encode(
+				[
+					[
+						'id'    => 'givewp_fund',
+						'type'  => 'text',
+						'label' => __( 'Fund', 'mission-donation-platform' ),
+					],
+				]
+			),
+			'_givewp_fund_id'          => $fund['id'],
+		];
 	}
 
 	/**

@@ -11,6 +11,7 @@ use MissionDP\Database\DatabaseModule;
 use MissionDP\Migration\MigratorInterface;
 use MissionDP\Migration\Migrators\GiveWP\Readers\CampaignReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\DonorReader;
+use MissionDP\Migration\Migrators\GiveWP\Readers\FundReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\PaymentReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\SubscriptionReader;
 use MissionDP\Settings\SettingsService;
@@ -209,6 +210,9 @@ class GiveWPMigrator implements MigratorInterface {
 			$warnings[] = __( 'This GiveWP version has no campaigns. Each donation form will become a Mission campaign instead.', 'mission-donation-platform' );
 		}
 
+		if ( ( new FundReader( $this->source ) )->funds() ) {
+			$warnings[] = __( 'Mission has no funds. Each donation will show the fund it went to in an answer named "Fund".', 'mission-donation-platform' );
+		}
 		return $warnings;
 	}
 }
