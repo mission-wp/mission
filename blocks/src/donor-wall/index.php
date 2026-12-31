@@ -15,6 +15,8 @@ use MissionDP\Models\Campaign;
 use MissionDP\P2P\BlockSupport;
 use MissionDP\Reporting\ReportingService;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\Schedule;
+use MissionDP\Subscriptions\ScheduleLabels;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -80,29 +82,16 @@ $result    = $reporting->donor_wall_query(
 $raw_items = $result['items'];
 $total     = $result['total'];
 
-// Frequency suffixes and labels, shared with view.js through context.
-$freq_suffix = [
-	'monthly'   => __( '/mo', 'mission-donation-platform' ),
-	'quarterly' => __( '/qtr', 'mission-donation-platform' ),
-	'annually'  => __( '/yr', 'mission-donation-platform' ),
-];
-$freq_labels = [
-	'monthly'   => __( 'Monthly', 'mission-donation-platform' ),
-	'quarterly' => __( 'Quarterly', 'mission-donation-platform' ),
-	'annually'  => __( 'Annually', 'mission-donation-platform' ),
-];
-
 // Sanitize items and pre-compute display properties for Interactivity API context.
 $items = [];
 foreach ( $raw_items as $item ) {
 	$amount_formatted = Currency::format_amount( $item['amount'], $currency );
-	$type_suffix      = $freq_suffix[ $item['type'] ] ?? '';
-	$formatted_amount = $amount_formatted . $type_suffix;
+	$formatted_amount = $amount_formatted . ScheduleLabels::short_suffix( $item['type'] );
 
 	/* translators: %s: human time diff, e.g. "2 hours" */
 	$formatted_date = sprintf( __( '%s ago', 'mission-donation-platform' ), human_time_diff( strtotime( $item['date'] ) ) );
 
-	$frequency_label = 'one_time' !== $item['type'] ? ( $freq_labels[ $item['type'] ] ?? '' ) : '';
+	$frequency_label = Schedule::interval( $item['type'] ) ? ScheduleLabels::label( $item['type'] ) : '';
 
 	if ( $item['is_anonymous'] ) {
 		$items[] = [
@@ -194,10 +183,8 @@ $context = [
 	'restUrl'       => rest_url( 'mission-donation-platform/v1/donor-wall' ),
 	'footerHidden'  => $total <= count( $items ) && $total <= $donors_per_page,
 	'i18n'          => [
-		'suffixes'    => $freq_suffix,
-		'frequencies' => $freq_labels,
 		/* translators: 1: number of donations shown, 2: total number of donations */
-		'showing'     => __( 'Showing %1$s of %2$s', 'mission-donation-platform' ),
+		'showing' => __( 'Showing %1$s of %2$s', 'mission-donation-platform' ),
 	],
 ];
 

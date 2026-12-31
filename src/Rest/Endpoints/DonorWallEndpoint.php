@@ -13,6 +13,8 @@ use MissionDP\Rest\Args;
 use MissionDP\Rest\CollectionParams;
 use MissionDP\Rest\RestModule;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\Schedule;
+use MissionDP\Subscriptions\ScheduleLabels;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -102,18 +104,23 @@ class DonorWallEndpoint {
 	 * @return array Sanitized item.
 	 */
 	private function sanitize_item( array $item ): array {
+		$frequency_label  = Schedule::interval( $item['type'] ) ? ScheduleLabels::label( $item['type'] ) : '';
+		$frequency_suffix = ScheduleLabels::short_suffix( $item['type'] );
+
 		if ( $item['is_anonymous'] ) {
 			return [
-				'name'           => __( 'Anonymous', 'mission-donation-platform' ),
-				'initials'       => '?',
-				'is_anonymous'   => true,
-				'amount'         => $item['amount'],
-				'currency'       => $item['currency'],
-				'date'           => $item['date'],
-				'type'           => $item['type'],
-				'gravatar_hash'  => null,
-				'comment'        => $this->truncate_comment( $item['comment'] ),
-				'formatted_date' => $this->relative_date( $item['date'] ),
+				'name'             => __( 'Anonymous', 'mission-donation-platform' ),
+				'initials'         => '?',
+				'is_anonymous'     => true,
+				'amount'           => $item['amount'],
+				'currency'         => $item['currency'],
+				'date'             => $item['date'],
+				'type'             => $item['type'],
+				'frequency_label'  => $frequency_label,
+				'frequency_suffix' => $frequency_suffix,
+				'gravatar_hash'    => null,
+				'comment'          => $this->truncate_comment( $item['comment'] ),
+				'formatted_date'   => $this->relative_date( $item['date'] ),
 			];
 		}
 
@@ -135,16 +142,18 @@ class DonorWallEndpoint {
 		}
 
 		return [
-			'name'           => $name,
-			'initials'       => $initials,
-			'is_anonymous'   => false,
-			'amount'         => $item['amount'],
-			'currency'       => $item['currency'],
-			'date'           => $item['date'],
-			'type'           => $item['type'],
-			'gravatar_hash'  => $gravatar_hash,
-			'comment'        => $this->truncate_comment( $item['comment'] ),
-			'formatted_date' => $this->relative_date( $item['date'] ),
+			'name'             => $name,
+			'initials'         => $initials,
+			'is_anonymous'     => false,
+			'amount'           => $item['amount'],
+			'currency'         => $item['currency'],
+			'date'             => $item['date'],
+			'type'             => $item['type'],
+			'frequency_label'  => $frequency_label,
+			'frequency_suffix' => $frequency_suffix,
+			'gravatar_hash'    => $gravatar_hash,
+			'comment'          => $this->truncate_comment( $item['comment'] ),
+			'formatted_date'   => $this->relative_date( $item['date'] ),
 		];
 	}
 

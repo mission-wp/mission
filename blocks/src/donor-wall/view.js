@@ -50,22 +50,10 @@ function buildUrl( ctx, page ) {
  * @param {string} currency      Currency code.
  * @param {number} startIndex    Index offset for staggered animation delay.
  * @param {number} commentLength Max comment length before truncation.
- * @param {Object} i18n          Translated labels from the server.
  * @return {Array} Enriched items.
  */
-function enrichItems(
-  items,
-  currency,
-  startIndex = 0,
-  commentLength = 150,
-  i18n = {}
-) {
+function enrichItems( items, currency, startIndex = 0, commentLength = 150 ) {
   return items.map( ( item, i ) => {
-    const isRecurring = item.type !== 'one_time';
-    const suffix = isRecurring ? i18n.suffixes?.[ item.type ] || '' : '';
-    const frequencyLabel = isRecurring
-      ? i18n.frequencies?.[ item.type ] || ''
-      : '';
     const comment = item.comment || '';
     const isTruncated = comment.length > commentLength;
     return {
@@ -73,9 +61,9 @@ function enrichItems(
       formattedAmount:
         formatAmount( item.amount, currency || 'USD', {
           stripZeroCents: true,
-        } ) + suffix,
+        } ) + item.frequency_suffix,
       formattedDate: item.formatted_date || '',
-      frequencyLabel,
+      frequencyLabel: item.frequency_label,
       gravatarSrc: item.gravatar_hash
         ? `https://www.gravatar.com/avatar/${ item.gravatar_hash }?s=96&d=blank`
         : '',
@@ -107,13 +95,7 @@ const { state } = store( 'mission-donation-platform/donor-wall', {
       const ctx = getContext();
       if ( ctx.items && ctx.items.length && ! ctx.items[ 0 ].formattedAmount ) {
         const currency = ctx.items[ 0 ]?.currency || 'USD';
-        ctx.items = enrichItems(
-          ctx.items,
-          currency,
-          0,
-          ctx.commentLength,
-          ctx.i18n
-        );
+        ctx.items = enrichItems( ctx.items, currency, 0, ctx.commentLength );
       }
     },
   },
@@ -136,13 +118,7 @@ const { state } = store( 'mission-donation-platform/donor-wall', {
         const currency =
           data.items[ 0 ]?.currency || ctx.items[ 0 ]?.currency || 'USD';
 
-        ctx.items = enrichItems(
-          data.items,
-          currency,
-          0,
-          ctx.commentLength,
-          ctx.i18n
-        );
+        ctx.items = enrichItems( data.items, currency, 0, ctx.commentLength );
         ctx.total = data.total;
         ctx.page = 1;
         updateFooterHidden( ctx );
@@ -172,8 +148,7 @@ const { state } = store( 'mission-donation-platform/donor-wall', {
           data.items,
           currency,
           0,
-          ctx.commentLength,
-          ctx.i18n
+          ctx.commentLength
         );
 
         ctx.items = [ ...ctx.items, ...newItems ];
