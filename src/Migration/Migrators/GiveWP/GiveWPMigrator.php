@@ -99,7 +99,7 @@ class GiveWPMigrator implements MigratorInterface {
 		$subscription_reader = $this->readers()['subscriptions'];
 
 		$counts['test_transactions']  = $payment_reader->count_test_mode();
-		$counts['test_subscriptions'] = $subscription_reader->count_test_mode();
+		$counts['test_subscriptions'] = count( $subscription_reader->test_mode_ids() );
 
 		return [
 			'checks'   => $this->build_checks(),

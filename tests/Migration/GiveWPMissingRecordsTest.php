@@ -92,6 +92,35 @@ class GiveWPMissingRecordsTest extends GiveWPTestCase {
 	}
 
 	/**
+	 * A subscription without a mode of its own has the mode of its first donation.
+	 */
+	public function test_empty_payment_mode_follows_the_first_donation(): void {
+		$donor = $this->give_donor( 'tess@example.com', 'Tess Hall' );
+		$mode  = fn( string $mode ): int => $this->give_gift(
+			[
+				'_give_payment_mode'     => $mode,
+				'_give_payment_donor_id' => (string) $donor,
+			]
+		);
+		$row   = [
+			'payment_mode' => '',
+			'bill_times'   => 9,
+		];
+		$test  = $this->give_subscription( $row, [] );
+		$live  = $this->give_subscription( $row, [] );
+		$this->set_parent( $test['id'], $mode( 'test' ) );
+		$this->set_parent( $live['id'], $mode( 'live' ) );
+
+		$scan = $this->service->scan( 'givewp' );
+		$this->assertSame( [ 1, 1 ], [ $scan['counts']['subscriptions'], $scan['counts']['test_subscriptions'] ] );
+		$this->assertStringContainsString( '1 recurring donation ends after', implode( ' ', $scan['warnings'] ) );
+
+		$this->migrate( true );
+		$this->assertTrue( $this->migrated( Subscription::class, '_givewp_subscription_id', $test['id'] )->is_test );
+		$this->assertFalse( $this->migrated( Subscription::class, '_givewp_subscription_id', $live['id'] )->is_test );
+	}
+
+	/**
 	 * Point a GiveWP subscription at its first donation.
 	 *
 	 * @param int $subscription_id GiveWP subscription ID.

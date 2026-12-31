@@ -68,21 +68,23 @@ class SubscriptionReader {
 	}
 
 	/**
-	 * Count test-mode subscriptions, regardless of options.
+	 * Find the subscriptions made in test mode.
+	 *
+	 * @return int[] GiveWP subscription IDs.
 	 */
-	public function count_test_mode(): int {
+	public function test_mode_ids(): array {
 		global $wpdb;
 
 		if ( ! $this->source->table_exists( 'subscriptions' ) ) {
-			return 0;
+			return [];
 		}
 
-		$sql = 'SELECT COUNT(*) FROM %i s WHERE ' . $this->test_mode_condition();
+		$sql = 'SELECT s.id FROM %i s WHERE ' . $this->test_mode_condition();
 
 		$prepare_args = array_merge( [ $this->source->table( 'subscriptions' ) ], $this->test_mode_params() );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- condition is static SQL with placeholders only.
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $prepare_args ) );
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( $sql, $prepare_args ) ) );
 	}
 
 	/**
@@ -119,7 +121,7 @@ class SubscriptionReader {
 		foreach ( $rows as $row ) {
 			[ $gateway ] = GatewayMap::for_subscription( (string) $row['first_gateway'], (string) $row['profile_id'] );
 
-			if ( 'manual' === $gateway || 'test' === ( $row['payment_mode'] ?? $row['first_mode'] ) ) {
+			if ( 'manual' === $gateway || 'test' === $this->payment_mode( $row, (string) $row['first_mode'] ) ) {
 				continue;
 			}
 
@@ -186,10 +188,6 @@ class SubscriptionReader {
 
 			$mapping = FrequencyMap::map( (string) $row['period'], (int) $row['frequency'] );
 
-			$is_test = isset( $row['payment_mode'] )
-				? 'test' === $row['payment_mode']
-				: 'test' === ( $m['_give_payment_mode'] ?? '' );
-
 			$form_id            = (int) $row['product_id'];
 			$source_campaign_id = (int) ( $row['campaign_id'] ?? 0 );
 			if ( 0 === $source_campaign_id && $form_id > 0 ) {
@@ -210,7 +208,7 @@ class SubscriptionReader {
 				'payment_gateway'         => $gateway,
 				'gateway_subscription_id' => $gateway_id,
 				'gateway_customer_id'     => (string) ( $m['_give_stripe_customer_id'] ?? '' ) ?: null,
-				'is_test'                 => $is_test,
+				'is_test'                 => 'test' === $this->payment_mode( $row, $m['_give_payment_mode'] ?? '' ),
 				'date_created'            => $created,
 				'date_next_renewal'       => in_array( $status, [ Subscription::STATUS_ACTIVE, Subscription::STATUS_PAST_DUE ], true )
 					? $next_dates[ (int) $row['id'] ]
@@ -275,17 +273,26 @@ class SubscriptionReader {
 	}
 
 	/**
-	 * SQL condition matching test-mode subscriptions.
+	 * Get a subscription's mode. GiveWP before 4 has no column for it, and
+	 * later versions can leave it empty; the first donation always knows.
 	 *
-	 * Uses the payment_mode column when present (GiveWP 4.x), otherwise falls
-	 * back to the parent payment's mode meta.
+	 * @param array<string, mixed> $row        Subscription row.
+	 * @param string               $first_mode Mode of the first donation.
+	 * @return string 'live', 'test' or an empty string.
+	 */
+	private function payment_mode( array $row, string $first_mode ): string {
+		return (string) ( $row['payment_mode'] ?? '' ) ?: $first_mode;
+	}
+
+	/**
+	 * SQL condition matching test-mode subscriptions, like payment_mode().
 	 */
 	private function test_mode_condition(): string {
-		if ( $this->source->has_column( 'subscriptions', 'payment_mode' ) ) {
-			return 's.payment_mode = %s';
-		}
+		$first_is_test = 'EXISTS ( SELECT 1 FROM %i dm WHERE dm.donation_id = s.parent_payment_id AND dm.meta_key = %s AND dm.meta_value = %s )';
 
-		return 'EXISTS ( SELECT 1 FROM %i dm WHERE dm.donation_id = s.parent_payment_id AND dm.meta_key = %s AND dm.meta_value = %s )';
+		return $this->source->has_column( 'subscriptions', 'payment_mode' )
+			? "( s.payment_mode = 'test' OR ( COALESCE( s.payment_mode, '' ) = '' AND {$first_is_test} ) )"
+			: $first_is_test;
 	}
 
 	/**
@@ -294,10 +301,6 @@ class SubscriptionReader {
 	 * @return array<int, mixed>
 	 */
 	private function test_mode_params(): array {
-		if ( $this->source->has_column( 'subscriptions', 'payment_mode' ) ) {
-			return [ 'test' ];
-		}
-
 		return [ $this->source->table( 'donationmeta' ), '_give_payment_mode', 'test' ];
 	}
 }
