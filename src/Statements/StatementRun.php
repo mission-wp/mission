@@ -111,6 +111,7 @@ class StatementRun {
 			'year'       => $year,
 			'status'     => self::RUNNING,
 			'total'      => 0,
+			'failures'   => 0,
 			'error'      => '',
 			'started_at' => current_time( 'mysql', true ),
 		];
@@ -165,8 +166,9 @@ class StatementRun {
 		return $this->launch(
 			$run,
 			[
-				'status' => self::RUNNING,
-				'error'  => '',
+				'status'   => self::RUNNING,
+				'failures' => 0,
+				'error'    => '',
 			]
 		);
 	}
@@ -272,7 +274,7 @@ class StatementRun {
 		}
 
 		$deadline = time() + self::BATCH_SECONDS;
-		$failures = 0;
+		$failures = $run['failures'];
 
 		foreach ( Statement::next_queued( $run['year'], $this->get_batch_size() ) as $statement ) {
 			$is_retry = '' !== $statement->error;
@@ -302,6 +304,8 @@ class StatementRun {
 		}
 
 		if ( $this->count_queued( $run['year'] ) > 0 ) {
+			// A slow mail server may only fit one failure in a batch, so the count carries over.
+			$this->state->update( array_merge( $run, [ 'failures' => $failures ] ), $run );
 			$this->schedule( self::BATCH_INTERVAL );
 			return;
 		}

@@ -25,7 +25,7 @@ class StatementRunState {
 	/**
 	 * Get the current run.
 	 *
-	 * @return array{year: int, status: string, total: int, error: string, started_at: string}|null
+	 * @return array{year: int, status: string, total: int, failures: int, error: string, started_at: string}|null
 	 */
 	public function get(): ?array {
 		global $wpdb;

@@ -345,6 +345,27 @@ class StatementSenderTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Failures are counted across batches, for mail servers too slow to fail five times in one.
+	 */
+	public function test_failures_in_separate_batches_pause_the_run(): void {
+		foreach ( range( 1, 8 ) as $i ) {
+			$this->create_giver( "donor{$i}@example.com" );
+		}
+		$this->on_mail = static fn(): bool => false;
+		$limit         = static fn(): int => 1;
+		add_filter( 'mission_statement_batch_size', $limit );
+
+		$this->run->start( self::YEAR );
+		foreach ( range( 1, 7 ) as $i ) {
+			$this->run_batch();
+		}
+		$status = $this->run->status();
+		remove_filter( 'mission_statement_batch_size', $limit );
+
+		$this->assertSame( [ StatementRun::PAUSED, 3 ], [ $status['status'], $status['remaining'] ] );
+	}
+
+	/**
 	 * Bad addresses pause the run, but resuming reaches everyone behind them and ends.
 	 */
 	public function test_bad_addresses_do_not_block_other_donors(): void {
