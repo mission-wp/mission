@@ -41,7 +41,8 @@ class SubscriptionWriter extends AbstractWriter {
 		$campaign_maps = $this->map_campaigns( $records );
 
 		foreach ( $records as $record ) {
-			$source_id = (int) $record['source_id'];
+			$source_id   = (int) $record['source_id'];
+			$campaign_id = $this->resolve_campaign_id( $record, $campaign_maps );
 
 			try {
 				if ( isset( $source_map[ (string) $source_id ] ) ) {
@@ -49,27 +50,25 @@ class SubscriptionWriter extends AbstractWriter {
 					continue;
 				}
 
-				// A subscription may already exist for this gateway ID (e.g. CSV-imported earlier).
-				// Stamp it so transactions resolve, but never mark it created: rollback must not delete it.
-				$gateway_id  = (string) ( $record['gateway_subscription_id'] ?? '' );
-				$existing_id = '' !== $gateway_id ? ( $gateway_map[ $gateway_id ] ?? null ) : null;
+				// Reuse a subscription Mission already had for this gateway ID, like a CSV import: stamp it
+				// so transactions resolve, but never mark it created; rollback must not delete it. One with
+				// a stamp is a different subscription.
+				$gateway_id = (string) ( $record['gateway_subscription_id'] ?? '' );
+				$existing   = isset( $gateway_map[ $gateway_id ] ) ? Subscription::find( $gateway_map[ $gateway_id ] ) : null;
 
-				if ( null !== $existing_id ) {
-					$existing = Subscription::find( $existing_id );
-					if ( $existing ) {
-						$existing->update_meta( $this->source_key( 'subscription_id' ), $source_id );
-						++$result['skipped'];
-						continue;
-					}
+				if ( $existing && ! $existing->get_meta( $this->source_key( 'subscription_id' ) ) ) {
+					$existing->update_meta( $this->source_key( 'subscription_id' ), $source_id );
+					++$result['skipped'];
+					continue;
 				}
 
-				$donor_id = $donor_map[ (string) (int) $record['source_donor_id'] ] ?? 0;
+				$donor_id = $this->resolve_donor_id( $record, $donor_map );
 
 				if ( $donor_id <= 0 ) {
 					++$result['errors'];
 					$result['error_details'][] = $this->error_entry(
 						$source_id,
-						__( 'The subscription donor was not migrated, so the subscription was skipped.', 'mission-donation-platform' )
+						__( 'The subscription has no donor and no email address, so it was not moved.', 'mission-donation-platform' )
 					);
 					continue;
 				}
@@ -78,7 +77,7 @@ class SubscriptionWriter extends AbstractWriter {
 					[
 						'status'                  => (string) $record['status'],
 						'donor_id'                => $donor_id,
-						'campaign_id'             => $this->resolve_campaign_id( $record, $campaign_maps ),
+						'campaign_id'             => $campaign_id,
 						'amount'                  => (int) $record['amount'],
 						'fee_amount'              => (int) ( $record['fee_amount'] ?? 0 ),
 						'total_amount'            => (int) $record['total_amount'],
@@ -93,11 +92,6 @@ class SubscriptionWriter extends AbstractWriter {
 					]
 				);
 				$subscription->save_silent();
-
-				// Dedupe source rows sharing a gateway ID within the batch.
-				if ( '' !== (string) $subscription->gateway_subscription_id ) {
-					$gateway_map[ (string) $subscription->gateway_subscription_id ] ??= $subscription->id;
-				}
 
 				$subscription->update_meta( $this->source_key( 'subscription_id' ), $source_id );
 				$subscription->update_meta( self::CREATED_META_KEY, $this->job_id );

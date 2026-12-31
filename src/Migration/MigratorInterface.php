@@ -21,6 +21,8 @@ defined( 'ABSPATH' ) || exit;
  * - resolution hints (`source_donor_id`, `source_campaign_id`,
  *   `source_subscription_id`, `source_parent_id`, `campaign_title`) that the
  *   writers resolve to Mission IDs via the source-ID meta maps.
+ * - `donor` (array, optional): donor fields to fall back on when
+ *   `source_donor_id` leads nowhere.
  */
 interface MigratorInterface {
 

@@ -44,6 +44,7 @@ class PaymentReader {
 		'_give_fee_amount',
 		'subscription_id',
 		'_give_is_donation_recurring',
+		...DonorReader::DONATION_META_KEYS,
 	];
 
 	private SubscriptionLookup $subscriptions;
@@ -179,6 +180,7 @@ class PaymentReader {
 				// Not GiveWP's completed date: on gifts staff entered or imported, that is the day they did so.
 				'date_completed'         => Transaction::STATUS_COMPLETED === $status ? $date : null,
 				'source_donor_id'        => (int) ( $m['_give_payment_donor_id'] ?? 0 ),
+				'donor'                  => DonorReader::from_donation( $m, $date ),
 				'source_campaign_id'     => $source_campaign_id,
 				'source_form_id'         => $form_id,
 				'campaign_title'         => (string) ( $m['_give_payment_form_title'] ?? '' ),

@@ -93,6 +93,33 @@ abstract class AbstractWriter {
 	}
 
 	/**
+	 * Find a record's Mission donor, or add the donor back from the name and
+	 * email on the donation when the source deleted the donor record.
+	 *
+	 * @param array<string, mixed> $record    Normalized record.
+	 * @param array<string, int>   $donor_map Map from map_donors().
+	 * @return int Donor ID, or 0 when the record names no donor.
+	 */
+	protected function resolve_donor_id( array $record, array $donor_map ): int {
+		$donor_id = $donor_map[ (string) (int) $record['source_donor_id'] ] ?? 0;
+		$details  = (array) ( $record['donor'] ?? [] );
+
+		if ( $donor_id > 0 || '' === ( $details['email'] ?? '' ) ) {
+			return $donor_id;
+		}
+
+		$donor = Donor::find_by_email( $details['email'] );
+
+		if ( ! $donor ) {
+			$donor = new Donor( $details );
+			$donor->save();
+			$donor->update_meta( self::CREATED_META_KEY, $this->job_id );
+		}
+
+		return $donor->id;
+	}
+
+	/**
 	 * Pre-build campaign reference maps for a batch (campaign-ID stamps and
 	 * form-ID stamps, for sources whose forms became campaigns).
 	 *

@@ -49,7 +49,9 @@ class TransactionWriter extends AbstractWriter {
 		$touched_campaigns = [];
 
 		foreach ( $records as $record ) {
-			$source_id = (int) $record['source_id'];
+			$source_id       = (int) $record['source_id'];
+			$campaign_id     = $this->resolve_campaign_id( $record, $campaign_maps );
+			$subscription_id = $subscription_map[ (string) (int) $record['source_subscription_id'] ] ?? null;
 
 			try {
 				if ( isset( $source_map[ (string) $source_id ] ) ) {
@@ -58,35 +60,31 @@ class TransactionWriter extends AbstractWriter {
 					continue;
 				}
 
-				// Reuse a pre-existing transaction for this gateway charge: stamp it
-				// so references resolve, but never mark it created; rollback must not delete it.
-				$gateway_id  = (string) ( $record['gateway_transaction_id'] ?? '' );
-				$existing_id = '' !== $gateway_id ? ( $gateway_map[ $gateway_id ] ?? null ) : null;
+				// Reuse a donation Mission already had for this charge, like a CSV import: stamp it so
+				// references resolve, but never mark it created; rollback must not delete it. One with a
+				// stamp is a different donation, because GiveWP repeats gateway IDs.
+				$gateway_id = (string) ( $record['gateway_transaction_id'] ?? '' );
+				$existing   = isset( $gateway_map[ $gateway_id ] ) ? Transaction::find( $gateway_map[ $gateway_id ] ) : null;
 
-				if ( null !== $existing_id ) {
-					$existing = Transaction::find( $existing_id );
-					if ( $existing ) {
-						$existing->update_meta( $payment_key, $source_id );
-						$parent_map[ (string) $source_id ] = $existing->id;
-						++$result['skipped'];
-						continue;
-					}
+				if ( $existing && ! $existing->get_meta( $payment_key ) ) {
+					$existing->update_meta( $payment_key, $source_id );
+					$parent_map[ (string) $source_id ] = $existing->id;
+					++$result['skipped'];
+					continue;
 				}
 
-				$donor_id = $donor_map[ (string) (int) $record['source_donor_id'] ] ?? 0;
+				$donor_id = $this->resolve_donor_id( $record, $donor_map );
 
 				if ( $donor_id <= 0 ) {
 					++$result['errors'];
 					$result['error_details'][] = $this->error_entry(
 						$source_id,
-						__( 'The donation donor was not migrated, so the donation was skipped.', 'mission-donation-platform' )
+						__( 'The donation has no donor and no email address, so it was not moved.', 'mission-donation-platform' )
 					);
 					continue;
 				}
 
-				$campaign_id     = $this->resolve_campaign_id( $record, $campaign_maps );
-				$subscription_id = $subscription_map[ (string) (int) $record['source_subscription_id'] ] ?? null;
-				$parent_id       = $parent_map[ (string) (int) $record['source_parent_id'] ] ?? null;
+				$parent_id = $parent_map[ (string) (int) $record['source_parent_id'] ] ?? null;
 
 				$transaction = new Transaction(
 					[
@@ -111,12 +109,8 @@ class TransactionWriter extends AbstractWriter {
 				);
 				$transaction->save_silent();
 
-				// Make renewals later in this batch resolve their parent without a
-				// re-query, and dedupe source rows sharing a gateway ID in-batch.
+				// Renewals later in this batch resolve their parent without a re-query.
 				$parent_map[ (string) $source_id ] = $transaction->id;
-				if ( '' !== (string) $transaction->gateway_transaction_id ) {
-					$gateway_map[ (string) $transaction->gateway_transaction_id ] ??= $transaction->id;
-				}
 
 				$transaction->update_meta( $payment_key, $source_id );
 				$transaction->update_meta( self::CREATED_META_KEY, $this->job_id );

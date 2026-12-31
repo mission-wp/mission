@@ -33,6 +33,7 @@ class SubscriptionReader {
 		'_give_payment_mode',
 		'_give_stripe_customer_id',
 		...FeeReader::META_KEYS,
+		...DonorReader::DONATION_META_KEYS,
 	];
 
 	/**
@@ -181,6 +182,8 @@ class SubscriptionReader {
 				AmountConverter::to_minor_units( $fees->for_subscription( $row, $m ), $currency )
 			);
 
+			$created = DateConverter::to_utc( $row['created'] );
+
 			$mapping = FrequencyMap::map( (string) $row['period'], (int) $row['frequency'] );
 
 			$is_test = isset( $row['payment_mode'] )
@@ -208,11 +211,12 @@ class SubscriptionReader {
 				'gateway_subscription_id' => $gateway_id,
 				'gateway_customer_id'     => (string) ( $m['_give_stripe_customer_id'] ?? '' ) ?: null,
 				'is_test'                 => $is_test,
-				'date_created'            => DateConverter::to_utc( $row['created'] ),
+				'date_created'            => $created,
 				'date_next_renewal'       => in_array( $status, [ Subscription::STATUS_ACTIVE, Subscription::STATUS_PAST_DUE ], true )
 					? $next_dates[ (int) $row['id'] ]
 					: null,
 				'source_donor_id'         => (int) $row['customer_id'],
+				'donor'                   => DonorReader::from_donation( $m, $created ),
 				'source_campaign_id'      => $source_campaign_id,
 				'source_form_id'          => $form_id,
 				'campaign_title'          => '',

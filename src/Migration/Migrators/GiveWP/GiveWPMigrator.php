@@ -214,6 +214,23 @@ class GiveWPMigrator implements MigratorInterface {
 			$warnings[] = __( 'Mission has no funds. Each donation will show the fund it went to in an answer named "Fund".', 'mission-donation-platform' );
 		}
 
+		/** @var DonorReader $donor_reader */
+		$donor_reader = $this->readers()['donors'];
+		$deleted      = $donor_reader->count_deleted();
+
+		if ( $deleted ) {
+			$warnings[] = sprintf(
+				/* translators: %s: number of donors. */
+				_n(
+					'%s donor was deleted in GiveWP but still has donations there. Mission will add them back as a donor, with the name and email on those donations.',
+					'%s donors were deleted in GiveWP but still have donations there. Mission will add them back as donors, with the names and emails on those donations.',
+					$deleted,
+					'mission-donation-platform'
+				),
+				number_format_i18n( $deleted )
+			);
+		}
+
 		/** @var SubscriptionReader $subscription_reader */
 		$subscription_reader = $this->readers()['subscriptions'];
 		$counts              = $subscription_reader->count_needing_attention();
