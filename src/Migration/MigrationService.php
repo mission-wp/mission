@@ -7,6 +7,7 @@
 
 namespace MissionDP\Migration;
 
+use MissionDP\Helpers\BackgroundQueue;
 use MissionDP\Migration\Writers\CampaignWriter;
 use MissionDP\Migration\Writers\DonorWriter;
 use MissionDP\Migration\Writers\FinalizeWriter;
@@ -567,37 +568,8 @@ class MigrationService {
 	/**
 	 * Flush the response and run the Action Scheduler queue synchronously on
 	 * shutdown, so migrations progress immediately on low-traffic sites.
-	 * Same approach as ImportService::kick_queue_runner().
 	 */
 	public function kick_queue_runner(): void {
-		static $registered = false;
-
-		if ( $registered ) {
-			return;
-		}
-
-		$registered = true;
-
-		add_action(
-			'shutdown',
-			static function () {
-				if ( function_exists( 'fastcgi_finish_request' ) ) {
-					// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- best-effort; not all SAPIs support this.
-					@fastcgi_finish_request();
-				}
-
-				if ( ! class_exists( '\ActionScheduler' ) ) {
-					return;
-				}
-
-				try {
-					\ActionScheduler::runner()->run( 'Mission Migration' );
-				} catch ( \Throwable $e ) {
-					// Don't let runner failures surface — AS records them itself.
-					unset( $e );
-				}
-			},
-			PHP_INT_MAX
-		);
+		BackgroundQueue::kick( 'Mission Migration' );
 	}
 }

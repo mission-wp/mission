@@ -9,6 +9,7 @@
 namespace MissionDP\Import;
 
 use MissionDP\Export\ExportService;
+use MissionDP\Helpers\BackgroundQueue;
 use MissionDP\Import\Validators\RowValidator;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
@@ -534,35 +535,7 @@ class ImportService {
 	 * caller isn't blocked.
 	 */
 	public function kick_queue_runner(): void {
-		static $registered = false;
-
-		if ( $registered ) {
-			return;
-		}
-
-		$registered = true;
-
-		add_action(
-			'shutdown',
-			static function () {
-				if ( function_exists( 'fastcgi_finish_request' ) ) {
-					// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- best-effort; not all SAPIs support this.
-					@fastcgi_finish_request();
-				}
-
-				if ( ! class_exists( '\ActionScheduler' ) ) {
-					return;
-				}
-
-				try {
-					\ActionScheduler::runner()->run( 'Mission Import' );
-				} catch ( \Throwable $e ) {
-					// Don't let runner failures surface — AS records them itself.
-					unset( $e );
-				}
-			},
-			PHP_INT_MAX
-		);
+		BackgroundQueue::kick( 'Mission Import' );
 	}
 
 	/**
