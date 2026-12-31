@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-31T00:12:31+00:00\n"
+"POT-Creation-Date: 2026-12-31T03:11:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: mission-donation-platform\n"
@@ -1464,7 +1464,7 @@ msgstr ""
 #: admin/build/mission-admin.js:261
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:366
 #: admin/src/pages/donors/DonorDetail.js:170
-#: admin/src/pages/donors/DonorList.js:113
+#: admin/src/pages/donors/DonorList.js:111
 #: admin/src/pages/fundraisers/FundraiserDetail.js:359
 #: admin/src/pages/fundraisers/FundraiserDetail.js:378
 #: admin/src/pages/teams/TeamDetail.js:402
@@ -2654,7 +2654,7 @@ msgstr ""
 #: src/DonorDashboard/FundraisersContextBuilder.php:299
 #: src/DonorDashboard/TeamsContextBuilder.php:224
 #: src/DonorDashboard/TeamsContextBuilder.php:289
-#: src/Email/EmailModule.php:316
+#: src/Email/EmailModule.php:341
 #: src/Email/TeamEmailListener.php:134
 #: src/Email/TeamEmailListener.php:173
 #: src/Email/templates/p2p-team-approved.php:14
@@ -3146,8 +3146,8 @@ msgstr ""
 #: admin/build/mission-admin.js:320
 #: admin/build/mission-admin.js:322
 #: admin/build/mission-admin.js:329
-#: admin/src/pages/donors/DonorList.js:205
-#: admin/src/pages/donors/DonorList.js:279
+#: admin/src/pages/donors/DonorList.js:203
+#: admin/src/pages/donors/DonorList.js:277
 #: admin/src/pages/tools/ExportPanel.js:8
 #: admin/src/pages/tools/import-types.js:8
 #: admin/src/pages/tools/migration/MigrationReport.js:7
@@ -3838,9 +3838,9 @@ msgstr ""
 #: src/DonorDashboard/DonorAuthService.php:98
 #: src/DonorDashboard/DonorAuthService.php:536
 #: src/Email/DonationEmailListener.php:142
-#: src/Email/EmailModule.php:271
-#: src/Email/EmailModule.php:464
-#: src/Email/EmailModule.php:485
+#: src/Email/EmailModule.php:296
+#: src/Email/EmailModule.php:501
+#: src/Email/EmailModule.php:522
 #: src/Email/FundraiserEmailListener.php:120
 #: src/Email/FundraiserEmailListener.php:161
 #: src/Email/FundraiserEmailListener.php:227
@@ -4208,91 +4208,91 @@ msgid "Mail dedication pending: %1$s (from %2$s)"
 msgstr ""
 
 #: src/Email/DonationEmailListener.php:201
-#: src/Email/EmailModule.php:271
+#: src/Email/EmailModule.php:296
 #: src/Email/FundraiserEmailListener.php:209
 #: src/Email/FundraiserEmailListener.php:210
 #: src/Email/templates/tribute-notification.php:15
 msgid "Someone"
 msgstr ""
 
-#: src/Email/EmailModule.php:121
+#: src/Email/EmailModule.php:132
 msgid "Thank you for your {amount} donation"
 msgstr ""
 
-#: src/Email/EmailModule.php:122
+#: src/Email/EmailModule.php:133
 msgid "Thank you for your {amount} {frequency} donation"
 msgstr ""
 
-#: src/Email/EmailModule.php:123
+#: src/Email/EmailModule.php:134
 msgid "Thank you for your {frequency} gift of {amount}"
 msgstr ""
 
-#: src/Email/EmailModule.php:124
+#: src/Email/EmailModule.php:135
 msgid "Action needed: Update your payment for your recurring donation"
 msgstr ""
 
-#: src/Email/EmailModule.php:125
+#: src/Email/EmailModule.php:136
 msgid "Your recurring donation has ended"
 msgstr ""
 
-#: src/Email/EmailModule.php:126
+#: src/Email/EmailModule.php:137
 msgid "Verify your email to activate your donor account"
 msgstr ""
 
-#: src/Email/EmailModule.php:127
+#: src/Email/EmailModule.php:138
 #: src/Email/templates/password-reset.php:15
 msgid "Reset your password"
 msgstr ""
 
-#: src/Email/EmailModule.php:128
+#: src/Email/EmailModule.php:139
 #: src/Email/templates/email-change-verification.php:15
 msgid "Verify your new email address"
 msgstr ""
 
-#: src/Email/EmailModule.php:129
+#: src/Email/EmailModule.php:140
 msgid "A note about your donation"
 msgstr ""
 
-#: src/Email/EmailModule.php:130
+#: src/Email/EmailModule.php:141
 msgid "A donation has been made {tribute_type_label} {honoree_name}"
 msgstr ""
 
-#: src/Email/EmailModule.php:131
+#: src/Email/EmailModule.php:142
 msgid "Your {year} giving statement from {organization}"
 msgstr ""
 
-#: src/Email/EmailModule.php:132
+#: src/Email/EmailModule.php:143
 msgid "Your verification code"
 msgstr ""
 
-#: src/Email/EmailModule.php:133
+#: src/Email/EmailModule.php:144
 msgid "Your fundraising page is live"
 msgstr ""
 
-#: src/Email/EmailModule.php:134
+#: src/Email/EmailModule.php:145
 msgid "You received a {amount} donation!"
 msgstr ""
 
-#: src/Email/EmailModule.php:135
+#: src/Email/EmailModule.php:146
 msgid "You've reached {milestone} of your goal!"
 msgstr ""
 
-#: src/Email/EmailModule.php:136
+#: src/Email/EmailModule.php:147
 msgid "You're invited to join {team_name}"
 msgstr ""
 
-#: src/Email/EmailModule.php:137
+#: src/Email/EmailModule.php:148
 msgid "A new member joined {team_name}"
 msgstr ""
 
-#: src/Email/EmailModule.php:138
+#: src/Email/EmailModule.php:149
 msgid "Your team {team_name} has been approved"
 msgstr ""
 
 #. translators: %s: donor first name
 #. translators: %s: participant first name
 #. translators: %s: captain first name
-#: src/Email/EmailModule.php:489
+#: src/Email/EmailModule.php:526
 #: src/Email/templates/account-activation.php:22
 #: src/Email/templates/annual-statement.php:29
 #: src/Email/templates/donation-receipt.php:22
@@ -4740,12 +4740,12 @@ msgid "This generous act of kindness will help %s continue making a difference."
 msgstr ""
 
 #: src/Export/ExportArchive.php:40
-#: src/Statements/StatementArchive.php:66
+#: src/Statements/StatementArchive.php:67
 msgid "ZIP support is not available on this server."
 msgstr ""
 
 #: src/Export/ExportArchive.php:55
-#: src/Statements/StatementArchive.php:191
+#: src/Statements/StatementArchive.php:188
 msgid "Failed to create ZIP file."
 msgstr ""
 
@@ -5294,15 +5294,15 @@ msgstr ""
 msgid "Only .csv and .json files are supported."
 msgstr ""
 
-#: src/Import/ImportFileStorage.php:106
+#: src/Import/ImportFileStorage.php:107
 msgid "Could not store the import file."
 msgstr ""
 
-#: src/Import/ImportFileStorage.php:161
+#: src/Import/ImportFileStorage.php:158
 msgid "Uploads directory is not writable."
 msgstr ""
 
-#: src/Import/ImportFileStorage.php:169
+#: src/Import/ImportFileStorage.php:166
 msgid "Could not create the import storage directory."
 msgstr ""
 
@@ -6496,7 +6496,7 @@ msgid "A donor with this email address already exists."
 msgstr ""
 
 #: src/Rest/Endpoints/DonorStatementsEndpoint.php:127
-#: src/Statements/StatementSender.php:130
+#: src/Statements/StatementSender.php:145
 msgid "This donor has no donations for that year."
 msgstr ""
 
@@ -6816,27 +6816,31 @@ msgstr ""
 msgid "Too many attempts. Please try again in a few minutes."
 msgstr ""
 
-#: src/Statements/StatementArchive.php:73
+#: src/Statements/StatementArchive.php:74
 msgid "No donations found for this year."
 msgstr ""
 
-#: src/Statements/StatementArchive.php:230
+#: src/Statements/StatementArchive.php:227
 msgid "This download has expired. Please start it again."
 msgstr ""
 
-#: src/Statements/StatementRun.php:118
+#: src/Statements/StatementRun.php:122
 msgid "Statements are already being sent. Wait for that to finish, or cancel it first."
 msgstr ""
 
-#: src/Statements/StatementRun.php:130
+#: src/Statements/StatementRun.php:134
 msgid "There are no statements left to send for this year."
 msgstr ""
 
-#: src/Statements/StatementRun.php:150
+#: src/Statements/StatementRun.php:277
+msgid "Sending keeps stopping partway. Check your site's error log, then resume."
+msgstr ""
+
+#: src/Statements/StatementRun.php:395
 msgid "No statements are being sent."
 msgstr ""
 
-#: src/Statements/StatementRun.php:330
+#: src/Statements/StatementRun.php:410
 msgid "The year-end statement email is turned off in Settings."
 msgstr ""
 
@@ -6853,7 +6857,7 @@ msgstr ""
 msgid "This statement is being sent right now."
 msgstr ""
 
-#: src/Statements/StatementSender.php:142
+#: src/Statements/StatementSender.php:149
 msgid "Your site could not send the email. Check your mail configuration."
 msgstr ""
 
@@ -8535,8 +8539,8 @@ msgstr ""
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
 #: admin/src/pages/donors/AddDonorDrawer.js:179
-#: admin/src/pages/donors/DonorList.js:223
-#: admin/src/pages/donors/DonorList.js:307
+#: admin/src/pages/donors/DonorList.js:221
+#: admin/src/pages/donors/DonorList.js:305
 msgid "Add Donor"
 msgstr ""
 
@@ -8573,27 +8577,27 @@ msgid "Note"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/donors/DonorList.js:124
+#: admin/src/pages/donors/DonorList.js:122
 msgid "Last Donation"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:237
-#: admin/src/pages/donors/DonorList.js:137
+#: admin/src/pages/donors/DonorList.js:135
 #: admin/src/pages/fundraisers/FundraiserList.js:124
 msgid "Date Added"
 msgstr ""
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:208
-#: admin/src/pages/donors/DonorList.js:282
+#: admin/src/pages/donors/DonorList.js:206
+#: admin/src/pages/donors/DonorList.js:280
 msgid "View and manage all donors."
 msgstr ""
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:329
-#: admin/src/pages/donors/DonorList.js:296
+#: admin/src/pages/donors/DonorList.js:294
 #: admin/src/pages/tools/statements/SendCard.js:71
 msgid "Year-End Statements"
 msgstr ""
@@ -8602,8 +8606,8 @@ msgstr ""
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:349
 #: admin/src/pages/Dashboard.js:193
-#: admin/src/pages/donors/DonorList.js:229
-#: admin/src/pages/donors/DonorList.js:314
+#: admin/src/pages/donors/DonorList.js:227
+#: admin/src/pages/donors/DonorList.js:312
 msgid "Total Donors"
 msgstr ""
 
@@ -8611,44 +8615,44 @@ msgstr ""
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:237
 #: admin/src/pages/donors/DonorDetail.js:152
-#: admin/src/pages/donors/DonorList.js:233
-#: admin/src/pages/donors/DonorList.js:319
+#: admin/src/pages/donors/DonorList.js:231
+#: admin/src/pages/donors/DonorList.js:317
 msgid "Top Donor"
 msgstr ""
 
 #. translators: %s: total amount a donor has given
 #: admin/build/mission-admin.js:232
-#: admin/src/pages/donors/DonorList.js:325
+#: admin/src/pages/donors/DonorList.js:323
 msgid "%s lifetime"
 msgstr ""
 
 #: admin/build/mission-admin.js:232
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:237
-#: admin/src/pages/donors/DonorList.js:333
+#: admin/src/pages/donors/DonorList.js:235
+#: admin/src/pages/donors/DonorList.js:331
 msgid "Average Donated"
 msgstr ""
 
 #: admin/build/mission-admin.js:232
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:241
-#: admin/src/pages/donors/DonorList.js:338
+#: admin/src/pages/donors/DonorList.js:239
+#: admin/src/pages/donors/DonorList.js:336
 msgid "Repeat Donors"
 msgstr ""
 
 #. translators: %s: percentage of donors who gave more than once
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:344
+#: admin/src/pages/donors/DonorList.js:342
 msgid "%s%% of all donors"
 msgstr ""
 
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:250
+#: admin/src/pages/donors/DonorList.js:248
 msgid "No donors yet."
 msgstr ""
 
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:251
+#: admin/src/pages/donors/DonorList.js:249
 msgid "Donors will appear here once people start giving."
 msgstr ""
 

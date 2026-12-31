@@ -2190,8 +2190,8 @@ msgstr "Maksutapahtumat"
 #: admin/build/mission-admin.js:320
 #: admin/build/mission-admin.js:322
 #: admin/build/mission-admin.js:329
-#: admin/src/pages/donors/DonorList.js:205
-#: admin/src/pages/donors/DonorList.js:279
+#: admin/src/pages/donors/DonorList.js:203
+#: admin/src/pages/donors/DonorList.js:277
 #: admin/src/pages/tools/ExportPanel.js:8
 #: admin/src/pages/tools/import-types.js:8
 #: admin/src/pages/tools/migration/MigrationReport.js:7
@@ -2504,16 +2504,16 @@ msgstr "Emme löytäneet yhtään lahjoitusta tällä sähköpostiosoitteella."
 msgid "An account already exists for this email. Please log in instead."
 msgstr "Tälle sähköpostille on jo olemassa tili. Kirjaudu sen sijaan sisään."
 
-#: src/Email/EmailModule.php:126
+#: src/Email/EmailModule.php:137
 msgid "Verify your email to activate your donor account"
 msgstr "Vahvista sähköpostisi aktivoidaksesi lahjoittajatilisi"
 
 #: src/DonorDashboard/DonorAuthService.php:98
 #: src/DonorDashboard/DonorAuthService.php:536
 #: src/Email/DonationEmailListener.php:142
-#: src/Email/EmailModule.php:271
-#: src/Email/EmailModule.php:464
-#: src/Email/EmailModule.php:485
+#: src/Email/EmailModule.php:296
+#: src/Email/EmailModule.php:501
+#: src/Email/EmailModule.php:522
 #: src/Email/FundraiserEmailListener.php:120
 #: src/Email/FundraiserEmailListener.php:161
 #: src/Email/FundraiserEmailListener.php:227
@@ -2555,7 +2555,7 @@ msgstr "Tätä pyyntöä ei voitu käsitellä."
 msgid "Unable to generate a password reset link. Please try again later."
 msgstr "Salasanan palautuslinkkiä ei voitu luoda. Yritä myöhemmin uudelleen."
 
-#: src/Email/EmailModule.php:127
+#: src/Email/EmailModule.php:138
 #: src/Email/templates/password-reset.php:15
 msgid "Reset your password"
 msgstr "Palauta salasanasi"
@@ -2628,12 +2628,12 @@ msgstr "kunniaksi"
 msgid "Mail dedication pending: %1$s (from %2$s)"
 msgstr "Postikirje odottaa: %1$s (lähettäjältä %2$s)"
 
-#: src/Email/EmailModule.php:129
+#: src/Email/EmailModule.php:140
 msgid "A note about your donation"
 msgstr "Huomautus lahjoituksestasi"
 
 #: src/Email/DonationEmailListener.php:201
-#: src/Email/EmailModule.php:271
+#: src/Email/EmailModule.php:296
 #: src/Email/FundraiserEmailListener.php:209
 #: src/Email/FundraiserEmailListener.php:210
 #: src/Email/templates/tribute-notification.php:15
@@ -2643,7 +2643,7 @@ msgstr "Joku"
 #. translators: %s: donor first name
 #. translators: %s: participant first name
 #. translators: %s: captain first name
-#: src/Email/EmailModule.php:489
+#: src/Email/EmailModule.php:526
 #: src/Email/templates/account-activation.php:22
 #: src/Email/templates/annual-statement.php:29
 #: src/Email/templates/donation-receipt.php:22
@@ -2661,11 +2661,11 @@ msgstr "Joku"
 msgid "Hi %s,"
 msgstr "Hei %s,"
 
-#: src/Email/EmailModule.php:124
+#: src/Email/EmailModule.php:135
 msgid "Action needed: Update your payment for your recurring donation"
 msgstr "Toimenpide tarvitaan: Päivitä toistuvan lahjoituksesi maksutiedot"
 
-#: src/Email/EmailModule.php:125
+#: src/Email/EmailModule.php:136
 msgid "Your recurring donation has ended"
 msgstr "Toistuva lahjoituksesi on päättynyt"
 
@@ -2903,7 +2903,7 @@ msgstr "Lahjoituksesi on vastaanotettu onnistuneesti."
 msgid "Thank you for your generosity!"
 msgstr "Kiitos anteliaisuudestasi!"
 
-#: src/Email/EmailModule.php:128
+#: src/Email/EmailModule.php:139
 #: src/Email/templates/email-change-verification.php:15
 msgid "Verify your new email address"
 msgstr "Vahvista uusi sähköpostiosoitteesi"
@@ -3051,7 +3051,7 @@ msgstr "Lahjoitettu yhteensä"
 #: admin/build/mission-admin.js:261
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:366
 #: admin/src/pages/donors/DonorDetail.js:170
-#: admin/src/pages/donors/DonorList.js:113
+#: admin/src/pages/donors/DonorList.js:111
 #: admin/src/pages/fundraisers/FundraiserDetail.js:359
 #: admin/src/pages/fundraisers/FundraiserDetail.js:378
 #: admin/src/pages/teams/TeamDetail.js:402
@@ -3480,15 +3480,15 @@ msgstr "JSON-tiedosto on tyhjä tai virheellinen."
 msgid "Only .csv and .json files are supported."
 msgstr "Vain .csv- ja .json-tiedostoja tuetaan."
 
-#: src/Import/ImportFileStorage.php:106
+#: src/Import/ImportFileStorage.php:107
 msgid "Could not store the import file."
 msgstr "Tuontitiedostoa ei voitu tallentaa."
 
-#: src/Import/ImportFileStorage.php:161
+#: src/Import/ImportFileStorage.php:158
 msgid "Uploads directory is not writable."
 msgstr "Latauskansioon ei voi kirjoittaa."
 
-#: src/Import/ImportFileStorage.php:169
+#: src/Import/ImportFileStorage.php:166
 msgid "Could not create the import storage directory."
 msgstr "Tuonnin tallennuskansiota ei voitu luoda."
 
@@ -4186,19 +4186,19 @@ msgstr "Sinulla ei ole oikeutta tarkastella lahjoittajia."
 msgid "A donor with this email address already exists."
 msgstr "Lahjoittaja tällä sähköpostiosoitteella on jo olemassa."
 
-#: src/Email/EmailModule.php:121
+#: src/Email/EmailModule.php:132
 msgid "Thank you for your {amount} donation"
 msgstr "Kiitos {amount} lahjoituksestasi"
 
-#: src/Email/EmailModule.php:122
+#: src/Email/EmailModule.php:133
 msgid "Thank you for your {amount} {frequency} donation"
 msgstr "Kiitos {amount} {frequency} lahjoituksestasi"
 
-#: src/Email/EmailModule.php:123
+#: src/Email/EmailModule.php:134
 msgid "Thank you for your {frequency} gift of {amount}"
 msgstr "Kiitos {frequency} lahjoituksestasi, {amount}"
 
-#: src/Email/EmailModule.php:130
+#: src/Email/EmailModule.php:141
 msgid "A donation has been made {tribute_type_label} {honoree_name}"
 msgstr "Lahjoitus on tehty {tribute_type_label} {honoree_name}"
 
@@ -4233,12 +4233,12 @@ msgid "Invalid export format."
 msgstr "Virheellinen vientimuoto."
 
 #: src/Export/ExportArchive.php:40
-#: src/Statements/StatementArchive.php:66
+#: src/Statements/StatementArchive.php:67
 msgid "ZIP support is not available on this server."
 msgstr "ZIP-tuki ei ole käytettävissä tällä palvelimella."
 
 #: src/Export/ExportArchive.php:55
-#: src/Statements/StatementArchive.php:191
+#: src/Statements/StatementArchive.php:188
 msgid "Failed to create ZIP file."
 msgstr "ZIP-tiedoston luominen epäonnistui."
 
@@ -5958,8 +5958,8 @@ msgstr "Tallenna lahjoittaja"
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
 #: admin/src/pages/donors/AddDonorDrawer.js:179
-#: admin/src/pages/donors/DonorList.js:223
-#: admin/src/pages/donors/DonorList.js:307
+#: admin/src/pages/donors/DonorList.js:221
+#: admin/src/pages/donors/DonorList.js:305
 msgid "Add Donor"
 msgstr "Lisää lahjoittaja"
 
@@ -5996,21 +5996,21 @@ msgid "Note"
 msgstr "Huomautus"
 
 #: admin/build/mission-admin.js:231
-#: admin/src/pages/donors/DonorList.js:124
+#: admin/src/pages/donors/DonorList.js:122
 msgid "Last Donation"
 msgstr "Viimeisin lahjoitus"
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:237
-#: admin/src/pages/donors/DonorList.js:137
+#: admin/src/pages/donors/DonorList.js:135
 #: admin/src/pages/fundraisers/FundraiserList.js:124
 msgid "Date Added"
 msgstr "Lisäyspäivä"
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:208
-#: admin/src/pages/donors/DonorList.js:282
+#: admin/src/pages/donors/DonorList.js:206
+#: admin/src/pages/donors/DonorList.js:280
 msgid "View and manage all donors."
 msgstr "Näytä ja hallitse kaikkia lahjoittajia."
 
@@ -6018,8 +6018,8 @@ msgstr "Näytä ja hallitse kaikkia lahjoittajia."
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:349
 #: admin/src/pages/Dashboard.js:193
-#: admin/src/pages/donors/DonorList.js:229
-#: admin/src/pages/donors/DonorList.js:314
+#: admin/src/pages/donors/DonorList.js:227
+#: admin/src/pages/donors/DonorList.js:312
 msgid "Total Donors"
 msgstr "Lahjoittajia yhteensä"
 
@@ -6027,8 +6027,8 @@ msgstr "Lahjoittajia yhteensä"
 #: admin/build/mission-admin.js:233
 #: admin/build/mission-admin.js:237
 #: admin/src/pages/donors/DonorDetail.js:152
-#: admin/src/pages/donors/DonorList.js:233
-#: admin/src/pages/donors/DonorList.js:319
+#: admin/src/pages/donors/DonorList.js:231
+#: admin/src/pages/donors/DonorList.js:317
 msgid "Top Donor"
 msgstr "Paras lahjoittaja"
 
@@ -6039,25 +6039,25 @@ msgstr "kaikkiaan"
 
 #: admin/build/mission-admin.js:232
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:237
-#: admin/src/pages/donors/DonorList.js:333
+#: admin/src/pages/donors/DonorList.js:235
+#: admin/src/pages/donors/DonorList.js:331
 msgid "Average Donated"
 msgstr "Keskimääräinen lahjoitus"
 
 #: admin/build/mission-admin.js:232
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:241
-#: admin/src/pages/donors/DonorList.js:338
+#: admin/src/pages/donors/DonorList.js:239
+#: admin/src/pages/donors/DonorList.js:336
 msgid "Repeat Donors"
 msgstr "Toistuvat lahjoittajat"
 
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:250
+#: admin/src/pages/donors/DonorList.js:248
 msgid "No donors yet."
 msgstr "Ei vielä lahjoittajia."
 
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:251
+#: admin/src/pages/donors/DonorList.js:249
 msgid "Donors will appear here once people start giving."
 msgstr "Lahjoittajat ilmestyvät tähän, kun ihmiset alkavat lahjoittaa."
 
@@ -10980,7 +10980,7 @@ msgstr "Jäsenet"
 #: src/DonorDashboard/FundraisersContextBuilder.php:299
 #: src/DonorDashboard/TeamsContextBuilder.php:224
 #: src/DonorDashboard/TeamsContextBuilder.php:289
-#: src/Email/EmailModule.php:316
+#: src/Email/EmailModule.php:341
 #: src/Email/TeamEmailListener.php:134
 #: src/Email/TeamEmailListener.php:173
 #: src/Email/templates/p2p-team-approved.php:14
@@ -11571,7 +11571,7 @@ msgstr "Liian monta yritystä. Pyydä uusi koodi."
 msgid "That code didn't match. Please try again."
 msgstr "Koodi ei täsmännyt. Yritä uudelleen."
 
-#: src/Email/EmailModule.php:132
+#: src/Email/EmailModule.php:143
 msgid "Your verification code"
 msgstr "Vahvistuskoodisi"
 
@@ -11589,7 +11589,7 @@ msgstr "Uusi varainkerääjä rekisteröityi: %s"
 msgid "You've reached %s of your goal!"
 msgstr "Olet saavuttanut %s tavoitteestasi!"
 
-#: src/Email/EmailModule.php:133
+#: src/Email/EmailModule.php:144
 msgid "Your fundraising page is live"
 msgstr "Varainkeruusivusi on julkaistu"
 
@@ -11816,23 +11816,23 @@ msgstr "Jäsentä ei löytynyt."
 msgid "You are not the captain of this team."
 msgstr "Et ole tämän tiimin kapteeni."
 
-#: src/Email/EmailModule.php:134
+#: src/Email/EmailModule.php:145
 msgid "You received a {amount} donation!"
 msgstr "Sait {amount} suuruisen lahjoituksen!"
 
-#: src/Email/EmailModule.php:135
+#: src/Email/EmailModule.php:146
 msgid "You've reached {milestone} of your goal!"
 msgstr "Olet saavuttanut {milestone} tavoitteestasi!"
 
-#: src/Email/EmailModule.php:136
+#: src/Email/EmailModule.php:147
 msgid "You're invited to join {team_name}"
 msgstr "Sinut on kutsuttu liittymään tiimiin {team_name}"
 
-#: src/Email/EmailModule.php:137
+#: src/Email/EmailModule.php:148
 msgid "A new member joined {team_name}"
 msgstr "Uusi jäsen liittyi tiimiin {team_name}"
 
-#: src/Email/EmailModule.php:138
+#: src/Email/EmailModule.php:149
 msgid "Your team {team_name} has been approved"
 msgstr "Tiimisi {team_name} on hyväksytty"
 
@@ -13870,13 +13870,13 @@ msgstr "tarvitaan vielä %s"
 
 #. translators: %s: total amount a donor has given
 #: admin/build/mission-admin.js:232
-#: admin/src/pages/donors/DonorList.js:325
+#: admin/src/pages/donors/DonorList.js:323
 msgid "%s lifetime"
 msgstr "%s kaikkiaan"
 
 #. translators: %s: percentage of donors who gave more than once
 #: admin/build/mission-admin.js:233
-#: admin/src/pages/donors/DonorList.js:344
+#: admin/src/pages/donors/DonorList.js:342
 msgid "%s%% of all donors"
 msgstr "%s %% kaikista lahjoittajista"
 
@@ -14577,7 +14577,7 @@ msgstr "Vuosiyhteenveto"
 msgid "Receive a yearly summary of your donations for your tax records"
 msgstr "Vastaanota vuosittainen yhteenveto lahjoituksistasi verotusta varten"
 
-#: src/Email/EmailModule.php:131
+#: src/Email/EmailModule.php:142
 msgid "Your {year} giving statement from {organization}"
 msgstr "Lahjoitusyhteenvetosi vuodelta {year}: {organization}"
 
@@ -14609,7 +14609,7 @@ msgid "Total (%s)"
 msgstr "Yhteensä (%s)"
 
 #: src/Rest/Endpoints/DonorStatementsEndpoint.php:127
-#: src/Statements/StatementSender.php:130
+#: src/Statements/StatementSender.php:145
 msgid "This donor has no donations for that year."
 msgstr "Tällä lahjoittajalla ei ole lahjoituksia kyseiseltä vuodelta."
 
@@ -14617,27 +14617,27 @@ msgstr "Tällä lahjoittajalla ei ole lahjoituksia kyseiseltä vuodelta."
 msgid "Sending was interrupted. The donor may already have this email, so it is not sent again automatically."
 msgstr "Lähetys keskeytyi. Lahjoittaja on ehkä jo saanut tämän sähköpostin, joten sitä ei lähetetä uudelleen automaattisesti."
 
-#: src/Statements/StatementArchive.php:73
+#: src/Statements/StatementArchive.php:74
 msgid "No donations found for this year."
 msgstr "Tältä vuodelta ei löytynyt lahjoituksia."
 
-#: src/Statements/StatementArchive.php:230
+#: src/Statements/StatementArchive.php:227
 msgid "This download has expired. Please start it again."
 msgstr "Tämä lataus on vanhentunut. Aloita se uudelleen."
 
-#: src/Statements/StatementRun.php:118
+#: src/Statements/StatementRun.php:122
 msgid "Statements are already being sent. Wait for that to finish, or cancel it first."
 msgstr "Yhteenvetoja lähetetään jo. Odota, että lähetys valmistuu, tai peruuta se ensin."
 
-#: src/Statements/StatementRun.php:130
+#: src/Statements/StatementRun.php:134
 msgid "There are no statements left to send for this year."
 msgstr "Tältä vuodelta ei ole enää lähetettäviä yhteenvetoja."
 
-#: src/Statements/StatementRun.php:150
+#: src/Statements/StatementRun.php:395
 msgid "No statements are being sent."
 msgstr "Yhteenvetoja ei lähetetä parhaillaan."
 
-#: src/Statements/StatementRun.php:330
+#: src/Statements/StatementRun.php:410
 msgid "The year-end statement email is turned off in Settings."
 msgstr "Vuosiyhteenvedon sähköposti on poistettu käytöstä asetuksissa."
 
@@ -14654,13 +14654,13 @@ msgstr "Poista testitila käytöstä, jotta voit lähettää yhteenvetoja lahjoi
 msgid "This statement is being sent right now."
 msgstr "Tätä yhteenvetoa lähetetään parhaillaan."
 
-#: src/Statements/StatementSender.php:142
+#: src/Statements/StatementSender.php:149
 msgid "Your site could not send the email. Check your mail configuration."
 msgstr "Sivustosi ei voinut lähettää sähköpostia. Tarkista sähköpostiasetukset."
 
 #: admin/build/mission-admin.js:231
 #: admin/build/mission-admin.js:329
-#: admin/src/pages/donors/DonorList.js:296
+#: admin/src/pages/donors/DonorList.js:294
 #: admin/src/pages/tools/statements/SendCard.js:71
 msgid "Year-End Statements"
 msgstr "Vuosiyhteenvedot"
@@ -14886,3 +14886,7 @@ msgstr "Lähetä sähköpostit"
 #: admin/src/pages/Tools.js:37
 msgid "Statements"
 msgstr "Yhteenvedot"
+
+#: src/Statements/StatementRun.php:277
+msgid "Sending keeps stopping partway. Check your site's error log, then resume."
+msgstr "Lähetys keskeytyy toistuvasti. Tarkista sivustosi virheloki ja jatka sitten lähettämistä."
