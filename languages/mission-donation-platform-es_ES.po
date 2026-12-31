@@ -28,11 +28,13 @@ msgid "The free donation plugin for nonprofits. Powerful features, modern forms,
 msgstr "El plugin de donaciones gratuito para organizaciones sin ánimo de lucro. Funciones potentes, formularios modernos y sin necesidad de extensiones."
 
 #. Author of the plugin
-#: src/Admin/AdminModule.php:335
-#: src/Admin/AdminModule.php:336
+#: src/Admin/AdminModule.php:338
+#: src/Admin/AdminModule.php:339
 #: src/Blocks/BlocksModule.php:283
 #: admin/build/mission-admin.js:247
+#: admin/build/mission-admin.js:347
 #: admin/src/components/OnboardingModal.js:480
+#: admin/src/pages/tools/migration/TotalsComparison.js:128
 msgid "Mission"
 msgstr "Mission"
 
@@ -260,7 +262,7 @@ msgstr "Número de donantes"
 
 #: blocks/build/campaign-statistics/index.php:62
 #: blocks/src/campaign-statistics/index.php:62
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:409
 #: admin/src/pages/transactions/TransactionList.js:480
 #: blocks/build/campaign-statistics/index.js:1
@@ -473,7 +475,7 @@ msgstr "Indica el nombre del homenajeado."
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:295
 #: admin/build/mission-admin.js:327
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:195
 #: admin/src/pages/donors/DonorDetailsCard.js:38
 #: admin/src/pages/donors/DonorList.js:87
@@ -546,7 +548,7 @@ msgstr "Indica una dirección de correo electrónico válida."
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/onboarding/StepBasics.js:52
 #: admin/src/pages/donors/AddDonorDrawer.js:310
 #: admin/src/pages/donors/DonorDetailsCard.js:58
@@ -617,7 +619,7 @@ msgstr "Dirección"
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/onboarding/StepDetails.js:37
 #: admin/src/pages/donors/AddDonorDrawer.js:264
 #: admin/src/pages/donors/EditDonorDrawer.js:301
@@ -695,7 +697,7 @@ msgstr "Selecciona una opción"
 #: blocks/src/donation-form/index.php:771
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:71
 #: admin/src/pages/donors/AddDonorDrawer.js:83
 #: admin/src/pages/donors/EditDonorDrawer.js:105
@@ -729,7 +731,7 @@ msgstr "comisión de procesamiento"
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/CampaignList.js:343
 #: admin/src/pages/settings/EmailsPanel.js:35
 #: admin/src/pages/tools/WebhooksPanel.js:375
@@ -758,7 +760,7 @@ msgstr "Quiero cubrir la comisión"
 #: src/Export/ExportService.php:545
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:215
 #: admin/src/pages/donors/EditDonorDrawer.js:247
 #: admin/src/pages/transactions/AddDonationDrawer.js:562
@@ -779,7 +781,7 @@ msgstr "Este campo está incompleto."
 #: src/Export/ExportService.php:550
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:231
 #: admin/src/pages/donors/EditDonorDrawer.js:264
 #: admin/src/pages/transactions/AddDonationDrawer.js:578
@@ -1229,8 +1231,8 @@ msgstr "Tu página está pendiente de aprobación. Puedes editarla ahora y se pu
 msgid "Raised"
 msgstr "Recaudado"
 
-#: src/Admin/AdminModule.php:373
-#: src/Admin/AdminModule.php:374
+#: src/Admin/AdminModule.php:376
+#: src/Admin/AdminModule.php:377
 #: src/Export/ExportService.php:190
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:249
@@ -1238,13 +1240,13 @@ msgstr "Recaudado"
 #: admin/build/mission-admin.js:296
 #: admin/build/mission-admin.js:337
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:343
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/donors/DonorList.js:203
 #: admin/src/pages/donors/DonorList.js:277
 #: admin/src/pages/tools/ExportPanel.js:8
 #: admin/src/pages/tools/import-types.js:8
-#: admin/src/pages/tools/migration/MigrationReport.js:8
+#: admin/src/pages/tools/migration/entityLabels.js:5
 #: admin/src/pages/tools/migration/ProgressTimeline.js:7
 #: admin/src/pages/tools/migration/ScanResults.js:6
 #: admin/src/pages/tools/statements/SendCard.js:54
@@ -1315,7 +1317,7 @@ msgstr "Comparte tu página"
 #: blocks/build/donor-dashboard/parts/fundraiser-detail.php:228
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:228
 #: src/P2P/SignupModal.php:121
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:408
 #: admin/src/pages/tools/WebhooksPanel.js:321
 msgid "Copy"
@@ -1459,7 +1461,7 @@ msgstr "Enviar invitación"
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:295
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/StatusBadge.js:23
 #: admin/src/constants.js:77
 #: admin/src/constants.js:110
@@ -1490,9 +1492,9 @@ msgstr "Pendiente"
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:266
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:341
-#: admin/build/mission-admin.js:342
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:344
+#: admin/build/mission-admin.js:345
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:39
 #: admin/src/pages/donors/DonorList.js:52
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:263
@@ -1531,9 +1533,9 @@ msgstr "Donante"
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:341
-#: admin/build/mission-admin.js:342
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:344
+#: admin/build/mission-admin.js:345
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:84
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:158
 #: admin/src/pages/donors/DonorSubscriptionsCard.js:22
@@ -1572,7 +1574,7 @@ msgstr "Importe"
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:31
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:171
 #: admin/src/pages/settings/email-templates.js:40
@@ -1628,7 +1630,7 @@ msgstr "Todos los tipos"
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:103
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:83
 #: admin/src/pages/transactions/TransactionDetailsCard.js:208
@@ -1649,7 +1651,7 @@ msgstr "Única"
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:102
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:82
 #: admin/src/pages/donors/DonorDetail.js:147
@@ -1663,7 +1665,7 @@ msgstr "Recurrente"
 #: blocks/build/donor-dashboard/parts/history.php:51
 #: blocks/src/donor-dashboard/parts/history.php:51
 #: admin/build/mission-admin.js:330
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/LogsPanel.js:237
 #: admin/src/pages/tools/WebhookDeliveryLog.js:300
 msgid "Loading…"
@@ -1701,7 +1703,8 @@ msgstr "Historial de donaciones"
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:347
+#: admin/build/mission-admin.js:366
 #: admin/src/components/onboarding/StepDone.js:171
 #: admin/src/components/onboarding/StepNav.js:8
 #: admin/src/components/TransactionsTableCard.js:57
@@ -1714,6 +1717,7 @@ msgstr "Historial de donaciones"
 #: admin/src/pages/subscriptions/SubscriptionList.js:117
 #: admin/src/pages/teams/TeamDetailsCard.js:21
 #: admin/src/pages/teams/TeamList.js:58
+#: admin/src/pages/tools/migration/TotalsComparison.js:126
 #: admin/src/pages/transactions/AddDonationDrawer.js:644
 #: admin/src/pages/transactions/TransactionDetailsCard.js:276
 #: admin/src/pages/transactions/TransactionList.js:184
@@ -1747,16 +1751,19 @@ msgstr "Campaña"
 #: src/Export/ExportService.php:677
 #: src/Export/ExportService.php:840
 #: src/Export/ExportService.php:1083
+#: src/Rest/Endpoints/MigrationEndpoint.php:179
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:284
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:344
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:92
 #: admin/src/pages/campaigns/CampaignCreateModal.js:22
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:184
 #: admin/src/pages/tools/ConfirmationModal.js:43
+#: admin/src/pages/tools/migration/MigrationReceipt.js:93
 #: admin/src/pages/transactions/DedicationSection.js:320
 #: admin/src/pages/transactions/TransactionDetailsCard.js:307
 #: admin/src/pages/transactions/TransactionList.js:212
@@ -1788,7 +1795,7 @@ msgstr "Tipo"
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:270
 #: admin/build/mission-admin.js:275
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:109
 #: admin/src/pages/campaigns/CampaignList.js:119
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:195
@@ -1937,10 +1944,10 @@ msgstr "Verificación enviada a"
 #: admin/build/mission-admin.js:284
 #: admin/build/mission-admin.js:295
 #: admin/build/mission-admin.js:296
-#: admin/build/mission-admin.js:350
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:369
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:355
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:374
+#: admin/build/mission-admin.js:375
 #: admin/src/components/NotesCard.js:202
 #: admin/src/components/NotesCard.js:258
 #: admin/src/pages/campaigns/CampaignCreateModal.js:202
@@ -1950,8 +1957,8 @@ msgstr "Verificación enviada a"
 #: admin/src/pages/donors/EditDonorDrawer.js:189
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:119
 #: admin/src/pages/fundraisers/FundraiserDetail.js:466
-#: admin/src/pages/Settings.js:490
-#: admin/src/pages/Settings.js:553
+#: admin/src/pages/Settings.js:486
+#: admin/src/pages/Settings.js:549
 #: admin/src/pages/teams/EditTeamDrawer.js:100
 #: admin/src/pages/teams/TeamDetail.js:499
 #: admin/src/pages/teams/TeamMembersCard.js:196
@@ -2085,7 +2092,7 @@ msgstr "Descargar el PDF del recibo anual"
 
 #: blocks/build/donor-dashboard/parts/receipts.php:51
 #: blocks/src/donor-dashboard/parts/receipts.php:51
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:307
 msgid "Download PDF"
 msgstr "Descargar PDF"
@@ -2111,7 +2118,7 @@ msgstr "Todavía no tienes ninguna donación recurrente. Cuando configures un do
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/constants.js:104
 #: admin/src/constants.js:144
 #: admin/src/pages/campaigns/CampaignList.js:50
@@ -2207,7 +2214,7 @@ msgstr "Pausar"
 
 #: blocks/build/donor-dashboard/parts/recurring.php:123
 #: blocks/src/donor-dashboard/parts/recurring.php:123
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/RunCard.js:94
 msgid "Resume"
 msgstr "Reanudar"
@@ -2236,7 +2243,7 @@ msgstr "Anteriores"
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/constants.js:89
 #: admin/src/constants.js:128
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:48
@@ -2406,13 +2413,16 @@ msgstr "Sé el primero en contribuir y animar a este recaudador."
 
 #. translators: %s: number of donations
 #. translators: %s: donation count toward goal.
+#. translators: %s: number of donations.
 #: blocks/build/fundraiser-supporters/index.php:56
 #: blocks/src/fundraiser-supporters/index.php:56
 #: src/DonorDashboard/FundraisersContextBuilder.php:278
 #: admin/build/mission-admin.js:190
 #: admin/build/mission-admin.js:220
+#: admin/build/mission-admin.js:347
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:295
 #: admin/src/pages/dashboard/ActivityFeed.js:711
+#: admin/src/pages/tools/migration/TotalsComparison.js:47
 msgid "%s donation"
 msgid_plural "%s donations"
 msgstr[0] "%s donación"
@@ -2628,8 +2638,10 @@ msgid "View my page"
 msgstr "Ver mi página"
 
 #. translators: %s: number of fundraisers on the team
+#. translators: %s: number of fundraisers.
 #: blocks/build/team-members/index.php:55
 #: blocks/src/team-members/index.php:55
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:307
 msgid "%s fundraiser"
 msgid_plural "%s fundraisers"
 msgstr[0] "%s recaudador"
@@ -2815,13 +2827,13 @@ msgstr "Mission Donation Platform requiere WordPress 6.7 o superior."
 msgid "Mission Donor"
 msgstr "Donante de Mission"
 
-#: src/Admin/AdminModule.php:346
-#: src/Admin/AdminModule.php:347
+#: src/Admin/AdminModule.php:349
+#: src/Admin/AdminModule.php:350
 msgid "Dashboard"
 msgstr "Panel"
 
-#: src/Admin/AdminModule.php:355
-#: src/Admin/AdminModule.php:356
+#: src/Admin/AdminModule.php:358
+#: src/Admin/AdminModule.php:359
 #: src/Campaigns/CampaignPostType.php:113
 #: src/Campaigns/CampaignPostType.php:230
 #: src/Campaigns/CampaignPostType.php:240
@@ -2830,30 +2842,30 @@ msgstr "Panel"
 #: admin/build/mission-admin.js:296
 #: admin/build/mission-admin.js:337
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:343
+#: admin/build/mission-admin.js:341
 #: admin/src/pages/campaigns/CampaignList.js:465
 #: admin/src/pages/campaigns/CampaignList.js:521
 #: admin/src/pages/tools/ExportPanel.js:11
 #: admin/src/pages/tools/import-types.js:11
-#: admin/src/pages/tools/migration/MigrationReport.js:7
+#: admin/src/pages/tools/migration/entityLabels.js:4
 #: admin/src/pages/tools/migration/ProgressTimeline.js:6
 #: admin/src/pages/tools/migration/ScanResults.js:11
 msgid "Campaigns"
 msgstr "Campañas"
 
-#: src/Admin/AdminModule.php:364
-#: src/Admin/AdminModule.php:365
+#: src/Admin/AdminModule.php:367
+#: src/Admin/AdminModule.php:368
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:295
 #: admin/build/mission-admin.js:296
 #: admin/build/mission-admin.js:337
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:343
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/CampaignList.js:197
 #: admin/src/pages/tools/ExportPanel.js:23
 #: admin/src/pages/tools/import-types.js:23
-#: admin/src/pages/tools/migration/MigrationReport.js:10
+#: admin/src/pages/tools/migration/entityLabels.js:7
 #: admin/src/pages/tools/migration/ProgressTimeline.js:9
 #: admin/src/pages/tools/migration/ScanResults.js:9
 #: admin/src/pages/transactions/TransactionList.js:388
@@ -2861,8 +2873,8 @@ msgstr "Campañas"
 msgid "Transactions"
 msgstr "Transacciones"
 
-#: src/Admin/AdminModule.php:383
-#: src/Admin/AdminModule.php:384
+#: src/Admin/AdminModule.php:386
+#: src/Admin/AdminModule.php:387
 #: src/P2P/FundraiserPostType.php:72
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:295
@@ -2873,8 +2885,8 @@ msgstr "Transacciones"
 msgid "Fundraisers"
 msgstr "Recaudadores"
 
-#: src/Admin/AdminModule.php:392
-#: src/Admin/AdminModule.php:393
+#: src/Admin/AdminModule.php:395
+#: src/Admin/AdminModule.php:396
 #: src/P2P/TeamPostType.php:69
 #: admin/build/mission-admin.js:270
 #: admin/build/mission-admin.js:295
@@ -2885,8 +2897,8 @@ msgstr "Recaudadores"
 msgid "Teams"
 msgstr "Equipos"
 
-#: src/Admin/AdminModule.php:402
-#: src/Admin/AdminModule.php:403
+#: src/Admin/AdminModule.php:405
+#: src/Admin/AdminModule.php:406
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:266
@@ -2894,25 +2906,25 @@ msgstr "Equipos"
 #: admin/build/mission-admin.js:296
 #: admin/build/mission-admin.js:337
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:343
+#: admin/build/mission-admin.js:341
 #: admin/src/pages/donors/DonorSubscriptionsCard.js:14
 #: admin/src/pages/subscriptions/SubscriptionList.js:259
 #: admin/src/pages/subscriptions/SubscriptionList.js:316
 #: admin/src/pages/tools/ExportPanel.js:27
 #: admin/src/pages/tools/import-types.js:27
-#: admin/src/pages/tools/migration/MigrationReport.js:9
+#: admin/src/pages/tools/migration/entityLabels.js:6
 #: admin/src/pages/tools/migration/ProgressTimeline.js:8
 #: admin/src/pages/tools/migration/ScanResults.js:14
 msgid "Subscriptions"
 msgstr "Suscripciones"
 
-#: src/Admin/AdminModule.php:411
-#: src/Admin/AdminModule.php:412
-#: src/Admin/AdminModule.php:439
+#: src/Admin/AdminModule.php:414
+#: src/Admin/AdminModule.php:415
+#: src/Admin/AdminModule.php:442
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/campaigns/CampaignTabNav.js:6
-#: admin/src/pages/Settings.js:402
+#: admin/src/pages/Settings.js:398
 #: assets/shared/ImageBlockEdit.js:64
 #: blocks/build/campaign-description/index.js:1
 #: blocks/build/campaign-image/index.js:1
@@ -2951,14 +2963,14 @@ msgstr "Suscripciones"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: src/Admin/AdminModule.php:420
-#: src/Admin/AdminModule.php:421
-#: admin/build/mission-admin.js:370
+#: src/Admin/AdminModule.php:423
+#: src/Admin/AdminModule.php:424
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Tools.js:238
 msgid "Tools"
 msgstr "Herramientas"
 
-#: src/Admin/AdminModule.php:508
+#: src/Admin/AdminModule.php:511
 msgid "Mission Test Mode Active"
 msgstr "Modo de pruebas de Mission activo"
 
@@ -3167,7 +3179,7 @@ msgstr "Guardar cambios"
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:295
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/NotesCard.js:214
 #: admin/src/pages/settings/SaveBar.js:30
 #: admin/src/pages/tools/ComingSoonPanel.js:303
@@ -3290,7 +3302,7 @@ msgstr "Total donado"
 #: blocks/build/donor-dashboard/parts/fundraiser-detail.php:47
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:47
 #: src/DonorDashboard/DashboardContextBuilder.php:609
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:205
 #: blocks/build/donor-dashboard/index.js:1
 #: blocks/src/donor-dashboard/edit/Edit.js:75
@@ -3581,7 +3593,7 @@ msgstr "Enviar a"
 
 #: src/Email/templates/admin-mail-dedication.php:51
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:110
 #: admin/src/pages/transactions/TransactionList.js:124
 msgid "Donation"
@@ -3707,7 +3719,7 @@ msgid "A partial refund of <strong>%1$s</strong> (of %2$s) has been issued to <s
 msgstr "Se ha emitido un reembolso parcial de <strong>%1$s</strong> (de %2$s) a <strong>%3$s</strong>."
 
 #: src/Email/templates/admin-refund.php:63
-#: admin/build/mission-admin.js:369
+#: admin/build/mission-admin.js:374
 #: admin/src/pages/transactions/TransactionDetail.js:457
 msgid "Refund amount"
 msgstr "Importe del reembolso"
@@ -3855,7 +3867,7 @@ msgstr "Este enlace caduca en %s horas. Si no has solicitado restablecer la cont
 #: src/Email/templates/payment-failed.php:18
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/settings/email-templates.js:102
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:27
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:37
@@ -3889,7 +3901,7 @@ msgstr "Tu donación recurrente se ha procesado correctamente."
 #: src/Email/templates/subscription-activated.php:51
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:140
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:305
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:192
 msgid "Next payment"
@@ -3953,7 +3965,7 @@ msgstr "Este generoso gesto de bondad ayudará a %s a seguir marcando la diferen
 #: src/Export/P2PColumns.php:64
 #: src/Export/P2PColumns.php:86
 #: src/Export/P2PColumns.php:102
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:522
 msgid "Name"
 msgstr "Nombre"
@@ -4102,7 +4114,7 @@ msgstr "ID de donante"
 #: src/Export/ExportService.php:692
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:143
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:465
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:193
 msgid "Subscription ID"
@@ -4149,8 +4161,8 @@ msgstr "Importe reembolsado"
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:136
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/components/onboarding/StepBasics.js:72
 #: admin/src/pages/settings/GeneralPanel.js:458
 #: admin/src/pages/settings/GeneralPanel.js:472
@@ -4211,7 +4223,7 @@ msgstr "Título"
 #: src/Export/ExportService.php:830
 #: src/Export/P2PColumns.php:65
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/onboarding/StepCampaign.js:76
 #: admin/src/pages/tools/WebhookModal.js:240
 msgid "Description"
@@ -4311,8 +4323,8 @@ msgstr "Notificación enviada"
 
 #: src/Export/ExportService.php:1201
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:358
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:363
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:372
 #: admin/src/pages/tools/StatusPanel.js:534
 #: admin/src/pages/tools/StatusPanel.js:541
@@ -4322,8 +4334,8 @@ msgstr "Sí"
 
 #: src/Export/ExportService.php:1201
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:358
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:363
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:373
 #: admin/src/pages/tools/StatusPanel.js:535
 #: admin/src/pages/tools/StatusPanel.js:544
@@ -4547,39 +4559,39 @@ msgstr "La columna «%1$s» tiene la fecha no interpretable '%2$s'. %3$s"
 msgid "Will be left blank."
 msgstr "Se dejará en blanco."
 
-#: src/Migration/MigrationService.php:84
+#: src/Migration/MigrationService.php:85
 msgid "Unknown migration source."
 msgstr "Origen de migración desconocido."
 
 #. translators: %s: source plugin name.
-#: src/Migration/MigrationService.php:93
+#: src/Migration/MigrationService.php:94
 msgid "No %s data was found on this site."
 msgstr "No se encontraron datos de %s en este sitio."
 
-#: src/Migration/MigrationService.php:116
+#: src/Migration/MigrationService.php:117
 msgid "This migration source is not available."
 msgstr "Este origen de migración no está disponible."
 
-#: src/Migration/MigrationService.php:127
-#: src/Migration/MigrationService.php:305
+#: src/Migration/MigrationService.php:128
+#: src/Migration/MigrationService.php:332
 msgid "A migration is already running."
 msgstr "Ya hay una migración en curso."
 
-#: src/Migration/MigrationService.php:179
+#: src/Migration/MigrationService.php:180
 msgid "No migration has been run yet."
 msgstr "Todavía no se ha ejecutado ninguna migración."
 
-#: src/Migration/MigrationService.php:189
-#: src/Migration/MigrationService.php:241
-#: src/Migration/MigrationService.php:285
+#: src/Migration/MigrationService.php:190
+#: src/Migration/MigrationService.php:268
+#: src/Migration/MigrationService.php:312
 msgid "Migration not found."
 msgstr "Migración no encontrada."
 
-#: src/Migration/MigrationService.php:293
+#: src/Migration/MigrationService.php:320
 msgid "The migration is still running. Cancel it before resetting."
 msgstr "La migración sigue en curso. Cancélala antes de restablecer."
 
-#: src/Migration/MigrationService.php:376
+#: src/Migration/MigrationService.php:408
 msgid "The migration source is no longer registered."
 msgstr "El origen de migración ya no está registrado."
 
@@ -4591,52 +4603,44 @@ msgstr "Donantes, donaciones, campañas, recurrentes"
 msgid "Donors, donations, campaigns, plans"
 msgstr "Donantes, donaciones, campañas, planes"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:63
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:66
 msgid "Donors, donations, campaigns, subscriptions"
 msgstr "Donantes, donaciones, campañas, suscripciones"
 
 #. translators: %s: GiveWP version number.
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:162
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:180
 msgid "GiveWP %s detected"
 msgstr "GiveWP %s detectado"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:163
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:181
 msgid "GiveWP data detected"
 msgstr "Datos de GiveWP detectados"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:168
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:186
 msgid "Mission is active and up to date"
 msgstr "Mission está activo y actualizado"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:182
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:200
 msgid "Database tables ready"
 msgstr "Tablas de la base de datos listas"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:183
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:201
 msgid "Database tables need updating. Reload this page to run the update."
 msgstr "Las tablas de la base de datos necesitan actualizarse. Recarga esta página para ejecutar la actualización."
 
 #. translators: 1: PHP version, 2: PHP memory limit.
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:191
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:209
 msgid "PHP %1$s · Memory limit %2$s"
 msgstr "PHP %1$s · Límite de memoria %2$s"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:210
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:228
 msgid "This GiveWP version has no campaigns. Each donation form will become a Mission campaign instead."
 msgstr "Esta versión de GiveWP no tiene campañas. En su lugar, cada formulario de donación se convertirá en una campaña de Mission."
 
 #. translators: 1: GiveWP billing period, 2: billing frequency multiplier.
-#: src/Migration/Migrators/GiveWP/Readers/SubscriptionReader.php:235
+#: src/Migration/Migrators/GiveWP/Readers/SubscriptionReader.php:242
 msgid "Billing cadence \"%1$s x%2$d\" is not supported and was migrated as monthly."
 msgstr "La frecuencia de cobro «%1$s x%2$d» no es compatible y se migró como mensual."
-
-#: src/Migration/Writers/SubscriptionWriter.php:72
-msgid "The subscription donor was not migrated, so the subscription was skipped."
-msgstr "El donante de la suscripción no se migró, así que la suscripción se omitió."
-
-#: src/Migration/Writers/TransactionWriter.php:82
-msgid "The donation donor was not migrated, so the donation was skipped."
-msgstr "El donante de la donación no se migró, así que la donación se omitió."
 
 #: src/Models/Donor.php:203
 #: src/Models/Donor.php:241
@@ -4697,7 +4701,7 @@ msgstr "Equipo"
 #: src/Models/Team.php:426
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:76
 #: admin/src/pages/donors/EditDonorDrawer.js:110
 #: admin/src/pages/transactions/AddDonationDrawer.js:292
@@ -5311,7 +5315,7 @@ msgstr "No tienes permiso para importar datos."
 msgid "No file was uploaded."
 msgstr "No se ha subido ningún archivo."
 
-#: src/Rest/Endpoints/MigrationEndpoint.php:131
+#: src/Rest/Endpoints/MigrationEndpoint.php:212
 msgid "You do not have permission to manage migrations."
 msgstr "No tienes permiso para gestionar migraciones."
 
@@ -5404,7 +5408,7 @@ msgid "Unknown"
 msgstr "Desconocido"
 
 #: src/Rest/Endpoints/SystemStatusEndpoint.php:149
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:423
 msgid "Not available"
 msgstr "No disponible"
@@ -5482,7 +5486,7 @@ msgid "Donor not found."
 msgstr "Donante no encontrado."
 
 #: src/Rest/RestErrors.php:45
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:242
 msgid "Transaction not found."
 msgstr "Transacción no encontrada."
@@ -5528,17 +5532,17 @@ msgid "Too many attempts. Please try again in a few minutes."
 msgstr "Demasiados intentos. Inténtalo de nuevo dentro de unos minutos."
 
 #: admin/build/mission-admin.js:1
-#: admin/src/components/TestModeBanner.js:18
+#: admin/src/components/TestModeBanner.js:25
 msgid "Test Mode"
 msgstr "Modo de prueba"
 
 #: admin/build/mission-admin.js:1
-#: admin/src/components/TestModeBanner.js:20
+#: admin/src/components/TestModeBanner.js:27
 msgid "No real charges are being made. Stats shown are based on test transactions."
 msgstr "No se está realizando ningún cargo real. Las estadísticas mostradas se basan en transacciones de prueba."
 
 #: admin/build/mission-admin.js:1
-#: admin/src/components/TestModeBanner.js:27
+#: admin/src/components/TestModeBanner.js:34
 msgid "Go Live"
 msgstr "Pasar a producción"
 
@@ -5804,7 +5808,7 @@ msgstr "Crear campaña"
 #: src/DonorDashboard/DashboardStrings.php:27
 #: src/P2P/SignupModal.php:119
 #: admin/build/mission-admin.js:177
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/campaigns/CampaignCreateModal.js:135
 #: admin/src/pages/tools/StatementsPanel.js:29
 msgid "Something went wrong. Please try again."
@@ -5847,8 +5851,8 @@ msgstr "Ver"
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:192
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/campaigns/CampaignList.js:360
 #: admin/src/pages/campaigns/CampaignList.js:400
 #: admin/src/pages/campaigns/tabs/settings/DangerZone.js:98
@@ -5866,8 +5870,8 @@ msgstr "¿Seguro que quieres eliminar esta campaña?"
 
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:192
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/campaigns/CampaignList.js:374
 #: admin/src/pages/campaigns/tabs/settings/DangerZone.js:77
 #: admin/src/pages/tools/WebhooksPanel.js:181
@@ -5924,7 +5928,7 @@ msgid "Add Campaign"
 msgstr "Añadir campaña"
 
 #: admin/build/mission-admin.js:184
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/CampaignHero.js:83
 #: admin/src/pages/tools/StatusPanel.js:740
 #: admin/src/pages/tools/WebhookModal.js:407
@@ -5985,7 +5989,7 @@ msgstr "/año"
 
 #: src/DonorDashboard/DashboardLabels.php:151
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/constants.js:71
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:33
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:210
@@ -5997,7 +6001,7 @@ msgstr "Completada"
 #: src/DonorDashboard/DashboardLabels.php:152
 #: src/Receipts/templates/annual-receipt.php:118
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/constants.js:83
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:43
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:214
@@ -6009,7 +6013,7 @@ msgstr "Reembolsada"
 #: src/DonorDashboard/DashboardLabels.php:154
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/constants.js:95
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:53
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:222
@@ -6145,7 +6149,7 @@ msgstr "Cambios guardados"
 #: admin/build/mission-admin.js:257
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:275
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/tabs/EditPageTab.js:284
 #: admin/src/pages/donors/EditDonorDrawer.js:202
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:128
@@ -6702,7 +6706,9 @@ msgstr "Aún no hay actividad"
 msgid "Activity will appear here as donations come in."
 msgstr "La actividad aparecerá aquí a medida que lleguen las donaciones."
 
+#: admin/build/mission-admin.js:1
 #: admin/build/mission-admin.js:247
+#: admin/src/components/MigrationRerunBanner.js:69
 #: admin/src/pages/dashboard/ReviewBanner.js:76
 #: admin/src/pages/dashboard/ReviewBanner.js:144
 msgid "Dismiss"
@@ -6770,7 +6776,7 @@ msgid "Basics"
 msgstr "Conceptos básicos"
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/components/onboarding/StepNav.js:7
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:143
 #: blocks/build/donation-form/index.js:4
@@ -7003,16 +7009,16 @@ msgid "Go to Dashboard"
 msgstr "Ir al panel"
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/components/OnboardingModal.js:156
-#: admin/src/pages/Settings.js:132
+#: admin/src/pages/Settings.js:133
 msgid "Stripe connection was cancelled. You can try again whenever you’re ready."
 msgstr "Se canceló la conexión con Stripe. Puedes volver a intentarlo cuando quieras."
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/components/OnboardingModal.js:200
-#: admin/src/pages/Settings.js:214
+#: admin/src/pages/Settings.js:215
 msgid "Stripe connected, but your account isn’t ready to accept payments yet. Finish setting up your account on the Stripe Dashboard."
 msgstr "Stripe se conectó, pero tu cuenta aún no está lista para aceptar pagos. Termina de configurar tu cuenta en el panel de Stripe."
 
@@ -7053,7 +7059,7 @@ msgstr "frente a la semana pasada"
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:263
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Dashboard.js:19
 #: admin/src/pages/subscriptions/SubscriptionList.js:245
 #: admin/src/pages/transactions/TransactionList.js:307
@@ -7073,7 +7079,7 @@ msgstr "Últimos 30 días"
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:100
 #: admin/src/pages/donors/EditDonorDrawer.js:132
 #: admin/src/pages/transactions/AddDonationDrawer.js:335
@@ -7083,7 +7089,7 @@ msgstr "Corrige los errores de abajo e inténtalo de nuevo."
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:295
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:136
 #: admin/src/pages/donors/EditDonorDrawer.js:166
 #: admin/src/pages/tools/CleanupPanel.js:409
@@ -7106,7 +7112,7 @@ msgstr "Añadir donante"
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:248
 #: admin/src/pages/donors/EditDonorDrawer.js:283
 #: admin/src/pages/transactions/AddDonationDrawer.js:698
@@ -7115,7 +7121,7 @@ msgstr "Dirección, línea 1"
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:255
 #: admin/src/pages/donors/EditDonorDrawer.js:291
 #: admin/src/pages/transactions/AddDonationDrawer.js:705
@@ -7124,7 +7130,7 @@ msgstr "Dirección, línea 2"
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:279
 #: admin/src/pages/donors/EditDonorDrawer.js:317
 #: admin/src/pages/transactions/AddDonationDrawer.js:729
@@ -7157,7 +7163,7 @@ msgstr "Consulta y gestiona todos los donantes."
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:249
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:193
 #: admin/src/pages/donors/DonorList.js:227
 #: admin/src/pages/donors/DonorList.js:312
@@ -7297,7 +7303,7 @@ msgstr "Donación media"
 
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/donors/DonorDetail.js:216
 #: admin/src/pages/subscriptions/SubscriptionDetail.js:366
 #: admin/src/pages/transactions/TransactionDetail.js:413
@@ -7339,7 +7345,7 @@ msgid "All changes saved."
 msgstr "Todos los cambios guardados."
 
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/settings/GeneralPanel.js:71
 #: admin/src/pages/tools/StatusPanel.js:257
 #: blocks/build/donation-form/index.js:2
@@ -7358,8 +7364,8 @@ msgid "Make default"
 msgstr "Establecer como predeterminada"
 
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:564
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:560
 #: admin/src/pages/settings/GeneralPanel.js:109
 msgid "Disconnect"
 msgstr "Desconectar"
@@ -7405,8 +7411,8 @@ msgid "Go to Stripe Dashboard →"
 msgstr "Ir al panel de Stripe →"
 
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/settings/GeneralPanel.js:263
 #: admin/src/pages/settings/GeneralPanel.js:280
 #: admin/src/pages/tools/StatusPanel.js:55
@@ -7895,7 +7901,7 @@ msgstr "Enviar correo de prueba"
 #: src/DonorDashboard/DashboardStrings.php:60
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/DonorStatementsCard.js:99
 #: admin/src/pages/settings/EmailEditor.js:295
 #: admin/src/pages/tools/WebhooksPanel.js:492
@@ -7919,7 +7925,7 @@ msgid "and %d others"
 msgstr "y %d más"
 
 #: admin/build/mission-admin.js:262
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/settings/EmailsPanel.js:204
 #: admin/src/pages/tools/StatusPanel.js:270
 #: blocks/build/donation-form/index.js:2
@@ -8044,7 +8050,7 @@ msgid "Provide a downloadable year-end giving summary for tax purposes."
 msgstr "Proporciona un resumen de donaciones de fin de año descargable con fines fiscales."
 
 #: admin/build/mission-admin.js:263
-#: admin/src/pages/Settings.js:54
+#: admin/src/pages/Settings.js:55
 #: admin/src/pages/settings/DonorPortalPanel.js:135
 msgid "Donor Portal"
 msgstr "Portal del donante"
@@ -8086,18 +8092,18 @@ msgid "Control what donors can do from their dashboard."
 msgstr "Controla lo que los donantes pueden hacer desde su panel."
 
 #: admin/build/mission-admin.js:263
-#: admin/src/pages/Settings.js:16
+#: admin/src/pages/Settings.js:17
 msgid "General"
 msgstr "General"
 
 #: admin/build/mission-admin.js:263
-#: admin/src/pages/Settings.js:35
+#: admin/src/pages/Settings.js:36
 msgid "Emails"
 msgstr "Correos electrónicos"
 
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:327
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/subscriptions/SubscriptionList.js:54
 #: admin/src/pages/tools/logs-utils.js:19
 #: admin/src/pages/transactions/TransactionDetail.js:41
@@ -8211,7 +8217,7 @@ msgstr "Marcar como enviada"
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:120
 #: admin/build/mission-admin.js:257
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:194
 #: admin/src/pages/fundraisers/FundraiserDetailsCard.js:99
 #: admin/src/pages/transactions/DedicationSection.js:244
@@ -8272,6 +8278,8 @@ msgid "No dedication on this donation"
 msgstr "No hay dedicatoria en esta donación"
 
 #: admin/build/mission-admin.js:268
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:138
 #: admin/src/pages/transactions/TransactionDetailsCard.js:128
 #: admin/src/pages/transactions/TransactionDetailsCard.js:165
 msgid "No campaign"
@@ -8485,8 +8493,8 @@ msgstr "Método de pago actualizado"
 
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:361
 #: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:36
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:114
 #: admin/src/pages/transactions/TransactionActivityCard.js:8
@@ -8495,7 +8503,7 @@ msgid "Payment completed"
 msgstr "Pago completado"
 
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:38
 #: admin/src/pages/transactions/TransactionActivityCard.js:14
 msgid "Status changed"
@@ -8520,7 +8528,7 @@ msgstr "Actividad"
 
 #: admin/build/mission-admin.js:252
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/ActionsDropdown.js:40
 #: admin/src/pages/donors/DonorStatementsCard.js:60
 #: admin/src/pages/tools/WebhooksPanel.js:147
@@ -8589,7 +8597,7 @@ msgid "Failed to update subscription."
 msgstr "No se pudo actualizar la suscripción."
 
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/subscriptions/SubscriptionDetail.js:367
 #: admin/src/pages/transactions/TransactionDetail.js:414
 msgid "Only visible to your team."
@@ -9117,7 +9125,7 @@ msgstr "Enviado"
 msgid "will be exported"
 msgstr "se exportarán"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:17
 msgid "Export"
 msgstr "Exportar"
@@ -9133,7 +9141,7 @@ msgid "Export All Data"
 msgstr "Exportar todos los datos"
 
 #: admin/build/mission-admin.js:296
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/tools/ExportPanel.js:447
 #: admin/src/pages/tools/statements/ZipCard.js:86
 msgid "Download ZIP"
@@ -9530,9 +9538,7 @@ msgid "Warnings"
 msgstr "Avisos"
 
 #: admin/build/mission-admin.js:327
-#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/logs-utils.js:9
-#: admin/src/pages/tools/migration/MigrationReport.js:139
 msgid "Errors"
 msgstr "Errores"
 
@@ -9772,138 +9778,116 @@ msgstr "Puedes salir de esta página sin problema. La migración sigue ejecután
 msgid "Cancel migration"
 msgstr "Cancelar la migración"
 
-#: admin/build/mission-admin.js:343
-#: admin/src/pages/tools/migration/MigrationReport.js:72
+#: admin/build/mission-admin.js:348
+#: admin/src/pages/tools/migration/MigrationReport.js:50
 msgid "Migration complete"
 msgstr "Migración completada"
 
-#: admin/build/mission-admin.js:343
-#: admin/src/pages/tools/migration/MigrationReport.js:74
+#: admin/build/mission-admin.js:348
+#: admin/src/pages/tools/migration/MigrationReport.js:52
 msgid "Migration failed"
 msgstr "La migración falló"
 
-#: admin/build/mission-admin.js:343
-#: admin/src/pages/tools/migration/MigrationReport.js:76
+#: admin/build/mission-admin.js:348
+#: admin/src/pages/tools/migration/MigrationReport.js:54
 msgid "Migration cancelled"
 msgstr "Migración cancelada"
 
-#. translators: %s: source plugin name.
-#: admin/build/mission-admin.js:344
+#: admin/build/mission-admin.js:350
 #: admin/src/pages/tools/migration/MigrationReport.js:82
-msgid "All your %s data has been moved to Mission. Review the migration receipt below."
-msgstr "Todos tus datos de %s se han movido a Mission. Revisa abajo el comprobante de la migración."
-
-#: admin/build/mission-admin.js:344
-#: admin/src/pages/tools/migration/MigrationReport.js:89
 msgid "The migration stopped before finishing. Anything already migrated is listed below, and you can remove it with Reset migration."
 msgstr "La migración se detuvo antes de terminar. Lo ya migrado aparece abajo, y puedes eliminarlo con «Restablecer migración»."
 
 #: admin/build/mission-admin.js:344
-#: admin/src/pages/tools/migration/MigrationReport.js:102
+#: admin/src/pages/tools/migration/MigrationReceipt.js:79
 msgid "Migration receipt"
 msgstr "Comprobante de la migración"
 
-#: admin/build/mission-admin.js:344
-#: admin/src/pages/tools/migration/MigrationReport.js:105
-msgid "How many records were migrated, out of everything found in the scan."
-msgstr "Cuántos registros se migraron, de todo lo encontrado en el escaneo."
-
-#: admin/build/mission-admin.js:344
-#: admin/src/pages/tools/migration/MigrationReport.js:155
-msgid "Show details"
-msgstr "Mostrar detalles"
-
-#. translators: 1: record type, 2: source record ID.
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:163
-msgid "%1$s #%2$d:"
-msgstr "%1$s n.º %2$d:"
-
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:189
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:109
 msgid "Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it."
 msgstr "Una vez que hayas verificado tus datos en Mission, puedes desactivar tu antiguo plugin de donaciones sin problema. Tus datos originales quedan intactos por si alguna vez los necesitas."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:204
-#: admin/src/pages/tools/MigrationPanel.js:393
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:123
+#: admin/src/pages/tools/MigrationPanel.js:402
 msgid "Reset migration"
 msgstr "Restablecer migración"
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:211
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:130
 msgid "Migrate another plugin"
 msgstr "Migrar otro plugin"
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:174
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:183
 msgid "Migrated data has been removed."
 msgstr "Los datos migrados se han eliminado."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:181
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:190
 msgid "The reset did not finish. Try again from the receipt."
 msgstr "El restablecimiento no terminó. Inténtalo de nuevo desde el comprobante."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:224
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:233
 msgid "The scan could not be completed."
 msgstr "El escaneo no se pudo completar."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:262
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:271
 msgid "The migration could not be started."
 msgstr "La migración no se pudo iniciar."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:308
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:317
 msgid "The reset could not be started."
 msgstr "El restablecimiento no se pudo iniciar."
 
 #. translators: %s: source plugin name.
-#: admin/build/mission-admin.js:346
-#: admin/src/pages/tools/MigrationPanel.js:396
+#: admin/build/mission-admin.js:351
+#: admin/src/pages/tools/MigrationPanel.js:405
 msgid "This permanently deletes every donor, transaction, campaign, and subscription this migration created in Mission. Records that existed in Mission before the migration are kept, and your %s data is not touched."
 msgstr "Esto elimina de forma permanente todos los donantes, transacciones, campañas y suscripciones que esta migración creó en Mission. Los registros que existían en Mission antes de la migración se conservan, y tus datos de %s no se tocan."
 
-#: admin/build/mission-admin.js:346
-#: admin/src/pages/tools/MigrationPanel.js:402
+#: admin/build/mission-admin.js:351
+#: admin/src/pages/tools/MigrationPanel.js:411
 msgid "Delete migrated data"
 msgstr "Eliminar los datos migrados"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:49
 msgid "Mission Environment"
 msgstr "Entorno de Mission"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:51
 #: admin/src/pages/tools/StatusPanel.js:307
 msgid "Mission version"
 msgstr "Versión de Mission"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:52
 #: admin/src/pages/tools/StatusPanel.js:311
 msgid "Database version"
 msgstr "Versión de la base de datos"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:53
 msgid "Stripe connections"
 msgstr "Conexiones de Stripe"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:54
 #: admin/src/pages/tools/StatusPanel.js:319
 msgid "Webhook endpoint"
 msgstr "Endpoint del webhook"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:57
 #: admin/src/pages/tools/StatusPanel.js:338
 #: blocks/build/campaign-grid/index.js:2
@@ -9911,206 +9895,206 @@ msgstr "Endpoint del webhook"
 msgid "Active campaigns"
 msgstr "Campañas activas"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:58
 #: admin/src/pages/tools/StatusPanel.js:342
 msgid "Total donors"
 msgstr "Total de donantes"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:59
 #: admin/src/pages/tools/StatusPanel.js:346
 msgid "Total transactions"
 msgstr "Total de transacciones"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:60
 msgid "Log directory"
 msgstr "Directorio de registros"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:64
 #: admin/src/pages/tools/StatusPanel.js:560
 msgid "WordPress Environment"
 msgstr "Entorno de WordPress"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:66
 #: admin/src/pages/tools/StatusPanel.js:354
 msgid "Site URL"
 msgstr "URL del sitio"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:67
 #: admin/src/pages/tools/StatusPanel.js:358
 msgid "Home URL"
 msgstr "URL de inicio"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:68
 #: admin/src/pages/tools/StatusPanel.js:362
 msgid "WordPress version"
 msgstr "Versión de WordPress"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:69
 #: admin/src/pages/tools/StatusPanel.js:370
 msgid "Multisite"
 msgstr "Multisitio"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:70
 #: admin/src/pages/tools/StatusPanel.js:376
 msgid "Memory limit"
 msgstr "Límite de memoria"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:71
 #: admin/src/pages/tools/StatusPanel.js:384
 msgid "Debug mode"
 msgstr "Modo de depuración"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:72
 #: admin/src/pages/tools/StatusPanel.js:390
 msgid "Cron"
 msgstr "Cron"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:73
 #: admin/src/pages/tools/StatusPanel.js:404
 msgid "Language"
 msgstr "Idioma"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:74
 #: admin/src/pages/tools/StatusPanel.js:408
 msgid "Timezone"
 msgstr "Zona horaria"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:78
 #: admin/src/pages/tools/StatusPanel.js:565
 msgid "Server Environment"
 msgstr "Entorno del servidor"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:80
 #: admin/src/pages/tools/StatusPanel.js:429
 msgid "Server software"
 msgstr "Software del servidor"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:81
 #: admin/src/pages/tools/StatusPanel.js:433
 msgid "PHP version"
 msgstr "Versión de PHP"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:82
 #: admin/src/pages/tools/StatusPanel.js:441
 msgid "PHP memory limit"
 msgstr "Límite de memoria de PHP"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:83
 #: admin/src/pages/tools/StatusPanel.js:445
 msgid "PHP max execution time"
 msgstr "Tiempo máximo de ejecución de PHP"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:84
 #: admin/src/pages/tools/StatusPanel.js:458
 msgid "PHP max input vars"
 msgstr "Variables de entrada máximas de PHP"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:85
 #: admin/src/pages/tools/StatusPanel.js:462
 msgid "PHP max upload size"
 msgstr "Tamaño máximo de subida de PHP"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:86
 #: admin/src/pages/tools/StatusPanel.js:466
 msgid "MySQL version"
 msgstr "Versión de MySQL"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:87
 #: admin/src/pages/tools/StatusPanel.js:470
 msgid "cURL version"
 msgstr "Versión de cURL"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:88
 #: admin/src/pages/tools/StatusPanel.js:474
 msgid "fsockopen / cURL"
 msgstr "fsockopen / cURL"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:93
 #: admin/src/pages/tools/StatusPanel.js:570
 msgid "Database"
 msgstr "Base de datos"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:94
 msgid "Active Plugins"
 msgstr "Plugins activos"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:95
 #: admin/src/pages/tools/StatusPanel.js:584
 msgid "Theme"
 msgstr "Tema"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:127
 #: admin/src/pages/tools/StatusPanel.js:694
 msgid "System Status"
 msgstr "Estado del sistema"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:133
 #: admin/src/pages/tools/StatusPanel.js:700
 msgid "Copy this report when contacting support."
 msgstr "Copia este informe cuando contactes con el soporte."
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:157
 #: admin/src/pages/tools/StatusPanel.js:741
 msgid "Copy system report"
 msgstr "Copiar informe del sistema"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:234
 msgid "Stripe connection"
 msgid_plural "Stripe connections"
@@ -10118,674 +10102,674 @@ msgstr[0] "Conexión de Stripe"
 msgstr[1] "Conexiones de Stripe"
 
 #. translators: %s: stripe mode (test or live)
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:265
 msgid "%s mode"
 msgstr "Modo %s"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:288
 msgid "Not connected"
 msgstr "No conectado"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:301
 msgid "Not configured"
 msgstr "No configurado"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:327
 #: admin/src/pages/tools/StatusPanel.js:386
 #: admin/src/pages/tools/StatusPanel.js:394
 msgid "Enabled"
 msgstr "Activado"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:330
 #: admin/src/pages/tools/StatusPanel.js:387
 #: admin/src/pages/tools/StatusPanel.js:399
 msgid "Disabled"
 msgstr "Desactivado"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:418
 msgid "Available"
 msgstr "Disponible"
 
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:484
 msgid "Database prefix"
 msgstr "Prefijo de la base de datos"
 
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:488
 msgid "Total database size"
 msgstr "Tamaño total de la base de datos"
 
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:492
 msgid "Mission tables size"
 msgstr "Tamaño de las tablas de Mission"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:524
 msgid "Version"
 msgstr "Versión"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:528
 msgid "Author"
 msgstr "Autor"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:532
 msgid "Child theme"
 msgstr "Tema hijo"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:538
 msgid "Block theme"
 msgstr "Tema de bloques"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:552
 msgid "Mission Donation Platform Environment"
 msgstr "Entorno de Mission - Plataforma de donaciones"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:38
 msgid "Error"
 msgstr "Error"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:50
 msgid "Error:"
 msgstr "Error:"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:57
 msgid "Request"
 msgstr "Solicitud"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:61
 #: admin/src/pages/tools/WebhookDeliveryLog.js:82
 msgid "Headers"
 msgstr "Cabeceras"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:71
 #: admin/src/pages/tools/WebhookDeliveryLog.js:92
 msgid "Body"
 msgstr "Cuerpo"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:78
 msgid "Response"
 msgstr "Respuesta"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:196
 msgid "Back to Webhooks"
 msgstr "Volver a webhooks"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:210
 #: admin/src/pages/tools/WebhooksPanel.js:434
 msgid "Delivery Log"
 msgstr "Registro de entregas"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:227
 msgid "delivery"
 msgstr "entrega"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:228
 msgid "deliveries"
 msgstr "entregas"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:258
 msgid "No deliveries recorded yet."
 msgstr "Aún no se han registrado entregas."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:267
 msgid "Event"
 msgstr "Evento"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:269
 msgid "Duration"
 msgstr "Duración"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:270
 msgid "Attempt"
 msgstr "Intento"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:301
 msgid "Load More"
 msgstr "Cargar más"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:187
 msgid "Edit Webhook"
 msgstr "Editar webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:188
 #: admin/src/pages/tools/WebhooksPanel.js:135
 #: admin/src/pages/tools/WebhooksPanel.js:609
 msgid "Add Webhook"
 msgstr "Añadir webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:213
 msgid "Endpoint URL"
 msgstr "URL del endpoint"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:230
 msgid "The URL that will receive POST requests when events occur."
 msgstr "La URL que recibirá solicitudes POST cuando ocurran eventos."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:248
 msgid "e.g. Zapier integration, CRM sync"
 msgstr "p. ej. Integración con Zapier, sincronización con CRM"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:259
 #: admin/src/pages/tools/WebhooksPanel.js:145
 msgid "Events"
 msgstr "Eventos"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:306
 msgid "Search events…"
 msgstr "Buscar eventos…"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:317
 msgid "No matching events"
 msgstr "No hay eventos coincidentes"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:335
 msgid "Deselect All"
 msgstr "Deseleccionar todo"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:336
 msgid "Select All"
 msgstr "Seleccionar todo"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:373
 msgid "Choose which events trigger this webhook."
 msgstr "Elige qué eventos activan este webhook."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:385
 #: admin/src/pages/tools/WebhooksPanel.js:394
 msgid "Signing Secret"
 msgstr "Secreto de firma"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:415
 msgid "Regenerate"
 msgstr "Regenerar"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:419
 msgid "Used to verify webhook payloads. Regenerating will invalidate the current secret."
 msgstr "Se usa para verificar los contenidos del webhook. Regenerarlo invalidará el secreto actual."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:448
 msgid "Save Webhook"
 msgstr "Guardar webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:114
 msgid "webhook"
 msgstr "webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:115
 msgid "webhooks"
 msgstr "webhooks"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:144
 msgid "Endpoint"
 msgstr "Endpoint"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:177
 msgid "Delete Webhook"
 msgstr "Eliminar webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:179
 msgid "Delete the webhook"
 msgstr "Eliminar el webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:259
 msgid "All events"
 msgstr "Todos los eventos"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:262
 msgid "event"
 msgstr "evento"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:263
 msgid "events"
 msgstr "eventos"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:300
 msgid "Click to reveal full URL"
 msgstr "Haz clic para mostrar la URL completa"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:311
 msgid "Secret"
 msgstr "Secreto"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:410
 msgid "Send Test Ping"
 msgstr "Enviar ping de prueba"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:524
 msgid "Ping successful"
 msgstr "Ping correcto"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:540
 msgid "Ping failed"
 msgstr "Ping fallido"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:584
 msgid "No webhooks configured yet"
 msgstr "Aún no hay webhooks configurados"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:587
 msgid "Webhooks send real-time notifications to external services when events happen in Mission, like a new donation or a canceled subscription."
 msgstr "Los webhooks envían avisos en tiempo real a servicios externos cuando ocurren eventos en Mission, como una nueva donación o una suscripción cancelada."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:58
 msgid "Import"
 msgstr "Importar"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:78
 msgid "Migration"
 msgstr "Migración"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:99
 msgid "Features"
 msgstr "Características"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:120
 msgid "Webhooks"
 msgstr "Webhooks"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:138
 msgid "Logs"
 msgstr "Registros"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:180
 msgid "Cleanup"
 msgstr "Limpieza"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:129
 msgid "Remove donor"
 msgstr "Quitar donante"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:279
 msgid "Please select a donor."
 msgstr "Selecciona un donante."
 
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:369
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:374
 #: admin/src/pages/transactions/AddDonationDrawer.js:317
 #: admin/src/pages/transactions/TransactionDetail.js:505
 msgid "Please enter a valid amount."
 msgstr "Introduce un importe válido."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:425
 msgid "Save Donation"
 msgstr "Guardar donación"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:432
 #: admin/src/pages/transactions/TransactionList.js:462
 msgid "Add Donation"
 msgstr "Añadir donación"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:441
 msgid "Test mode is active. This donation will be recorded as a test transaction."
 msgstr "El modo de pruebas está activo. Esta donación se registrará como una transacción de prueba."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:471
 msgid "Search by name or email…"
 msgstr "Buscar por nombre o correo electrónico…"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:490
 msgid "No donors found."
 msgstr "No se han encontrado donantes."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:510
 msgid "Add a new donor"
 msgstr "Añadir un nuevo donante"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:599
 msgid "Select an existing donor instead"
 msgstr "Seleccionar un donante existente en su lugar"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:667
 msgid "Notes"
 msgstr "Notas"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:686
 msgid "Billing Address"
 msgstr "Dirección de facturación"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:785
 msgid "Send donation receipt email to donor"
 msgstr "Enviar el correo de recibo de donación al donante"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:266
 msgid "Mail — pending"
 msgstr "Correo postal — pendiente"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:270
 msgid "Mail — sent"
 msgstr "Correo postal — enviado"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:274
 msgid "Email — sent"
 msgstr "Correo electrónico — enviado"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:278
 msgid "Has dedication"
 msgstr "Tiene dedicatoria"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:328
 msgid "refund"
 msgstr "reembolso"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:329
 msgid "refunds"
 msgstr "reembolsos"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:391
 #: admin/src/pages/transactions/TransactionList.js:447
 msgid "View and manage all donations."
 msgstr "Consulta y gestiona todas las donaciones."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:401
 #: admin/src/pages/transactions/TransactionList.js:468
 msgid "Total Revenue"
 msgstr "Ingresos totales"
 
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:181
 #: admin/src/pages/transactions/TransactionList.js:405
 #: admin/src/pages/transactions/TransactionList.js:474
 msgid "Total Donations"
 msgstr "Total de donaciones"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:482
 msgid "Across all campaigns"
 msgstr "En todas las campañas"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:413
 #: admin/src/pages/transactions/TransactionList.js:489
 msgid "Refunds"
 msgstr "Reembolsos"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:422
 msgid "No transactions yet"
 msgstr "Aún no hay transacciones"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:426
 msgid "Transactions will appear here once donors start giving."
 msgstr "Las transacciones aparecerán aquí cuando los donantes empiecen a donar."
 
-#: admin/build/mission-admin.js:361
 #: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionActivityCard.js:7
 #: admin/src/pages/transactions/TransactionActivityCard.js:148
 msgid "Payment initiated"
 msgstr "Pago iniciado"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionActivityCard.js:10
 msgid "Refund initiated"
 msgstr "Reembolso iniciado"
 
-#: admin/build/mission-admin.js:361
 #: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionActivityCard.js:11
 #: admin/src/pages/transactions/TransactionActivityCard.js:133
 msgid "Refund completed"
 msgstr "Reembolso completado"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionActivityCard.js:12
 msgid "Partial refund"
 msgstr "Reembolso parcial"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionActivityCard.js:13
 msgid "Receipt sent"
 msgstr "Recibo enviado"
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:46
 msgid "This transaction is part of a recurring subscription."
 msgstr "Esta transacción forma parte de una suscripción recurrente."
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:56
 msgid "View Subscription"
 msgstr "Ver suscripción"
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:261
 msgid "Resend Receipt"
 msgstr "Reenviar recibo"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:293
 msgid "Refund"
 msgstr "Reembolsar"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:320
 msgid "Export CSV"
 msgstr "Exportar CSV"
 
-#: admin/build/mission-admin.js:367
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:372
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:569
 msgid "Delete Transaction"
 msgstr "Eliminar transacción"
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:101
 msgid "Failed to load transaction."
 msgstr "No se ha podido cargar la transacción."
 
-#: admin/build/mission-admin.js:366
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:371
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:118
 #: admin/src/pages/transactions/TransactionDetail.js:157
 #: admin/src/pages/transactions/TransactionDetail.js:191
 msgid "Transaction updated."
 msgstr "Transacción actualizada."
 
-#: admin/build/mission-admin.js:366
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:371
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:127
 #: admin/src/pages/transactions/TransactionDetail.js:170
 #: admin/src/pages/transactions/TransactionDetail.js:200
 msgid "Failed to update transaction."
 msgstr "No se ha podido actualizar la transacción."
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:238
 #: admin/src/pages/transactions/TransactionDetail.js:256
 msgid "Back to Transactions"
 msgstr "Volver a transacciones"
 
 #. translators: %s: recipient email address
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:274
 msgid "Receipt sent to %s"
 msgstr "Recibo enviado a %s"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:284
 msgid "Failed to send receipt."
 msgstr "No se ha podido enviar el recibo."
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:395
 msgid "Donor Notes"
 msgstr "Notas del donante"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:396
 msgid "Visible to the donor. Sent via email when added."
 msgstr "Visible para el donante. Se envía por correo electrónico al añadirla."
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:401
 msgid "Send Note to Donor?"
 msgstr "¿Enviar la nota al donante?"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:402
 msgid "This note will be emailed to the donor. Are you sure you want to send it?"
 msgstr "Esta nota se enviará por correo electrónico al donante. ¿Seguro que quieres enviarla?"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:406
 msgid "Send Note"
 msgstr "Enviar nota"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:425
 msgid "Refund Transaction"
 msgstr "Reembolsar transacción"
 
 #. translators: %s: formatted total amount
-#: admin/build/mission-admin.js:368
+#: admin/build/mission-admin.js:373
 #: admin/src/pages/transactions/TransactionDetail.js:433
 msgid "Original amount: %s"
 msgstr "Importe original: %s"
 
 #. translators: %s: already refunded amount
-#: admin/build/mission-admin.js:369
+#: admin/build/mission-admin.js:374
 #: admin/src/pages/transactions/TransactionDetail.js:440
 msgid "%s already refunded"
 msgstr "%s ya reembolsado"
 
-#: admin/build/mission-admin.js:369
+#: admin/build/mission-admin.js:374
 #: admin/src/pages/transactions/TransactionDetail.js:515
 msgid "Amount exceeds refundable balance."
 msgstr "El importe supera el saldo reembolsable."
 
 #. translators: %s: refunded amount
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:539
 msgid "%s refunded successfully"
 msgstr "%s reembolsado correctamente"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:549
 msgid "Failed to process refund."
 msgstr "No se ha podido procesar el reembolso."
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:560
 msgid "Process Refund"
 msgstr "Procesar reembolso"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:575
 msgid "Are you sure you want to delete transaction"
 msgstr "¿Seguro que quieres eliminar la transacción"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:610
 msgid "Change Status to Refunded?"
 msgstr "¿Cambiar el estado a reembolsado?"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:619
 msgid "This will only update the status on this record — it will not issue a refund through Stripe. The donor will not receive any money back."
 msgstr "Esto solo actualizará el estado de este registro: no se emitirá un reembolso a través de Stripe. El donante no recibirá ningún reembolso."
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:625
 msgid "To process an actual refund, use the Refund action from the Actions menu or refund directly in your Stripe dashboard."
 msgstr "Para procesar un reembolso real, usa la acción Reembolsar del menú de acciones o reembolsa directamente desde tu panel de Stripe."
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:646
 msgid "Update Status Only"
 msgstr "Actualizar solo el estado"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:157
 msgid "Mission Dashboard"
 msgstr "Panel de Mission"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:163
 msgid "Your donation activity at a glance"
 msgstr "Tu actividad de donaciones de un vistazo"
@@ -10805,73 +10789,73 @@ msgstr "Aún no hay recaudadores."
 msgid "Fundraisers appear here once supporters sign up for a peer-to-peer campaign."
 msgstr "Los recaudadores aparecen aquí cuando los colaboradores se registran en una campaña entre pares."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:222
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:223
 msgid "Stripe connected successfully!"
 msgstr "¡Stripe conectado correctamente!"
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/components/OnboardingModal.js:213
-#: admin/src/pages/Settings.js:235
+#: admin/src/pages/Settings.js:236
 msgid "Failed to connect Stripe."
 msgstr "No se ha podido conectar con Stripe."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:281
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:282
 msgid "Settings saved."
 msgstr "Ajustes guardados."
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/components/OnboardingModal.js:435
-#: admin/src/pages/Settings.js:296
+#: admin/src/pages/Settings.js:292
 msgid "Failed to save settings."
 msgstr "No se han podido guardar los ajustes."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:405
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:401
 msgid "Configure your Mission plugin"
 msgstr "Configura tu plugin Mission"
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:414
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:410
 msgid "Connecting to Stripe…"
 msgstr "Conectando con Stripe…"
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:343
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:339
 msgid "Default Stripe account updated."
 msgstr "Cuenta de Stripe predeterminada actualizada."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:354
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:350
 msgid "Failed to update the default account."
 msgstr "No se ha podido actualizar la cuenta predeterminada."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:468
-#: admin/src/pages/Settings.js:507
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:464
+#: admin/src/pages/Settings.js:503
 msgid "Change Currency"
 msgstr "Cambiar moneda"
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:473
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:469
 msgid "Make sure this matches the default currency on your Stripe account. Mismatched currencies may cause payment failures."
 msgstr "Asegúrate de que coincide con la moneda predeterminada de tu cuenta de Stripe. Las monedas que no coinciden pueden provocar fallos en los pagos."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:516
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:512
 msgid "Disconnect Stripe"
 msgstr "Desconectar Stripe"
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:316
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:312
 msgid "Stripe disconnected."
 msgstr "Stripe desconectado."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:324
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:320
 msgid "Failed to disconnect Stripe."
 msgstr "No se ha podido desconectar Stripe."
 
@@ -10885,7 +10869,7 @@ msgstr "Grupos de recaudadores que colaboran en tus campañas."
 msgid "Teams appear here once supporters create or are added to one."
 msgstr "Los equipos aparecen aquí cuando los colaboradores crean uno o se añaden a uno."
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Tools.js:241
 msgid "Utilities and configuration for Mission"
 msgstr "Utilidades y configuración de Mission"
@@ -13945,7 +13929,7 @@ msgid "Export %s"
 msgstr "Exportar %s"
 
 #. translators: %s: number of seconds
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:448
 msgid "%s second"
 msgid_plural "%s seconds"
@@ -13953,39 +13937,39 @@ msgstr[0] "%s segundo"
 msgstr[1] "%s segundos"
 
 #. translators: %s: plugin author name
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:512
 msgid "by %s"
 msgstr "por %s"
 
 #. translators: %d: number of active plugins
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:577
 msgid "Active Plugins (%d)"
 msgstr "Plugins activos (%d)"
 
 #. translators: %s: email address
-#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:367
 #: admin/src/pages/transactions/TransactionActivityCard.js:66
 msgid "Sent to %s"
 msgstr "Enviado a %s"
 
 #. translators: %s: name of the person who took the action
-#: admin/build/mission-admin.js:363
+#: admin/build/mission-admin.js:368
 #: admin/src/pages/transactions/TransactionActivityCard.js:76
 #: admin/src/pages/transactions/TransactionActivityCard.js:117
 msgid "By %s"
 msgstr "Por %s"
 
 #. translators: 1: refunded amount, 2: payment method, e.g. "Visa •••• 4242"
-#: admin/build/mission-admin.js:364
+#: admin/build/mission-admin.js:369
 #: admin/src/pages/transactions/TransactionActivityCard.js:86
 msgid "%1$s returned to %2$s"
 msgstr "%1$s devueltos a %2$s"
 
 #. translators: %s: refunded amount
-#: admin/build/mission-admin.js:365
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionActivityCard.js:94
 #: admin/src/pages/transactions/TransactionActivityCard.js:104
 msgid "%s returned"
@@ -14238,23 +14222,23 @@ msgstr "Cerrar sin guardar"
 msgid "This Stripe connection was not started from your account, or it has expired. Please connect with Stripe again."
 msgstr "Esta conexión con Stripe no se inició desde tu cuenta o ha caducado. Vuelve a conectar con Stripe."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:373
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:369
 msgid "Donation forms that use this account will use your default account instead."
 msgstr "Los formularios de donación que usan esta cuenta pasarán a usar tu cuenta predeterminada."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:383
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:379
 msgid "New donations will go through another connected account instead."
 msgstr "Las nuevas donaciones se procesarán a través de otra cuenta conectada."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:378
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:374
 msgid "This site will stop taking donations until you connect Stripe again."
 msgstr "Este sitio dejará de aceptar donaciones hasta que vuelvas a conectar Stripe."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:522
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:518
 msgid "Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time."
 msgstr "Las donaciones recurrentes continuarán en Stripe, donde puedes gestionarlas, pero los nuevos pagos no se registrarán aquí hasta que vuelvas a conectar la cuenta. Puedes volver a conectarla en cualquier momento."
 
@@ -14681,7 +14665,7 @@ msgid "Your site could not send the email. Check your mail configuration."
 msgstr "Tu sitio no pudo enviar el correo. Revisa la configuración de correo."
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/donors/DonorList.js:294
 #: admin/src/pages/tools/statements/SendCard.js:71
 msgid "Year-End Statements"
@@ -14694,7 +14678,7 @@ msgstr "Resúmenes de donaciones"
 
 #: admin/build/mission-admin.js:252
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/donors/DonorStatementsCard.js:55
 #: admin/src/pages/settings/email-templates.js:197
 #: admin/src/pages/tools/statements/SendCard.js:95
@@ -14702,7 +14686,7 @@ msgid "Year"
 msgstr "Año"
 
 #: admin/build/mission-admin.js:252
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/donors/DonorStatementsCard.js:57
 #: admin/src/pages/tools/statements/SendCard.js:56
 msgid "Emailed"
@@ -14715,7 +14699,7 @@ msgstr "Aún no"
 
 #. translators: %s: donor email address
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:354
+#: admin/build/mission-admin.js:359
 #: admin/src/pages/donors/DonorStatementsCard.js:31
 #: admin/src/pages/tools/StatementsPanel.js:157
 msgid "Statement sent to %s."
@@ -14742,149 +14726,149 @@ msgid "Total given"
 msgstr "Total donado"
 
 #. translators: %d: calendar year
-#: admin/build/mission-admin.js:347
+#: admin/build/mission-admin.js:352
 #: admin/src/pages/tools/statements/RunCard.js:13
 msgid "Emailing %d statements is paused"
 msgstr "El envío de los resúmenes de %d está en pausa"
 
 #. translators: %d: calendar year
-#: admin/build/mission-admin.js:348
+#: admin/build/mission-admin.js:353
 #: admin/src/pages/tools/statements/RunCard.js:21
 msgid "Emailing %d statements"
 msgstr "Enviando los resúmenes de %d"
 
-#: admin/build/mission-admin.js:348
+#: admin/build/mission-admin.js:353
 #: admin/src/pages/tools/statements/RunCard.js:27
 msgid "Resume to email the donors who are still waiting, or cancel to stop here."
 msgstr "Reanuda el envío para los donantes que faltan o cancélalo para detenerlo aquí."
 
-#: admin/build/mission-admin.js:348
+#: admin/build/mission-admin.js:353
 #: admin/src/pages/tools/statements/RunCard.js:31
 msgid "You can leave this page. Emails keep going out in the background, a few at a time so your host doesn’t block them."
 msgstr "Puedes salir de esta página. Los correos se siguen enviando en segundo plano, poco a poco para que tu proveedor de alojamiento no los bloquee."
 
-#: admin/build/mission-admin.js:348
+#: admin/build/mission-admin.js:353
 #: admin/src/pages/tools/statements/RunCard.js:47
 msgid "Statements emailed"
 msgstr "Resúmenes enviados"
 
 #. translators: 1: statements emailed, 2: statements still waiting
-#: admin/build/mission-admin.js:349
+#: admin/build/mission-admin.js:354
 #: admin/src/pages/tools/statements/RunCard.js:62
 msgid "%1$s emailed, %2$s waiting"
 msgstr "%1$s enviados, %2$s en espera"
 
 #. translators: %s: number of minutes
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/RunCard.js:70
 msgid "about %s minute left"
 msgid_plural "about %s minutes left"
 msgstr[0] "queda aproximadamente %s minuto"
 msgstr[1] "quedan aproximadamente %s minutos"
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:16
 msgid "The year-end statement email is turned off."
 msgstr "El correo del resumen anual está desactivado."
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:35
 msgid "Open email settings"
 msgstr "Abrir los ajustes de correo"
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:55
 msgid "Ready to email"
 msgstr "Listos para enviar"
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:57
 msgid "Opted out"
 msgstr "No quieren recibirlo"
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:74
 msgid "Email each donor a PDF of everything they gave in a year. Donors who already got theirs, or who turned these emails off, are skipped."
 msgstr "Envía a cada donante un PDF con todo lo que donó en un año. Se omite a quienes ya lo recibieron o desactivaron estos correos."
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:83
 msgid "Statements appear here once you have completed donations."
 msgstr "Los resúmenes aparecerán aquí cuando tengas donaciones completadas."
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:136
 msgid "Send me a sample"
 msgstr "Enviarme una muestra"
 
 #. translators: %s: number of donors
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/SendCard.js:147
 msgid "Email %s donor"
 msgid_plural "Email %s donors"
 msgstr[0] "Enviar a %s donante"
 msgstr[1] "Enviar a %s donantes"
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/SendCard.js:155
 msgid "Email donors"
 msgstr "Enviar a los donantes"
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/ProblemsCard.js:10
 msgid "Not Delivered"
 msgstr "No entregados"
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/ProblemsCard.js:13
 msgid "These donors may not have their statement yet."
 msgstr "Es posible que estos donantes aún no tengan su resumen."
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/ProblemsCard.js:37
 msgid "Send again"
 msgstr "Volver a enviar"
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/ZipCard.js:57
 msgid "Download All Statements"
 msgstr "Descargar todos los resúmenes"
 
 #. translators: 1: calendar year, 2: PDFs made so far, 3: total PDFs
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/tools/statements/ZipCard.js:63
 msgid "Preparing %1$d statements: %2$s of %3$s. Keep this page open."
 msgstr "Preparando los resúmenes de %1$d: %2$s de %3$s. Mantén esta página abierta."
 
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/tools/statements/ZipCard.js:71
 msgid "One PDF per donor in a ZIP file, for printing or mailing. Includes donors who turned these emails off."
 msgstr "Un PDF por donante en un archivo ZIP, para imprimir o enviar por correo postal. Incluye a quienes desactivaron estos correos."
 
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/tools/statements/ZipCard.js:85
 msgid "Preparing…"
 msgstr "Preparando…"
 
 #. translators: %d: calendar year
-#: admin/build/mission-admin.js:353
+#: admin/build/mission-admin.js:358
 #: admin/src/pages/tools/StatementsPanel.js:86
 msgid "Finished emailing %d statements."
 msgstr "Se terminaron de enviar los resúmenes de %d."
 
-#: admin/build/mission-admin.js:353
+#: admin/build/mission-admin.js:358
 #: admin/src/pages/tools/StatementsPanel.js:136
 msgid "Sample sent to your email."
 msgstr "Muestra enviada a tu correo."
 
 #. translators: %d: calendar year
-#: admin/build/mission-admin.js:355
+#: admin/build/mission-admin.js:360
 #: admin/src/pages/tools/StatementsPanel.js:173
 msgid "Email %d statements"
 msgstr "Enviar los resúmenes de %d"
 
 #. translators: %s: number of donors
-#: admin/build/mission-admin.js:356
+#: admin/build/mission-admin.js:361
 #: admin/src/pages/tools/StatementsPanel.js:178
 msgid "This emails %s donor their statement as a PDF."
 msgid_plural "This emails %s donors their statement as a PDF."
@@ -14892,19 +14876,19 @@ msgstr[0] "Se enviará a %s donante su resumen en PDF."
 msgstr[1] "Se enviará a %s donantes su resumen en PDF."
 
 #. translators: %s: number of minutes
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatementsPanel.js:187
 msgid "It takes about %s minute, and you can leave this page while it runs."
 msgid_plural "It takes about %s minutes, and you can leave this page while it runs."
 msgstr[0] "Tarda aproximadamente %s minuto y puedes salir de esta página mientras tanto."
 msgstr[1] "Tarda aproximadamente %s minutos y puedes salir de esta página mientras tanto."
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatementsPanel.js:195
 msgid "Send emails"
 msgstr "Enviar correos"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:37
 msgid "Statements"
 msgstr "Resúmenes"
@@ -14950,7 +14934,7 @@ msgstr "Esta donación procede de GiveWP, así que Mission no puede detenerla. C
 
 #: src/Email/templates/admin-payment-limit-reached.php:65
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/subscriptions/ManagedElsewhereNotice.js:58
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:170
 msgid "Open in Stripe"
@@ -14966,19 +14950,19 @@ msgstr "Para mantener activa tu donación recurrente, contáctanos en %s y te ay
 msgid "Frequency '%s' is not one of daily/weekly/monthly/quarterly/annually, or a schedule like every_2_weeks. Will default to monthly."
 msgstr "La frecuencia «%s» no es daily/weekly/monthly/quarterly/annually ni una periodicidad como every_2_weeks. Se usará monthly de forma predeterminada."
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:214
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:232
 msgid "Mission has no funds. Each donation will show the fund it went to in an answer named \"Fund\"."
 msgstr "Mission no tiene fondos. Cada donación mostrará el fondo al que se destinó en una respuesta llamada «Fondo»."
 
 #. translators: %s: number of recurring donations.
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:224
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:259
 msgid "%s recurring donation ends after a set number of payments. Only GiveWP can stop it automatically, so you will need to cancel it in Stripe after the last payment. Mission lists it after the migration and emails you when it is time."
 msgid_plural "%s recurring donations end after a set number of payments. Only GiveWP can stop them automatically, so you will need to cancel them in Stripe after the last payment. Mission lists them after the migration and emails you when it is time."
 msgstr[0] "%s donación recurrente termina después de un número fijo de pagos. Solo GiveWP puede detenerla automáticamente, así que tendrás que cancelarla en Stripe después del último pago. Mission la muestra en una lista tras la migración y te avisa por correo electrónico cuando llegue el momento."
 msgstr[1] "%s donaciones recurrentes terminan después de un número fijo de pagos. Solo GiveWP puede detenerlas automáticamente, así que tendrás que cancelarlas en Stripe después del último pago. Mission las muestra en una lista tras la migración y te avisa por correo electrónico cuando llegue el momento."
 
 #. translators: %s: number of recurring donations.
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:237
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:272
 msgid "%s recurring donation is not charged through Stripe, so Mission won't see its new payments. It is listed after the migration."
 msgid_plural "%s recurring donations are not charged through Stripe, so Mission won't see their new payments. They are listed after the migration."
 msgstr[0] "%s donación recurrente no se cobra a través de Stripe, así que Mission no verá sus nuevos pagos. Aparece en una lista tras la migración."
@@ -14993,13 +14977,13 @@ msgid "This recurring donation was set up in another plugin, so it can only be c
 msgstr "Esta donación recurrente se creó en otro plugin, así que solo se puede cambiar donde se cobra."
 
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:104
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:132
 msgid "Cancel in Stripe after the last payment"
 msgstr "Cancelar en Stripe después del último pago"
 
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:105
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:180
 msgid "Mission can't see these payments"
 msgstr "Mission no puede ver estos pagos"
@@ -15017,7 +15001,7 @@ msgid "Payments made"
 msgstr "Pagos realizados"
 
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:141
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:144
 msgid "Last payment"
 msgstr "Último pago"
@@ -15212,67 +15196,263 @@ msgstr "Marcar como cancelada"
 msgid "This only updates Mission's records and sends the donor the usual cancellation email. It doesn't stop the payments, so cancel the donation where it is charged first."
 msgstr "Esto solo actualiza los registros de Mission y envía al donante el correo de cancelación habitual. No detiene los pagos, así que cancela antes la donación donde se cobra."
 
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:109
 msgid "Moved recurring donations"
 msgstr "Donaciones recurrentes migradas"
 
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:112
 msgid "Donors keep giving without doing anything. Mission didn't create these donations though, so it can't change or cancel them."
 msgstr "Los donantes siguen donando sin tener que hacer nada. Pero Mission no creó estas donaciones, así que no puede cambiarlas ni cancelarlas."
 
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:132
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:125
 msgid "Download list"
 msgstr "Descargar lista"
 
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:136
 msgid "These donors agreed to a set number of payments. Stripe doesn't know that and will keep charging them until you cancel. Mission emails you when a donation takes its last payment."
 msgstr "Estos donantes acordaron un número fijo de pagos. Stripe no lo sabe y seguirá cobrándoles hasta que canceles. Mission te envía un correo electrónico cuando una donación hace su último pago."
 
 #. translators: 1: number of payments made, 2: number of payments agreed to.
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:153
 msgid "%1$d of %2$d"
 msgstr "%1$d de %2$d"
 
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:112
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:164
 msgid "Cancel now"
 msgstr "Cancelar ahora"
 
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:184
 msgid "These aren't charged through Stripe. To bring a donor over, cancel the donation where it is charged and ask them to start a new one. You can also leave it running and enter the payments in Mission yourself."
 msgstr "Estas donaciones no se cobran a través de Stripe. Para traer a un donante, cancela la donación donde se cobra y pídele que empiece una nueva. También puedes dejarla activa e introducir tú los pagos en Mission."
 
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:191
 msgid "Charged by"
 msgstr "Cobrado por"
 
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:215
 msgid "Leave these running"
 msgstr "Deja estas activas"
 
 #. translators: %s: number of recurring donations.
-#: admin/build/mission-admin.js:343
+#: admin/build/mission-admin.js:346
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:224
 msgid "%s donation has no end date. Mission records its payments while it is connected to the Stripe account your old plugin used. To change or cancel it, use Stripe."
 msgid_plural "%s donations have no end date. Mission records their payments while it is connected to the Stripe account your old plugin used. To change or cancel one, use Stripe."
 msgstr[0] "%s donación no tiene fecha de fin. Mission registra sus pagos mientras esté conectado a la cuenta de Stripe que usaba tu antiguo plugin. Para cambiarla o cancelarla, usa Stripe."
 msgstr[1] "%s donaciones no tienen fecha de fin. Mission registra sus pagos mientras esté conectado a la cuenta de Stripe que usaba tu antiguo plugin. Para cambiar o cancelar una, usa Stripe."
 
-#: admin/build/mission-admin.js:343
+#: admin/build/mission-admin.js:346
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:232
 msgid "Connect Mission to the Stripe account your old plugin used, so it can record their payments."
 msgstr "Conecta Mission a la cuenta de Stripe que usaba tu antiguo plugin para que pueda registrar sus pagos."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:185
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:105
 msgid "Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see."
 msgstr "Antes de desactivar tu antiguo plugin de donaciones, revisa las donaciones recurrentes de arriba. Mientras esté activo, seguirá deteniendo las donaciones con un número fijo de pagos y registrando los pagos que Mission no puede ver."
+
+#. translators: %s: number of donors.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:242
+msgid "%s donor was deleted in GiveWP but still has donations there. Mission will add them back as a donor, with the name and email on those donations."
+msgid_plural "%s donors were deleted in GiveWP but still have donations there. Mission will add them back as donors, with the names and emails on those donations."
+msgstr[0] "%s donante se eliminó en GiveWP, pero todavía tiene donaciones allí. Mission volverá a añadirlo como donante, con el nombre y el correo electrónico de esas donaciones."
+msgstr[1] "%s donantes se eliminaron en GiveWP, pero todavía tienen donaciones allí. Mission volverá a añadirlos como donantes, con los nombres y los correos electrónicos de esas donaciones."
+
+#. translators: %s: list of things with their numbers, like "3 dedications and 12 notes".
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:286
+msgid "Mission can't move everything yet. These stay in GiveWP: %s."
+msgstr "Mission todavía no puede migrarlo todo. Esto se queda en GiveWP: %s."
+
+#. translators: %s: number of dedications.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:301
+msgid "%s dedication"
+msgid_plural "%s dedications"
+msgstr[0] "%s dedicatoria"
+msgstr[1] "%s dedicatorias"
+
+#. translators: %s: number of donations.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:303
+msgid "the answers to custom questions on %s donation"
+msgid_plural "the answers to custom questions on %s donations"
+msgstr[0] "las respuestas a preguntas personalizadas de %s donación"
+msgstr[1] "las respuestas a preguntas personalizadas de %s donaciones"
+
+#. translators: %s: number of notes.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:305
+msgid "%s note on donations and donors"
+msgid_plural "%s notes on donations and donors"
+msgstr[0] "%s nota en donaciones y donantes"
+msgstr[1] "%s notas en donaciones y donantes"
+
+#. translators: %s: number of teams.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:309
+msgid "%s team"
+msgid_plural "%s teams"
+msgstr[0] "%s equipo"
+msgstr[1] "%s equipos"
+
+#: src/Migration/Writers/SubscriptionWriter.php:75
+msgid "The subscription has no donor and no email address, so it was not moved."
+msgstr "La suscripción no tiene donante ni correo electrónico, así que no se migró."
+
+#: src/Migration/Writers/TransactionWriter.php:85
+msgid "The donation has no donor and no email address, so it was not moved."
+msgstr "La donación no tiene donante ni correo electrónico, así que no se migró."
+
+#: src/Models/MigrationPhase.php:207
+msgid "Something else went wrong."
+msgstr "Se produjo otro error."
+
+#: src/Rest/Endpoints/MigrationEndpoint.php:184
+msgid "ID in the old plugin"
+msgstr "ID en el plugin antiguo"
+
+#: src/Rest/Endpoints/MigrationEndpoint.php:189
+msgid "Reason"
+msgstr "Motivo"
+
+#: admin/build/mission-admin.js:1
+#: admin/src/components/MigrationRerunBanner.js:51
+msgid "Finish your GiveWP migration"
+msgstr "Termina la migración desde GiveWP"
+
+#: admin/build/mission-admin.js:1
+#: admin/src/components/MigrationRerunBanner.js:53
+msgid "An earlier version of Mission left out some donations or combined campaigns that share a name. Run the migration again to add what's missing. This also brings back migrated donations you deleted in Mission."
+msgstr "Una versión anterior de Mission omitió algunas donaciones o combinó campañas con el mismo nombre. Vuelve a ejecutar la migración para añadir lo que falta. Esto también recupera las donaciones migradas que eliminaste en Mission."
+
+#: admin/build/mission-admin.js:1
+#: admin/src/components/MigrationRerunBanner.js:62
+msgid "Go to Migration"
+msgstr "Ir a Migración"
+
+#. translators: 1: record type, like "Donors", 2: number of records.
+#: admin/build/mission-admin.js:342
+#: admin/src/pages/tools/migration/MigrationReceipt.js:21
+msgid "%1$s (%2$s):"
+msgstr "%1$s (%2$s):"
+
+#. translators: 1: comma-separated list of record IDs, 2: number of other records.
+#: admin/build/mission-admin.js:343
+#: admin/src/pages/tools/migration/MigrationReceipt.js:31
+msgid "ID %1$s and %2$s more"
+msgid_plural "ID %1$s and %2$s more"
+msgstr[0] "ID %1$s y %2$s más"
+msgstr[1] "ID %1$s y %2$s más"
+
+#. translators: %s: comma-separated list of record IDs.
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:42
+msgid "ID %s"
+msgstr "ID %s"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:82
+msgid "What this migration did with every record it found."
+msgstr "Qué hizo esta migración con cada registro que encontró."
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:94
+msgid "Added"
+msgstr "Añadidos"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:96
+msgid "Already in Mission"
+msgstr "Ya en Mission"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:98
+msgid "Not moved"
+msgstr "No migrados"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:122
+msgid "Why some were not moved"
+msgstr "Por qué algunos no se migraron"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:142
+msgid "Moved with changes"
+msgstr "Migrados con cambios"
+
+#: admin/build/mission-admin.js:346
+#: admin/src/pages/tools/migration/TestModeNotice.js:44
+msgid "Test mode is off. Your dashboard now shows the donations you moved."
+msgstr "El modo de prueba está desactivado. Tu panel ya muestra las donaciones que migraste."
+
+#: admin/build/mission-admin.js:346
+#: admin/src/pages/tools/migration/TestModeNotice.js:48
+msgid "Test mode is on, so your dashboard only counts test donations, not the ones you moved. When you turn it off, your donation forms take real payments."
+msgstr "El modo de prueba está activado, así que tu panel solo cuenta las donaciones de prueba, no las que migraste. Cuando lo desactives, tus formularios de donación aceptarán pagos reales."
+
+#: admin/build/mission-admin.js:346
+#: admin/src/pages/tools/migration/TestModeNotice.js:54
+msgid "Test mode couldn't be turned off. Try again."
+msgstr "No se pudo desactivar el modo de prueba. Inténtalo de nuevo."
+
+#: admin/build/mission-admin.js:346
+#: admin/src/pages/tools/migration/TestModeNotice.js:68
+msgid "Turn off test mode"
+msgstr "Desactivar el modo de prueba"
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:77
+msgid "Different"
+msgstr "Diferente"
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:78
+msgid "Same"
+msgstr "Igual"
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:107
+msgid "Compare the totals"
+msgstr "Compara los totales"
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:111
+msgid "Completed donations, including fees that donors covered. A campaign can differ because donations were not moved, or because you changed them in Mission."
+msgstr "Donaciones completadas, incluidas las comisiones que cubrieron los donantes. Una campaña puede diferir porque algunas donaciones no se migraron o porque las cambiaste en Mission."
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:115
+msgid "Completed donations, including fees that donors covered. Everything matches."
+msgstr "Donaciones completadas, incluidas las comisiones que cubrieron los donantes. Todo coincide."
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:129
+msgid "Result"
+msgstr "Resultado"
+
+#. translators: %s: currency code, like USD.
+#: admin/build/mission-admin.js:348
+#: admin/src/pages/tools/migration/TotalsComparison.js:150
+msgid "Total %s"
+msgstr "Total %s"
+
+#. translators: %s: source plugin name.
+#: admin/build/mission-admin.js:349
+#: admin/src/pages/tools/migration/MigrationReport.js:61
+msgid "Every donor, transaction, campaign, and subscription from %s is in Mission now. Review the receipt below."
+msgstr "Todos los donantes, transacciones, campañas y suscripciones de %s ya están en Mission. Revisa el comprobante a continuación."
+
+#. translators: 1: number of records, 2: source plugin name.
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:71
+msgid "%1$s record from %2$s was not moved. The receipt below says why."
+msgid_plural "%1$s records from %2$s were not moved. The receipt below says why."
+msgstr[0] "%1$s registro de %2$s no se migró. El comprobante a continuación explica por qué."
+msgstr[1] "%1$s registros de %2$s no se migraron. El comprobante a continuación explica por qué."

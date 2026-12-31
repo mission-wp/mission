@@ -2681,23 +2681,11 @@
 			"Migration cancelled": [
 				"Migración cancelada"
 			],
-			"All your %s data has been moved to Mission. Review the migration receipt below.": [
-				"Todos tus datos de %s se han movido a Mission. Revisa abajo el comprobante de la migración."
-			],
 			"The migration stopped before finishing. Anything already migrated is listed below, and you can remove it with Reset migration.": [
 				"La migración se detuvo antes de terminar. Lo ya migrado aparece abajo, y puedes eliminarlo con «Restablecer migración»."
 			],
 			"Migration receipt": [
 				"Comprobante de la migración"
-			],
-			"How many records were migrated, out of everything found in the scan.": [
-				"Cuántos registros se migraron, de todo lo encontrado en el escaneo."
-			],
-			"Show details": [
-				"Mostrar detalles"
-			],
-			"%1$s #%2$d:": [
-				"%1$s n.º %2$d:"
 			],
 			"Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it.": [
 				"Una vez que hayas verificado tus datos en Mission, puedes desactivar tu antiguo plugin de donaciones sin problema. Tus datos originales quedan intactos por si alguna vez los necesitas."
@@ -4077,6 +4065,83 @@
 			],
 			"Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see.": [
 				"Antes de desactivar tu antiguo plugin de donaciones, revisa las donaciones recurrentes de arriba. Mientras esté activo, seguirá deteniendo las donaciones con un número fijo de pagos y registrando los pagos que Mission no puede ver."
+			],
+			"Finish your GiveWP migration": [
+				"Termina la migración desde GiveWP"
+			],
+			"An earlier version of Mission left out some donations or combined campaigns that share a name. Run the migration again to add what's missing. This also brings back migrated donations you deleted in Mission.": [
+				"Una versión anterior de Mission omitió algunas donaciones o combinó campañas con el mismo nombre. Vuelve a ejecutar la migración para añadir lo que falta. Esto también recupera las donaciones migradas que eliminaste en Mission."
+			],
+			"Go to Migration": [
+				"Ir a Migración"
+			],
+			"%1$s (%2$s):": [
+				"%1$s (%2$s):"
+			],
+			"ID %1$s and %2$s more": [
+				"ID %1$s y %2$s más",
+				"ID %1$s y %2$s más"
+			],
+			"ID %s": [
+				"ID %s"
+			],
+			"What this migration did with every record it found.": [
+				"Qué hizo esta migración con cada registro que encontró."
+			],
+			"Added": [
+				"Añadidos"
+			],
+			"Already in Mission": [
+				"Ya en Mission"
+			],
+			"Not moved": [
+				"No migrados"
+			],
+			"Why some were not moved": [
+				"Por qué algunos no se migraron"
+			],
+			"Moved with changes": [
+				"Migrados con cambios"
+			],
+			"Test mode is off. Your dashboard now shows the donations you moved.": [
+				"El modo de prueba está desactivado. Tu panel ya muestra las donaciones que migraste."
+			],
+			"Test mode is on, so your dashboard only counts test donations, not the ones you moved. When you turn it off, your donation forms take real payments.": [
+				"El modo de prueba está activado, así que tu panel solo cuenta las donaciones de prueba, no las que migraste. Cuando lo desactives, tus formularios de donación aceptarán pagos reales."
+			],
+			"Test mode couldn't be turned off. Try again.": [
+				"No se pudo desactivar el modo de prueba. Inténtalo de nuevo."
+			],
+			"Turn off test mode": [
+				"Desactivar el modo de prueba"
+			],
+			"Different": [
+				"Diferente"
+			],
+			"Same": [
+				"Igual"
+			],
+			"Compare the totals": [
+				"Compara los totales"
+			],
+			"Completed donations, including fees that donors covered. A campaign can differ because donations were not moved, or because you changed them in Mission.": [
+				"Donaciones completadas, incluidas las comisiones que cubrieron los donantes. Una campaña puede diferir porque algunas donaciones no se migraron o porque las cambiaste en Mission."
+			],
+			"Completed donations, including fees that donors covered. Everything matches.": [
+				"Donaciones completadas, incluidas las comisiones que cubrieron los donantes. Todo coincide."
+			],
+			"Result": [
+				"Resultado"
+			],
+			"Total %s": [
+				"Total %s"
+			],
+			"Every donor, transaction, campaign, and subscription from %s is in Mission now. Review the receipt below.": [
+				"Todos los donantes, transacciones, campañas y suscripciones de %s ya están en Mission. Revisa el comprobante a continuación."
+			],
+			"%1$s record from %2$s was not moved. The receipt below says why.": [
+				"%1$s registro de %2$s no se migró. El comprobante a continuación explica por qué.",
+				"%1$s registros de %2$s no se migraron. El comprobante a continuación explica por qué."
 			]
 		}
 	}

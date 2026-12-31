@@ -2486,23 +2486,11 @@
 			"Migration cancelled": [
 				"Siirto peruutettu"
 			],
-			"All your %s data has been moved to Mission. Review the migration receipt below.": [
-				"Kaikki palvelun %s tietosi on siirretty Missioniin. Tarkista siirtokuitti alta."
-			],
 			"The migration stopped before finishing. Anything already migrated is listed below, and you can remove it with Reset migration.": [
 				"Siirto pysähtyi ennen valmistumista. Kaikki jo siirretty on lueteltu alla, ja voit poistaa sen toiminnolla Nollaa siirto."
 			],
 			"Migration receipt": [
 				"Siirtokuitti"
-			],
-			"How many records were migrated, out of everything found in the scan.": [
-				"Kuinka monta tietuetta siirrettiin kaikesta skannauksessa löytyneestä."
-			],
-			"Show details": [
-				"Näytä tiedot"
-			],
-			"%1$s #%2$d:": [
-				"%1$s #%2$d:"
 			],
 			"Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it.": [
 				"Kun olet tarkistanut tietosi Missionissa, voit turvallisesti poistaa vanhan lahjoituslisäosasi käytöstä. Alkuperäiset tietosi säilyvät koskemattomina siltä varalta, että tarvitset niitä vielä."
@@ -4077,6 +4065,83 @@
 			],
 			"Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see.": [
 				"Käy yllä olevat toistuvat lahjoitukset läpi ennen kuin poistat vanhan lahjoituslisäosasi käytöstä. Niin kauan kuin se on käytössä, se pysäyttää lahjoitukset, joilla on tietty maksumäärä, ja kirjaa maksut, joita Mission ei näe."
+			],
+			"Finish your GiveWP migration": [
+				"Viimeistele siirto GiveWP:stä"
+			],
+			"An earlier version of Mission left out some donations or combined campaigns that share a name. Run the migration again to add what's missing. This also brings back migrated donations you deleted in Mission.": [
+				"Missionin aiempi versio jätti joitakin lahjoituksia pois tai yhdisti samannimisiä kampanjoita. Suorita siirto uudelleen, niin puuttuvat tiedot lisätään. Tämä palauttaa myös siirretyt lahjoitukset, jotka olet poistanut Missionista."
+			],
+			"Go to Migration": [
+				"Siirry kohtaan Siirto"
+			],
+			"%1$s (%2$s):": [
+				"%1$s (%2$s):"
+			],
+			"ID %1$s and %2$s more": [
+				"Tunnus %1$s ja %2$s muu",
+				"Tunnus %1$s ja %2$s muuta"
+			],
+			"ID %s": [
+				"Tunnus %s"
+			],
+			"What this migration did with every record it found.": [
+				"Mitä tämä siirto teki kullekin löytämälleen tietueelle."
+			],
+			"Added": [
+				"Lisätty"
+			],
+			"Already in Mission": [
+				"Jo Missionissa"
+			],
+			"Not moved": [
+				"Ei siirretty"
+			],
+			"Why some were not moved": [
+				"Miksi joitakin ei siirretty"
+			],
+			"Moved with changes": [
+				"Siirretty muutoksin"
+			],
+			"Test mode is off. Your dashboard now shows the donations you moved.": [
+				"Testitila on pois käytöstä. Hallintapaneelissa näkyvät nyt siirtämäsi lahjoitukset."
+			],
+			"Test mode is on, so your dashboard only counts test donations, not the ones you moved. When you turn it off, your donation forms take real payments.": [
+				"Testitila on käytössä, joten hallintapaneeli laskee vain testilahjoitukset, ei siirtämiäsi lahjoituksia. Kun poistat testitilan käytöstä, lahjoituslomakkeesi ottavat vastaan oikeita maksuja."
+			],
+			"Test mode couldn't be turned off. Try again.": [
+				"Testitilaa ei voitu poistaa käytöstä. Yritä uudelleen."
+			],
+			"Turn off test mode": [
+				"Poista testitila käytöstä"
+			],
+			"Different": [
+				"Eri"
+			],
+			"Same": [
+				"Sama"
+			],
+			"Compare the totals": [
+				"Vertaa summia"
+			],
+			"Completed donations, including fees that donors covered. A campaign can differ because donations were not moved, or because you changed them in Mission.": [
+				"Valmiit lahjoitukset, mukaan lukien lahjoittajien kattamat maksut. Kampanjan summa voi poiketa, koska lahjoituksia ei siirretty tai koska olet muuttanut niitä Missionissa."
+			],
+			"Completed donations, including fees that donors covered. Everything matches.": [
+				"Valmiit lahjoitukset, mukaan lukien lahjoittajien kattamat maksut. Kaikki täsmää."
+			],
+			"Result": [
+				"Tulos"
+			],
+			"Total %s": [
+				"Yhteensä %s"
+			],
+			"Every donor, transaction, campaign, and subscription from %s is in Mission now. Review the receipt below.": [
+				"Kaikki lahjoittajat, maksutapahtumat, kampanjat ja tilaukset lähteestä %s ovat nyt Missionissa. Tarkista kuitti alta."
+			],
+			"%1$s record from %2$s was not moved. The receipt below says why.": [
+				"%1$s tietue lähteestä %2$s jäi siirtämättä. Alla oleva kuitti kertoo syyn.",
+				"%1$s tietuetta lähteestä %2$s jäi siirtämättä. Alla oleva kuitti kertoo syyn."
 			]
 		}
 	}

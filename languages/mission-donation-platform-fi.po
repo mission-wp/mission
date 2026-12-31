@@ -28,11 +28,13 @@ msgid "The free donation plugin for nonprofits. Powerful features, modern forms,
 msgstr "Ilmainen lahjoituslisäosa yleishyödyllisille järjestöille. Tehokkaat ominaisuudet, modernit lomakkeet, ei lisäosia tarvita."
 
 #. Author of the plugin
-#: src/Admin/AdminModule.php:335
-#: src/Admin/AdminModule.php:336
+#: src/Admin/AdminModule.php:338
+#: src/Admin/AdminModule.php:339
 #: src/Blocks/BlocksModule.php:283
 #: admin/build/mission-admin.js:247
+#: admin/build/mission-admin.js:347
 #: admin/src/components/OnboardingModal.js:480
+#: admin/src/pages/tools/migration/TotalsComparison.js:128
 msgid "Mission"
 msgstr "Mission"
 
@@ -243,7 +245,7 @@ msgstr "Lahjoittajien määrä"
 
 #: blocks/build/campaign-statistics/index.php:62
 #: blocks/src/campaign-statistics/index.php:62
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:409
 #: admin/src/pages/transactions/TransactionList.js:480
 #: blocks/build/campaign-statistics/index.js:1
@@ -456,7 +458,7 @@ msgstr "Anna kunnianosoituksen saajan nimi."
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:295
 #: admin/build/mission-admin.js:327
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:195
 #: admin/src/pages/donors/DonorDetailsCard.js:38
 #: admin/src/pages/donors/DonorList.js:87
@@ -529,7 +531,7 @@ msgstr "Anna kelvollinen sähköpostiosoite."
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/onboarding/StepBasics.js:52
 #: admin/src/pages/donors/AddDonorDrawer.js:310
 #: admin/src/pages/donors/DonorDetailsCard.js:58
@@ -600,7 +602,7 @@ msgstr "Katuosoite"
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/onboarding/StepDetails.js:37
 #: admin/src/pages/donors/AddDonorDrawer.js:264
 #: admin/src/pages/donors/EditDonorDrawer.js:301
@@ -678,7 +680,7 @@ msgstr "Valitse vaihtoehto"
 #: blocks/src/donation-form/index.php:771
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:71
 #: admin/src/pages/donors/AddDonorDrawer.js:83
 #: admin/src/pages/donors/EditDonorDrawer.js:105
@@ -712,7 +714,7 @@ msgstr "käsittelymaksu"
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/CampaignList.js:343
 #: admin/src/pages/settings/EmailsPanel.js:35
 #: admin/src/pages/tools/WebhooksPanel.js:375
@@ -741,7 +743,7 @@ msgstr "Haluan kattaa maksun"
 #: src/Export/ExportService.php:545
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:215
 #: admin/src/pages/donors/EditDonorDrawer.js:247
 #: admin/src/pages/transactions/AddDonationDrawer.js:562
@@ -762,7 +764,7 @@ msgstr "Tämä kenttä on puutteellinen."
 #: src/Export/ExportService.php:550
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:231
 #: admin/src/pages/donors/EditDonorDrawer.js:264
 #: admin/src/pages/transactions/AddDonationDrawer.js:578
@@ -1220,7 +1222,7 @@ msgstr "Kaikki tyypit"
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:103
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:83
 #: admin/src/pages/transactions/TransactionDetailsCard.js:208
@@ -1241,7 +1243,7 @@ msgstr "Kertaluontoinen"
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:102
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:82
 #: admin/src/pages/donors/DonorDetail.js:147
@@ -1255,7 +1257,7 @@ msgstr "Toistuva"
 #: blocks/build/donor-dashboard/parts/history.php:51
 #: blocks/src/donor-dashboard/parts/history.php:51
 #: admin/build/mission-admin.js:330
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/LogsPanel.js:237
 #: admin/src/pages/tools/WebhookDeliveryLog.js:300
 msgid "Loading…"
@@ -1286,7 +1288,7 @@ msgstr "Lahjoitushistoria"
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:31
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:171
 #: admin/src/pages/settings/email-templates.js:40
@@ -1324,9 +1326,9 @@ msgstr "Päivämäärä"
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:341
-#: admin/build/mission-admin.js:342
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:344
+#: admin/build/mission-admin.js:345
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:84
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:158
 #: admin/src/pages/donors/DonorSubscriptionsCard.js:22
@@ -1372,7 +1374,8 @@ msgstr "Summa"
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:347
+#: admin/build/mission-admin.js:366
 #: admin/src/components/onboarding/StepDone.js:171
 #: admin/src/components/onboarding/StepNav.js:8
 #: admin/src/components/TransactionsTableCard.js:57
@@ -1385,6 +1388,7 @@ msgstr "Summa"
 #: admin/src/pages/subscriptions/SubscriptionList.js:117
 #: admin/src/pages/teams/TeamDetailsCard.js:21
 #: admin/src/pages/teams/TeamList.js:58
+#: admin/src/pages/tools/migration/TotalsComparison.js:126
 #: admin/src/pages/transactions/AddDonationDrawer.js:644
 #: admin/src/pages/transactions/TransactionDetailsCard.js:276
 #: admin/src/pages/transactions/TransactionList.js:184
@@ -1418,16 +1422,19 @@ msgstr "Kampanja"
 #: src/Export/ExportService.php:677
 #: src/Export/ExportService.php:840
 #: src/Export/ExportService.php:1083
+#: src/Rest/Endpoints/MigrationEndpoint.php:179
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:284
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:344
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:92
 #: admin/src/pages/campaigns/CampaignCreateModal.js:22
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:184
 #: admin/src/pages/tools/ConfirmationModal.js:43
+#: admin/src/pages/tools/migration/MigrationReceipt.js:93
 #: admin/src/pages/transactions/DedicationSection.js:320
 #: admin/src/pages/transactions/TransactionDetailsCard.js:307
 #: admin/src/pages/transactions/TransactionList.js:212
@@ -1459,7 +1466,7 @@ msgstr "Tyyppi"
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:270
 #: admin/build/mission-admin.js:275
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:109
 #: admin/src/pages/campaigns/CampaignList.js:119
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:195
@@ -1608,10 +1615,10 @@ msgstr "Vahvistus lähetetty osoitteeseen"
 #: admin/build/mission-admin.js:284
 #: admin/build/mission-admin.js:295
 #: admin/build/mission-admin.js:296
-#: admin/build/mission-admin.js:350
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:369
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:355
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:374
+#: admin/build/mission-admin.js:375
 #: admin/src/components/NotesCard.js:202
 #: admin/src/components/NotesCard.js:258
 #: admin/src/pages/campaigns/CampaignCreateModal.js:202
@@ -1621,8 +1628,8 @@ msgstr "Vahvistus lähetetty osoitteeseen"
 #: admin/src/pages/donors/EditDonorDrawer.js:189
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:119
 #: admin/src/pages/fundraisers/FundraiserDetail.js:466
-#: admin/src/pages/Settings.js:490
-#: admin/src/pages/Settings.js:553
+#: admin/src/pages/Settings.js:486
+#: admin/src/pages/Settings.js:549
 #: admin/src/pages/teams/EditTeamDrawer.js:100
 #: admin/src/pages/teams/TeamDetail.js:499
 #: admin/src/pages/teams/TeamMembersCard.js:196
@@ -1756,7 +1763,7 @@ msgstr "Lataa vuosikuitti PDF-muodossa"
 
 #: blocks/build/donor-dashboard/parts/receipts.php:51
 #: blocks/src/donor-dashboard/parts/receipts.php:51
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:307
 msgid "Download PDF"
 msgstr "Lataa PDF"
@@ -1782,7 +1789,7 @@ msgstr "Sinulla ei ole vielä toistuvia lahjoituksia. Kun määrität toistuvan 
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/constants.js:104
 #: admin/src/constants.js:144
 #: admin/src/pages/campaigns/CampaignList.js:50
@@ -1878,7 +1885,7 @@ msgstr "Keskeytä"
 
 #: blocks/build/donor-dashboard/parts/recurring.php:123
 #: blocks/src/donor-dashboard/parts/recurring.php:123
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/RunCard.js:94
 msgid "Resume"
 msgstr "Jatka"
@@ -1907,7 +1914,7 @@ msgstr "Aiemmat"
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/constants.js:89
 #: admin/src/constants.js:128
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:48
@@ -2137,13 +2144,13 @@ msgstr "Mission Donation Platform vaatii WordPress-version 6.7 tai uudemman."
 msgid "Mission Donor"
 msgstr "Mission-lahjoittaja"
 
-#: src/Admin/AdminModule.php:346
-#: src/Admin/AdminModule.php:347
+#: src/Admin/AdminModule.php:349
+#: src/Admin/AdminModule.php:350
 msgid "Dashboard"
 msgstr "Hallintapaneeli"
 
-#: src/Admin/AdminModule.php:355
-#: src/Admin/AdminModule.php:356
+#: src/Admin/AdminModule.php:358
+#: src/Admin/AdminModule.php:359
 #: src/Campaigns/CampaignPostType.php:113
 #: src/Campaigns/CampaignPostType.php:230
 #: src/Campaigns/CampaignPostType.php:240
@@ -2152,30 +2159,30 @@ msgstr "Hallintapaneeli"
 #: admin/build/mission-admin.js:296
 #: admin/build/mission-admin.js:337
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:343
+#: admin/build/mission-admin.js:341
 #: admin/src/pages/campaigns/CampaignList.js:465
 #: admin/src/pages/campaigns/CampaignList.js:521
 #: admin/src/pages/tools/ExportPanel.js:11
 #: admin/src/pages/tools/import-types.js:11
-#: admin/src/pages/tools/migration/MigrationReport.js:7
+#: admin/src/pages/tools/migration/entityLabels.js:4
 #: admin/src/pages/tools/migration/ProgressTimeline.js:6
 #: admin/src/pages/tools/migration/ScanResults.js:11
 msgid "Campaigns"
 msgstr "Kampanjat"
 
-#: src/Admin/AdminModule.php:364
-#: src/Admin/AdminModule.php:365
+#: src/Admin/AdminModule.php:367
+#: src/Admin/AdminModule.php:368
 #: admin/build/mission-admin.js:177
 #: admin/build/mission-admin.js:295
 #: admin/build/mission-admin.js:296
 #: admin/build/mission-admin.js:337
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:343
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/CampaignList.js:197
 #: admin/src/pages/tools/ExportPanel.js:23
 #: admin/src/pages/tools/import-types.js:23
-#: admin/src/pages/tools/migration/MigrationReport.js:10
+#: admin/src/pages/tools/migration/entityLabels.js:7
 #: admin/src/pages/tools/migration/ProgressTimeline.js:9
 #: admin/src/pages/tools/migration/ScanResults.js:9
 #: admin/src/pages/transactions/TransactionList.js:388
@@ -2183,8 +2190,8 @@ msgstr "Kampanjat"
 msgid "Transactions"
 msgstr "Maksutapahtumat"
 
-#: src/Admin/AdminModule.php:373
-#: src/Admin/AdminModule.php:374
+#: src/Admin/AdminModule.php:376
+#: src/Admin/AdminModule.php:377
 #: src/Export/ExportService.php:190
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:249
@@ -2192,21 +2199,21 @@ msgstr "Maksutapahtumat"
 #: admin/build/mission-admin.js:296
 #: admin/build/mission-admin.js:337
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:343
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/donors/DonorList.js:203
 #: admin/src/pages/donors/DonorList.js:277
 #: admin/src/pages/tools/ExportPanel.js:8
 #: admin/src/pages/tools/import-types.js:8
-#: admin/src/pages/tools/migration/MigrationReport.js:8
+#: admin/src/pages/tools/migration/entityLabels.js:5
 #: admin/src/pages/tools/migration/ProgressTimeline.js:7
 #: admin/src/pages/tools/migration/ScanResults.js:6
 #: admin/src/pages/tools/statements/SendCard.js:54
 msgid "Donors"
 msgstr "Lahjoittajat"
 
-#: src/Admin/AdminModule.php:402
-#: src/Admin/AdminModule.php:403
+#: src/Admin/AdminModule.php:405
+#: src/Admin/AdminModule.php:406
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:266
@@ -2214,25 +2221,25 @@ msgstr "Lahjoittajat"
 #: admin/build/mission-admin.js:296
 #: admin/build/mission-admin.js:337
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:343
+#: admin/build/mission-admin.js:341
 #: admin/src/pages/donors/DonorSubscriptionsCard.js:14
 #: admin/src/pages/subscriptions/SubscriptionList.js:259
 #: admin/src/pages/subscriptions/SubscriptionList.js:316
 #: admin/src/pages/tools/ExportPanel.js:27
 #: admin/src/pages/tools/import-types.js:27
-#: admin/src/pages/tools/migration/MigrationReport.js:9
+#: admin/src/pages/tools/migration/entityLabels.js:6
 #: admin/src/pages/tools/migration/ProgressTimeline.js:8
 #: admin/src/pages/tools/migration/ScanResults.js:14
 msgid "Subscriptions"
 msgstr "Tilaukset"
 
-#: src/Admin/AdminModule.php:411
-#: src/Admin/AdminModule.php:412
-#: src/Admin/AdminModule.php:439
+#: src/Admin/AdminModule.php:414
+#: src/Admin/AdminModule.php:415
+#: src/Admin/AdminModule.php:442
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/campaigns/CampaignTabNav.js:6
-#: admin/src/pages/Settings.js:402
+#: admin/src/pages/Settings.js:398
 #: assets/shared/ImageBlockEdit.js:64
 #: blocks/build/campaign-description/index.js:1
 #: blocks/build/campaign-image/index.js:1
@@ -2271,14 +2278,14 @@ msgstr "Tilaukset"
 msgid "Settings"
 msgstr "Asetukset"
 
-#: src/Admin/AdminModule.php:420
-#: src/Admin/AdminModule.php:421
-#: admin/build/mission-admin.js:370
+#: src/Admin/AdminModule.php:423
+#: src/Admin/AdminModule.php:424
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Tools.js:238
 msgid "Tools"
 msgstr "Työkalut"
 
-#: src/Admin/AdminModule.php:508
+#: src/Admin/AdminModule.php:511
 msgid "Mission Test Mode Active"
 msgstr "Missionin testitila käytössä"
 
@@ -2493,7 +2500,7 @@ msgstr "Lahjoitettu yhteensä"
 #: blocks/build/donor-dashboard/parts/fundraiser-detail.php:47
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:47
 #: src/DonorDashboard/DashboardContextBuilder.php:609
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:205
 #: blocks/build/donor-dashboard/index.js:1
 #: blocks/src/donor-dashboard/edit/Edit.js:75
@@ -2717,7 +2724,7 @@ msgstr "Vastaanottaja"
 
 #: src/Email/templates/admin-mail-dedication.php:51
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:110
 #: admin/src/pages/transactions/TransactionList.js:124
 msgid "Donation"
@@ -2805,9 +2812,9 @@ msgstr "<strong>%1$s</strong> lahjoitti <strong>%2$s</strong>."
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:266
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:341
-#: admin/build/mission-admin.js:342
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:344
+#: admin/build/mission-admin.js:345
+#: admin/build/mission-admin.js:366
 #: admin/src/components/TransactionsTableCard.js:39
 #: admin/src/pages/donors/DonorList.js:52
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:263
@@ -2872,7 +2879,7 @@ msgid "A partial refund of <strong>%1$s</strong> (of %2$s) has been issued to <s
 msgstr "Osittainen hyvitys <strong>%1$s</strong> (summasta %2$s) on maksettu lahjoittajalle <strong>%3$s</strong>."
 
 #: src/Email/templates/admin-refund.php:63
-#: admin/build/mission-admin.js:369
+#: admin/build/mission-admin.js:374
 #: admin/src/pages/transactions/TransactionDetail.js:457
 msgid "Refund amount"
 msgstr "Hyvityksen summa"
@@ -2948,7 +2955,7 @@ msgstr "Tämä linkki vanhenee %s tunnin kuluttua. Jos et pyytänyt salasanan no
 #: src/Email/templates/payment-failed.php:18
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/settings/email-templates.js:102
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:27
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:37
@@ -2982,7 +2989,7 @@ msgstr "Toistuva lahjoituksesi on käsitelty onnistuneesti."
 #: src/Email/templates/subscription-activated.php:51
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:140
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:305
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:192
 msgid "Next payment"
@@ -3046,7 +3053,7 @@ msgstr "Tämä antelias ystävällisyyden ele auttaa järjestöä %s jatkamaan v
 #: src/Export/P2PColumns.php:64
 #: src/Export/P2PColumns.php:86
 #: src/Export/P2PColumns.php:102
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:522
 msgid "Name"
 msgstr "Nimi"
@@ -3213,7 +3220,7 @@ msgstr "Lahjoittajan tunnus"
 #: src/Export/ExportService.php:692
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:143
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/subscriptions/SubscriptionDetailsCard.js:465
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:193
 msgid "Subscription ID"
@@ -3260,8 +3267,8 @@ msgstr "Hyvitetty summa"
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:136
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/components/onboarding/StepBasics.js:72
 #: admin/src/pages/settings/GeneralPanel.js:458
 #: admin/src/pages/settings/GeneralPanel.js:472
@@ -3322,7 +3329,7 @@ msgstr "Otsikko"
 #: src/Export/ExportService.php:830
 #: src/Export/P2PColumns.php:65
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/onboarding/StepCampaign.js:76
 #: admin/src/pages/tools/WebhookModal.js:240
 msgid "Description"
@@ -3422,8 +3429,8 @@ msgstr "Ilmoitus lähetetty"
 
 #: src/Export/ExportService.php:1201
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:358
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:363
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:372
 #: admin/src/pages/tools/StatusPanel.js:534
 #: admin/src/pages/tools/StatusPanel.js:541
@@ -3433,8 +3440,8 @@ msgstr "Kyllä"
 
 #: src/Export/ExportService.php:1201
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:358
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:363
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:373
 #: admin/src/pages/tools/StatusPanel.js:535
 #: admin/src/pages/tools/StatusPanel.js:544
@@ -3658,39 +3665,39 @@ msgstr "Sarakkeessa \"%1$s\" on jäsentymätön päivämäärä '%2$s'. %3$s"
 msgid "Will be left blank."
 msgstr "Jätetään tyhjäksi."
 
-#: src/Migration/MigrationService.php:84
+#: src/Migration/MigrationService.php:85
 msgid "Unknown migration source."
 msgstr "Tuntematon siirtolähde."
 
 #. translators: %s: source plugin name.
-#: src/Migration/MigrationService.php:93
+#: src/Migration/MigrationService.php:94
 msgid "No %s data was found on this site."
 msgstr "Tältä sivustolta ei löytynyt %s-tietoja."
 
-#: src/Migration/MigrationService.php:116
+#: src/Migration/MigrationService.php:117
 msgid "This migration source is not available."
 msgstr "Tämä siirtolähde ei ole saatavilla."
 
-#: src/Migration/MigrationService.php:127
-#: src/Migration/MigrationService.php:305
+#: src/Migration/MigrationService.php:128
+#: src/Migration/MigrationService.php:332
 msgid "A migration is already running."
 msgstr "Siirto on jo käynnissä."
 
-#: src/Migration/MigrationService.php:179
+#: src/Migration/MigrationService.php:180
 msgid "No migration has been run yet."
 msgstr "Yhtään siirtoa ei ole vielä suoritettu."
 
-#: src/Migration/MigrationService.php:189
-#: src/Migration/MigrationService.php:241
-#: src/Migration/MigrationService.php:285
+#: src/Migration/MigrationService.php:190
+#: src/Migration/MigrationService.php:268
+#: src/Migration/MigrationService.php:312
 msgid "Migration not found."
 msgstr "Siirtoa ei löytynyt."
 
-#: src/Migration/MigrationService.php:293
+#: src/Migration/MigrationService.php:320
 msgid "The migration is still running. Cancel it before resetting."
 msgstr "Siirto on yhä käynnissä. Peruuta se ennen nollausta."
 
-#: src/Migration/MigrationService.php:376
+#: src/Migration/MigrationService.php:408
 msgid "The migration source is no longer registered."
 msgstr "Siirron lähdettä ei ole enää rekisteröity."
 
@@ -3702,52 +3709,44 @@ msgstr "Lahjoittajat, lahjoitukset, kampanjat, toistuvat"
 msgid "Donors, donations, campaigns, plans"
 msgstr "Lahjoittajat, lahjoitukset, kampanjat, suunnitelmat"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:63
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:66
 msgid "Donors, donations, campaigns, subscriptions"
 msgstr "Lahjoittajat, lahjoitukset, kampanjat, tilaukset"
 
 #. translators: %s: GiveWP version number.
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:162
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:180
 msgid "GiveWP %s detected"
 msgstr "GiveWP %s havaittu"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:163
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:181
 msgid "GiveWP data detected"
 msgstr "GiveWP-tietoja havaittu"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:168
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:186
 msgid "Mission is active and up to date"
 msgstr "Mission on aktiivinen ja ajan tasalla"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:182
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:200
 msgid "Database tables ready"
 msgstr "Tietokantataulut valmiina"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:183
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:201
 msgid "Database tables need updating. Reload this page to run the update."
 msgstr "Tietokantataulut vaativat päivitystä. Lataa tämä sivu uudelleen suorittaaksesi päivityksen."
 
 #. translators: 1: PHP version, 2: PHP memory limit.
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:191
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:209
 msgid "PHP %1$s · Memory limit %2$s"
 msgstr "PHP %1$s · Muistiraja %2$s"
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:210
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:228
 msgid "This GiveWP version has no campaigns. Each donation form will become a Mission campaign instead."
 msgstr "Tässä GiveWP-versiossa ei ole kampanjoita. Kustakin lahjoituslomakkeesta tulee sen sijaan Mission-kampanja."
 
 #. translators: 1: GiveWP billing period, 2: billing frequency multiplier.
-#: src/Migration/Migrators/GiveWP/Readers/SubscriptionReader.php:235
+#: src/Migration/Migrators/GiveWP/Readers/SubscriptionReader.php:242
 msgid "Billing cadence \"%1$s x%2$d\" is not supported and was migrated as monthly."
 msgstr "Laskutusväliä \"%1$s x%2$d\" ei tueta, ja se siirrettiin kuukausittaisena."
-
-#: src/Migration/Writers/SubscriptionWriter.php:72
-msgid "The subscription donor was not migrated, so the subscription was skipped."
-msgstr "Tilauksen lahjoittajaa ei siirretty, joten tilaus ohitettiin."
-
-#: src/Migration/Writers/TransactionWriter.php:82
-msgid "The donation donor was not migrated, so the donation was skipped."
-msgstr "Lahjoituksen lahjoittajaa ei siirretty, joten lahjoitus ohitettiin."
 
 #: src/Models/Donor.php:203
 #: src/Models/Donor.php:241
@@ -4268,7 +4267,7 @@ msgstr "Sinulla ei ole oikeutta tuoda tietoja."
 msgid "No file was uploaded."
 msgstr "Tiedostoa ei ladattu."
 
-#: src/Rest/Endpoints/MigrationEndpoint.php:131
+#: src/Rest/Endpoints/MigrationEndpoint.php:212
 msgid "You do not have permission to manage migrations."
 msgstr "Sinulla ei ole oikeutta hallita siirtoja."
 
@@ -4349,7 +4348,7 @@ msgid "Unknown"
 msgstr "Tuntematon"
 
 #: src/Rest/Endpoints/SystemStatusEndpoint.php:149
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:423
 msgid "Not available"
 msgstr "Ei saatavilla"
@@ -4411,7 +4410,7 @@ msgid "Donor not found."
 msgstr "Lahjoittajaa ei löytynyt."
 
 #: src/Rest/RestErrors.php:45
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:242
 msgid "Transaction not found."
 msgstr "Maksutapahtumaa ei löytynyt."
@@ -4453,17 +4452,17 @@ msgid "Too many attempts. Please try again in a few minutes."
 msgstr "Liian monta yritystä. Yritä uudelleen muutaman minuutin kuluttua."
 
 #: admin/build/mission-admin.js:1
-#: admin/src/components/TestModeBanner.js:18
+#: admin/src/components/TestModeBanner.js:25
 msgid "Test Mode"
 msgstr "Testitila"
 
 #: admin/build/mission-admin.js:1
-#: admin/src/components/TestModeBanner.js:20
+#: admin/src/components/TestModeBanner.js:27
 msgid "No real charges are being made. Stats shown are based on test transactions."
 msgstr "Todellisia veloituksia ei tehdä. Näytetyt tilastot perustuvat testimaksutapahtumiin."
 
 #: admin/build/mission-admin.js:1
-#: admin/src/components/TestModeBanner.js:27
+#: admin/src/components/TestModeBanner.js:34
 msgid "Go Live"
 msgstr "Siirry tuotantotilaan"
 
@@ -4701,7 +4700,7 @@ msgstr "Luo kampanja"
 #: src/DonorDashboard/DashboardStrings.php:27
 #: src/P2P/SignupModal.php:119
 #: admin/build/mission-admin.js:177
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/campaigns/CampaignCreateModal.js:135
 #: admin/src/pages/tools/StatementsPanel.js:29
 msgid "Something went wrong. Please try again."
@@ -4744,8 +4743,8 @@ msgstr "Näytä"
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:192
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/campaigns/CampaignList.js:360
 #: admin/src/pages/campaigns/CampaignList.js:400
 #: admin/src/pages/campaigns/tabs/settings/DangerZone.js:98
@@ -4763,8 +4762,8 @@ msgstr "Haluatko varmasti poistaa tämän kampanjan?"
 
 #: admin/build/mission-admin.js:183
 #: admin/build/mission-admin.js:192
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/campaigns/CampaignList.js:374
 #: admin/src/pages/campaigns/tabs/settings/DangerZone.js:77
 #: admin/src/pages/tools/WebhooksPanel.js:181
@@ -4821,7 +4820,7 @@ msgid "Add Campaign"
 msgstr "Lisää kampanja"
 
 #: admin/build/mission-admin.js:184
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/CampaignHero.js:83
 #: admin/src/pages/tools/StatusPanel.js:740
 #: admin/src/pages/tools/WebhookModal.js:407
@@ -4882,7 +4881,7 @@ msgstr "/v"
 
 #: src/DonorDashboard/DashboardLabels.php:151
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/constants.js:71
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:33
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:210
@@ -4898,7 +4897,7 @@ msgstr "Valmis"
 #: admin/build/mission-admin.js:249
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:295
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/StatusBadge.js:23
 #: admin/src/constants.js:77
 #: admin/src/constants.js:110
@@ -4915,7 +4914,7 @@ msgstr "Odottaa"
 #: src/DonorDashboard/DashboardLabels.php:152
 #: src/Receipts/templates/annual-receipt.php:118
 #: admin/build/mission-admin.js:188
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/constants.js:83
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:43
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:214
@@ -4927,7 +4926,7 @@ msgstr "Hyvitetty"
 #: src/DonorDashboard/DashboardLabels.php:154
 #: admin/build/mission-admin.js:188
 #: admin/build/mission-admin.js:339
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/constants.js:95
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:53
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:222
@@ -5063,7 +5062,7 @@ msgstr "Muutokset tallennettu"
 #: admin/build/mission-admin.js:257
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:275
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/campaigns/tabs/EditPageTab.js:284
 #: admin/src/pages/donors/EditDonorDrawer.js:202
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:128
@@ -5424,13 +5423,16 @@ msgstr[1] "%s lahjoittajaa"
 
 #. translators: %s: number of donations
 #. translators: %s: donation count toward goal.
+#. translators: %s: number of donations.
 #: blocks/build/fundraiser-supporters/index.php:56
 #: blocks/src/fundraiser-supporters/index.php:56
 #: src/DonorDashboard/FundraisersContextBuilder.php:278
 #: admin/build/mission-admin.js:190
 #: admin/build/mission-admin.js:220
+#: admin/build/mission-admin.js:347
 #: admin/src/pages/campaigns/tabs/OverviewTab.js:295
 #: admin/src/pages/dashboard/ActivityFeed.js:711
+#: admin/src/pages/tools/migration/TotalsComparison.js:47
 msgid "%s donation"
 msgid_plural "%s donations"
 msgstr[0] "%s lahjoitus"
@@ -5565,7 +5567,9 @@ msgstr "Ei vielä toimintaa"
 msgid "Activity will appear here as donations come in."
 msgstr "Toiminta näkyy tässä, kun lahjoituksia saapuu."
 
+#: admin/build/mission-admin.js:1
 #: admin/build/mission-admin.js:247
+#: admin/src/components/MigrationRerunBanner.js:69
 #: admin/src/pages/dashboard/ReviewBanner.js:76
 #: admin/src/pages/dashboard/ReviewBanner.js:144
 msgid "Dismiss"
@@ -5633,7 +5637,7 @@ msgid "Basics"
 msgstr "Perusteet"
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/components/onboarding/StepNav.js:7
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:143
 #: blocks/build/donation-form/index.js:4
@@ -5866,16 +5870,16 @@ msgid "Go to Dashboard"
 msgstr "Siirry hallintapaneeliin"
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/components/OnboardingModal.js:156
-#: admin/src/pages/Settings.js:132
+#: admin/src/pages/Settings.js:133
 msgid "Stripe connection was cancelled. You can try again whenever you’re ready."
 msgstr "Stripe-yhteys peruutettiin. Voit yrittää uudelleen milloin tahansa."
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/components/OnboardingModal.js:200
-#: admin/src/pages/Settings.js:214
+#: admin/src/pages/Settings.js:215
 msgid "Stripe connected, but your account isn’t ready to accept payments yet. Finish setting up your account on the Stripe Dashboard."
 msgstr "Stripe on yhdistetty, mutta tilisi ei ole vielä valmis vastaanottamaan maksuja. Viimeistele tilisi määritys Stripe-hallintapaneelissa."
 
@@ -5925,7 +5929,7 @@ msgstr "vs. viime viikko"
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:263
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Dashboard.js:19
 #: admin/src/pages/subscriptions/SubscriptionList.js:245
 #: admin/src/pages/transactions/TransactionList.js:307
@@ -5946,7 +5950,7 @@ msgstr "Viimeiset 30 päivää"
 #: src/Models/Team.php:426
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:76
 #: admin/src/pages/donors/EditDonorDrawer.js:110
 #: admin/src/pages/transactions/AddDonationDrawer.js:292
@@ -5955,7 +5959,7 @@ msgstr "Anna kelvollinen sähköpostiosoite."
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:100
 #: admin/src/pages/donors/EditDonorDrawer.js:132
 #: admin/src/pages/transactions/AddDonationDrawer.js:335
@@ -5965,7 +5969,7 @@ msgstr "Korjaa alla olevat virheet ja yritä uudelleen."
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:295
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:136
 #: admin/src/pages/donors/EditDonorDrawer.js:166
 #: admin/src/pages/tools/CleanupPanel.js:409
@@ -5988,7 +5992,7 @@ msgstr "Lisää lahjoittaja"
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:248
 #: admin/src/pages/donors/EditDonorDrawer.js:283
 #: admin/src/pages/transactions/AddDonationDrawer.js:698
@@ -5997,7 +6001,7 @@ msgstr "Osoiterivi 1"
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:255
 #: admin/src/pages/donors/EditDonorDrawer.js:291
 #: admin/src/pages/transactions/AddDonationDrawer.js:705
@@ -6006,7 +6010,7 @@ msgstr "Osoiterivi 2"
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/AddDonorDrawer.js:279
 #: admin/src/pages/donors/EditDonorDrawer.js:317
 #: admin/src/pages/transactions/AddDonationDrawer.js:729
@@ -6039,7 +6043,7 @@ msgstr "Näytä ja hallitse kaikkia lahjoittajia."
 
 #: admin/build/mission-admin.js:247
 #: admin/build/mission-admin.js:249
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:193
 #: admin/src/pages/donors/DonorList.js:227
 #: admin/src/pages/donors/DonorList.js:312
@@ -6140,7 +6144,7 @@ msgstr "Kirjoita muistiinpano…"
 #: admin/build/mission-admin.js:261
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:295
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/NotesCard.js:214
 #: admin/src/pages/settings/SaveBar.js:30
 #: admin/src/pages/tools/ComingSoonPanel.js:303
@@ -6195,7 +6199,7 @@ msgstr "Keskim. lahjoitus"
 
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/donors/DonorDetail.js:216
 #: admin/src/pages/subscriptions/SubscriptionDetail.js:366
 #: admin/src/pages/transactions/TransactionDetail.js:413
@@ -6225,7 +6229,7 @@ msgid "Save changes"
 msgstr "Tallenna muutokset"
 
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/settings/GeneralPanel.js:71
 #: admin/src/pages/tools/StatusPanel.js:257
 #: blocks/build/donation-form/index.js:2
@@ -6244,8 +6248,8 @@ msgid "Make default"
 msgstr "Aseta oletukseksi"
 
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:564
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:560
 #: admin/src/pages/settings/GeneralPanel.js:109
 msgid "Disconnect"
 msgstr "Katkaise yhteys"
@@ -6291,8 +6295,8 @@ msgid "Go to Stripe Dashboard →"
 msgstr "Siirry Stripe-hallintapaneeliin →"
 
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/settings/GeneralPanel.js:263
 #: admin/src/pages/settings/GeneralPanel.js:280
 #: admin/src/pages/tools/StatusPanel.js:55
@@ -6684,7 +6688,7 @@ msgstr "Lähetä testisähköposti"
 #: src/DonorDashboard/DashboardStrings.php:60
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/donors/DonorStatementsCard.js:99
 #: admin/src/pages/settings/EmailEditor.js:295
 #: admin/src/pages/tools/WebhooksPanel.js:492
@@ -6708,7 +6712,7 @@ msgid "and %d others"
 msgstr "ja %d muuta"
 
 #: admin/build/mission-admin.js:262
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/settings/EmailsPanel.js:204
 #: admin/src/pages/tools/StatusPanel.js:270
 #: blocks/build/donation-form/index.js:2
@@ -6823,7 +6827,7 @@ msgid "Provide a downloadable year-end giving summary for tax purposes."
 msgstr "Tarjoa ladattava vuoden lopun lahjoituskooste verotusta varten."
 
 #: admin/build/mission-admin.js:263
-#: admin/src/pages/Settings.js:54
+#: admin/src/pages/Settings.js:55
 #: admin/src/pages/settings/DonorPortalPanel.js:135
 msgid "Donor Portal"
 msgstr "Lahjoittajaportaali"
@@ -6865,18 +6869,18 @@ msgid "Control what donors can do from their dashboard."
 msgstr "Hallitse, mitä lahjoittajat voivat tehdä hallintapaneelistaan."
 
 #: admin/build/mission-admin.js:263
-#: admin/src/pages/Settings.js:16
+#: admin/src/pages/Settings.js:17
 msgid "General"
 msgstr "Yleiset"
 
 #: admin/build/mission-admin.js:263
-#: admin/src/pages/Settings.js:35
+#: admin/src/pages/Settings.js:36
 msgid "Emails"
 msgstr "Sähköpostit"
 
 #: admin/build/mission-admin.js:263
 #: admin/build/mission-admin.js:327
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/subscriptions/SubscriptionList.js:54
 #: admin/src/pages/tools/logs-utils.js:19
 #: admin/src/pages/transactions/TransactionDetail.js:41
@@ -6990,7 +6994,7 @@ msgstr "Merkitse lähetetyksi"
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:120
 #: admin/build/mission-admin.js:257
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/fundraisers/EditFundraiserDrawer.js:194
 #: admin/src/pages/fundraisers/FundraiserDetailsCard.js:99
 #: admin/src/pages/transactions/DedicationSection.js:244
@@ -7051,6 +7055,8 @@ msgid "No dedication on this donation"
 msgstr "Tässä lahjoituksessa ei ole omistusta"
 
 #: admin/build/mission-admin.js:268
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:138
 #: admin/src/pages/transactions/TransactionDetailsCard.js:128
 #: admin/src/pages/transactions/TransactionDetailsCard.js:165
 msgid "No campaign"
@@ -7264,8 +7270,8 @@ msgstr "Maksutapa päivitetty"
 
 #: admin/build/mission-admin.js:268
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:361
 #: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:36
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:114
 #: admin/src/pages/transactions/TransactionActivityCard.js:8
@@ -7274,7 +7280,7 @@ msgid "Payment completed"
 msgstr "Maksu valmis"
 
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/subscriptions/SubscriptionActivityCard.js:38
 #: admin/src/pages/transactions/TransactionActivityCard.js:14
 msgid "Status changed"
@@ -7299,7 +7305,7 @@ msgstr "Toiminta"
 
 #: admin/build/mission-admin.js:252
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/components/ActionsDropdown.js:40
 #: admin/src/pages/donors/DonorStatementsCard.js:60
 #: admin/src/pages/tools/WebhooksPanel.js:147
@@ -7368,7 +7374,7 @@ msgid "Failed to update subscription."
 msgstr "Tilauksen päivittäminen epäonnistui."
 
 #: admin/build/mission-admin.js:270
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/subscriptions/SubscriptionDetail.js:367
 #: admin/src/pages/transactions/TransactionDetail.js:414
 msgid "Only visible to your team."
@@ -7891,7 +7897,7 @@ msgstr "Lähetetty"
 msgid "will be exported"
 msgstr "viedään"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:17
 msgid "Export"
 msgstr "Vie"
@@ -7907,7 +7913,7 @@ msgid "Export All Data"
 msgstr "Vie kaikki tiedot"
 
 #: admin/build/mission-admin.js:296
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/tools/ExportPanel.js:447
 #: admin/src/pages/tools/statements/ZipCard.js:86
 msgid "Download ZIP"
@@ -8304,9 +8310,7 @@ msgid "Warnings"
 msgstr "Varoitukset"
 
 #: admin/build/mission-admin.js:327
-#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/logs-utils.js:9
-#: admin/src/pages/tools/migration/MigrationReport.js:139
 msgid "Errors"
 msgstr "Virheet"
 
@@ -8553,138 +8557,116 @@ msgstr "Voit turvallisesti poistua tältä sivulta. Siirto jatkuu taustalla, ja 
 msgid "Cancel migration"
 msgstr "Peruuta siirto"
 
-#: admin/build/mission-admin.js:343
-#: admin/src/pages/tools/migration/MigrationReport.js:72
+#: admin/build/mission-admin.js:348
+#: admin/src/pages/tools/migration/MigrationReport.js:50
 msgid "Migration complete"
 msgstr "Siirto valmis"
 
-#: admin/build/mission-admin.js:343
-#: admin/src/pages/tools/migration/MigrationReport.js:74
+#: admin/build/mission-admin.js:348
+#: admin/src/pages/tools/migration/MigrationReport.js:52
 msgid "Migration failed"
 msgstr "Siirto epäonnistui"
 
-#: admin/build/mission-admin.js:343
-#: admin/src/pages/tools/migration/MigrationReport.js:76
+#: admin/build/mission-admin.js:348
+#: admin/src/pages/tools/migration/MigrationReport.js:54
 msgid "Migration cancelled"
 msgstr "Siirto peruutettu"
 
-#. translators: %s: source plugin name.
-#: admin/build/mission-admin.js:344
+#: admin/build/mission-admin.js:350
 #: admin/src/pages/tools/migration/MigrationReport.js:82
-msgid "All your %s data has been moved to Mission. Review the migration receipt below."
-msgstr "Kaikki palvelun %s tietosi on siirretty Missioniin. Tarkista siirtokuitti alta."
-
-#: admin/build/mission-admin.js:344
-#: admin/src/pages/tools/migration/MigrationReport.js:89
 msgid "The migration stopped before finishing. Anything already migrated is listed below, and you can remove it with Reset migration."
 msgstr "Siirto pysähtyi ennen valmistumista. Kaikki jo siirretty on lueteltu alla, ja voit poistaa sen toiminnolla Nollaa siirto."
 
 #: admin/build/mission-admin.js:344
-#: admin/src/pages/tools/migration/MigrationReport.js:102
+#: admin/src/pages/tools/migration/MigrationReceipt.js:79
 msgid "Migration receipt"
 msgstr "Siirtokuitti"
 
-#: admin/build/mission-admin.js:344
-#: admin/src/pages/tools/migration/MigrationReport.js:105
-msgid "How many records were migrated, out of everything found in the scan."
-msgstr "Kuinka monta tietuetta siirrettiin kaikesta skannauksessa löytyneestä."
-
-#: admin/build/mission-admin.js:344
-#: admin/src/pages/tools/migration/MigrationReport.js:155
-msgid "Show details"
-msgstr "Näytä tiedot"
-
-#. translators: 1: record type, 2: source record ID.
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:163
-msgid "%1$s #%2$d:"
-msgstr "%1$s #%2$d:"
-
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:189
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:109
 msgid "Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it."
 msgstr "Kun olet tarkistanut tietosi Missionissa, voit turvallisesti poistaa vanhan lahjoituslisäosasi käytöstä. Alkuperäiset tietosi säilyvät koskemattomina siltä varalta, että tarvitset niitä vielä."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:204
-#: admin/src/pages/tools/MigrationPanel.js:393
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:123
+#: admin/src/pages/tools/MigrationPanel.js:402
 msgid "Reset migration"
 msgstr "Nollaa siirto"
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:211
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:130
 msgid "Migrate another plugin"
 msgstr "Siirrä toinen lisäosa"
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:174
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:183
 msgid "Migrated data has been removed."
 msgstr "Tuodut tiedot on poistettu."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:181
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:190
 msgid "The reset did not finish. Try again from the receipt."
 msgstr "Nollausta ei saatu valmiiksi. Yritä uudelleen kuitista."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:224
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:233
 msgid "The scan could not be completed."
 msgstr "Tarkistusta ei voitu suorittaa loppuun."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:262
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:271
 msgid "The migration could not be started."
 msgstr "Siirtoa ei voitu käynnistää."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/MigrationPanel.js:308
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/MigrationPanel.js:317
 msgid "The reset could not be started."
 msgstr "Nollausta ei voitu käynnistää."
 
 #. translators: %s: source plugin name.
-#: admin/build/mission-admin.js:346
-#: admin/src/pages/tools/MigrationPanel.js:396
+#: admin/build/mission-admin.js:351
+#: admin/src/pages/tools/MigrationPanel.js:405
 msgid "This permanently deletes every donor, transaction, campaign, and subscription this migration created in Mission. Records that existed in Mission before the migration are kept, and your %s data is not touched."
 msgstr "Tämä poistaa pysyvästi kaikki lahjoittajat, maksutapahtumat, kampanjat ja tilaukset, jotka tämä siirto loi Missioniin. Missionissa ennen siirtoa olleet tietueet säilytetään, eikä %s-tietoihisi kosketa."
 
-#: admin/build/mission-admin.js:346
-#: admin/src/pages/tools/MigrationPanel.js:402
+#: admin/build/mission-admin.js:351
+#: admin/src/pages/tools/MigrationPanel.js:411
 msgid "Delete migrated data"
 msgstr "Poista siirretyt tiedot"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:49
 msgid "Mission Environment"
 msgstr "Mission-ympäristö"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:51
 #: admin/src/pages/tools/StatusPanel.js:307
 msgid "Mission version"
 msgstr "Missionin versio"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:52
 #: admin/src/pages/tools/StatusPanel.js:311
 msgid "Database version"
 msgstr "Tietokannan versio"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:53
 msgid "Stripe connections"
 msgstr "Stripe-yhteydet"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:54
 #: admin/src/pages/tools/StatusPanel.js:319
 msgid "Webhook endpoint"
 msgstr "Webhook-päätepiste"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:57
 #: admin/src/pages/tools/StatusPanel.js:338
 #: blocks/build/campaign-grid/index.js:2
@@ -8692,206 +8674,206 @@ msgstr "Webhook-päätepiste"
 msgid "Active campaigns"
 msgstr "Aktiiviset kampanjat"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:58
 #: admin/src/pages/tools/StatusPanel.js:342
 msgid "Total donors"
 msgstr "Lahjoittajia yhteensä"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:59
 #: admin/src/pages/tools/StatusPanel.js:346
 msgid "Total transactions"
 msgstr "Maksutapahtumia yhteensä"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:60
 msgid "Log directory"
 msgstr "Lokihakemisto"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:64
 #: admin/src/pages/tools/StatusPanel.js:560
 msgid "WordPress Environment"
 msgstr "WordPress-ympäristö"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:66
 #: admin/src/pages/tools/StatusPanel.js:354
 msgid "Site URL"
 msgstr "Sivuston URL-osoite"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:67
 #: admin/src/pages/tools/StatusPanel.js:358
 msgid "Home URL"
 msgstr "Etusivun URL-osoite"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:68
 #: admin/src/pages/tools/StatusPanel.js:362
 msgid "WordPress version"
 msgstr "WordPressin versio"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:69
 #: admin/src/pages/tools/StatusPanel.js:370
 msgid "Multisite"
 msgstr "Monisivusto"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:70
 #: admin/src/pages/tools/StatusPanel.js:376
 msgid "Memory limit"
 msgstr "Muistiraja"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:71
 #: admin/src/pages/tools/StatusPanel.js:384
 msgid "Debug mode"
 msgstr "Vianetsintätila"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:72
 #: admin/src/pages/tools/StatusPanel.js:390
 msgid "Cron"
 msgstr "Cron"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:73
 #: admin/src/pages/tools/StatusPanel.js:404
 msgid "Language"
 msgstr "Kieli"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:74
 #: admin/src/pages/tools/StatusPanel.js:408
 msgid "Timezone"
 msgstr "Aikavyöhyke"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:78
 #: admin/src/pages/tools/StatusPanel.js:565
 msgid "Server Environment"
 msgstr "Palvelinympäristö"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:80
 #: admin/src/pages/tools/StatusPanel.js:429
 msgid "Server software"
 msgstr "Palvelinohjelmisto"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:81
 #: admin/src/pages/tools/StatusPanel.js:433
 msgid "PHP version"
 msgstr "PHP-versio"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:82
 #: admin/src/pages/tools/StatusPanel.js:441
 msgid "PHP memory limit"
 msgstr "PHP-muistiraja"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:83
 #: admin/src/pages/tools/StatusPanel.js:445
 msgid "PHP max execution time"
 msgstr "PHP:n enimmäissuoritusaika"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:84
 #: admin/src/pages/tools/StatusPanel.js:458
 msgid "PHP max input vars"
 msgstr "PHP:n enimmäissyötemuuttujat"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:85
 #: admin/src/pages/tools/StatusPanel.js:462
 msgid "PHP max upload size"
 msgstr "PHP:n enimmäislatauskoko"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:86
 #: admin/src/pages/tools/StatusPanel.js:466
 msgid "MySQL version"
 msgstr "MySQL-versio"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:87
 #: admin/src/pages/tools/StatusPanel.js:470
 msgid "cURL version"
 msgstr "cURL-versio"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:88
 #: admin/src/pages/tools/StatusPanel.js:474
 msgid "fsockopen / cURL"
 msgstr "fsockopen / cURL"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:93
 #: admin/src/pages/tools/StatusPanel.js:570
 msgid "Database"
 msgstr "Tietokanta"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:94
 msgid "Active Plugins"
 msgstr "Aktiiviset lisäosat"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:95
 #: admin/src/pages/tools/StatusPanel.js:584
 msgid "Theme"
 msgstr "Teema"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:127
 #: admin/src/pages/tools/StatusPanel.js:694
 msgid "System Status"
 msgstr "Järjestelmän tila"
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:133
 #: admin/src/pages/tools/StatusPanel.js:700
 msgid "Copy this report when contacting support."
 msgstr "Kopioi tämä raportti, kun otat yhteyttä tukeen."
 
-#: admin/build/mission-admin.js:357
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:157
 #: admin/src/pages/tools/StatusPanel.js:741
 msgid "Copy system report"
 msgstr "Kopioi järjestelmäraportti"
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatusPanel.js:234
 msgid "Stripe connection"
 msgid_plural "Stripe connections"
@@ -8899,217 +8881,217 @@ msgstr[0] "Stripe-yhteys"
 msgstr[1] "Stripe-yhteydet"
 
 #. translators: %s: stripe mode (test or live)
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:265
 msgid "%s mode"
 msgstr "%s-tila"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:288
 msgid "Not connected"
 msgstr "Ei yhdistetty"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:301
 msgid "Not configured"
 msgstr "Ei määritetty"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:327
 #: admin/src/pages/tools/StatusPanel.js:386
 #: admin/src/pages/tools/StatusPanel.js:394
 msgid "Enabled"
 msgstr "Käytössä"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:330
 #: admin/src/pages/tools/StatusPanel.js:387
 #: admin/src/pages/tools/StatusPanel.js:399
 msgid "Disabled"
 msgstr "Ei käytössä"
 
-#: admin/build/mission-admin.js:358
+#: admin/build/mission-admin.js:363
 #: admin/src/pages/tools/StatusPanel.js:418
 msgid "Available"
 msgstr "Saatavilla"
 
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:484
 msgid "Database prefix"
 msgstr "Tietokannan etuliite"
 
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:488
 msgid "Total database size"
 msgstr "Tietokannan kokonaiskoko"
 
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:492
 msgid "Mission tables size"
 msgstr "Mission-taulujen koko"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:524
 msgid "Version"
 msgstr "Versio"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:528
 msgid "Author"
 msgstr "Tekijä"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:532
 msgid "Child theme"
 msgstr "Alateema"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:538
 msgid "Block theme"
 msgstr "Lohkoteema"
 
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:552
 msgid "Mission Donation Platform Environment"
 msgstr "Mission Donation Platform -ympäristö"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:38
 msgid "Error"
 msgstr "Virhe"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:50
 msgid "Error:"
 msgstr "Virhe:"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:57
 msgid "Request"
 msgstr "Pyyntö"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:61
 #: admin/src/pages/tools/WebhookDeliveryLog.js:82
 msgid "Headers"
 msgstr "Otsakkeet"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:71
 #: admin/src/pages/tools/WebhookDeliveryLog.js:92
 msgid "Body"
 msgstr "Runko"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:78
 msgid "Response"
 msgstr "Vastaus"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:196
 msgid "Back to Webhooks"
 msgstr "Takaisin webhookeihin"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:210
 #: admin/src/pages/tools/WebhooksPanel.js:434
 msgid "Delivery Log"
 msgstr "Toimitusloki"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:227
 msgid "delivery"
 msgstr "toimitus"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:228
 msgid "deliveries"
 msgstr "toimitusta"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:258
 msgid "No deliveries recorded yet."
 msgstr "Toimituksia ei ole vielä kirjattu."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:267
 msgid "Event"
 msgstr "Tapahtuma"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:269
 msgid "Duration"
 msgstr "Kesto"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:270
 msgid "Attempt"
 msgstr "Yritys"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookDeliveryLog.js:301
 msgid "Load More"
 msgstr "Lataa lisää"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:187
 msgid "Edit Webhook"
 msgstr "Muokkaa webhookia"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:188
 #: admin/src/pages/tools/WebhooksPanel.js:135
 #: admin/src/pages/tools/WebhooksPanel.js:609
 msgid "Add Webhook"
 msgstr "Lisää webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:213
 msgid "Endpoint URL"
 msgstr "Päätepisteen URL"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:230
 msgid "The URL that will receive POST requests when events occur."
 msgstr "URL, joka vastaanottaa POST-pyyntöjä tapahtumien sattuessa."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:248
 msgid "e.g. Zapier integration, CRM sync"
 msgstr "esim. Zapier-integraatio, CRM-synkronointi"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:259
 #: admin/src/pages/tools/WebhooksPanel.js:145
 msgid "Events"
 msgstr "Tapahtumat"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:306
 msgid "Search events…"
 msgstr "Hae tapahtumia…"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:317
 msgid "No matching events"
 msgstr "Ei osumia tapahtumiin"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:335
 msgid "Deselect All"
 msgstr "Poista kaikki valinnat"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:336
 msgid "Select All"
 msgstr "Valitse kaikki"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:373
 msgid "Choose which events trigger this webhook."
 msgstr "Valitse, mitkä tapahtumat laukaisevat tämän webhookin."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:385
 #: admin/src/pages/tools/WebhooksPanel.js:394
 msgid "Signing Secret"
@@ -9118,539 +9100,539 @@ msgstr "Allekirjoitussalaisuus"
 #: blocks/build/donor-dashboard/parts/fundraiser-detail.php:228
 #: blocks/src/donor-dashboard/parts/fundraiser-detail.php:228
 #: src/P2P/SignupModal.php:121
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:408
 #: admin/src/pages/tools/WebhooksPanel.js:321
 msgid "Copy"
 msgstr "Kopioi"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:415
 msgid "Regenerate"
 msgstr "Luo uudelleen"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:419
 msgid "Used to verify webhook payloads. Regenerating will invalidate the current secret."
 msgstr "Käytetään webhookin datan varmentamiseen. Uudelleenluonti mitätöi nykyisen salaisuuden."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhookModal.js:448
 msgid "Save Webhook"
 msgstr "Tallenna webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:114
 msgid "webhook"
 msgstr "webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:115
 msgid "webhooks"
 msgstr "webhookit"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:144
 msgid "Endpoint"
 msgstr "Päätepiste"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:177
 msgid "Delete Webhook"
 msgstr "Poista webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:179
 msgid "Delete the webhook"
 msgstr "Poista webhook"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:259
 msgid "All events"
 msgstr "Kaikki tapahtumat"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:262
 msgid "event"
 msgstr "tapahtuma"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:263
 msgid "events"
 msgstr "tapahtumat"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:300
 msgid "Click to reveal full URL"
 msgstr "Näytä koko URL napsauttamalla"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:311
 msgid "Secret"
 msgstr "Salaisuus"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:410
 msgid "Send Test Ping"
 msgstr "Lähetä testiviesti"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:524
 msgid "Ping successful"
 msgstr "Testiviesti onnistui"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:540
 msgid "Ping failed"
 msgstr "Testiviesti epäonnistui"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:584
 msgid "No webhooks configured yet"
 msgstr "Ei webhookeja määritetty vielä"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/WebhooksPanel.js:587
 msgid "Webhooks send real-time notifications to external services when events happen in Mission, like a new donation or a canceled subscription."
 msgstr "Webhookit lähettävät reaaliaikaisia ilmoituksia ulkoisiin palveluihin, kun Missionissa tapahtuu jotain, kuten uusi lahjoitus tai peruutettu tilaus."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:58
 msgid "Import"
 msgstr "Tuo"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:78
 msgid "Migration"
 msgstr "Siirto"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:99
 msgid "Features"
 msgstr "Ominaisuudet"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:120
 msgid "Webhooks"
 msgstr "Webhookit"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:138
 msgid "Logs"
 msgstr "Lokit"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:180
 msgid "Cleanup"
 msgstr "Siivous"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:129
 msgid "Remove donor"
 msgstr "Poista lahjoittaja"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:279
 msgid "Please select a donor."
 msgstr "Valitse lahjoittaja."
 
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:369
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:374
 #: admin/src/pages/transactions/AddDonationDrawer.js:317
 #: admin/src/pages/transactions/TransactionDetail.js:505
 msgid "Please enter a valid amount."
 msgstr "Anna kelvollinen summa."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:425
 msgid "Save Donation"
 msgstr "Tallenna lahjoitus"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:432
 #: admin/src/pages/transactions/TransactionList.js:462
 msgid "Add Donation"
 msgstr "Lisää lahjoitus"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:441
 msgid "Test mode is active. This donation will be recorded as a test transaction."
 msgstr "Testitila on käytössä. Tämä lahjoitus kirjataan testimaksutapahtumana."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:471
 msgid "Search by name or email…"
 msgstr "Hae nimellä tai sähköpostilla…"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:490
 msgid "No donors found."
 msgstr "Lahjoittajia ei löytynyt."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:510
 msgid "Add a new donor"
 msgstr "Lisää uusi lahjoittaja"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:599
 msgid "Select an existing donor instead"
 msgstr "Valitse sen sijaan olemassa oleva lahjoittaja"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:667
 msgid "Notes"
 msgstr "Muistiinpanot"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:686
 msgid "Billing Address"
 msgstr "Laskutusosoite"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/AddDonationDrawer.js:785
 msgid "Send donation receipt email to donor"
 msgstr "Lähetä lahjoituskuitti sähköpostitse lahjoittajalle"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:266
 msgid "Mail — pending"
 msgstr "Posti — odottaa"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:270
 msgid "Mail — sent"
 msgstr "Posti — lähetetty"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:274
 msgid "Email — sent"
 msgstr "Sähköposti — lähetetty"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:278
 msgid "Has dedication"
 msgstr "Sisältää omistuksen"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:328
 msgid "refund"
 msgstr "hyvitys"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:329
 msgid "refunds"
 msgstr "hyvitykset"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:391
 #: admin/src/pages/transactions/TransactionList.js:447
 msgid "View and manage all donations."
 msgstr "Katsele ja hallitse kaikkia lahjoituksia."
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:401
 #: admin/src/pages/transactions/TransactionList.js:468
 msgid "Total Revenue"
 msgstr "Kokonaistulot"
 
-#: admin/build/mission-admin.js:361
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:181
 #: admin/src/pages/transactions/TransactionList.js:405
 #: admin/src/pages/transactions/TransactionList.js:474
 msgid "Total Donations"
 msgstr "Lahjoitukset yhteensä"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:482
 msgid "Across all campaigns"
 msgstr "Kaikissa kampanjoissa"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:413
 #: admin/src/pages/transactions/TransactionList.js:489
 msgid "Refunds"
 msgstr "Hyvitykset"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:422
 msgid "No transactions yet"
 msgstr "Ei vielä maksutapahtumia"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionList.js:426
 msgid "Transactions will appear here once donors start giving."
 msgstr "Maksutapahtumat ilmestyvät tänne, kun lahjoittajat alkavat lahjoittaa."
 
-#: admin/build/mission-admin.js:361
 #: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionActivityCard.js:7
 #: admin/src/pages/transactions/TransactionActivityCard.js:148
 msgid "Payment initiated"
 msgstr "Maksu aloitettu"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionActivityCard.js:10
 msgid "Refund initiated"
 msgstr "Hyvitys aloitettu"
 
-#: admin/build/mission-admin.js:361
 #: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionActivityCard.js:11
 #: admin/src/pages/transactions/TransactionActivityCard.js:133
 msgid "Refund completed"
 msgstr "Hyvitys valmis"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionActivityCard.js:12
 msgid "Partial refund"
 msgstr "Osittainen hyvitys"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/transactions/TransactionActivityCard.js:13
 msgid "Receipt sent"
 msgstr "Kuitti lähetetty"
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:46
 msgid "This transaction is part of a recurring subscription."
 msgstr "Tämä maksutapahtuma on osa toistuvaa tilausta."
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:56
 msgid "View Subscription"
 msgstr "Näytä tilaus"
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:261
 msgid "Resend Receipt"
 msgstr "Lähetä kuitti uudelleen"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:293
 msgid "Refund"
 msgstr "Hyvitys"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:320
 msgid "Export CSV"
 msgstr "Vie CSV"
 
-#: admin/build/mission-admin.js:367
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:372
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:337
 #: admin/src/pages/transactions/TransactionDetail.js:569
 msgid "Delete Transaction"
 msgstr "Poista maksutapahtuma"
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:101
 msgid "Failed to load transaction."
 msgstr "Maksutapahtuman lataaminen epäonnistui."
 
-#: admin/build/mission-admin.js:366
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:371
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:118
 #: admin/src/pages/transactions/TransactionDetail.js:157
 #: admin/src/pages/transactions/TransactionDetail.js:191
 msgid "Transaction updated."
 msgstr "Maksutapahtuma päivitetty."
 
-#: admin/build/mission-admin.js:366
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:371
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:127
 #: admin/src/pages/transactions/TransactionDetail.js:170
 #: admin/src/pages/transactions/TransactionDetail.js:200
 msgid "Failed to update transaction."
 msgstr "Maksutapahtuman päivittäminen epäonnistui."
 
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionDetail.js:238
 #: admin/src/pages/transactions/TransactionDetail.js:256
 msgid "Back to Transactions"
 msgstr "Takaisin maksutapahtumiin"
 
 #. translators: %s: recipient email address
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:274
 msgid "Receipt sent to %s"
 msgstr "Kuitti lähetetty osoitteeseen %s"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:284
 msgid "Failed to send receipt."
 msgstr "Kuitin lähettäminen epäonnistui."
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:395
 msgid "Donor Notes"
 msgstr "Lahjoittajan muistiinpanot"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:396
 msgid "Visible to the donor. Sent via email when added."
 msgstr "Näkyy lahjoittajalle. Lähetetään sähköpostitse lisättäessä."
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:401
 msgid "Send Note to Donor?"
 msgstr "Lähetetäänkö muistiinpano lahjoittajalle?"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:402
 msgid "This note will be emailed to the donor. Are you sure you want to send it?"
 msgstr "Tämä muistiinpano lähetetään lahjoittajalle sähköpostitse. Haluatko varmasti lähettää sen?"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:406
 msgid "Send Note"
 msgstr "Lähetä muistiinpano"
 
-#: admin/build/mission-admin.js:367
+#: admin/build/mission-admin.js:372
 #: admin/src/pages/transactions/TransactionDetail.js:425
 msgid "Refund Transaction"
 msgstr "Hyvitä maksutapahtuma"
 
 #. translators: %s: formatted total amount
-#: admin/build/mission-admin.js:368
+#: admin/build/mission-admin.js:373
 #: admin/src/pages/transactions/TransactionDetail.js:433
 msgid "Original amount: %s"
 msgstr "Alkuperäinen summa: %s"
 
 #. translators: %s: already refunded amount
-#: admin/build/mission-admin.js:369
+#: admin/build/mission-admin.js:374
 #: admin/src/pages/transactions/TransactionDetail.js:440
 msgid "%s already refunded"
 msgstr "%s jo hyvitetty"
 
-#: admin/build/mission-admin.js:369
+#: admin/build/mission-admin.js:374
 #: admin/src/pages/transactions/TransactionDetail.js:515
 msgid "Amount exceeds refundable balance."
 msgstr "Summa ylittää hyvitettävissä olevan saldon."
 
 #. translators: %s: refunded amount
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:539
 msgid "%s refunded successfully"
 msgstr "%s hyvitetty onnistuneesti"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:549
 msgid "Failed to process refund."
 msgstr "Hyvityksen käsittely epäonnistui."
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:560
 msgid "Process Refund"
 msgstr "Käsittele hyvitys"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:575
 msgid "Are you sure you want to delete transaction"
 msgstr "Haluatko varmasti poistaa maksutapahtuman"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:610
 msgid "Change Status to Refunded?"
 msgstr "Vaihdetaanko tilaksi Hyvitetty?"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:619
 msgid "This will only update the status on this record — it will not issue a refund through Stripe. The donor will not receive any money back."
 msgstr "Tämä päivittää vain tämän tietueen tilan, se ei tee hyvitystä Stripen kautta. Lahjoittaja ei saa rahoja takaisin."
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:625
 msgid "To process an actual refund, use the Refund action from the Actions menu or refund directly in your Stripe dashboard."
 msgstr "Tehdäksesi varsinaisen hyvityksen käytä Hyvitä-toimintoa Toiminnot-valikosta tai tee hyvitys suoraan Stripe-hallintapaneelissa."
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/transactions/TransactionDetail.js:646
 msgid "Update Status Only"
 msgstr "Päivitä vain tila"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:157
 msgid "Mission Dashboard"
 msgstr "Mission-hallintapaneeli"
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Dashboard.js:163
 msgid "Your donation activity at a glance"
 msgstr "Lahjoitusaktiivisuutesi yhdellä silmäyksellä"
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:222
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:223
 msgid "Stripe connected successfully!"
 msgstr "Stripe yhdistetty onnistuneesti!"
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/components/OnboardingModal.js:213
-#: admin/src/pages/Settings.js:235
+#: admin/src/pages/Settings.js:236
 msgid "Failed to connect Stripe."
 msgstr "Stripen yhdistäminen epäonnistui."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:281
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:282
 msgid "Settings saved."
 msgstr "Asetukset tallennettu."
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/components/OnboardingModal.js:435
-#: admin/src/pages/Settings.js:296
+#: admin/src/pages/Settings.js:292
 msgid "Failed to save settings."
 msgstr "Asetusten tallentaminen epäonnistui."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:405
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:401
 msgid "Configure your Mission plugin"
 msgstr "Määritä Mission-liitännäisesi"
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:414
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:410
 msgid "Connecting to Stripe…"
 msgstr "Yhdistetään Stripeen…"
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:343
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:339
 msgid "Default Stripe account updated."
 msgstr "Oletus-Stripe-tili päivitetty."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:354
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:350
 msgid "Failed to update the default account."
 msgstr "Oletustilin päivittäminen epäonnistui."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:468
-#: admin/src/pages/Settings.js:507
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:464
+#: admin/src/pages/Settings.js:503
 msgid "Change Currency"
 msgstr "Vaihda valuutta"
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:473
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:469
 msgid "Make sure this matches the default currency on your Stripe account. Mismatched currencies may cause payment failures."
 msgstr "Varmista, että tämä vastaa Stripe-tilisi oletusvaluuttaa. Eri valuutat voivat aiheuttaa maksujen epäonnistumisia."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:516
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:512
 msgid "Disconnect Stripe"
 msgstr "Katkaise Stripe-yhteys"
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:316
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:312
 msgid "Stripe disconnected."
 msgstr "Stripe-yhteys katkaistu."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:324
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:320
 msgid "Failed to disconnect Stripe."
 msgstr "Stripe-yhteyden katkaiseminen epäonnistui."
 
-#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:375
 #: admin/src/pages/Tools.js:241
 msgid "Utilities and configuration for Mission"
 msgstr "Mission-työkalut ja -asetukset"
@@ -11315,8 +11297,10 @@ msgid "View my page"
 msgstr "Näytä sivuni"
 
 #. translators: %s: number of fundraisers on the team
+#. translators: %s: number of fundraisers.
 #: blocks/build/team-members/index.php:55
 #: blocks/src/team-members/index.php:55
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:307
 msgid "%s fundraiser"
 msgid_plural "%s fundraisers"
 msgstr[0] "%s varainkerääjä"
@@ -11444,8 +11428,8 @@ msgid_plural "%s members"
 msgstr[0] "%s jäsen"
 msgstr[1] "%s jäsentä"
 
-#: src/Admin/AdminModule.php:383
-#: src/Admin/AdminModule.php:384
+#: src/Admin/AdminModule.php:386
+#: src/Admin/AdminModule.php:387
 #: src/P2P/FundraiserPostType.php:72
 #: admin/build/mission-admin.js:253
 #: admin/build/mission-admin.js:295
@@ -11456,8 +11440,8 @@ msgstr[1] "%s jäsentä"
 msgid "Fundraisers"
 msgstr "Varainkerääjät"
 
-#: src/Admin/AdminModule.php:392
-#: src/Admin/AdminModule.php:393
+#: src/Admin/AdminModule.php:395
+#: src/Admin/AdminModule.php:396
 #: src/P2P/TeamPostType.php:69
 #: admin/build/mission-admin.js:270
 #: admin/build/mission-admin.js:295
@@ -13945,7 +13929,7 @@ msgid "Export %s"
 msgstr "Vie: %s"
 
 #. translators: %s: number of seconds
-#: admin/build/mission-admin.js:359
+#: admin/build/mission-admin.js:364
 #: admin/src/pages/tools/StatusPanel.js:448
 msgid "%s second"
 msgid_plural "%s seconds"
@@ -13953,39 +13937,39 @@ msgstr[0] "%s sekunti"
 msgstr[1] "%s sekuntia"
 
 #. translators: %s: plugin author name
-#: admin/build/mission-admin.js:360
+#: admin/build/mission-admin.js:365
 #: admin/src/pages/tools/StatusPanel.js:512
 msgid "by %s"
 msgstr "tekijä: %s"
 
 #. translators: %d: number of active plugins
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/tools/StatusPanel.js:577
 msgid "Active Plugins (%d)"
 msgstr "Aktiiviset lisäosat (%d)"
 
 #. translators: %s: email address
-#: admin/build/mission-admin.js:362
+#: admin/build/mission-admin.js:367
 #: admin/src/pages/transactions/TransactionActivityCard.js:66
 msgid "Sent to %s"
 msgstr "Vastaanottaja: %s"
 
 #. translators: %s: name of the person who took the action
-#: admin/build/mission-admin.js:363
+#: admin/build/mission-admin.js:368
 #: admin/src/pages/transactions/TransactionActivityCard.js:76
 #: admin/src/pages/transactions/TransactionActivityCard.js:117
 msgid "By %s"
 msgstr "Tekijä: %s"
 
 #. translators: 1: refunded amount, 2: payment method, e.g. "Visa •••• 4242"
-#: admin/build/mission-admin.js:364
+#: admin/build/mission-admin.js:369
 #: admin/src/pages/transactions/TransactionActivityCard.js:86
 msgid "%1$s returned to %2$s"
 msgstr "%1$s palautettu maksutavalle %2$s"
 
 #. translators: %s: refunded amount
-#: admin/build/mission-admin.js:365
-#: admin/build/mission-admin.js:366
+#: admin/build/mission-admin.js:370
+#: admin/build/mission-admin.js:371
 #: admin/src/pages/transactions/TransactionActivityCard.js:94
 #: admin/src/pages/transactions/TransactionActivityCard.js:104
 msgid "%s returned"
@@ -14238,23 +14222,23 @@ msgstr "Sulje tallentamatta"
 msgid "This Stripe connection was not started from your account, or it has expired. Please connect with Stripe again."
 msgstr "Tätä Stripe-yhteyttä ei aloitettu omalta tililtäsi, tai se on vanhentunut. Yhdistä Stripe uudelleen."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:373
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:369
 msgid "Donation forms that use this account will use your default account instead."
 msgstr "Tätä tiliä käyttävät lahjoituslomakkeet siirtyvät käyttämään oletustiliäsi."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:383
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:379
 msgid "New donations will go through another connected account instead."
 msgstr "Uudet lahjoitukset käsitellään toisen yhdistetyn tilin kautta."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:378
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:374
 msgid "This site will stop taking donations until you connect Stripe again."
 msgstr "Tämä sivusto lakkaa ottamasta vastaan lahjoituksia, kunnes yhdistät Stripen uudelleen."
 
-#: admin/build/mission-admin.js:370
-#: admin/src/pages/Settings.js:522
+#: admin/build/mission-admin.js:375
+#: admin/src/pages/Settings.js:518
 msgid "Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time."
 msgstr "Toistuvat lahjoitukset jatkuvat Stripessä, jossa voit hallita niitä, mutta uusia maksuja ei kirjata tänne ennen kuin yhdistät tilin uudelleen. Voit yhdistää sen uudelleen milloin tahansa."
 
@@ -14681,7 +14665,7 @@ msgid "Your site could not send the email. Check your mail configuration."
 msgstr "Sivustosi ei voinut lähettää sähköpostia. Tarkista sähköpostiasetukset."
 
 #: admin/build/mission-admin.js:247
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/donors/DonorList.js:294
 #: admin/src/pages/tools/statements/SendCard.js:71
 msgid "Year-End Statements"
@@ -14694,7 +14678,7 @@ msgstr "Lahjoitusyhteenvedot"
 
 #: admin/build/mission-admin.js:252
 #: admin/build/mission-admin.js:261
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/donors/DonorStatementsCard.js:55
 #: admin/src/pages/settings/email-templates.js:197
 #: admin/src/pages/tools/statements/SendCard.js:95
@@ -14702,7 +14686,7 @@ msgid "Year"
 msgstr "Vuosi"
 
 #: admin/build/mission-admin.js:252
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/donors/DonorStatementsCard.js:57
 #: admin/src/pages/tools/statements/SendCard.js:56
 msgid "Emailed"
@@ -14715,7 +14699,7 @@ msgstr "Ei vielä"
 
 #. translators: %s: donor email address
 #: admin/build/mission-admin.js:253
-#: admin/build/mission-admin.js:354
+#: admin/build/mission-admin.js:359
 #: admin/src/pages/donors/DonorStatementsCard.js:31
 #: admin/src/pages/tools/StatementsPanel.js:157
 msgid "Statement sent to %s."
@@ -14742,149 +14726,149 @@ msgid "Total given"
 msgstr "Lahjoitettu yhteensä"
 
 #. translators: %d: calendar year
-#: admin/build/mission-admin.js:347
+#: admin/build/mission-admin.js:352
 #: admin/src/pages/tools/statements/RunCard.js:13
 msgid "Emailing %d statements is paused"
 msgstr "Vuoden %d yhteenvetojen lähetys on keskeytetty"
 
 #. translators: %d: calendar year
-#: admin/build/mission-admin.js:348
+#: admin/build/mission-admin.js:353
 #: admin/src/pages/tools/statements/RunCard.js:21
 msgid "Emailing %d statements"
 msgstr "Lähetetään vuoden %d yhteenvetoja"
 
-#: admin/build/mission-admin.js:348
+#: admin/build/mission-admin.js:353
 #: admin/src/pages/tools/statements/RunCard.js:27
 msgid "Resume to email the donors who are still waiting, or cancel to stop here."
 msgstr "Jatka lähettääksesi yhteenvedot vielä odottaville lahjoittajille tai lopeta tähän peruuttamalla."
 
-#: admin/build/mission-admin.js:348
+#: admin/build/mission-admin.js:353
 #: admin/src/pages/tools/statements/RunCard.js:31
 msgid "You can leave this page. Emails keep going out in the background, a few at a time so your host doesn’t block them."
 msgstr "Voit poistua tältä sivulta. Sähköposteja lähetetään taustalla muutama kerrallaan, jotta palveluntarjoajasi ei estä niitä."
 
-#: admin/build/mission-admin.js:348
+#: admin/build/mission-admin.js:353
 #: admin/src/pages/tools/statements/RunCard.js:47
 msgid "Statements emailed"
 msgstr "Lähetetyt yhteenvedot"
 
 #. translators: 1: statements emailed, 2: statements still waiting
-#: admin/build/mission-admin.js:349
+#: admin/build/mission-admin.js:354
 #: admin/src/pages/tools/statements/RunCard.js:62
 msgid "%1$s emailed, %2$s waiting"
 msgstr "%1$s lähetetty, %2$s odottaa"
 
 #. translators: %s: number of minutes
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/RunCard.js:70
 msgid "about %s minute left"
 msgid_plural "about %s minutes left"
 msgstr[0] "noin %s minuutti jäljellä"
 msgstr[1] "noin %s minuuttia jäljellä"
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:16
 msgid "The year-end statement email is turned off."
 msgstr "Vuosiyhteenvedon sähköposti on poistettu käytöstä."
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:35
 msgid "Open email settings"
 msgstr "Avaa sähköpostiasetukset"
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:55
 msgid "Ready to email"
 msgstr "Valmiina lähetettäväksi"
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:57
 msgid "Opted out"
 msgstr "Kieltäytyneet"
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:74
 msgid "Email each donor a PDF of everything they gave in a year. Donors who already got theirs, or who turned these emails off, are skipped."
 msgstr "Lähetä jokaiselle lahjoittajalle PDF kaikista vuoden lahjoituksista. Ne, jotka ovat jo saaneet omansa tai poistaneet nämä sähköpostit käytöstä, ohitetaan."
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:83
 msgid "Statements appear here once you have completed donations."
 msgstr "Yhteenvedot näkyvät täällä, kun sinulla on valmiita lahjoituksia."
 
-#: admin/build/mission-admin.js:350
+#: admin/build/mission-admin.js:355
 #: admin/src/pages/tools/statements/SendCard.js:136
 msgid "Send me a sample"
 msgstr "Lähetä minulle malli"
 
 #. translators: %s: number of donors
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/SendCard.js:147
 msgid "Email %s donor"
 msgid_plural "Email %s donors"
 msgstr[0] "Lähetä %s lahjoittajalle"
 msgstr[1] "Lähetä %s lahjoittajalle"
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/SendCard.js:155
 msgid "Email donors"
 msgstr "Lähetä lahjoittajille"
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/ProblemsCard.js:10
 msgid "Not Delivered"
 msgstr "Ei toimitettu"
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/ProblemsCard.js:13
 msgid "These donors may not have their statement yet."
 msgstr "Nämä lahjoittajat eivät ehkä ole vielä saaneet yhteenvetoaan."
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/ProblemsCard.js:37
 msgid "Send again"
 msgstr "Lähetä uudelleen"
 
-#: admin/build/mission-admin.js:351
+#: admin/build/mission-admin.js:356
 #: admin/src/pages/tools/statements/ZipCard.js:57
 msgid "Download All Statements"
 msgstr "Lataa kaikki yhteenvedot"
 
 #. translators: 1: calendar year, 2: PDFs made so far, 3: total PDFs
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/tools/statements/ZipCard.js:63
 msgid "Preparing %1$d statements: %2$s of %3$s. Keep this page open."
 msgstr "Valmistellaan vuoden %1$d yhteenvetoja: %2$s/%3$s. Pidä tämä sivu avoinna."
 
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/tools/statements/ZipCard.js:71
 msgid "One PDF per donor in a ZIP file, for printing or mailing. Includes donors who turned these emails off."
 msgstr "Yksi PDF lahjoittajaa kohti ZIP-tiedostossa tulostusta tai postitusta varten. Mukana ovat myös ne, jotka ovat poistaneet nämä sähköpostit käytöstä."
 
-#: admin/build/mission-admin.js:352
+#: admin/build/mission-admin.js:357
 #: admin/src/pages/tools/statements/ZipCard.js:85
 msgid "Preparing…"
 msgstr "Valmistellaan…"
 
 #. translators: %d: calendar year
-#: admin/build/mission-admin.js:353
+#: admin/build/mission-admin.js:358
 #: admin/src/pages/tools/StatementsPanel.js:86
 msgid "Finished emailing %d statements."
 msgstr "Vuoden %d yhteenvedot on lähetetty."
 
-#: admin/build/mission-admin.js:353
+#: admin/build/mission-admin.js:358
 #: admin/src/pages/tools/StatementsPanel.js:136
 msgid "Sample sent to your email."
 msgstr "Malli lähetetty sähköpostiisi."
 
 #. translators: %d: calendar year
-#: admin/build/mission-admin.js:355
+#: admin/build/mission-admin.js:360
 #: admin/src/pages/tools/StatementsPanel.js:173
 msgid "Email %d statements"
 msgstr "Lähetä vuoden %d yhteenvedot"
 
 #. translators: %s: number of donors
-#: admin/build/mission-admin.js:356
+#: admin/build/mission-admin.js:361
 #: admin/src/pages/tools/StatementsPanel.js:178
 msgid "This emails %s donor their statement as a PDF."
 msgid_plural "This emails %s donors their statement as a PDF."
@@ -14892,19 +14876,19 @@ msgstr[0] "Tämä lähettää yhteenvedon PDF-tiedostona %s lahjoittajalle."
 msgstr[1] "Tämä lähettää yhteenvedot PDF-tiedostoina %s lahjoittajalle."
 
 #. translators: %s: number of minutes
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatementsPanel.js:187
 msgid "It takes about %s minute, and you can leave this page while it runs."
 msgid_plural "It takes about %s minutes, and you can leave this page while it runs."
 msgstr[0] "Se kestää noin %s minuutin, ja voit poistua tältä sivulta sillä välin."
 msgstr[1] "Se kestää noin %s minuuttia, ja voit poistua tältä sivulta sillä välin."
 
-#: admin/build/mission-admin.js:357
+#: admin/build/mission-admin.js:362
 #: admin/src/pages/tools/StatementsPanel.js:195
 msgid "Send emails"
 msgstr "Lähetä sähköpostit"
 
-#: admin/build/mission-admin.js:361
+#: admin/build/mission-admin.js:366
 #: admin/src/pages/Tools.js:37
 msgid "Statements"
 msgstr "Yhteenvedot"
@@ -14950,7 +14934,7 @@ msgstr "Tämä lahjoitus on peräisin GiveWP:stä, joten Mission ei voi pysäytt
 
 #: src/Email/templates/admin-payment-limit-reached.php:65
 #: admin/build/mission-admin.js:268
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/subscriptions/ManagedElsewhereNotice.js:58
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:170
 msgid "Open in Stripe"
@@ -14966,19 +14950,19 @@ msgstr "Jotta toistuva lahjoituksesi pysyy aktiivisena, ota meihin yhteyttä: %s
 msgid "Frequency '%s' is not one of daily/weekly/monthly/quarterly/annually, or a schedule like every_2_weeks. Will default to monthly."
 msgstr "Maksuväli \"%s\" ei ole daily/weekly/monthly/quarterly/annually eikä esimerkiksi every_2_weeks. Oletuksena käytetään arvoa monthly."
 
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:214
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:232
 msgid "Mission has no funds. Each donation will show the fund it went to in an answer named \"Fund\"."
 msgstr "Missionissa ei ole rahastoja. Jokaisen lahjoituksen rahasto näkyy vastauksessa nimeltä \"Rahasto\"."
 
 #. translators: %s: number of recurring donations.
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:224
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:259
 msgid "%s recurring donation ends after a set number of payments. Only GiveWP can stop it automatically, so you will need to cancel it in Stripe after the last payment. Mission lists it after the migration and emails you when it is time."
 msgid_plural "%s recurring donations end after a set number of payments. Only GiveWP can stop them automatically, so you will need to cancel them in Stripe after the last payment. Mission lists them after the migration and emails you when it is time."
 msgstr[0] "%s toistuva lahjoitus päättyy tietyn maksumäärän jälkeen. Vain GiveWP voi pysäyttää sen automaattisesti, joten sinun on peruutettava se Stripessä viimeisen maksun jälkeen. Mission näyttää sen luettelossa siirron jälkeen ja lähettää sinulle sähköpostia, kun on aika."
 msgstr[1] "%s toistuvaa lahjoitusta päättyy tietyn maksumäärän jälkeen. Vain GiveWP voi pysäyttää ne automaattisesti, joten sinun on peruutettava ne Stripessä viimeisen maksun jälkeen. Mission näyttää ne luettelossa siirron jälkeen ja lähettää sinulle sähköpostia, kun on aika."
 
 #. translators: %s: number of recurring donations.
-#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:237
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:272
 msgid "%s recurring donation is not charged through Stripe, so Mission won't see its new payments. It is listed after the migration."
 msgid_plural "%s recurring donations are not charged through Stripe, so Mission won't see their new payments. They are listed after the migration."
 msgstr[0] "%s toistuvaa lahjoitusta ei veloiteta Stripen kautta, joten Mission ei näe sen uusia maksuja. Se näkyy luettelossa siirron jälkeen."
@@ -14993,13 +14977,13 @@ msgid "This recurring donation was set up in another plugin, so it can only be c
 msgstr "Tämä toistuva lahjoitus on luotu toisessa lisäosassa, joten sitä voi muuttaa vain siellä, missä se veloitetaan."
 
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:104
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:132
 msgid "Cancel in Stripe after the last payment"
 msgstr "Peruuta Stripessä viimeisen maksun jälkeen"
 
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:105
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:180
 msgid "Mission can't see these payments"
 msgstr "Mission ei näe näitä maksuja"
@@ -15017,7 +15001,7 @@ msgid "Payments made"
 msgstr "Tehdyt maksut"
 
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:141
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:144
 msgid "Last payment"
 msgstr "Viimeinen maksu"
@@ -15212,67 +15196,263 @@ msgstr "Merkitse peruutetuksi"
 msgid "This only updates Mission's records and sends the donor the usual cancellation email. It doesn't stop the payments, so cancel the donation where it is charged first."
 msgstr "Tämä päivittää vain Missionin tiedot ja lähettää lahjoittajalle tavallisen peruutusviestin. Se ei pysäytä maksuja, joten peruuta lahjoitus ensin siellä, missä se veloitetaan."
 
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:109
 msgid "Moved recurring donations"
 msgstr "Siirretyt toistuvat lahjoitukset"
 
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:112
 msgid "Donors keep giving without doing anything. Mission didn't create these donations though, so it can't change or cancel them."
 msgstr "Lahjoitukset jatkuvat ilman, että lahjoittajien tarvitsee tehdä mitään. Mission ei kuitenkaan ole luonut näitä lahjoituksia, joten se ei voi muuttaa tai peruuttaa niitä."
 
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:132
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:125
 msgid "Download list"
 msgstr "Lataa luettelo"
 
-#: admin/build/mission-admin.js:341
+#: admin/build/mission-admin.js:344
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:136
 msgid "These donors agreed to a set number of payments. Stripe doesn't know that and will keep charging them until you cancel. Mission emails you when a donation takes its last payment."
 msgstr "Nämä lahjoittajat sitoutuivat tiettyyn määrään maksuja. Stripe ei tiedä sitä ja jatkaa veloittamista, kunnes peruutat lahjoituksen. Mission lähettää sinulle sähköpostia, kun lahjoituksen viimeinen maksu on tehty."
 
 #. translators: 1: number of payments made, 2: number of payments agreed to.
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:153
 msgid "%1$d of %2$d"
 msgstr "%1$d/%2$d"
 
 #: src/Rest/Endpoints/MovedSubscriptionsEndpoint.php:112
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:164
 msgid "Cancel now"
 msgstr "Peruuta nyt"
 
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:184
 msgid "These aren't charged through Stripe. To bring a donor over, cancel the donation where it is charged and ask them to start a new one. You can also leave it running and enter the payments in Mission yourself."
 msgstr "Näitä ei veloiteta Stripen kautta. Jos haluat siirtää lahjoittajan, peruuta lahjoitus siellä, missä se veloitetaan, ja pyydä häntä aloittamaan uusi. Voit myös antaa sen jatkua ja kirjata maksut Missioniin itse."
 
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:191
 msgid "Charged by"
 msgstr "Veloittaja"
 
-#: admin/build/mission-admin.js:342
+#: admin/build/mission-admin.js:345
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:215
 msgid "Leave these running"
 msgstr "Anna näiden jatkua"
 
 #. translators: %s: number of recurring donations.
-#: admin/build/mission-admin.js:343
+#: admin/build/mission-admin.js:346
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:224
 msgid "%s donation has no end date. Mission records its payments while it is connected to the Stripe account your old plugin used. To change or cancel it, use Stripe."
 msgid_plural "%s donations have no end date. Mission records their payments while it is connected to the Stripe account your old plugin used. To change or cancel one, use Stripe."
 msgstr[0] "%s lahjoituksella ei ole päättymispäivää. Mission kirjaa sen maksut niin kauan kuin se on yhdistetty Stripe-tiliin, jota vanha lisäosasi käytti. Muuta tai peruuta se Stripessä."
 msgstr[1] "%s lahjoituksella ei ole päättymispäivää. Mission kirjaa niiden maksut niin kauan kuin se on yhdistetty Stripe-tiliin, jota vanha lisäosasi käytti. Muuta tai peruuta lahjoitus Stripessä."
 
-#: admin/build/mission-admin.js:343
+#: admin/build/mission-admin.js:346
 #: admin/src/pages/tools/migration/MovedSubscriptions.js:232
 msgid "Connect Mission to the Stripe account your old plugin used, so it can record their payments."
 msgstr "Yhdistä Mission Stripe-tiliin, jota vanha lisäosasi käytti, jotta se voi kirjata maksut."
 
-#: admin/build/mission-admin.js:345
-#: admin/src/pages/tools/migration/MigrationReport.js:185
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:105
 msgid "Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see."
 msgstr "Käy yllä olevat toistuvat lahjoitukset läpi ennen kuin poistat vanhan lahjoituslisäosasi käytöstä. Niin kauan kuin se on käytössä, se pysäyttää lahjoitukset, joilla on tietty maksumäärä, ja kirjaa maksut, joita Mission ei näe."
+
+#. translators: %s: number of donors.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:242
+msgid "%s donor was deleted in GiveWP but still has donations there. Mission will add them back as a donor, with the name and email on those donations."
+msgid_plural "%s donors were deleted in GiveWP but still have donations there. Mission will add them back as donors, with the names and emails on those donations."
+msgstr[0] "%s lahjoittaja on poistettu GiveWP:stä, mutta hänellä on siellä yhä lahjoituksia. Mission lisää hänet takaisin lahjoittajaksi lahjoituksissa olevalla nimellä ja sähköpostiosoitteella."
+msgstr[1] "%s lahjoittajaa on poistettu GiveWP:stä, mutta heillä on siellä yhä lahjoituksia. Mission lisää heidät takaisin lahjoittajiksi lahjoituksissa olevilla nimillä ja sähköpostiosoitteilla."
+
+#. translators: %s: list of things with their numbers, like "3 dedications and 12 notes".
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:286
+msgid "Mission can't move everything yet. These stay in GiveWP: %s."
+msgstr "Mission ei voi vielä siirtää kaikkea. Nämä jäävät GiveWP:hen: %s."
+
+#. translators: %s: number of dedications.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:301
+msgid "%s dedication"
+msgid_plural "%s dedications"
+msgstr[0] "%s omistus"
+msgstr[1] "%s omistusta"
+
+#. translators: %s: number of donations.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:303
+msgid "the answers to custom questions on %s donation"
+msgid_plural "the answers to custom questions on %s donations"
+msgstr[0] "vastaukset omiin kysymyksiin %s lahjoituksessa"
+msgstr[1] "vastaukset omiin kysymyksiin %s lahjoituksessa"
+
+#. translators: %s: number of notes.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:305
+msgid "%s note on donations and donors"
+msgid_plural "%s notes on donations and donors"
+msgstr[0] "%s muistiinpano lahjoituksissa ja lahjoittajissa"
+msgstr[1] "%s muistiinpanoa lahjoituksissa ja lahjoittajissa"
+
+#. translators: %s: number of teams.
+#: src/Migration/Migrators/GiveWP/GiveWPMigrator.php:309
+msgid "%s team"
+msgid_plural "%s teams"
+msgstr[0] "%s tiimi"
+msgstr[1] "%s tiimiä"
+
+#: src/Migration/Writers/SubscriptionWriter.php:75
+msgid "The subscription has no donor and no email address, so it was not moved."
+msgstr "Tilauksella ei ole lahjoittajaa eikä sähköpostiosoitetta, joten sitä ei siirretty."
+
+#: src/Migration/Writers/TransactionWriter.php:85
+msgid "The donation has no donor and no email address, so it was not moved."
+msgstr "Lahjoituksella ei ole lahjoittajaa eikä sähköpostiosoitetta, joten sitä ei siirretty."
+
+#: src/Models/MigrationPhase.php:207
+msgid "Something else went wrong."
+msgstr "Jokin muu meni pieleen."
+
+#: src/Rest/Endpoints/MigrationEndpoint.php:184
+msgid "ID in the old plugin"
+msgstr "Tunnus vanhassa lisäosassa"
+
+#: src/Rest/Endpoints/MigrationEndpoint.php:189
+msgid "Reason"
+msgstr "Syy"
+
+#: admin/build/mission-admin.js:1
+#: admin/src/components/MigrationRerunBanner.js:51
+msgid "Finish your GiveWP migration"
+msgstr "Viimeistele siirto GiveWP:stä"
+
+#: admin/build/mission-admin.js:1
+#: admin/src/components/MigrationRerunBanner.js:53
+msgid "An earlier version of Mission left out some donations or combined campaigns that share a name. Run the migration again to add what's missing. This also brings back migrated donations you deleted in Mission."
+msgstr "Missionin aiempi versio jätti joitakin lahjoituksia pois tai yhdisti samannimisiä kampanjoita. Suorita siirto uudelleen, niin puuttuvat tiedot lisätään. Tämä palauttaa myös siirretyt lahjoitukset, jotka olet poistanut Missionista."
+
+#: admin/build/mission-admin.js:1
+#: admin/src/components/MigrationRerunBanner.js:62
+msgid "Go to Migration"
+msgstr "Siirry kohtaan Siirto"
+
+#. translators: 1: record type, like "Donors", 2: number of records.
+#: admin/build/mission-admin.js:342
+#: admin/src/pages/tools/migration/MigrationReceipt.js:21
+msgid "%1$s (%2$s):"
+msgstr "%1$s (%2$s):"
+
+#. translators: 1: comma-separated list of record IDs, 2: number of other records.
+#: admin/build/mission-admin.js:343
+#: admin/src/pages/tools/migration/MigrationReceipt.js:31
+msgid "ID %1$s and %2$s more"
+msgid_plural "ID %1$s and %2$s more"
+msgstr[0] "Tunnus %1$s ja %2$s muu"
+msgstr[1] "Tunnus %1$s ja %2$s muuta"
+
+#. translators: %s: comma-separated list of record IDs.
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:42
+msgid "ID %s"
+msgstr "Tunnus %s"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:82
+msgid "What this migration did with every record it found."
+msgstr "Mitä tämä siirto teki kullekin löytämälleen tietueelle."
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:94
+msgid "Added"
+msgstr "Lisätty"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:96
+msgid "Already in Mission"
+msgstr "Jo Missionissa"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:98
+msgid "Not moved"
+msgstr "Ei siirretty"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:122
+msgid "Why some were not moved"
+msgstr "Miksi joitakin ei siirretty"
+
+#: admin/build/mission-admin.js:344
+#: admin/src/pages/tools/migration/MigrationReceipt.js:142
+msgid "Moved with changes"
+msgstr "Siirretty muutoksin"
+
+#: admin/build/mission-admin.js:346
+#: admin/src/pages/tools/migration/TestModeNotice.js:44
+msgid "Test mode is off. Your dashboard now shows the donations you moved."
+msgstr "Testitila on pois käytöstä. Hallintapaneelissa näkyvät nyt siirtämäsi lahjoitukset."
+
+#: admin/build/mission-admin.js:346
+#: admin/src/pages/tools/migration/TestModeNotice.js:48
+msgid "Test mode is on, so your dashboard only counts test donations, not the ones you moved. When you turn it off, your donation forms take real payments."
+msgstr "Testitila on käytössä, joten hallintapaneeli laskee vain testilahjoitukset, ei siirtämiäsi lahjoituksia. Kun poistat testitilan käytöstä, lahjoituslomakkeesi ottavat vastaan oikeita maksuja."
+
+#: admin/build/mission-admin.js:346
+#: admin/src/pages/tools/migration/TestModeNotice.js:54
+msgid "Test mode couldn't be turned off. Try again."
+msgstr "Testitilaa ei voitu poistaa käytöstä. Yritä uudelleen."
+
+#: admin/build/mission-admin.js:346
+#: admin/src/pages/tools/migration/TestModeNotice.js:68
+msgid "Turn off test mode"
+msgstr "Poista testitila käytöstä"
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:77
+msgid "Different"
+msgstr "Eri"
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:78
+msgid "Same"
+msgstr "Sama"
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:107
+msgid "Compare the totals"
+msgstr "Vertaa summia"
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:111
+msgid "Completed donations, including fees that donors covered. A campaign can differ because donations were not moved, or because you changed them in Mission."
+msgstr "Valmiit lahjoitukset, mukaan lukien lahjoittajien kattamat maksut. Kampanjan summa voi poiketa, koska lahjoituksia ei siirretty tai koska olet muuttanut niitä Missionissa."
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:115
+msgid "Completed donations, including fees that donors covered. Everything matches."
+msgstr "Valmiit lahjoitukset, mukaan lukien lahjoittajien kattamat maksut. Kaikki täsmää."
+
+#: admin/build/mission-admin.js:347
+#: admin/src/pages/tools/migration/TotalsComparison.js:129
+msgid "Result"
+msgstr "Tulos"
+
+#. translators: %s: currency code, like USD.
+#: admin/build/mission-admin.js:348
+#: admin/src/pages/tools/migration/TotalsComparison.js:150
+msgid "Total %s"
+msgstr "Yhteensä %s"
+
+#. translators: %s: source plugin name.
+#: admin/build/mission-admin.js:349
+#: admin/src/pages/tools/migration/MigrationReport.js:61
+msgid "Every donor, transaction, campaign, and subscription from %s is in Mission now. Review the receipt below."
+msgstr "Kaikki lahjoittajat, maksutapahtumat, kampanjat ja tilaukset lähteestä %s ovat nyt Missionissa. Tarkista kuitti alta."
+
+#. translators: 1: number of records, 2: source plugin name.
+#: admin/build/mission-admin.js:350
+#: admin/src/pages/tools/migration/MigrationReport.js:71
+msgid "%1$s record from %2$s was not moved. The receipt below says why."
+msgid_plural "%1$s records from %2$s were not moved. The receipt below says why."
+msgstr[0] "%1$s tietue lähteestä %2$s jäi siirtämättä. Alla oleva kuitti kertoo syyn."
+msgstr[1] "%1$s tietuetta lähteestä %2$s jäi siirtämättä. Alla oleva kuitti kertoo syyn."
