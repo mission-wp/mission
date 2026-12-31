@@ -12,6 +12,7 @@ use MissionDP\Database\DataStore\DonorDataStore;
 use MissionDP\Database\DataStore\FundraiserDataStore;
 use MissionDP\Database\DataStore\SubscriptionDataStore;
 use MissionDP\Database\DataStore\TeamDataStore;
+use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +26,7 @@ class DatabaseModule {
 	 *
 	 * @var string
 	 */
-	public const DB_VERSION = '1.4.7';
+	public const DB_VERSION = '1.4.8';
 
 	/**
 	 * Option name for storing database version.
@@ -133,6 +134,10 @@ class DatabaseModule {
 			if ( version_compare( $installed_version, '1.4.5', '<' ) ) {
 				( new DonorDataStore() )->repair_undercounted_aggregates();
 				( new SubscriptionDataStore() )->repair_fee_inclusive_amounts();
+			}
+
+			if ( version_compare( $installed_version, '1.4.8', '<' ) ) {
+				( new MigratedDateRepair( new GiveWPSource() ) )->run();
 			}
 
 			update_option( self::DB_VERSION_OPTION, self::DB_VERSION );

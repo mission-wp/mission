@@ -14,8 +14,10 @@
 namespace MissionDP\Tests\Migration;
 
 use MissionDP\Database\DatabaseModule;
+use MissionDP\Database\MigratedDateRepair;
 use MissionDP\Migration\MigrationJobHandler;
 use MissionDP\Migration\MigrationService;
+use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Migration\MigratorRegistry;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
@@ -992,6 +994,44 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( '2026-03-15 17:00:00', $dana->last_transaction );
 	}
 
+	/**
+	 * Put the dates of the seed_dated_site() data back to what releases before
+	 * 1.7.0 saved: GiveWP's local times, unconverted.
+	 *
+	 * @param array<string, int> $ids Source IDs keyed by handle.
+	 */
+	private function restore_unconverted_dates( array $ids ): void {
+		global $wpdb;
+
+		$transactions  = "{$wpdb->prefix}missiondp_transactions";
+		$new_year      = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['new_year'] );
+		$typed_in      = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['typed_in'] );
+		$pending       = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['pending'] );
+		$subscription  = $this->migrated( Subscription::class, '_givewp_subscription_id', $ids['subscription'] );
+		$dana          = $this->migrated( Donor::class, '_givewp_donor_id', $ids['dana'] );
+
+		$wpdb->update( $transactions, [ 'date_completed' => '2026-01-01 00:20:00' ], [ 'id' => $new_year->id ] );
+		$wpdb->update( $transactions, [ 'date_completed' => '2026-06-20 09:15:00' ], [ 'id' => $typed_in->id ] );
+		$wpdb->update( $transactions, [ 'date_created' => '0000-00-00 00:00:00' ], [ 'id' => $pending->id ] );
+		$wpdb->update(
+			"{$wpdb->prefix}missiondp_subscriptions",
+			[
+				'date_created'      => '2026-01-01 00:20:00',
+				'date_next_renewal' => '2026-08-01 00:20:00',
+			],
+			[ 'id' => $subscription->id ]
+		);
+		$wpdb->update(
+			"{$wpdb->prefix}missiondp_donors",
+			[
+				'date_created'      => '2024-02-01 10:00:00',
+				'first_transaction' => '2026-01-01 00:20:00',
+				'last_transaction'  => '2026-06-20 09:15:00',
+			],
+			[ 'id' => $dana->id ]
+		);
+	}
+
 	// -------------------------------------------------------------------------
 	// Dates
 	// -------------------------------------------------------------------------
@@ -1034,5 +1074,97 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( Campaign::STATUS_ENDED, $over->status );
 		$this->assertSame( '2024-12-31 23:59:59', $over->date_end );
 		$this->assertSame( '2024-01-01 06:00:00', $over->date_created );
+	}
+
+	/**
+	 * The upgrade corrects dates on sites that migrated with an older release,
+	 * and running it again changes nothing.
+	 */
+	public function test_upgrade_repairs_dates_from_earlier_migrations(): void {
+		$ids = $this->seed_dated_site();
+		$this->migrate();
+		$this->restore_unconverted_dates( $ids );
+
+		$repair = new MigratedDateRepair( new GiveWPSource() );
+		$repair->run();
+		$this->assert_dates_are_right( $ids );
+
+		$repair->run();
+		$this->assert_dates_are_right( $ids );
+	}
+
+	/**
+	 * The repair only touches dates the migration wrote: records that were in
+	 * Mission already, and dates that changed afterward, stay as they are.
+	 */
+	public function test_repair_leaves_other_dates_alone(): void {
+		global $wpdb;
+
+		$existing = new Donor(
+			[
+				'email'        => 'dana@example.com',
+				'date_created' => '2024-02-01 10:00:00',
+			]
+		);
+		$existing->save();
+
+		$ids = $this->seed_dated_site();
+		$this->migrate();
+
+		$own = new Transaction(
+			[
+				'donor_id'       => $existing->id,
+				'status'         => Transaction::STATUS_COMPLETED,
+				'amount'         => 1000,
+				'total_amount'   => 1000,
+				'currency'       => 'usd',
+				'date_created'   => '2026-09-01 10:00:00',
+				'date_completed' => '2026-09-02 10:00:00',
+			]
+		);
+		$own->save();
+
+		$pending                 = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['pending'] );
+		$pending->status         = Transaction::STATUS_COMPLETED;
+		$pending->date_completed = '2026-05-09 08:00:00';
+		$pending->save();
+
+		$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $ids['subscription'] );
+		$wpdb->update( "{$wpdb->prefix}missiondp_subscriptions", [ 'date_next_renewal' => '2026-09-01 05:20:00' ], [ 'id' => $subscription->id ] );
+
+		( new MigratedDateRepair( new GiveWPSource() ) )->run();
+
+		$this->assertSame( '2024-02-01 10:00:00', $existing->fresh()->date_created );
+		$this->assertSame( '2026-09-02 10:00:00', $own->fresh()->date_completed );
+		$this->assertSame( '2026-09-02 10:00:00', $existing->fresh()->last_transaction );
+		$this->assertSame( '2026-05-09 08:00:00', $pending->fresh()->date_completed );
+		$this->assertSame( '2026-09-01 05:20:00', $subscription->fresh()->date_next_renewal );
+	}
+
+	/**
+	 * Donation dates, which decide the tax year, are repaired even after
+	 * GiveWP and its tables are gone.
+	 */
+	public function test_repair_corrects_donation_dates_without_givewp(): void {
+		$ids = $this->seed_dated_site();
+		$this->migrate();
+		$this->restore_unconverted_dates( $ids );
+
+		$gone = new class() extends GiveWPSource {
+			/**
+			 * No GiveWP table exists.
+			 *
+			 * @param string $suffix Table suffix.
+			 */
+			public function table_exists( string $suffix ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+				return false;
+			}
+		};
+		( new MigratedDateRepair( $gone ) )->run();
+
+		$new_year = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['new_year'] );
+		$this->assertSame( '2026-01-01 06:20:00', $new_year->date_completed );
+		$dana = $this->migrated( Donor::class, '_givewp_donor_id', $ids['dana'] );
+		$this->assertSame( '2026-01-01 06:20:00', $dana->first_transaction );
 	}
 }
