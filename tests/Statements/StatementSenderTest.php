@@ -345,6 +345,28 @@ class StatementSenderTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Bad addresses pause the run, but resuming reaches everyone behind them and ends.
+	 */
+	public function test_bad_addresses_do_not_block_other_donors(): void {
+		foreach ( range( 1, 12 ) as $i ) {
+			$this->create_giver( ( $i <= 7 ? 'bad' : 'good' ) . "{$i}@example.com" );
+		}
+		$this->on_mail = static fn( array $atts ): bool => str_starts_with( $atts['to'], 'good' );
+
+		$this->run->start( self::YEAR );
+		$this->run_batch();
+		$this->assertSame( StatementRun::PAUSED, $this->run->status()['status'] );
+		$this->assertSame( [], $this->mail );
+
+		$this->run->resume();
+		$this->run_batch();
+
+		$this->assertCount( 5, $this->mail );
+		$this->assertCount( 7, Statement::find_problems( self::YEAR ) );
+		$this->assertNull( $this->run->status() );
+	}
+
+	/**
 	 * A batch sends its share and leaves the rest for the next one.
 	 */
 	public function test_batches_are_limited(): void {

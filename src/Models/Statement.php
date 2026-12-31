@@ -105,6 +105,20 @@ class Statement extends Model {
 	}
 
 	/**
+	 * Get the queued statements to send next.
+	 *
+	 * @param int $year  Calendar year.
+	 * @param int $limit Maximum number to return.
+	 * @return self[]
+	 */
+	public static function next_queued( int $year, int $limit ): array {
+		/** @var StatementDataStore $store */
+		$store = static::store();
+
+		return $store->next_queued( $year, $limit );
+	}
+
+	/**
 	 * Take every statement that hasn't gone out yet off the queue.
 	 *
 	 * @param int $year Calendar year.

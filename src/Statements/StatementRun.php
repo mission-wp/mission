@@ -214,12 +214,7 @@ class StatementRun {
 			return null;
 		}
 
-		$remaining = Statement::count(
-			[
-				'tax_year' => $run['year'],
-				'status'   => Statement::STATUS_QUEUED,
-			]
-		);
+		$remaining = $this->count_queued( $run['year'] );
 		$total     = max( 1, $run['total'], $remaining );
 
 		return [
@@ -276,21 +271,25 @@ class StatementRun {
 			return;
 		}
 
-		$queued   = [
-			'tax_year' => $run['year'],
-			'status'   => Statement::STATUS_QUEUED,
-		];
 		$deadline = time() + self::BATCH_SECONDS;
 		$failures = 0;
 
-		foreach ( Statement::query( $queued + [ 'per_page' => $this->get_batch_size() ] ) as $statement ) {
+		foreach ( Statement::next_queued( $run['year'], $this->get_batch_size() ) as $statement ) {
+			$is_retry = '' !== $statement->error;
+
 			// Fails when the run was canceled or another worker got here first.
 			if ( ! $statement->claim() ) {
 				continue;
 			}
 
-			$error    = $this->sender->deliver( $statement );
-			$failures = $error ? $failures + 1 : 0;
+			$error = $this->sender->deliver( $statement );
+
+			// Someone whose email failed before is likely a bad address, not broken email.
+			if ( ! $error ) {
+				$failures = 0;
+			} elseif ( ! $is_retry ) {
+				++$failures;
+			}
 
 			if ( $failures >= self::MAX_FAILURES ) {
 				$this->halt( $run, $error );
@@ -302,7 +301,7 @@ class StatementRun {
 			}
 		}
 
-		if ( Statement::count( $queued ) > 0 ) {
+		if ( $this->count_queued( $run['year'] ) > 0 ) {
 			$this->schedule( self::BATCH_INTERVAL );
 			return;
 		}
@@ -311,6 +310,21 @@ class StatementRun {
 		if ( $this->state->delete( $run ) ) {
 			$this->announce( $run );
 		}
+	}
+
+	/**
+	 * Count the statements waiting to be sent.
+	 *
+	 * @param int $year Calendar year.
+	 * @return int
+	 */
+	private function count_queued( int $year ): int {
+		return Statement::count(
+			[
+				'tax_year' => $year,
+				'status'   => Statement::STATUS_QUEUED,
+			]
+		);
 	}
 
 	/**

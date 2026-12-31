@@ -180,6 +180,35 @@ class StatementDataStore implements DataStoreInterface {
 	}
 
 	/**
+	 * Find the queued statements to send next.
+	 *
+	 * Ones that failed before go last, so they can't hold up everyone else.
+	 *
+	 * @param int $year  Calendar year.
+	 * @param int $limit Maximum number to return.
+	 * @return Statement[]
+	 */
+	public function next_queued( int $year, int $limit ): array {
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM %i
+				WHERE tax_year = %d AND status = %s
+				ORDER BY CASE WHEN error = '' THEN 0 ELSE 1 END, id ASC
+				LIMIT %d",
+				$this->get_table_name(),
+				$year,
+				Statement::STATUS_QUEUED,
+				$limit
+			),
+			ARRAY_A
+		);
+
+		return $this->rows_to_models( $rows );
+	}
+
+	/**
 	 * Find failed statements, and ones that have been sending for too long.
 	 *
 	 * @param int    $year         Calendar year.
@@ -258,7 +287,8 @@ class StatementDataStore implements DataStoreInterface {
 	}
 
 	/**
-	 * Put failed statements back in the queue.
+	 * Put failed statements back in the queue. They keep their error, which
+	 * marks them as tried before.
 	 *
 	 * @param int $year Calendar year.
 	 * @return void
@@ -270,7 +300,6 @@ class StatementDataStore implements DataStoreInterface {
 			$this->get_table_name(),
 			[
 				'status'        => Statement::STATUS_QUEUED,
-				'error'         => '',
 				'date_modified' => current_time( 'mysql', true ),
 			],
 			[
