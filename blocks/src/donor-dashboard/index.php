@@ -243,9 +243,8 @@ else :
 
 	// Make preferences available to profile template for server-side checked() calls.
 	$preferences = [
-		'email_receipts'         => $context['profile']['preferences']['emailReceipts'],
-		'email_campaign_updates' => $context['profile']['preferences']['emailCampaignUpdates'],
-		'email_annual_reminder'  => $context['profile']['preferences']['emailAnnualReminder'],
+		'email_receipts'        => $context['profile']['preferences']['emailReceipts'],
+		'email_annual_reminder' => $context['profile']['preferences']['emailAnnualReminder'],
 	];
 
 	// Server-side initial values for derived state — JS getters take over on hydration.

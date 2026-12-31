@@ -640,7 +640,6 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 
 		// Check preference defaults.
 		$this->assertTrue( $data['preferences']['email_receipts'] );
-		$this->assertTrue( $data['preferences']['email_campaign_updates'] );
 		$this->assertTrue( $data['preferences']['email_annual_reminder'] );
 	}
 

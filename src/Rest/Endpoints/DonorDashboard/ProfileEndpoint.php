@@ -24,17 +24,6 @@ class ProfileEndpoint {
 	use ResolveDonorTrait;
 
 	/**
-	 * Preference meta keys and their defaults.
-	 *
-	 * @var array<string, bool>
-	 */
-	private const PREFERENCE_DEFAULTS = [
-		'email_receipts'         => true,
-		'email_campaign_updates' => true,
-		'email_annual_reminder'  => true,
-	];
-
-	/**
 	 * Register REST routes.
 	 */
 	public function register(): void {
@@ -130,14 +119,14 @@ class ProfileEndpoint {
 			return $donor;
 		}
 
-		foreach ( array_keys( self::PREFERENCE_DEFAULTS ) as $key ) {
+		foreach ( array_keys( Donor::EMAIL_PREFERENCES ) as $key ) {
 			$value = $request->get_param( $key );
 			if ( null !== $value ) {
 				$donor->update_meta( $key, $value ? '1' : '0' );
 			}
 		}
 
-		return new WP_REST_Response( $this->get_preferences( $donor ) );
+		return new WP_REST_Response( $donor->email_preferences() );
 	}
 
 	/**
@@ -160,28 +149,8 @@ class ProfileEndpoint {
 			'zip'           => $donor->zip,
 			'country'       => $donor->country,
 			'gravatar_hash' => $donor->gravatar_hash(),
-			'preferences'   => $this->get_preferences( $donor ),
+			'preferences'   => $donor->email_preferences(),
 		];
-	}
-
-	/**
-	 * Get a donor's communication preferences with defaults.
-	 *
-	 * @param Donor $donor Donor model.
-	 * @return array<string, bool>
-	 */
-	private function get_preferences( Donor $donor ): array {
-		$preferences = [];
-
-		foreach ( self::PREFERENCE_DEFAULTS as $key => $default ) {
-			$value = $donor->get_meta( $key );
-
-			$preferences[ $key ] = ( '' === $value || false === $value )
-				? $default
-				: '1' === $value;
-		}
-
-		return $preferences;
 	}
 
 	/**
@@ -238,7 +207,7 @@ class ProfileEndpoint {
 	private function get_preference_params(): array {
 		$params = [];
 
-		foreach ( array_keys( self::PREFERENCE_DEFAULTS ) as $key ) {
+		foreach ( array_keys( Donor::EMAIL_PREFERENCES ) as $key ) {
 			$params[ $key ] = [
 				'type' => 'boolean',
 			];

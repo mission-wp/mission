@@ -480,7 +480,6 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 
 		$this->assertFalse( $preferences['emailReceipts'] );
 		// Unset preferences fall back to their defaults.
-		$this->assertTrue( $preferences['emailCampaignUpdates'] );
 		$this->assertTrue( $preferences['emailAnnualReminder'] );
 	}
 

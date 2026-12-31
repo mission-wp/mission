@@ -30,15 +30,6 @@ class DashboardContextBuilder {
 	 */
 	private const HISTORY_PER_PAGE = 20;
 
-	/**
-	 * Preference meta keys and their defaults.
-	 */
-	private const PREFERENCE_DEFAULTS = [
-		'email_receipts'         => true,
-		'email_campaign_updates' => true,
-		'email_annual_reminder'  => true,
-	];
-
 	private string $currency;
 	private bool $is_test;
 	private ReportingService $reporting;
@@ -173,7 +164,7 @@ class DashboardContextBuilder {
 
 		// ── Profile ──
 		$initials    = $this->compute_initials();
-		$preferences = $this->load_preferences();
+		$preferences = $donor->email_preferences();
 		$payment     = $this->load_payment_method( $active_subscriptions );
 
 		$history_per_page = self::HISTORY_PER_PAGE;
@@ -208,9 +199,8 @@ class DashboardContextBuilder {
 				'emailChangeError'   => '',
 				'emailChangeSending' => false,
 				'preferences'        => [
-					'emailReceipts'        => $preferences['email_receipts'],
-					'emailCampaignUpdates' => $preferences['email_campaign_updates'],
-					'emailAnnualReminder'  => $preferences['email_annual_reminder'],
+					'emailReceipts'       => $preferences['email_receipts'],
+					'emailAnnualReminder' => $preferences['email_annual_reminder'],
 				],
 				'prefSaving'         => '',
 				'prefError'          => '',
@@ -593,20 +583,6 @@ class DashboardContextBuilder {
 		);
 
 		return '' === trim( $initials ) ? '?' : $initials;
-	}
-
-	/**
-	 * @return array<string, bool>
-	 */
-	private function load_preferences(): array {
-		$preferences = [];
-
-		foreach ( self::PREFERENCE_DEFAULTS as $key => $default ) {
-			$value               = $this->donor->get_meta( $key );
-			$preferences[ $key ] = ( '' === $value || false === $value ) ? $default : '1' === $value;
-		}
-
-		return $preferences;
 	}
 
 	/**

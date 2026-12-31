@@ -382,7 +382,7 @@ class EmailModule {
 	/**
 	 * Build and send the donation receipt email for a transaction.
 	 *
-	 * Callers own the gating (email enabled, skip_receipt, donation type);
+	 * Callers own the gating (email enabled, donor preference, skip_receipt, donation type);
 	 * this builds the subject and body and sends to the donor's email.
 	 *
 	 * @param Transaction $transaction The transaction.

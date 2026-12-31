@@ -223,25 +223,6 @@ defined( 'ABSPATH' ) || exit;
 			</button>
 		</div>
 
-		<!-- Campaign Updates -->
-		<div class="mission-dd-toggle-row">
-			<div>
-				<div class="mission-dd-toggle-label"><?php esc_html_e( 'Campaign Updates', 'mission-donation-platform' ); ?></div>
-				<div class="mission-dd-toggle-desc"><?php esc_html_e( 'Get notified about campaigns you\'ve donated to', 'mission-donation-platform' ); ?></div>
-			</div>
-			<button
-				type="button"
-				role="switch"
-				class="<?php echo esc_attr( 'mission-dd-toggle' . ( $preferences['email_campaign_updates'] ? ' is-on' : '' ) ); ?>"
-				aria-checked="<?php echo esc_attr( $preferences['email_campaign_updates'] ? 'true' : 'false' ); ?>"
-				data-wp-class--is-on="context.profile.preferences.emailCampaignUpdates"
-				data-wp-bind--aria-checked="context.profile.preferences.emailCampaignUpdates"
-				data-wp-on--click="actions.toggleEmailCampaignUpdates"
-			>
-				<span class="mission-dd-toggle-slider"></span>
-			</button>
-		</div>
-
 		<!-- Annual Receipt Reminder -->
 		<div class="mission-dd-toggle-row">
 			<div>

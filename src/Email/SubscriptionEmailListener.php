@@ -91,7 +91,7 @@ class SubscriptionEmailListener {
 			return;
 		}
 
-		if ( ! $this->email->is_email_enabled( 'renewal_receipt' ) ) {
+		if ( ! $this->email->is_email_enabled( 'renewal_receipt' ) || ! $donor->wants_email( 'email_receipts' ) ) {
 			return;
 		}
 

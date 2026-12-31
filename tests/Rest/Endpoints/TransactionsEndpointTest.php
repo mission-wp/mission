@@ -962,10 +962,11 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	// =========================================================================
 
 	/**
-	 * Test resend receipt sends the email and reports the recipient.
+	 * Test resend receipt sends the email and reports the recipient, even if the donor turned automatic receipts off.
 	 */
 	public function test_resend_receipt_sends_email(): void {
 		$transaction = $this->create_transaction();
+		$transaction->donor()->update_meta( 'email_receipts', '0' );
 		reset_phpmailer_instance();
 
 		$response = $this->dispatch_post(

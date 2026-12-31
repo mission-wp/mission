@@ -212,6 +212,32 @@ class SubscriptionEmailListenerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test turning receipts off stops renewal receipts but not the emails about the gift itself.
+	 */
+	public function test_donor_can_turn_renewal_receipts_off(): void {
+		$donor        = $this->create_donor();
+		$subscription = $this->create_subscription( [ 'donor_id' => $donor->id ] );
+		$transaction  = $this->create_renewal_transaction( [
+			'donor_id'        => $donor->id,
+			'subscription_id' => $subscription->id,
+		] );
+		$promise      = 'You will receive a receipt each time';
+
+		$this->listener->on_subscription_activated( $subscription );
+		$this->assertStringContainsString( $promise, $this->sent_emails()[0]['body'] );
+
+		$donor->update_meta( 'email_receipts', '0' );
+
+		$this->listener->on_subscription_renewed( $subscription, $transaction );
+		$this->assertCount( 1, $this->sent_emails() );
+
+		$this->listener->on_subscription_activated( $subscription );
+		$this->listener->on_payment_failed( $subscription );
+		$this->assertCount( 3, $this->sent_emails() );
+		$this->assertStringNotContainsString( $promise, $this->sent_emails()[1]['body'] );
+	}
+
+	/**
 	 * Test the payment failure notice is sent.
 	 */
 	public function test_payment_failed_email_sent(): void {
