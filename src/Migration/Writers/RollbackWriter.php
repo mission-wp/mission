@@ -106,10 +106,6 @@ class RollbackWriter extends AbstractWriter {
 				}
 
 				if ( $model instanceof Campaign ) {
-					// CampaignDataStore::delete() does not cascade meta; remove our stamps first.
-					$model->delete_meta( self::CREATED_META_KEY );
-					$model->delete_meta( $this->source_key( 'campaign_id' ) );
-					$model->delete_meta( $this->source_key( 'form_id' ) );
 					$model->trash();
 				} else {
 					$model->delete();

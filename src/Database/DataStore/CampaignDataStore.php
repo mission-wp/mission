@@ -323,6 +323,14 @@ class CampaignDataStore implements DataStoreInterface {
 	public function delete( int $id ): bool {
 		global $wpdb;
 
+		$wpdb->query(
+			$wpdb->prepare(
+				'DELETE FROM %i WHERE missiondp_campaign_id = %d',
+				$this->get_meta_table_name(),
+				$id
+			)
+		);
+
 		$result = $wpdb->delete( $this->get_table_name(), [ 'id' => $id ], [ '%d' ] );
 
 		$this->forget_cached_row( $id );
