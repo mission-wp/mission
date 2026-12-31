@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { formatAmount } from '@shared/currency';
+import { gatewayName } from '@shared/gateway';
 import { formatDateTime } from '@shared/date';
 import {
   DetailRow,
@@ -235,8 +236,7 @@ export default function TransactionDetailsCard( {
     }
 
     return transaction.payment_gateway
-      ? transaction.payment_gateway.charAt( 0 ).toUpperCase() +
-          transaction.payment_gateway.slice( 1 )
+      ? gatewayName( transaction.payment_gateway )
       : '\u2014';
   } )();
 

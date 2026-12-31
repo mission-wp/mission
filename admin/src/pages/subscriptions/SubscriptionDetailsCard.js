@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { formatAmount } from '@shared/currency';
+import { gatewayName } from '@shared/gateway';
 import { frequencyLabel, frequencySuffix } from '@shared/frequency';
 import { formatDate, formatDateTime } from '@shared/date';
 import ClickableRows from '@shared/components/ClickableRows';
@@ -212,10 +213,7 @@ export default function SubscriptionDetailsCard( {
         s.payment_method_brand.slice( 1 );
       return `${ brandName } ending in ${ s.payment_method_last4 }`;
     }
-    return s.payment_gateway
-      ? s.payment_gateway.charAt( 0 ).toUpperCase() +
-          s.payment_gateway.slice( 1 )
-      : '\u2014';
+    return s.payment_gateway ? gatewayName( s.payment_gateway ) : '\u2014';
   } )();
 
   const freqSuffix = frequencySuffix( s.frequency );
@@ -306,6 +304,12 @@ export default function SubscriptionDetailsCard( {
             <DetailRow
               label={ __( 'Next payment', 'mission-donation-platform' ) }
               value={ formatDate( s.date_next_renewal ) }
+            />
+          ) }
+          { null !== s.payments_left && (
+            <DetailRow
+              label={ __( 'Payments left', 'mission-donation-platform' ) }
+              value={ String( Math.max( 0, s.payments_left ) ) }
             />
           ) }
           <DetailRow
@@ -455,17 +459,27 @@ export default function SubscriptionDetailsCard( {
         <div className="mission-detail-list">
           { s.gateway_subscription_id && (
             <DetailRow
-              label={ __( 'Stripe subscription', 'mission-donation-platform' ) }
+              label={
+                s.stripe_url
+                  ? __( 'Stripe subscription', 'mission-donation-platform' )
+                  : __( 'Subscription ID', 'mission-donation-platform' )
+              }
               value={
-                <a
-                  href={ `${ stripeDashboard }subscriptions/${ s.gateway_subscription_id }` }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={ { fontFamily: 'monospace', fontSize: '12px' } }
-                >
-                  { s.gateway_subscription_id }
-                  <ExternalLinkIcon />
-                </a>
+                s.stripe_url ? (
+                  <a
+                    href={ s.stripe_url }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={ { fontFamily: 'monospace', fontSize: '12px' } }
+                  >
+                    { s.gateway_subscription_id }
+                    <ExternalLinkIcon />
+                  </a>
+                ) : (
+                  <span style={ { fontFamily: 'monospace', fontSize: '12px' } }>
+                    { s.gateway_subscription_id }
+                  </span>
+                )
               }
             />
           ) }

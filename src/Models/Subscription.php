@@ -320,6 +320,58 @@ class Subscription extends Model {
 	}
 
 	/**
+	 * Where to find the subscription in Stripe.
+	 *
+	 * @return string Empty when it is not on Stripe.
+	 */
+	public function stripe_url(): string {
+		if ( ! str_starts_with( (string) $this->gateway_subscription_id, 'sub_' ) ) {
+			return '';
+		}
+
+		return 'https://dashboard.stripe.com/' . ( $this->is_test ? 'test/' : '' ) . 'subscriptions/' . $this->gateway_subscription_id;
+	}
+
+	/**
+	 * How many payments the donor still agreed to make.
+	 *
+	 * @return int|null Null when the subscription has no end. Below zero when it ran over.
+	 */
+	public function payments_left(): ?int {
+		$agreed = (int) $this->get_meta( '_givewp_bill_times' );
+
+		if ( $agreed <= 0 ) {
+			return null;
+		}
+
+		// A refunded payment was still one of the agreed ones.
+		$made = 0;
+		foreach ( [ Transaction::STATUS_COMPLETED, Transaction::STATUS_REFUNDED ] as $status ) {
+			$made += Transaction::count(
+				[
+					'subscription_id' => $this->id,
+					'status'          => $status,
+				]
+			);
+		}
+
+		return $agreed - $made;
+	}
+
+	/**
+	 * When the last agreed payment is due.
+	 *
+	 * @return string|null MySQL datetime (UTC). Null when there is no end or it was already made.
+	 */
+	public function last_payment_date(): ?string {
+		$left = $this->payments_left();
+
+		return null === $left
+			? null
+			: Schedule::last_date( $this->frequency, $this->date_next_renewal, (string) $this->date_created, $left );
+	}
+
+	/**
 	 * Activate the subscription after the initial payment succeeds.
 	 *
 	 * Sets status to active, links the initial transaction, calculates the
