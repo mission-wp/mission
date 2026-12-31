@@ -15,6 +15,7 @@ namespace MissionDP\Tests\Migration;
 
 use MissionDP\Database\DatabaseModule;
 use MissionDP\Database\MigratedDateRepair;
+use MissionDP\Database\MigratedScheduleRepair;
 use MissionDP\Migration\MigrationJobHandler;
 use MissionDP\Migration\MigrationService;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
@@ -1313,6 +1314,54 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 			'2436f23b98933a71',
 			$this->migrated( Subscription::class, '_givewp_subscription_id', $typed['id'] )->get_meta( '_givewp_profile_id' )
 		);
+	}
+
+	/**
+	 * The upgrade gives sites that migrated with an older release the same
+	 * recurring donations as a new migration, and leaves later choices alone.
+	 */
+	public function test_upgrade_repairs_schedules_from_earlier_migrations(): void {
+		$dates = [ '2026-09-04 09:00:00', '2026-09-18 09:00:00' ];
+		$row   = [
+			'period'     => 'week',
+			'frequency'  => 2,
+			'profile_id' => 'typed-by-hand',
+		];
+		$give    = $this->give_subscription( $row, $dates );
+		$changed = $this->give_subscription( $row, $dates );
+		$this->migrate();
+
+		// What releases before 1.7.0 saved.
+		$migrated = [];
+		foreach ( [ $give, $changed ] as $source ) {
+			$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $source['id'] );
+
+			$subscription->frequency               = 'monthly';
+			$subscription->date_next_renewal       = '2026-09-25 23:59:59';
+			$subscription->payment_gateway         = 'stripe';
+			$subscription->gateway_subscription_id = 'typed-by-hand';
+			$subscription->save_silent();
+			$subscription->update_meta( '_givewp_billing_period', 'week:2' );
+
+			foreach ( $subscription->transactions() as $transaction ) {
+				$transaction->type = 'recurring';
+				$transaction->save_silent();
+			}
+			$migrated[] = $subscription;
+		}
+		$migrated[1]->frequency = 'quarterly';
+		$migrated[1]->save_silent();
+
+		( new MigratedScheduleRepair() )->run();
+
+		$repaired = $migrated[0]->fresh();
+		$this->assertSame( 'every_2_weeks', $repaired->frequency );
+		$this->assertSame( '2026-10-02 09:00:00', $repaired->date_next_renewal );
+		$this->assertSame( 'manual', $repaired->payment_gateway );
+		$this->assertNull( $repaired->gateway_subscription_id );
+		$this->assertSame( [ 'every_2_weeks', 'every_2_weeks' ], array_column( $repaired->transactions(), 'type' ) );
+
+		$this->assertSame( 'quarterly', $migrated[1]->fresh()->frequency );
 	}
 
 	// -------------------------------------------------------------------------
