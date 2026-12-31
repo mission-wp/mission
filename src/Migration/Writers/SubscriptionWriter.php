@@ -80,6 +80,7 @@ class SubscriptionWriter extends AbstractWriter {
 						'donor_id'                => $donor_id,
 						'campaign_id'             => $this->resolve_campaign_id( $record, $campaign_maps ),
 						'amount'                  => (int) $record['amount'],
+						'fee_amount'              => (int) ( $record['fee_amount'] ?? 0 ),
 						'total_amount'            => (int) $record['total_amount'],
 						'currency'                => (string) $record['currency'],
 						'frequency'               => (string) $record['frequency'],

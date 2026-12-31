@@ -10,6 +10,7 @@ namespace MissionDP\Migration\Migrators\GiveWP\Readers;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Reads a foreign plugin's tables; no higher-level API exists.
 
 use MissionDP\Migration\AmountConverter;
+use MissionDP\Migration\CoveredFee;
 use MissionDP\Migration\DateConverter;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Migration\Migrators\GiveWP\Maps\FrequencyMap;
@@ -31,6 +32,7 @@ class SubscriptionReader {
 		'_give_payment_gateway',
 		'_give_payment_mode',
 		'_give_stripe_customer_id',
+		...FeeReader::META_KEYS,
 	];
 
 	/**
@@ -162,6 +164,7 @@ class SubscriptionReader {
 		$parent_ids  = array_map( static fn( array $row ): int => (int) $row['parent_payment_id'], $rows );
 		$parent_meta = $this->source->donation_meta( $parent_ids, self::PARENT_META_KEYS );
 
+		$fees              = new FeeReader( $this->source );
 		$next_dates        = ( new RenewalDateReader() )->for_subscriptions( $rows );
 		$form_campaign_map = $this->source->form_campaign_map();
 		$records           = [];
@@ -173,7 +176,10 @@ class SubscriptionReader {
 			$give_status = (string) $row['status'];
 			$status      = StatusMap::subscription_status( $give_status );
 			$currency    = strtolower( (string) ( $m['_give_payment_currency'] ?? '' ) ) ?: strtolower( $this->currency );
-			$amount      = AmountConverter::to_minor_units( (string) $row['recurring_amount'], $currency );
+			$amounts     = CoveredFee::split(
+				AmountConverter::to_minor_units( (string) $row['recurring_amount'], $currency ),
+				AmountConverter::to_minor_units( $fees->for_subscription( $row, $m ), $currency )
+			);
 
 			$mapping = FrequencyMap::map( (string) $row['period'], (int) $row['frequency'] );
 
@@ -193,8 +199,9 @@ class SubscriptionReader {
 			$record = [
 				'source_id'               => (int) $row['id'],
 				'status'                  => $status,
-				'amount'                  => $amount,
-				'total_amount'            => $amount,
+				'amount'                  => $amounts['amount'],
+				'fee_amount'              => $amounts['fee_amount'],
+				'total_amount'            => $amounts['total_amount'],
 				'currency'                => $currency,
 				'frequency'               => $mapping['frequency'],
 				'payment_gateway'         => $gateway,

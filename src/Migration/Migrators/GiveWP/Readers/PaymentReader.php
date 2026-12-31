@@ -11,6 +11,7 @@ namespace MissionDP\Migration\Migrators\GiveWP\Readers;
 
 use MissionDP\Constants\Frequency;
 use MissionDP\Migration\AmountConverter;
+use MissionDP\Migration\CoveredFee;
 use MissionDP\Migration\DateConverter;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Migration\Migrators\GiveWP\Maps\FrequencyMap;
@@ -47,6 +48,7 @@ class PaymentReader {
 
 	private SubscriptionLookup $subscriptions;
 	private FundReader $funds;
+	private FeeReader $fees;
 
 	/**
 	 * Constructor.
@@ -60,6 +62,7 @@ class PaymentReader {
 	) {
 		$this->subscriptions = new SubscriptionLookup( $source );
 		$this->funds         = new FundReader( $source );
+		$this->fees          = new FeeReader( $source );
 	}
 
 	/**
@@ -127,6 +130,7 @@ class PaymentReader {
 
 		$subscriptions     = $this->subscriptions->for_payments( $rows, $meta );
 		$funds             = $this->funds->for_payments( $payment_ids, $subscriptions );
+		$fees              = $this->fees->for_payments( $meta, $subscriptions );
 		$form_campaign_map = $this->source->form_campaign_map();
 		$records           = [];
 
@@ -136,7 +140,10 @@ class PaymentReader {
 
 			$status   = StatusMap::payment_status( (string) $row['post_status'] );
 			$currency = strtolower( (string) ( $m['_give_payment_currency'] ?? '' ) ) ?: strtolower( $this->currency );
-			$amount   = AmountConverter::to_minor_units( (string) ( $m['_give_payment_total'] ?? '0' ), $currency );
+			$amounts  = CoveredFee::split(
+				AmountConverter::to_minor_units( $m['_give_payment_total'] ?? '0', $currency ),
+				AmountConverter::to_minor_units( $fees[ $payment_id ] ?? '0', $currency )
+			);
 			$date     = DateConverter::post_date_utc( $row );
 
 			$subscription = $subscriptions[ $payment_id ] ?? null;
@@ -159,8 +166,9 @@ class PaymentReader {
 				'source_id'              => $payment_id,
 				'status'                 => $status,
 				'type'                   => $type,
-				'amount'                 => $amount,
-				'total_amount'           => $amount,
+				'amount'                 => $amounts['amount'],
+				'fee_amount'             => $amounts['fee_amount'],
+				'total_amount'           => $amounts['total_amount'],
 				'currency'               => $currency,
 				'payment_gateway'        => GatewayMap::map( (string) ( $m['_give_payment_gateway'] ?? '' ) ),
 				'gateway_transaction_id' => (string) ( $m['_give_payment_transaction_id'] ?? '' ) ?: null,
@@ -182,11 +190,6 @@ class PaymentReader {
 			$comment = (string) ( $m['_give_donation_comment'] ?? '' );
 			if ( '' !== $comment ) {
 				$record['meta']['donor_comment'] = $comment;
-			}
-
-			$fee = (string) ( $m['_give_fee_amount'] ?? '' );
-			if ( '' !== $fee ) {
-				$record['meta']['_givewp_fee_amount'] = $fee;
 			}
 
 			$original_gateway = (string) ( $m['_give_payment_gateway'] ?? '' );

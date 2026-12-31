@@ -97,6 +97,7 @@ class TransactionWriter extends AbstractWriter {
 						'subscription_id'        => $subscription_id,
 						'parent_id'              => $parent_id,
 						'amount'                 => (int) $record['amount'],
+						'fee_amount'             => (int) ( $record['fee_amount'] ?? 0 ),
 						'total_amount'           => (int) $record['total_amount'],
 						'currency'               => (string) $record['currency'],
 						'payment_gateway'        => (string) $record['payment_gateway'],
