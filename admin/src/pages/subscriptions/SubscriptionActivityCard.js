@@ -1,8 +1,9 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { formatDateTime } from '@shared/date';
+import { frequencySuffix } from '@shared/frequency';
 import { formatAmount } from '@shared/currency';
 import ActivityTimelineCard from '../../components/ActivityTimelineCard';
-import { FREQUENCY_SUFFIXES, TRANSACTION_STATUS } from '../../constants';
+import { TRANSACTION_STATUS } from '../../constants';
 
 const EVENT_LABELS = {
   subscription_created: __(
@@ -58,7 +59,7 @@ function getEventLabel( entry, currency ) {
   }
 
   if ( entry.event === 'subscription_amount_increased' && entry.data ) {
-    const suffix = FREQUENCY_SUFFIXES[ entry.data.frequency ] || '';
+    const suffix = frequencySuffix( entry.data.frequency );
     const from = formatAmount( entry.data.old_amount, currency ) + suffix;
     const to = formatAmount( entry.data.new_amount, currency ) + suffix;
     return sprintf(
@@ -70,7 +71,7 @@ function getEventLabel( entry, currency ) {
   }
 
   if ( entry.event === 'subscription_amount_decreased' && entry.data ) {
-    const suffix = FREQUENCY_SUFFIXES[ entry.data.frequency ] || '';
+    const suffix = frequencySuffix( entry.data.frequency );
     const from = formatAmount( entry.data.old_amount, currency ) + suffix;
     const to = formatAmount( entry.data.new_amount, currency ) + suffix;
     return sprintf(

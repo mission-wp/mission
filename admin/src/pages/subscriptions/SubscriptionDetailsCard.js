@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { formatAmount } from '@shared/currency';
+import { frequencyLabel, frequencySuffix } from '@shared/frequency';
 import { formatDate, formatDateTime } from '@shared/date';
 import ClickableRows from '@shared/components/ClickableRows';
 import Pagination from '@shared/components/Pagination';
@@ -13,8 +14,6 @@ import {
 } from '../shared/DetailComponents';
 import { CampaignDropdown } from '../transactions/TransactionDetailsCard';
 import {
-  FREQUENCY_LABELS,
-  FREQUENCY_SUFFIXES,
   SUBSCRIPTION_STATUS_OPTIONS,
   TRANSACTION_STATUS,
   TRANSACTION_STATUS_OPTIONS,
@@ -219,7 +218,7 @@ export default function SubscriptionDetailsCard( {
       : '\u2014';
   } )();
 
-  const freqSuffix = FREQUENCY_SUFFIXES[ s.frequency ] || '';
+  const freqSuffix = frequencySuffix( s.frequency );
 
   const completedTxns = ( s.transactions || [] ).filter(
     ( t ) => t.status === TRANSACTION_STATUS.COMPLETED
@@ -293,7 +292,7 @@ export default function SubscriptionDetailsCard( {
           />
           <DetailRow
             label={ __( 'Frequency', 'mission-donation-platform' ) }
-            value={ FREQUENCY_LABELS[ s.frequency ] || s.frequency }
+            value={ frequencyLabel( s.frequency ) }
           />
           <DetailRow
             label={ __( 'Amount', 'mission-donation-platform' ) }

@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { formatAmount } from '@shared/currency';
-import { FREQUENCY_SUFFIXES } from '../../constants';
+import { frequencySuffix } from '@shared/frequency';
 
 export const LEVEL_OPTIONS = [
   { value: '', label: __( 'All levels', 'mission-donation-platform' ) },
@@ -99,7 +99,7 @@ export function buildLogMessage( entry ) {
 
     case 'recurring_donation_processed': {
       const amt = data.amount ? formatAmount( data.amount, data.currency ) : '';
-      const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+      const suffix = frequencySuffix( data.frequency );
       const name = data.donor_name ? esc( data.donor_name ) : 'a donor';
       return amt
         ? `Recurring donation of <strong>${ amt }${ suffix }</strong> renewed for ${ name }`
@@ -124,7 +124,7 @@ export function buildLogMessage( entry ) {
 
     case 'subscription_created': {
       const amt = data.amount ? formatAmount( data.amount, data.currency ) : '';
-      const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+      const suffix = frequencySuffix( data.frequency );
       const name = data.donor_name ? esc( data.donor_name ) : 'a donor';
       return amt
         ? `New <strong>${ amt }${ suffix }</strong> recurring donation started by ${ name }`
@@ -145,7 +145,7 @@ export function buildLogMessage( entry ) {
       const amt = data.new_amount
         ? formatAmount( data.new_amount, data.currency )
         : '';
-      const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+      const suffix = frequencySuffix( data.frequency );
       const name = data.donor_name ? esc( data.donor_name ) : 'A donor';
       return amt
         ? `${ name } increased recurring donation to <strong>${ amt }${ suffix }</strong>`
@@ -156,7 +156,7 @@ export function buildLogMessage( entry ) {
       const amt = data.new_amount
         ? formatAmount( data.new_amount, data.currency )
         : '';
-      const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+      const suffix = frequencySuffix( data.frequency );
       const name = data.donor_name ? esc( data.donor_name ) : 'A donor';
       return amt
         ? `${ name } decreased recurring donation to <strong>${ amt }${ suffix }</strong>`

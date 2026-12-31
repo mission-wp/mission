@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from '@wordpress/element';
 import { formatDate } from '@shared/date';
+import { frequencySuffix } from '@shared/frequency';
 import ClickableRows from '@shared/components/ClickableRows';
 import SkeletonBar from '@shared/components/SkeletonBar';
 import StatCard, { getDelta } from '@shared/components/StatCard';
@@ -20,7 +21,6 @@ import EmptyState from '../../components/EmptyState';
 import {
   SUBSCRIPTION_STATUS,
   SUBSCRIPTION_STATUS_LABELS,
-  FREQUENCY_SUFFIXES,
 } from '../../constants';
 
 const RecurringIcon = () => (
@@ -106,7 +106,7 @@ function buildFields() {
           <span style={ { fontWeight: 500 } }>
             { formatAmount( item.amount, item.currency ) }
             <span className="mission-frequency-suffix">
-              { FREQUENCY_SUFFIXES[ item.frequency ] || '' }
+              { frequencySuffix( item.frequency ) }
             </span>
           </span>
         ),

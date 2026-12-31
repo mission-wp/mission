@@ -16,7 +16,6 @@ use MissionDP\Admin\Pages\SubscriptionsPage;
 use MissionDP\Admin\Pages\TeamsPage;
 use MissionDP\Admin\Pages\ToolsPage;
 use MissionDP\Admin\Pages\TransactionsPage;
-use MissionDP\Constants\Frequency;
 use MissionDP\Import\ImportService;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\ImportJob;
@@ -211,7 +210,6 @@ class AdminModule {
 				'adminEmail'                => get_option( 'admin_email' ),
 				'featureSignups'            => self::get_feature_signups(),
 				'constants'                 => [
-					'recurringFrequencies'   => Frequency::RECURRING,
 					'importTerminalStatuses' => ImportJob::TERMINAL_STATUSES,
 					'importMaxBytes'         => ImportService::MAX_BYTES,
 				],

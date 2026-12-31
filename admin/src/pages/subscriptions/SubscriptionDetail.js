@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from '@wordpress/element';
 import { formatDateTime } from '@shared/date';
+import { frequencySuffix } from '@shared/frequency';
 import {
   Button,
   Modal,
@@ -19,11 +20,7 @@ import TransactionDonorCard from '../transactions/TransactionDonorCard';
 import SubscriptionDetailsCard from './SubscriptionDetailsCard';
 import SubscriptionActivityCard from './SubscriptionActivityCard';
 import NotesCard from '../../components/NotesCard';
-import {
-  FREQUENCY_SUFFIXES,
-  SUBSCRIPTION_STATUS,
-  TRANSACTION_STATUS,
-} from '../../constants';
+import { SUBSCRIPTION_STATUS, TRANSACTION_STATUS } from '../../constants';
 
 const ResumeIcon = () => (
   <MenuIcon>
@@ -267,7 +264,7 @@ export default function SubscriptionDetail( { id } ) {
   const paymentCount = ( s.transactions || [] ).filter(
     ( t ) => t.status === TRANSACTION_STATUS.COMPLETED
   ).length;
-  const freqSuffix = FREQUENCY_SUFFIXES[ s.frequency ] || '';
+  const freqSuffix = frequencySuffix( s.frequency );
 
   return (
     <div className="mission-admin-page">

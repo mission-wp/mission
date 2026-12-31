@@ -1,9 +1,9 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 import { timeAgo } from '@shared/time';
+import { frequencySuffix } from '@shared/frequency';
 import { formatAmount } from '@shared/currency';
 import EmptyState from '../../components/EmptyState';
-import { FREQUENCY_SUFFIXES } from '../../constants';
 
 const HeartIcon = () => (
   <svg
@@ -436,7 +436,7 @@ function getEventText( event ) {
     const amount = data.amount
       ? formatAmount( data.amount, data.currency )
       : '';
-    const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+    const suffix = frequencySuffix( data.frequency );
 
     if ( donor && amount ) {
       return createInterpolateElement(
@@ -493,7 +493,7 @@ function getEventText( event ) {
     const amount = data.amount
       ? formatAmount( data.amount, data.currency )
       : '';
-    const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+    const suffix = frequencySuffix( data.frequency );
     const campaign = campaignLink( data.campaign_title, data.campaign_id );
 
     if ( donor && amount && campaign ) {
@@ -531,7 +531,7 @@ function getEventText( event ) {
     const amount = data.new_amount
       ? formatAmount( data.new_amount, data.currency )
       : '';
-    const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+    const suffix = frequencySuffix( data.frequency );
 
     if ( donor && amount ) {
       return createInterpolateElement(
@@ -557,7 +557,7 @@ function getEventText( event ) {
     const amount = data.new_amount
       ? formatAmount( data.new_amount, data.currency )
       : '';
-    const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+    const suffix = frequencySuffix( data.frequency );
 
     if ( donor && amount ) {
       return createInterpolateElement(
