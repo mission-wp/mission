@@ -136,7 +136,7 @@ class ImportZip {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 
-		$path = wp_tempnam( 'mission-import' );
+		$path = wp_tempnam( ImportFileStorage::TEMP_PREFIX );
 
 		// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Streams keep large files out of memory.
 		$target = fopen( $path, 'w' );

@@ -25,6 +25,9 @@ class ImportFileStorage {
 
 	private const STORAGE_DIR = 'mission-imports';
 
+	/** Start of the name of every file waiting in the temp folder for its import to begin. */
+	public const TEMP_PREFIX = 'mission-import';
+
 	/**
 	 * Copy the validated upload file into a tempnam location keyed by a
 	 * short-lived transient. Used by validate_file().
@@ -38,7 +41,7 @@ class ImportFileStorage {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 
-		$dest = wp_tempnam( 'mission-import-' . $type );
+		$dest = wp_tempnam( self::TEMP_PREFIX . '-' . $type );
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.copy_copy,WordPress.PHP.NoSilencedErrors.Discouraged
 		@copy( $tmp_path, $dest );
@@ -134,6 +137,17 @@ class ImportFileStorage {
 		if ( file_exists( $job->file_path ) ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.PHP.NoSilencedErrors.Discouraged -- WP_Filesystem unavailable in AS workers.
 			@unlink( $job->file_path );
+		}
+	}
+
+	/**
+	 * Delete uploads that were previewed but never imported.
+	 */
+	public function delete_abandoned_uploads(): void {
+		foreach ( glob( get_temp_dir() . self::TEMP_PREFIX . '*' ) ?: [] as $path ) {
+			if ( is_file( $path ) && filemtime( $path ) < time() - self::FILE_ID_TTL ) {
+				wp_delete_file( $path );
+			}
 		}
 	}
 

@@ -16,6 +16,7 @@ use MissionDP\Database\DatabaseModule;
 use MissionDP\Export\ExportArchive;
 use MissionDP\Export\ExportService;
 use MissionDP\Import\ColumnMapper;
+use MissionDP\Import\ImportCleanup;
 use MissionDP\Import\ImportService;
 use MissionDP\Import\Validators\RowValidator;
 use MissionDP\Models\Campaign;
@@ -1568,5 +1569,32 @@ class ImportPipelineTest extends WP_UnitTestCase {
 			'CSV'  => [ 'csv' ],
 			'JSON' => [ 'json' ],
 		];
+	}
+
+	/**
+	 * A file that was previewed but never imported is deleted by the daily cleanup.
+	 */
+	public function test_cleanup_deletes_uploads_that_were_never_imported(): void {
+		$path    = $this->write_csv( [ 'Email', 'First Name' ], [ [ 'left@example.com', 'Left' ] ] );
+		$preview = $this->service->validate_file(
+			[
+				'tmp_name' => $path,
+				'name'     => basename( $path ),
+				'size'     => filesize( $path ),
+				'type'     => 'text/csv',
+				'error'    => 0,
+			],
+			'donors'
+		);
+		$waiting = get_transient( $preview['file_id'] )['path'];
+		$cleanup = new ImportCleanup( $this->service );
+
+		$cleanup->run();
+		$this->assertFileExists( $waiting );
+
+		touch( $waiting, time() - DAY_IN_SECONDS );
+		clearstatcache();
+		$cleanup->run();
+		$this->assertFileDoesNotExist( $waiting );
 	}
 }
