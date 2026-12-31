@@ -612,6 +612,10 @@ class SettingsService {
 					'enabled'    => true,
 					'recipients' => [],
 				],
+				'admin_payment_limit_reached'      => [
+					'enabled'    => true,
+					'recipients' => [],
+				],
 				'admin_milestone'                  => [
 					'enabled'    => true,
 					'recipients' => [],

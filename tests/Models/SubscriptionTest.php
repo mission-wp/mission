@@ -514,6 +514,38 @@ class SubscriptionTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test the last agreed payment is announced once, whatever is charged after it.
+	 */
+	public function test_payment_limit_is_announced_once(): void {
+		$sub = $this->create_gateway_subscription( 'active', [
+			'date_created'      => '2026-08-30 09:00:00',
+			'date_next_renewal' => '2026-10-30 09:00:00',
+		] );
+		$this->assertNull( $sub->payments_left() );
+
+		$sub->update_meta( '_givewp_bill_times', '3' );
+		$this->assertSame( 3, $sub->payments_left() );
+		$this->assertSame( '2026-12-30 09:00:00', $sub->last_payment_date() );
+
+		$sub->record_renewal();
+		$this->assertSame( 0, did_action( 'mission_subscription_payment_limit_reached' ) );
+
+		// A refund doesn't give the donor another payment to make.
+		$refunded         = $sub->record_renewal();
+		$refunded->status = 'refunded';
+		$refunded->save_silent();
+		$this->assertSame( 1, $sub->payments_left() );
+
+		$sub->record_renewal();
+		$this->assertSame( 1, did_action( 'mission_subscription_payment_limit_reached' ) );
+		$this->assertNull( $sub->last_payment_date() );
+
+		$sub->record_renewal();
+		$this->assertSame( -1, $sub->payments_left() );
+		$this->assertSame( 1, did_action( 'mission_subscription_payment_limit_reached' ) );
+	}
+
+	/**
 	 * Fail the test when anything calls the Mission API.
 	 */
 	private function fail_on_api_call(): void {

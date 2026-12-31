@@ -24,6 +24,15 @@ const EVENT_LABELS = {
     'Payment method updated',
     'mission-donation-platform'
   ),
+  subscription_failed: __( 'Payment failed', 'mission-donation-platform' ),
+  subscription_payment_limit_reached: __(
+    'Last agreed payment received',
+    'mission-donation-platform'
+  ),
+  admin_notification_sent: __(
+    'Admin notification sent',
+    'mission-donation-platform'
+  ),
   payment_completed: __( 'Payment completed', 'mission-donation-platform' ),
   payment_failed: __( 'Payment failed', 'mission-donation-platform' ),
   status_changed: __( 'Status changed', 'mission-donation-platform' ),
@@ -38,6 +47,8 @@ const DOT_CLASSES = {
   subscription_amount_increased: 'is-success',
   subscription_amount_decreased: 'is-pending',
   subscription_payment_method_updated: 'is-success',
+  subscription_failed: 'is-negative',
+  subscription_payment_limit_reached: 'is-pending',
   payment_completed: 'is-success',
   payment_failed: 'is-negative',
   status_changed: 'is-pending',

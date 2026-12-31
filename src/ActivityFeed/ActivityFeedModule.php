@@ -90,6 +90,8 @@ class ActivityFeedModule {
 
 		add_action( 'mission_subscription_amount_changed', [ $this, 'on_subscription_amount_changed' ], 10, 3 );
 
+		add_action( 'mission_subscription_payment_limit_reached', [ $this, 'on_subscription_payment_limit_reached' ] );
+
 		add_action( 'mission_campaign_created', [ $this, 'on_campaign_created' ] );
 
 		add_action( 'mission_fundraiser_created', [ $this, 'on_fundraiser_registered' ] );
@@ -576,6 +578,33 @@ class ActivityFeedModule {
 				'donor_name' => $donor?->full_name() ?: '',
 			],
 			(bool) $subscription->is_test,
+			category: 'subscription',
+		);
+	}
+
+	/**
+	 * Handle a subscription taking the last payment the donor agreed to.
+	 *
+	 * @param object $subscription Subscription model.
+	 *
+	 * @return void
+	 */
+	public function on_subscription_payment_limit_reached( object $subscription ): void {
+		$donor = $subscription->donor();
+
+		$this->log(
+			'subscription_payment_limit_reached',
+			'subscription',
+			$subscription->id,
+			[
+				'amount'     => $subscription->amount,
+				'currency'   => $subscription->currency,
+				'frequency'  => $subscription->frequency,
+				'donor_id'   => $subscription->donor_id,
+				'donor_name' => $donor?->full_name() ?: '',
+			],
+			(bool) $subscription->is_test,
+			level: 'warning',
 			category: 'subscription',
 		);
 	}

@@ -243,6 +243,10 @@ const eventMetaMap = {
     className: 'is-recurring-cancel',
   },
   subscription_failed: { icon: <XCircleIcon />, className: 'is-failed' },
+  subscription_payment_limit_reached: {
+    icon: <XCircleIcon />,
+    className: 'is-failed',
+  },
   donation_refunded: { icon: <RefundIcon />, className: 'is-refund' },
   campaign_milestone_reached: {
     icon: <FlagIcon />,
@@ -591,6 +595,24 @@ function getEventText( event ) {
       );
     }
     return __( 'Recurring donation cancelled', 'mission-donation-platform' );
+  }
+
+  if ( eventType === 'subscription_payment_limit_reached' ) {
+    const donor = donorLink( data.donor_name, data.donor_id );
+
+    if ( donor ) {
+      return createInterpolateElement(
+        __(
+          '<donor /> made the last payment of a recurring donation. Cancel it in Stripe.',
+          'mission-donation-platform'
+        ),
+        { donor }
+      );
+    }
+    return __(
+      'A recurring donation took its last payment. Cancel it in Stripe.',
+      'mission-donation-platform'
+    );
   }
 
   if ( eventType === 'subscription_failed' ) {

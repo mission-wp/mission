@@ -64,6 +64,8 @@ class AdminNotificationListener {
 		add_action( 'mission_subscription_status_paused_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
 		add_action( 'mission_subscription_status_past_due_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
 
+		add_action( 'mission_subscription_payment_limit_reached', [ $this, 'on_payment_limit_reached' ] );
+
 		add_action( 'mission_campaign_milestone_reached', [ $this, 'on_campaign_milestone' ], 10, 3 );
 
 		add_action( 'mission_tribute_created', [ $this, 'on_mail_dedication' ] );
@@ -354,6 +356,42 @@ class AdminNotificationListener {
 		);
 
 		$this->notifier->notify( 'admin_subscription_cancelled', $subject, $data );
+	}
+
+	/**
+	 * Remind admins to cancel a subscription that took its last agreed payment.
+	 *
+	 * @param Subscription $subscription The subscription.
+	 * @return void
+	 */
+	public function on_payment_limit_reached( Subscription $subscription ): void {
+		$donor = $subscription->donor();
+		if ( ! $donor ) {
+			return;
+		}
+
+		$agreed     = (int) $subscription->get_meta( '_givewp_bill_times' );
+		$donor_name = $donor->full_name() ?: $donor->email;
+
+		$data = ScheduleLabels::for_email( $subscription->frequency ) + [
+			'subscription'     => $subscription,
+			'donor'            => $donor,
+			'donor_name'       => $donor_name,
+			'amount_formatted' => $this->email->format_amount( $subscription->total_amount, $subscription->currency ),
+			'payments_agreed'  => $agreed,
+			'payments_made'    => $agreed - $subscription->payments_left(),
+			'next_payment'     => wp_date( get_option( 'date_format' ), strtotime( $subscription->date_next_renewal ) ),
+			'stripe_url'       => $subscription->stripe_url(),
+			'admin_url'        => admin_url( 'admin.php?page=mission-donation-platform-subscriptions&subscription_id=' . $subscription->id ),
+		];
+
+		$subject = sprintf(
+			/* translators: %s: donor name */
+			__( 'Action needed: cancel the recurring donation from %s', 'mission-donation-platform' ),
+			$donor_name,
+		);
+
+		$this->notifier->notify( 'admin_payment_limit_reached', $subject, $data );
 	}
 
 	/**

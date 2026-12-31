@@ -254,6 +254,15 @@ export const ADMIN_EMAILS = [
     iconType: 'admin',
   },
   {
+    id: 'admin_payment_limit_reached',
+    name: __( 'Last agreed payment', 'mission-donation-platform' ),
+    desc: __(
+      'Sent when a recurring donation from GiveWP takes its last payment and needs to be cancelled in Stripe',
+      'mission-donation-platform'
+    ),
+    iconType: 'alert',
+  },
+  {
     id: 'admin_milestone',
     name: __( 'Campaign milestone', 'mission-donation-platform' ),
     desc: __(
@@ -731,6 +740,21 @@ export const EMAIL_ICONS = {
       <circle cx="12" cy="12" r="10" />
       <line x1="15" y1="9" x2="9" y2="15" />
       <line x1="9" y1="9" x2="15" y2="15" />
+    </svg>
+  ),
+  admin_payment_limit_reached: (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
     </svg>
   ),
   admin_milestone: (

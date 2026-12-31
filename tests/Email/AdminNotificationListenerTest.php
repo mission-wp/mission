@@ -319,6 +319,32 @@ class AdminNotificationListenerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test the last agreed payment asks the admin to cancel in Stripe.
+	 */
+	public function test_payment_limit_notification_links_to_stripe(): void {
+		$donor        = $this->create_donor();
+		$subscription = $this->create_subscription( [
+			'donor_id'                => $donor->id,
+			'frequency'               => 'every_2_weeks',
+			'gateway_subscription_id' => 'sub_limit',
+			'date_next_renewal'       => '2026-11-06 12:00:00',
+		] );
+		$subscription->update_meta( '_givewp_bill_times', '1' );
+		$this->create_transaction( [
+			'donor_id'        => $donor->id,
+			'subscription_id' => $subscription->id,
+		] );
+
+		$this->listener->on_payment_limit_reached( $subscription );
+
+		$body = $this->assert_single_admin_email( 'Action needed: cancel the recurring donation from Jane Doe' )->body;
+		$this->assertStringContainsString( 'agreed to 1 payment of $25.00 and has now made 1.', $body );
+		$this->assertStringContainsString( 'https://dashboard.stripe.com/subscriptions/sub_limit', $body );
+		$this->assertStringContainsString( 'Every 2 weeks', $body );
+		$this->assertStringContainsString( 'November 6, 2026', $body );
+	}
+
+	/**
 	 * Test handlers bail quietly when the donor is missing.
 	 */
 	public function test_no_notifications_when_donor_missing(): void {

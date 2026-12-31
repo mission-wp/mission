@@ -938,7 +938,31 @@ class Subscription extends Model {
 		 */
 		do_action( 'mission_subscription_renewed', $this, $transaction );
 
+		$this->announce_payment_limit();
+
 		return $transaction;
+	}
+
+	/**
+	 * Say so, once, when the donor has made every payment they agreed to.
+	 *
+	 * The payment company was never told about the limit and keeps charging.
+	 *
+	 * @return void
+	 */
+	private function announce_payment_limit(): void {
+		if ( ( $this->payments_left() ?? 1 ) > 0 || $this->get_meta( 'payment_limit_announced' ) ) {
+			return;
+		}
+
+		$this->update_meta( 'payment_limit_announced', '1' );
+
+		/**
+		 * Fires when a subscription with a fixed number of payments took the last one.
+		 *
+		 * @param Subscription $subscription The subscription, which still has to be cancelled where it is charged.
+		 */
+		do_action( 'mission_subscription_payment_limit_reached', $this );
 	}
 
 	/**

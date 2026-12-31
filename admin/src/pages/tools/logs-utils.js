@@ -136,6 +136,11 @@ export function buildLogMessage( entry ) {
       return `Subscription <strong>cancelled</strong> by ${ name }`;
     }
 
+    case 'subscription_payment_limit_reached': {
+      const name = data.donor_name ? esc( data.donor_name ) : 'A donor';
+      return `${ name } made the <strong>last payment</strong> of a recurring donation. Cancel it in Stripe.`;
+    }
+
     case 'subscription_failed': {
       const name = data.donor_name ? esc( data.donor_name ) : 'a donor';
       return `Recurring donation <strong>failed</strong> for ${ name }`;
@@ -485,6 +490,7 @@ export function buildDetailRows( entry ) {
 
     case 'subscription_cancelled':
     case 'subscription_failed':
+    case 'subscription_payment_limit_reached':
       push(
         'Amount',
         data.amount ? formatAmount( data.amount, data.currency ) : ''
