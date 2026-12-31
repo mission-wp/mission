@@ -10,6 +10,7 @@ namespace MissionDP\Import\Importers;
 use MissionDP\Constants\Frequency;
 use MissionDP\Models\ImportJob;
 use MissionDP\Models\Subscription;
+use MissionDP\Subscriptions\Schedule;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -196,10 +197,7 @@ class SubscriptionImporter extends RowImporter {
 
 		$status = strtolower( trim( (string) ( $row['status'] ?? '' ) ) );
 
-		$frequency = strtolower( trim( (string) ( $row['frequency'] ?? '' ) ) );
-		if ( ! in_array( $frequency, Frequency::RECURRING, true ) ) {
-			$frequency = Frequency::MONTHLY;
-		}
+		$frequency = Schedule::normalize( (string) ( $row['frequency'] ?? '' ) ) ?? Frequency::MONTHLY;
 
 		$date_created      = $this->values->parse_date( (string) ( $row['date_created'] ?? '' ) );
 		$date_next_renewal = $this->values->parse_date( (string) ( $row['date_next_renewal'] ?? '' ) );

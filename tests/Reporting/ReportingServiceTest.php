@@ -733,15 +733,19 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		// monthly 10000 → 10000
 		// quarterly 30000 → 30000 / 3 = 10000
 		// annually 120000 → 120000 / 12 = 10000
+		// every 2 weeks 6000 → 6000 * 26 / 12 = 13000
+		// every 6 months 60000 → 60000 / 6 = 10000
 		$this->create_subscription( [ 'frequency' => 'weekly',    'amount' => 12000, 'total_amount' => 12000 ] );
 		$this->create_subscription( [ 'frequency' => 'monthly',   'amount' => 10000, 'total_amount' => 10000 ] );
 		$this->create_subscription( [ 'frequency' => 'quarterly', 'amount' => 30000, 'total_amount' => 30000 ] );
 		$this->create_subscription( [ 'frequency' => 'annually',  'amount' => 120000, 'total_amount' => 120000 ] );
+		$this->create_subscription( [ 'frequency' => 'every_2_weeks',  'amount' => 6000, 'total_amount' => 6000 ] );
+		$this->create_subscription( [ 'frequency' => 'every_6_months', 'amount' => 60000, 'total_amount' => 60000 ] );
 
 		$service = $this->make_service();
 		$result  = $service->subscription_summary();
 
-		$this->assertSame( 82000, $result['mrr'] );
+		$this->assertSame( 105000, $result['mrr'] );
 	}
 
 	/**

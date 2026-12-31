@@ -7,12 +7,11 @@
 
 namespace MissionDP\Models;
 
-use DateTime;
-use DateTimeZone;
 use MissionDP\Constants\Frequency;
 use MissionDP\Database\DataStore\DataStoreInterface;
 use MissionDP\Database\DataStore\SubscriptionDataStore;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\Schedule;
 use MissionDP\Tip\TipCalculator;
 use WP_Error;
 
@@ -830,27 +829,7 @@ class Subscription extends Model {
 	 */
 	public function calculate_next_renewal_date( ?string $from = null ): string {
 		$base = $from ?? $this->date_next_renewal ?? current_time( 'mysql', true );
-		$date = new DateTime( $base, new DateTimeZone( 'UTC' ) );
 
-		if ( Frequency::WEEKLY === $this->frequency ) {
-			return $date->modify( '+1 week' )->format( 'Y-m-d H:i:s' );
-		}
-
-		$months = match ( $this->frequency ) {
-			Frequency::QUARTERLY => 3,
-			Frequency::ANNUALLY  => 12,
-			default              => 1,
-		};
-
-		// Like Stripe, bill on the last day of a shorter month, then go back to the original day.
-		$day = (int) $date->format( 'j' );
-		if ( $date->format( 'j' ) === $date->format( 't' ) ) {
-			$day = max( $day, (int) gmdate( 'j', strtotime( $this->date_created . ' UTC' ) ) );
-		}
-
-		$date->modify( "first day of +{$months} months" );
-		$date->setDate( (int) $date->format( 'Y' ), (int) $date->format( 'n' ), min( $day, (int) $date->format( 't' ) ) );
-
-		return $date->format( 'Y-m-d H:i:s' );
+		return Schedule::next_date( $this->frequency, $base, (string) $this->date_created );
 	}
 }

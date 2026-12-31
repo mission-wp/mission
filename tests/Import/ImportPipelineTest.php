@@ -727,6 +727,28 @@ class ImportPipelineTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Schedules from another plugin can be exported and imported again.
+	 */
+	public function test_custom_schedules_are_imported(): void {
+		( new Donor( [ 'email' => 'plan@example.com' ] ) )->save();
+
+		$columns = [ 'gateway_subscription_id', 'Donor Email', 'Amount', 'Frequency', 'Status' ];
+		$path    = $this->write_csv(
+			$columns,
+			[
+				[ 'sub_a', 'plan@example.com', '20.00', 'every_2_weeks', 'paused' ],
+				[ 'sub_b', 'plan@example.com', '20.00', 'every_12_months', 'paused' ],
+				[ 'sub_c', 'plan@example.com', '20.00', 'now and then', 'paused' ],
+			]
+		);
+		$this->assertSame( 3, $this->import_csv( $path, 'subscriptions' )->imported );
+
+		$this->assertSame( 'every_2_weeks', Subscription::find_by_gateway_subscription_id( 'sub_a' )->frequency );
+		$this->assertSame( 'annually', Subscription::find_by_gateway_subscription_id( 'sub_b' )->frequency );
+		$this->assertSame( 'monthly', Subscription::find_by_gateway_subscription_id( 'sub_c' )->frequency );
+	}
+
+	/**
 	 * Text escaped for spreadsheets on export comes back as it was.
 	 */
 	public function test_escaped_formula_text_is_restored(): void {

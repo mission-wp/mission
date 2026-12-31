@@ -7,12 +7,12 @@
 
 namespace MissionDP\Import\Validators;
 
-use MissionDP\Constants\Frequency;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Team;
 use MissionDP\Models\Transaction;
+use MissionDP\Subscriptions\Schedule;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -182,15 +182,14 @@ class RowValidator {
 			}
 
 			$frequency = trim( (string) ( $row['frequency'] ?? '' ) );
-			$allowed_f = Frequency::RECURRING;
 
-			if ( '' !== $frequency && ! in_array( strtolower( $frequency ), $allowed_f, true ) ) {
+			if ( '' !== $frequency && null === Schedule::normalize( $frequency ) ) {
 				$warnings[] = [
 					'row'      => $row_number,
 					'column'   => 'frequency',
 					'message'  => sprintf(
 						/* translators: %s: invalid frequency value */
-						__( 'Frequency \'%s\' is not one of weekly/monthly/quarterly/annually. Will default to monthly.', 'mission-donation-platform' ),
+						__( 'Frequency \'%s\' is not one of daily/weekly/monthly/quarterly/annually, or a schedule like every_2_weeks. Will default to monthly.', 'mission-donation-platform' ),
 						$frequency
 					),
 					'value'    => $frequency,

@@ -718,6 +718,10 @@ class SubscriptionTest extends WP_UnitTestCase {
 			'quarterly'                 => [ 'quarterly', '2026-11-30', '2026-11-30', '2027-02-28' ],
 			'annual from a leap day'    => [ 'annually', '2028-02-29', '2028-02-29', '2029-02-28' ],
 			'weekly is unaffected'      => [ 'weekly', '2027-01-31', '2027-02-28', '2027-03-07' ],
+			'every 2 weeks'             => [ 'every_2_weeks', '2027-01-31', '2027-02-28', '2027-03-14' ],
+			'every 6 months'            => [ 'every_6_months', '2026-08-31', '2027-02-28', '2027-08-31' ],
+			'every 2 years'             => [ 'every_2_years', '2027-01-15', '2027-01-15', '2029-01-15' ],
+			'daily'                     => [ 'daily', '2027-02-28', '2027-02-28', '2027-03-01' ],
 		];
 	}
 }

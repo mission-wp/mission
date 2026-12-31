@@ -14,6 +14,7 @@ use MissionDP\Database\DataStore\DonorDataStore;
 use MissionDP\Database\SearchClauseBuilder;
 use MissionDP\Models\Donor;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\Schedule;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -923,39 +924,33 @@ class ReportingService {
 		$is_test     = (int) $this->is_test_mode();
 		$month_start = $this->month_start( 'this' );
 
-		$mrr = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COALESCE(SUM(CASE frequency
-					WHEN \'weekly\' THEN amount * 52 / 12
-					WHEN \'monthly\' THEN amount
-					WHEN \'quarterly\' THEN amount / 3
-					WHEN \'annually\' THEN amount / 12
-					ELSE amount
-				END), 0)
-				FROM %i
-				WHERE status = \'active\' AND is_test = %d',
-				$table,
-				$is_test
+		$mrr = $this->monthly_total(
+			$wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT frequency, SUM( amount ) AS amount
+					FROM %i
+					WHERE status = \'active\' AND is_test = %d
+					GROUP BY frequency',
+					$table,
+					$is_test
+				)
 			)
 		);
 
-		$prev_mrr = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COALESCE(SUM(CASE frequency
-					WHEN \'weekly\' THEN amount * 52 / 12
-					WHEN \'monthly\' THEN amount
-					WHEN \'quarterly\' THEN amount / 3
-					WHEN \'annually\' THEN amount / 12
-					ELSE amount
-				END), 0)
-				FROM %i
-				WHERE is_test = %d
-					AND date_created < %s
-					AND (status = \'active\' OR (status = \'cancelled\' AND date_cancelled >= %s))',
-				$table,
-				$is_test,
-				$month_start,
-				$month_start
+		$prev_mrr = $this->monthly_total(
+			$wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT frequency, SUM( amount ) AS amount
+					FROM %i
+					WHERE is_test = %d
+						AND date_created < %s
+						AND (status = \'active\' OR (status = \'cancelled\' AND date_cancelled >= %s))
+					GROUP BY frequency',
+					$table,
+					$is_test,
+					$month_start,
+					$month_start
+				)
 			)
 		);
 
@@ -987,20 +982,17 @@ class ReportingService {
 			)
 		);
 
-		$churned_mrr = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COALESCE(SUM(CASE frequency
-					WHEN \'weekly\' THEN amount * 52 / 12
-					WHEN \'monthly\' THEN amount
-					WHEN \'quarterly\' THEN amount / 3
-					WHEN \'annually\' THEN amount / 12
-					ELSE amount
-				END), 0)
-				FROM %i
-				WHERE status = \'cancelled\' AND is_test = %d AND date_cancelled >= %s',
-				$table,
-				$is_test,
-				$month_start
+		$churned_mrr = $this->monthly_total(
+			$wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT frequency, SUM( amount ) AS amount
+					FROM %i
+					WHERE status = \'cancelled\' AND is_test = %d AND date_cancelled >= %s
+					GROUP BY frequency',
+					$table,
+					$is_test,
+					$month_start
+				)
 			)
 		);
 
@@ -1015,6 +1007,22 @@ class ReportingService {
 			'churned'         => $churned,
 			'churned_mrr'     => $churned_mrr,
 		];
+	}
+
+	/**
+	 * Add up what subscriptions bring in per month.
+	 *
+	 * @param object[]|null $rows Rows with a `frequency` and the `amount` it adds up to.
+	 * @return int Amount per month, in minor units.
+	 */
+	private function monthly_total( ?array $rows ): int {
+		$total = 0.0;
+
+		foreach ( $rows ?? [] as $row ) {
+			$total += Schedule::per_month( (int) $row->amount, $row->frequency );
+		}
+
+		return (int) round( $total );
 	}
 
 	/**
