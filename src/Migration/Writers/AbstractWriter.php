@@ -141,8 +141,8 @@ abstract class AbstractWriter {
 	}
 
 	/**
-	 * Resolve a record's Mission campaign ID via the stamp maps, falling back
-	 * to a title match, or null when nothing matches.
+	 * Resolve a record's Mission campaign ID via the stamp maps, or null when
+	 * nothing matches.
 	 *
 	 * @param array<string, mixed>                                    $record        Normalized record.
 	 * @param array{campaigns: array<string, int>, forms: array<string, int>} $campaign_maps Maps from map_campaigns().
@@ -154,15 +154,7 @@ abstract class AbstractWriter {
 		}
 
 		$form_id = (string) (int) ( $record['source_form_id'] ?? 0 );
-		if ( isset( $campaign_maps['forms'][ $form_id ] ) ) {
-			return $campaign_maps['forms'][ $form_id ];
-		}
 
-		$title = trim( (string) ( $record['campaign_title'] ?? '' ) );
-		if ( '' !== $title ) {
-			return Campaign::find_by_title( $title )?->id;
-		}
-
-		return null;
+		return $campaign_maps['forms'][ $form_id ] ?? null;
 	}
 }

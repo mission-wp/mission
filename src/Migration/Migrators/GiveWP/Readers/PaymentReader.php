@@ -54,11 +54,13 @@ class PaymentReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param GiveWPSource $source   Source DB access.
-	 * @param string       $currency Site currency fallback.
+	 * @param GiveWPSource   $source    Source DB access.
+	 * @param CampaignLookup $campaigns Form and campaign links.
+	 * @param string         $currency  Site currency fallback.
 	 */
 	public function __construct(
 		private GiveWPSource $source,
+		private CampaignLookup $campaigns,
 		private string $currency,
 	) {
 		$this->subscriptions = new SubscriptionLookup( $source );
@@ -129,11 +131,11 @@ class PaymentReader {
 		$payment_ids = array_map( static fn( array $row ): int => (int) $row['ID'], $rows );
 		$meta        = $this->source->donation_meta( $payment_ids, self::META_KEYS );
 
-		$subscriptions     = $this->subscriptions->for_payments( $rows, $meta );
-		$funds             = $this->funds->for_payments( $payment_ids, $subscriptions );
-		$fees              = $this->fees->for_payments( $meta, $subscriptions );
-		$form_campaign_map = $this->source->form_campaign_map();
-		$records           = [];
+		$subscriptions = $this->subscriptions->for_payments( $rows, $meta );
+		$funds         = $this->funds->for_payments( $payment_ids, $subscriptions );
+		$fees          = $this->fees->for_payments( $meta, $subscriptions );
+		$campaigns     = $this->campaigns->for_payments( $rows, $meta );
+		$records       = [];
 
 		foreach ( $rows as $row ) {
 			$payment_id = (int) $row['ID'];
@@ -157,12 +159,6 @@ class PaymentReader {
 				? FrequencyMap::map( (string) $subscription['period'], (int) $subscription['frequency'] )['frequency']
 				: ( $is_recurring ? 'recurring' : Frequency::ONE_TIME );
 
-			$form_id            = (int) ( $m['_give_payment_form_id'] ?? 0 );
-			$source_campaign_id = (int) ( $m['_give_campaign_id'] ?? 0 );
-			if ( 0 === $source_campaign_id && $form_id > 0 ) {
-				$source_campaign_id = $form_campaign_map[ $form_id ] ?? 0;
-			}
-
 			$record = [
 				'source_id'              => $payment_id,
 				'status'                 => $status,
@@ -181,9 +177,8 @@ class PaymentReader {
 				'date_completed'         => Transaction::STATUS_COMPLETED === $status ? $date : null,
 				'source_donor_id'        => (int) ( $m['_give_payment_donor_id'] ?? 0 ),
 				'donor'                  => DonorReader::from_donation( $m, $date ),
-				'source_campaign_id'     => $source_campaign_id,
-				'source_form_id'         => $form_id,
-				'campaign_title'         => (string) ( $m['_give_payment_form_title'] ?? '' ),
+				'source_campaign_id'     => $campaigns[ $payment_id ]['source_campaign_id'],
+				'source_form_id'         => $campaigns[ $payment_id ]['source_form_id'],
 				'source_subscription_id' => (int) ( $subscription['id'] ?? 0 ),
 				'source_parent_id'       => (int) $row['post_parent'],
 				'meta'                   => [],

@@ -9,6 +9,7 @@ namespace MissionDP\Migration\Migrators\GiveWP;
 
 use MissionDP\Database\DatabaseModule;
 use MissionDP\Migration\MigratorInterface;
+use MissionDP\Migration\Migrators\GiveWP\Readers\CampaignLookup;
 use MissionDP\Migration\Migrators\GiveWP\Readers\CampaignReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\DonorReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\FundReader;
@@ -133,13 +134,14 @@ class GiveWPMigrator implements MigratorInterface {
 	 */
 	private function readers(): array {
 		if ( null === $this->readers ) {
-			$currency = (string) ( new SettingsService() )->get( 'currency', 'USD' );
+			$currency  = (string) ( new SettingsService() )->get( 'currency', 'USD' );
+			$campaigns = new CampaignLookup( $this->source );
 
 			$this->readers = [
-				'campaigns'     => new CampaignReader( $this->source, $currency ),
+				'campaigns'     => new CampaignReader( $this->source, $campaigns, $currency ),
 				'donors'        => new DonorReader( $this->source ),
-				'subscriptions' => new SubscriptionReader( $this->source, $currency ),
-				'transactions'  => new PaymentReader( $this->source, $currency ),
+				'subscriptions' => new SubscriptionReader( $this->source, $campaigns, $currency ),
+				'transactions'  => new PaymentReader( $this->source, $campaigns, $currency ),
 			];
 		}
 

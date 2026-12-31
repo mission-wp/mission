@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  *   idempotency stamping.
  * - `meta` (array, optional): extra meta key/value pairs to store.
  * - resolution hints (`source_donor_id`, `source_campaign_id`,
- *   `source_subscription_id`, `source_parent_id`, `campaign_title`) that the
+ *   `source_subscription_id`, `source_parent_id`) that the
  *   writers resolve to Mission IDs via the source-ID meta maps.
  * - `donor` (array, optional): donor fields to fall back on when
  *   `source_donor_id` leads nowhere.

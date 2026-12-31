@@ -32,6 +32,8 @@ class SubscriptionReader {
 		'_give_payment_gateway',
 		'_give_payment_mode',
 		'_give_stripe_customer_id',
+		'_give_campaign_id',
+		'_give_payment_form_title',
 		...FeeReader::META_KEYS,
 		...DonorReader::DONATION_META_KEYS,
 	];
@@ -39,11 +41,13 @@ class SubscriptionReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param GiveWPSource $source   Source DB access.
-	 * @param string       $currency Site currency fallback.
+	 * @param GiveWPSource   $source    Source DB access.
+	 * @param CampaignLookup $campaigns Form and campaign links.
+	 * @param string         $currency  Site currency fallback.
 	 */
 	public function __construct(
 		private GiveWPSource $source,
+		private CampaignLookup $campaigns,
 		private string $currency,
 	) {}
 
@@ -167,10 +171,9 @@ class SubscriptionReader {
 		$parent_ids  = array_map( static fn( array $row ): int => (int) $row['parent_payment_id'], $rows );
 		$parent_meta = $this->source->donation_meta( $parent_ids, self::PARENT_META_KEYS );
 
-		$fees              = new FeeReader( $this->source );
-		$next_dates        = ( new RenewalDateReader() )->for_subscriptions( $rows );
-		$form_campaign_map = $this->source->form_campaign_map();
-		$records           = [];
+		$fees       = new FeeReader( $this->source );
+		$next_dates = ( new RenewalDateReader() )->for_subscriptions( $rows );
+		$records    = [];
 
 		foreach ( $rows as $row ) {
 			$parent_id = (int) $row['parent_payment_id'];
@@ -188,11 +191,7 @@ class SubscriptionReader {
 
 			$mapping = FrequencyMap::map( (string) $row['period'], (int) $row['frequency'] );
 
-			$form_id            = (int) $row['product_id'];
-			$source_campaign_id = (int) ( $row['campaign_id'] ?? 0 );
-			if ( 0 === $source_campaign_id && $form_id > 0 ) {
-				$source_campaign_id = $form_campaign_map[ $form_id ] ?? 0;
-			}
+			$campaign = $this->campaigns->for_subscription( $row, $m );
 
 			$profile_id               = (string) $row['profile_id'];
 			[ $gateway, $gateway_id ] = GatewayMap::for_subscription( (string) ( $m['_give_payment_gateway'] ?? '' ), $profile_id );
@@ -215,9 +214,8 @@ class SubscriptionReader {
 					: null,
 				'source_donor_id'         => (int) $row['customer_id'],
 				'donor'                   => DonorReader::from_donation( $m, $created ),
-				'source_campaign_id'      => $source_campaign_id,
-				'source_form_id'          => $form_id,
-				'campaign_title'          => '',
+				'source_campaign_id'      => $campaign['source_campaign_id'],
+				'source_form_id'          => $campaign['source_form_id'],
 				'meta'                    => [
 					'_givewp_parent_payment_id' => $parent_id,
 				],

@@ -32,13 +32,6 @@ class GiveWPSource {
 	private array $columns = [];
 
 	/**
-	 * Cached form ID => campaign ID junction map.
-	 *
-	 * @var array<int, int>|null
-	 */
-	private ?array $form_campaign_map = null;
-
-	/**
 	 * Get a fully-prefixed GiveWP table name.
 	 *
 	 * @param string $suffix Table suffix, e.g. 'donors' for wp_give_donors.
@@ -147,34 +140,6 @@ class GiveWPSource {
 	 */
 	public function has_campaigns(): bool {
 		return $this->table_exists( 'campaigns' ) && $this->table_exists( 'campaign_forms' );
-	}
-
-	/**
-	 * Get the form ID => campaign ID junction map (cached).
-	 *
-	 * @return array<int, int>
-	 */
-	public function form_campaign_map(): array {
-		global $wpdb;
-
-		if ( null !== $this->form_campaign_map ) {
-			return $this->form_campaign_map;
-		}
-
-		$this->form_campaign_map = [];
-
-		if ( $this->has_campaigns() ) {
-			$rows = $wpdb->get_results(
-				$wpdb->prepare( 'SELECT form_id, campaign_id FROM %i', $this->table( 'campaign_forms' ) ),
-				ARRAY_A
-			);
-
-			foreach ( $rows ?: [] as $row ) {
-				$this->form_campaign_map[ (int) $row['form_id'] ] = (int) $row['campaign_id'];
-			}
-		}
-
-		return $this->form_campaign_map;
 	}
 
 	/**
