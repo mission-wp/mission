@@ -226,6 +226,30 @@ class MigrationService {
 	}
 
 	/**
+	 * List the records a run could not move.
+	 *
+	 * @param string $job_id Job token.
+	 * @return array<int, array{entity: string, source_id: int, reason: string}>
+	 */
+	public function get_not_moved( string $job_id ): array {
+		$rows = [];
+
+		foreach ( MigrationPhase::find_for_job( $job_id ) as $phase ) {
+			foreach ( $phase->decode_error_details() as $group ) {
+				foreach ( $group['is_error'] ? $group['source_ids'] : [] as $source_id ) {
+					$rows[] = [
+						'entity'    => $phase->entity,
+						'source_id' => $source_id,
+						'reason'    => $group['message'],
+					];
+				}
+			}
+		}
+
+		return $rows;
+	}
+
+	/**
 	 * Cancel a running job.
 	 *
 	 * @param string $job_id Job token.

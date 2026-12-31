@@ -132,23 +132,40 @@ class MigrationPhaseTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * error_details append and cap at 25 entries.
+	 * Every ID is kept under its reason, also for runs that saved one entry per record.
 	 */
-	public function test_error_details_append_and_cap(): void {
-		$phase  = $this->create_phase();
-		$errors = array_map(
+	public function test_error_details_are_grouped_by_reason(): void {
+		$entries = static fn( string $message, int ...$ids ): array => array_map(
 			static fn( int $id ): array => [
 				'source_id' => $id,
-				'message'   => "error {$id}",
+				'message'   => $message,
 			],
-			range( 1, 26 )
+			$ids
 		);
 
-		$phase->append_error_details( array_slice( $errors, 0, 20 ) );
-		$this->assertSame( array_slice( $errors, 0, 20 ), $phase->fresh()->decode_error_details() );
+		$phase = $this->create_phase( [ 'error_details' => wp_json_encode( $entries( 'No donor.', 1, 2 ) ) ] );
+		$phase->append_error_details( array_merge( $entries( 'No donor.', ...range( 3, 60 ) ), $entries( 'No email.', 61 ) ) );
 
-		$phase->fresh()->append_error_details( array_slice( $errors, 20 ) );
-		$this->assertSame( array_slice( $errors, 0, 25 ), $phase->fresh()->decode_error_details() );
+		$this->assertSame(
+			[
+				[
+					'message'    => 'No donor.',
+					'is_error'   => true,
+					'source_ids' => range( 1, 60 ),
+				],
+				[
+					'message'    => 'No email.',
+					'is_error'   => true,
+					'source_ids' => [ 61 ],
+				],
+			],
+			$phase->fresh()->decode_error_details()
+		);
+
+		$phase->append_error_details( array_merge( ...array_map( static fn( int $id ): array => $entries( "Duplicate entry $id", $id ), range( 100, 200 ) ) ) );
+		$groups = $phase->fresh()->decode_error_details();
+		$this->assertCount( 51, $groups, 'A reason that names the record does not make a group for each.' );
+		$this->assertSame( 162, count( array_merge( ...array_column( $groups, 'source_ids' ) ) ) );
 	}
 
 	/**

@@ -28,6 +28,11 @@ class MigrationPhase extends Model {
 	public const TYPE_MIGRATE  = 'migrate';
 	public const TYPE_ROLLBACK = 'rollback';
 
+	/**
+	 * Different messages to keep per phase.
+	 */
+	private const MAX_REASONS = 50;
+
 	public string $job_id;
 	public int $user_id;
 	public string $source;
@@ -155,28 +160,55 @@ class MigrationPhase extends Model {
 	}
 
 	/**
-	 * Append entries to error_details, capping at 25 total to avoid runaway payloads.
+	 * Add entries to error_details, grouped by message. Keeps every source ID.
 	 *
-	 * @param array<int, array{source_id: int, message: string}> $new_entries Entries to append.
+	 * @param array<int, array{source_id: int, message: string, is_error?: bool}> $new_entries Entries to add.
 	 */
 	public function append_error_details( array $new_entries ): void {
 		if ( empty( $new_entries ) ) {
 			return;
 		}
 
-		$existing = $this->decode_error_details();
-		$combined = array_slice( array_merge( $existing, $new_entries ), 0, 25 );
-
-		$this->error_details = wp_json_encode( $combined );
+		$this->error_details = (string) wp_json_encode( $this->group_entries( $new_entries, $this->decode_error_details() ) );
 		/** @var MigrationPhaseDataStore $store */
 		$store = static::store();
 		$store->update_field( $this->id, 'error_details', $this->error_details );
 	}
 
 	/**
-	 * Decode error_details into an array of {source_id, message}.
+	 * Add entries to groups with the same message.
 	 *
-	 * @return array<int, array{source_id: int, message: string}>
+	 * @param array<int, array{source_id: int, message: string, is_error?: bool}>        $entries Entries to add.
+	 * @param array<int, array{message: string, is_error: bool, source_ids: int[]}> $groups  Groups so far.
+	 * @return array<int, array{message: string, is_error: bool, source_ids: int[]}>
+	 */
+	private function group_entries( array $entries, array $groups ): array {
+		$groups = array_column( $groups, null, 'message' );
+
+		foreach ( $entries as $entry ) {
+			$message = $entry['message'];
+
+			// Database errors can name the record, which would make a group for each.
+			if ( ! isset( $groups[ $message ] ) && count( $groups ) >= self::MAX_REASONS ) {
+				$message = __( 'Something else went wrong.', 'mission-donation-platform' );
+			}
+
+			$groups[ $message ] ??= [
+				'message'    => $message,
+				'is_error'   => $entry['is_error'] ?? true,
+				'source_ids' => [],
+			];
+
+			$groups[ $message ]['source_ids'][] = $entry['source_id'];
+		}
+
+		return array_values( $groups );
+	}
+
+	/**
+	 * Get what went wrong or needs mentioning, grouped by message.
+	 *
+	 * @return array<int, array{message: string, is_error: bool, source_ids: int[]}>
 	 */
 	public function decode_error_details(): array {
 		if ( '' === $this->error_details ) {
@@ -185,7 +217,12 @@ class MigrationPhase extends Model {
 
 		$decoded = json_decode( $this->error_details, true );
 
-		return is_array( $decoded ) ? $decoded : [];
+		if ( ! is_array( $decoded ) ) {
+			return [];
+		}
+
+		// Older runs have one entry per record.
+		return isset( $decoded[0]['source_id'] ) ? $this->group_entries( $decoded, [] ) : $decoded;
 	}
 
 	/**
@@ -255,7 +292,15 @@ class MigrationPhase extends Model {
 			'imported'        => $this->imported,
 			'skipped'         => $this->skipped,
 			'errors'          => $this->errors,
-			'error_details'   => $this->decode_error_details(),
+			'error_details'   => array_map(
+				static fn( array $group ): array => [
+					'message'    => $group['message'],
+					'is_error'   => $group['is_error'],
+					'count'      => count( $group['source_ids'] ),
+					'source_ids' => array_slice( $group['source_ids'], 0, 5 ),
+				],
+				$this->decode_error_details()
+			),
 			'last_error'      => $this->last_error,
 			'started_at'      => $this->started_at,
 			'completed_at'    => $this->completed_at,

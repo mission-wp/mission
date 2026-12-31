@@ -54,13 +54,15 @@ abstract class AbstractWriter {
 	 *
 	 * @param int    $source_id Source row ID.
 	 * @param string $message   Error message.
+	 * @param bool   $is_error  Whether the record was left out, rather than moved with a remark.
 	 *
-	 * @return array{source_id: int, message: string}
+	 * @return array{source_id: int, message: string, is_error: bool}
 	 */
-	protected function error_entry( int $source_id, string $message ): array {
+	protected function error_entry( int $source_id, string $message, bool $is_error = true ): array {
 		return [
 			'source_id' => $source_id,
 			'message'   => $message,
+			'is_error'  => $is_error,
 		];
 	}
 

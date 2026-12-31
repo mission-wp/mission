@@ -85,7 +85,7 @@ class GiveWPMissingRecordsTest extends GiveWPTestCase {
 		$this->assertSame( $gail->id, $this->migrated( Subscription::class, '_givewp_subscription_id', $give['id'] )->donor_id );
 
 		$transactions = array_column( $this->service->get_status( $job_id )['phases'], null, 'entity' )['transactions'];
-		$this->assertSame( $nameless, $transactions['error_details'][0]['source_id'] );
+		$this->assertSame( [ $nameless ], $transactions['error_details'][0]['source_ids'] );
 
 		$this->run_until_terminal( $this->service->start_rollback( $job_id, $this->user_id )['job_id'] );
 		$this->assertNull( Donor::find_by_email( 'gone@example.com' ) );

@@ -106,7 +106,7 @@ class SubscriptionWriter extends AbstractWriter {
 
 				foreach ( (array) ( $record['warnings'] ?? [] ) as $warning ) {
 					// Informational only — surfaced in the receipt without counting as an error.
-					$result['error_details'][] = $this->error_entry( $source_id, (string) $warning );
+					$result['error_details'][] = $this->error_entry( $source_id, (string) $warning, false );
 				}
 
 				++$result['imported'];
