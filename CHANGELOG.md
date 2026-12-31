@@ -7,6 +7,9 @@
 * Feature: Import everything at once by uploading the ZIP from Export All Data
 * Feature: Export and import fundraisers and teams, with their campaigns, captains, and donation credit
 * Enhancement: Campaign, fundraiser, and team images are now copied to your site when you import them
+* Enhancement: Recurring donations moved from GiveWP now keep their real schedule, like every 2 weeks or every 6 months, including ones you already moved
+* Enhancement: Donations moved from GiveWP now show their fund, and migrating again adds it to donations you already moved
+* Enhancement: After moving from GiveWP, see which recurring donations to cancel yourself, and get an email when one takes its last payment
 * Fix: Campaigns now keep their milestones and peer-to-peer setting when you export and import them
 * Fix: The "campaign ended" message now appears on ended campaign pages, with links to your active campaigns
 * Fix: When a campaign ends and is set to stop accepting donations, its forms now close everywhere on your site
@@ -16,6 +19,7 @@
 * Fix: Donors can now turn off donation receipt emails from their dashboard, and the unused "Campaign Updates" option is gone
 * Fix: Exports, import templates, and receipts now download with every permalink setting
 * Fix: Donations moved from GiveWP now keep the date they were given, including ones you already moved
+* Fix: Donors now see who to contact about a recurring donation that was set up in GiveWP
 * Fix: Imports now show progress from the start, can be canceled right away, and remove unused uploads within a day
 * Fix: Tools pages now fit on phone screens
 * Tweak: Donations above $1,000 now start with a smaller suggested tip
