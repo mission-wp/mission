@@ -228,6 +228,18 @@ class Currency {
 	}
 
 	/**
+	 * Format totals held in one or more currencies, without adding them together.
+	 *
+	 * @param array<string, int> $totals    Amounts in minor units, keyed by currency code.
+	 * @param string             $separator Text between currencies. Averages can't be summed, so they need another one.
+	 *
+	 * @return string Formatted amounts (e.g. "$50.00", or "$50.00 + €25.00").
+	 */
+	public static function format_totals( array $totals, string $separator = ' + ' ): string {
+		return implode( $separator, array_map( [ self::class, 'format_amount' ], $totals, array_keys( $totals ) ) );
+	}
+
+	/**
 	 * Format a minor-unit amount for the current site locale.
 	 *
 	 * Mirrors the JS formatAmount() helper (assets/shared/currency.js) so

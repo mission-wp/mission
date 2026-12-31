@@ -973,10 +973,10 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertCount( 2, $result );
 		// Ordered DESC — 2026 first.
 		$this->assertSame( 2026, $result[0]['year'] );
-		$this->assertSame( 5000, $result[0]['total'] );
+		$this->assertSame( [ 'USD' => 5000 ], $result[0]['totals'] );
 		$this->assertSame( 1, $result[0]['count'] );
 		$this->assertSame( 2025, $result[1]['year'] );
-		$this->assertSame( 10000, $result[1]['total'] );
+		$this->assertSame( [ 'USD' => 10000 ], $result[1]['totals'] );
 		$this->assertSame( 2, $result[1]['count'] );
 	}
 
@@ -1001,7 +1001,7 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$result  = $service->donor_annual_summary( $this->donor->id );
 
 		$this->assertCount( 1, $result );
-		$this->assertSame( 5000, $result[0]['total'] );
+		$this->assertSame( [ 'USD' => 5000 ], $result[0]['totals'] );
 		$this->assertSame( 1, $result[0]['count'] );
 	}
 

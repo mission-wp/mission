@@ -1346,14 +1346,14 @@ class ReportingService {
 	 * Groups completed donations by calendar year in the site's timezone, less refunds.
 	 *
 	 * @param int $donor_id Donor ID.
-	 * @return array<int, array{year: int, total: int, count: int}>
+	 * @return array<int, array{year: int, totals: array<string, int>, count: int}> Totals are keyed by currency code.
 	 */
 	public function donor_annual_summary( int $donor_id, bool $is_test = false ): array {
 		global $wpdb;
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT date_completed, amount - LEAST(amount_refunded, amount) AS net_amount
+				'SELECT date_completed, currency, amount - LEAST(amount_refunded, amount) AS net_amount
 				FROM %i
 				WHERE donor_id = %d AND status = \'completed\' AND is_test = %d AND date_completed IS NOT NULL
 					AND amount > amount_refunded
@@ -1369,14 +1369,16 @@ class ReportingService {
 
 		foreach ( $rows ?: [] as $row ) {
 			$year             = (int) get_date_from_gmt( $row['date_completed'], 'Y' );
+			$currency         = strtoupper( $row['currency'] );
 			$years[ $year ] ??= [
-				'year'  => $year,
-				'total' => 0,
-				'count' => 0,
+				'year'   => $year,
+				'totals' => [],
+				'count'  => 0,
 			];
 
-			$years[ $year ]['total'] += (int) $row['net_amount'];
+			$years[ $year ]['totals'][ $currency ] = ( $years[ $year ]['totals'][ $currency ] ?? 0 ) + (int) $row['net_amount'];
 			++$years[ $year ]['count'];
+			ksort( $years[ $year ]['totals'] );
 		}
 
 		return array_values( $years );
@@ -1399,10 +1401,9 @@ class ReportingService {
 	 *         payment_gateway: string,
 	 *         date_completed: string
 	 *     }>,
-	 *     total: int,
-	 *     count: int,
-	 *     currency: string
-	 * }
+	 *     totals: array<string, int>,
+	 *     count: int
+	 * } Totals are keyed by currency code.
 	 */
 	public function donor_annual_receipt_data( int $donor_id, int $year, bool $is_test = false ): array {
 		global $wpdb;
@@ -1434,43 +1435,49 @@ class ReportingService {
 				$cam_table,
 				$donor_id,
 				$test_flag,
-				get_gmt_from_date( "{$year}-01-01 00:00:00" ),
-				get_gmt_from_date( ( $year + 1 ) . '-01-01 00:00:00' )
+				...self::year_bounds( $year )
 			),
 			ARRAY_A
 		);
 
-		if ( ! $rows ) {
-			return [
-				'transactions' => [],
-				'total'        => 0,
-				'count'        => 0,
-				'currency'     => '',
-			];
-		}
-
-		$total        = 0;
+		$totals       = [];
 		$transactions = [];
 
-		foreach ( $rows as $row ) {
-			$amount = (int) $row['amount'];
-			$total += $amount;
+		foreach ( $rows ?: [] as $row ) {
+			$amount   = (int) $row['amount'];
+			$currency = strtoupper( $row['currency'] );
+
+			$totals[ $currency ] = ( $totals[ $currency ] ?? 0 ) + $amount;
 
 			$transactions[] = [
 				'id'              => (int) $row['id'],
 				'amount'          => $amount,
-				'currency'        => $row['currency'],
+				'currency'        => $currency,
 				'campaign_name'   => $row['campaign_name'],
 				'payment_gateway' => $row['payment_gateway'],
 				'date_completed'  => $row['date_completed'],
 			];
 		}
 
+		ksort( $totals );
+
 		return [
 			'transactions' => $transactions,
-			'total'        => $total,
+			'totals'       => $totals,
 			'count'        => count( $transactions ),
-			'currency'     => $transactions[0]['currency'] ?? '',
+		];
+	}
+
+	/**
+	 * Get the GMT start of a calendar year and of the next one, in the site's timezone.
+	 *
+	 * @param int $year Calendar year.
+	 * @return array{0: string, 1: string}
+	 */
+	public static function year_bounds( int $year ): array {
+		return [
+			get_gmt_from_date( "{$year}-01-01 00:00:00" ),
+			get_gmt_from_date( ( $year + 1 ) . '-01-01 00:00:00' ),
 		];
 	}
 

@@ -561,7 +561,7 @@ class DashboardContextBuilder {
 		return array_map(
 			fn( array $row ) => [
 				'year'           => $row['year'],
-				'formattedTotal' => Currency::format_amount( $row['total'], $this->currency ),
+				'formattedTotal' => Currency::format_totals( $row['totals'] ),
 				'count'          => $row['count'],
 				'isCurrentYear'  => $row['year'] === $current_year,
 			],

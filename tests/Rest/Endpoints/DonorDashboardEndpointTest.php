@@ -616,9 +616,9 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		$this->assertCount( 2, $data );
 		// Ordered DESC — 2026 first.
 		$this->assertSame( 2026, $data[0]['year'] );
-		$this->assertSame( 5000, $data[0]['total'] );
+		$this->assertSame( [ 'USD' => 5000 ], $data[0]['totals'] );
 		$this->assertSame( 2025, $data[1]['year'] );
-		$this->assertSame( 3000, $data[1]['total'] );
+		$this->assertSame( [ 'USD' => 3000 ], $data[1]['totals'] );
 	}
 
 	// -------------------------------------------------------------------------
@@ -1164,7 +1164,7 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame( '-$20.00', $data['refunded'] );
-		$this->assertSame( '$30.00', $data['total'] );
+		$this->assertSame( '$30.00', $data['totals'][0]['amount'] );
 	}
 
 	/**

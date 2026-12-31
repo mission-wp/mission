@@ -38,9 +38,7 @@ class ReceiptPdfGenerator {
 	 * @return string Raw PDF binary content.
 	 */
 	public function generate_annual( Donor $donor, int $year, array $receipt_data ): string {
-		$currency = strtoupper( $receipt_data['currency'] ?: $this->settings->get( 'currency', 'USD' ) );
-
-		$is_current_year = (int) gmdate( 'Y' ) === $year;
+		$is_current_year = (int) current_time( 'Y' ) === $year;
 
 		$data = [
 			'is_single'    => false,
@@ -52,9 +50,10 @@ class ReceiptPdfGenerator {
 				? sprintf( __( 'Year to Date — %d', 'mission-donation-platform' ), $year )
 				/* translators: %d: calendar year */
 				: sprintf( __( 'Annual Donation Receipt — %d', 'mission-donation-platform' ), $year ),
-			'transactions' => $this->format_transactions( $receipt_data['transactions'], $currency ),
+			'transactions' => $this->format_transactions( $receipt_data['transactions'] ),
 			'refunded'     => null,
-			'total'        => Currency::format_amount( $receipt_data['total'], $currency ),
+			'total'        => Currency::format_totals( $receipt_data['totals'] ),
+			'totals'       => $this->format_totals( $receipt_data['totals'] ),
 			'count'        => $receipt_data['count'],
 			'disclaimer'   => $this->get_disclaimer(),
 			'generated_on' => wp_date( 'F j, Y' ),
@@ -72,7 +71,7 @@ class ReceiptPdfGenerator {
 	 * @return string Raw PDF binary content.
 	 */
 	public function generate_single( Donor $donor, array $transaction_data ): string {
-		$currency = strtoupper( $transaction_data['currency'] ?: $this->settings->get( 'currency', 'USD' ) );
+		$currency = strtoupper( $transaction_data['currency'] );
 		$amount   = (int) $transaction_data['amount'];
 		$refunded = (int) ( $transaction_data['amount_refunded'] ?? 0 );
 
@@ -82,9 +81,10 @@ class ReceiptPdfGenerator {
 			'donor'        => $this->get_donor_data( $donor ),
 			'year'         => null,
 			'year_label'   => __( 'Donation Receipt', 'mission-donation-platform' ),
-			'transactions' => $this->format_transactions( [ $transaction_data ], $currency ),
+			'transactions' => $this->format_transactions( [ $transaction_data ] ),
 			'refunded'     => $refunded > 0 ? '-' . Currency::format_amount( $refunded, $currency ) : null,
 			'total'        => Currency::format_amount( $amount - $refunded, $currency ),
+			'totals'       => $this->format_totals( [ $currency => $amount - $refunded ] ),
 			'count'        => 1,
 			'disclaimer'   => $this->get_disclaimer(),
 			'generated_on' => wp_date( 'F j, Y' ),
@@ -144,21 +144,42 @@ class ReceiptPdfGenerator {
 	/**
 	 * Format transaction rows for display.
 	 *
-	 * @param array  $transactions Raw transaction arrays.
-	 * @param string $currency     Currency code.
+	 * @param array $transactions Raw transaction arrays.
 	 * @return array Formatted transaction rows.
 	 */
-	private function format_transactions( array $transactions, string $currency ): array {
+	private function format_transactions( array $transactions ): array {
 		return array_map(
 			static fn( array $txn ) => [
 				'id'              => $txn['id'],
 				'date'            => wp_date( 'F j, Y', strtotime( $txn['date_completed'] ) ),
-				'amount'          => Currency::format_amount( (int) $txn['amount'], $currency ),
+				'amount'          => Currency::format_amount( (int) $txn['amount'], strtoupper( $txn['currency'] ) ),
 				'campaign_name'   => $txn['campaign_name'],
 				'payment_gateway' => ucfirst( $txn['payment_gateway'] ?? '' ),
 			],
 			$transactions
 		);
+	}
+
+	/**
+	 * Format one total per currency for display.
+	 *
+	 * @param array<string, int> $totals Amounts in minor units, keyed by currency code.
+	 * @return array<int, array{label: string, amount: string}>
+	 */
+	private function format_totals( array $totals ): array {
+		$formatted = [];
+
+		foreach ( $totals as $currency => $amount ) {
+			$formatted[] = [
+				'label'  => count( $totals ) > 1
+					/* translators: %s: currency code, e.g. USD */
+					? sprintf( __( 'Total (%s)', 'mission-donation-platform' ), $currency )
+					: __( 'Total', 'mission-donation-platform' ),
+				'amount' => Currency::format_amount( $amount, $currency ),
+			];
+		}
+
+		return $formatted;
 	}
 
 	/**
@@ -199,6 +220,7 @@ class ReceiptPdfGenerator {
 		$options->set( 'isHtml5ParserEnabled', true );
 		$options->set( 'defaultFont', 'Helvetica' );
 		$options->set( 'tempDir', get_temp_dir() );
+		$options->set( 'fontCache', get_temp_dir() );
 
 		/**
 		 * Filters Dompdf options before rendering.

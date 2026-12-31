@@ -305,18 +305,41 @@ class DonationTotalsTest extends WP_UnitTestCase {
 		$reporting = new ReportingService();
 		$receipt   = $reporting->donor_annual_receipt_data( $this->donor->id, 2026 );
 
-		$this->assertSame( 3000, $receipt['total'] );
+		$this->assertSame( [ 'USD' => 3000 ], $receipt['totals'] );
 		$this->assertSame( [ 3000 ], array_column( $receipt['transactions'], 'amount' ) );
 		$this->assertSame(
 			[
 				[
-					'year'  => 2026,
-					'total' => 3000,
-					'count' => 1,
+					'year'   => 2026,
+					'totals' => [ 'USD' => 3000 ],
+					'count'  => 1,
 				],
 			],
 			$reporting->donor_annual_summary( $this->donor->id )
 		);
+	}
+
+	/**
+	 * Gifts in different currencies are never added together.
+	 */
+	public function test_annual_receipt_keeps_currencies_apart(): void {
+		$this->give();
+		$this->give( [ 'amount' => 1000 ] );
+		$this->give(
+			[
+				'currency' => 'eur',
+				'amount'   => 2500,
+			]
+		);
+
+		$reporting = new ReportingService();
+		$expected  = [
+			'EUR' => 2500,
+			'USD' => 6000,
+		];
+
+		$this->assertSame( $expected, $reporting->donor_annual_receipt_data( $this->donor->id, 2026 )['totals'] );
+		$this->assertSame( $expected, $reporting->donor_annual_summary( $this->donor->id )[0]['totals'] );
 	}
 
 	/**
@@ -330,8 +353,8 @@ class DonationTotalsTest extends WP_UnitTestCase {
 
 		$reporting = new ReportingService();
 
-		$this->assertSame( 5000, $reporting->donor_annual_receipt_data( $this->donor->id, 2025 )['total'] );
-		$this->assertSame( 0, $reporting->donor_annual_receipt_data( $this->donor->id, 2026 )['total'] );
+		$this->assertSame( [ 'USD' => 5000 ], $reporting->donor_annual_receipt_data( $this->donor->id, 2025 )['totals'] );
+		$this->assertSame( [], $reporting->donor_annual_receipt_data( $this->donor->id, 2026 )['totals'] );
 		$this->assertSame( [ 2025 ], array_column( $reporting->donor_annual_summary( $this->donor->id ), 'year' ) );
 	}
 
