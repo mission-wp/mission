@@ -8,6 +8,7 @@
 namespace MissionDP\Rest\Endpoints;
 
 use MissionDP\Migration\MigrationService;
+use MissionDP\Migration\Writers\MergedRecords;
 use MissionDP\Rest\Args;
 use MissionDP\Rest\RestModule;
 use MissionDP\Rest\Traits\AdminPermissionTrait;
@@ -110,6 +111,16 @@ class MigrationEndpoint {
 
 		register_rest_route(
 			RestModule::NAMESPACE,
+			'/migration/rerun-notice/dismiss',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ $this, 'dismiss_rerun_notice' ],
+				'permission_callback' => [ $this, 'check_admin_permission' ],
+			]
+		);
+
+		register_rest_route(
+			RestModule::NAMESPACE,
 			'/migration/rollback',
 			[
 				'methods'             => 'POST',
@@ -120,6 +131,15 @@ class MigrationEndpoint {
 				],
 			]
 		);
+	}
+
+	/**
+	 * POST /migration/rerun-notice/dismiss — hide the notice for all admins.
+	 */
+	public function dismiss_rerun_notice(): WP_REST_Response {
+		delete_option( MergedRecords::RERUN_OPTION );
+
+		return new WP_REST_Response( [ 'success' => true ] );
 	}
 
 	/**

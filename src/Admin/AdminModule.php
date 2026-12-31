@@ -17,6 +17,8 @@ use MissionDP\Admin\Pages\TeamsPage;
 use MissionDP\Admin\Pages\ToolsPage;
 use MissionDP\Admin\Pages\TransactionsPage;
 use MissionDP\Import\ImportService;
+use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
+use MissionDP\Migration\Writers\MergedRecords;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\ImportJob;
 use MissionDP\Rest\Endpoints\StripeConnectEndpoint;
@@ -200,6 +202,7 @@ class AdminModule {
 				'version'                   => MISSIONDP_VERSION,
 				'currency'                  => $settings['currency'] ?? 'USD',
 				'testMode'                  => ! empty( $settings['test_mode'] ),
+				'migrationRerunNeeded'      => get_option( MergedRecords::RERUN_OPTION ) && ( new GiveWPSource() )->is_available(),
 				'stripeAccounts'            => $stripe_accounts,
 				'stripeConnected'           => ! empty( $stripe_accounts ),
 				'stripeConnectUrl'          => StripeConnectEndpoint::get_connect_url( 'mission-donation-platform-settings' ),

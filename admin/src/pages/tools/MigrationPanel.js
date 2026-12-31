@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
 
+import { hideRerunBanner } from '../../components/MigrationRerunBanner';
 import Toast from '../../components/Toast';
 import ConfirmationModal from './ConfirmationModal';
 import SourceList from './migration/SourceList';
@@ -161,6 +162,14 @@ export default function MigrationPanel( { onSwitchTab } ) {
   useEffect( () => {
     if ( ! jobStatus || ! TERMINAL_STATUSES.includes( jobStatus ) ) {
       return;
+    }
+
+    // An older finished run is loaded straight into the report view.
+    if (
+      'completed' === jobStatus &&
+      ( isRollbackJob || 'progress' === view )
+    ) {
+      hideRerunBanner();
     }
 
     if ( isRollbackJob ) {

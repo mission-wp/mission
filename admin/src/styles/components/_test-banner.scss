@@ -32,4 +32,20 @@
       color: #453a00;
     }
   }
+
+  button.mission-test-banner__link {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-size: inherit;
+    padding: 0;
+  }
+
+  &--wrap {
+    flex-wrap: wrap;
+
+    .mission-test-banner__text {
+      flex: 1 1 260px;
+    }
+  }
 }
