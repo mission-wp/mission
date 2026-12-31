@@ -2,6 +2,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 
 import MigrationReceipt from './MigrationReceipt';
 import MovedSubscriptions from './MovedSubscriptions';
+import TestModeNotice from './TestModeNotice';
 import TotalsComparison from './TotalsComparison';
 import { InfoIcon, WarningIcon } from './icons';
 
@@ -85,6 +86,8 @@ export default function MigrationReport( {
           </div>
         </div>
       </div>
+
+      { isCompleted && <TestModeNotice /> }
 
       <MovedSubscriptions moved={ moved } />
 

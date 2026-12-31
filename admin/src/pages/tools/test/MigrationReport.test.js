@@ -1,6 +1,7 @@
 /* eslint-env jest */
 
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, act } from '@testing-library/react';
+import apiFetch from '@wordpress/api-fetch';
 import MigrationReport from '../migration/MigrationReport';
 
 // @wordpress/api-fetch is a webpack external (not installed), so the mock
@@ -118,5 +119,21 @@ describe( 'MigrationReport', () => {
     expect( cells( 'No campaign' )[ 2 ] ).toBe( 'Same' );
     expect( cells( 'Total USD' )[ 2 ] ).toBe( 'Different' );
     expect( cells( 'Total JPY' )[ 2 ] ).toBe( 'Same' );
+  } );
+
+  it( 'turns off test mode, which hides the moved donations', async () => {
+    window.missiondpAdmin.testMode = true;
+    apiFetch.mockResolvedValue( { test_mode: false } );
+    showReport( [ phase( 'transactions', 12, 0 ) ] );
+
+    await act( async () => {
+      fireEvent.click( screen.getByText( 'Turn off test mode' ) );
+    } );
+
+    expect( apiFetch ).toHaveBeenCalledWith(
+      expect.objectContaining( { data: { test_mode: false } } )
+    );
+    expect( screen.getByText( /Test mode is off/ ) ).toBeTruthy();
+    expect( window.missiondpAdmin.testMode ).toBe( false );
   } );
 } );

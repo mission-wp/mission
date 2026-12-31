@@ -1,8 +1,15 @@
+import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Icon, info } from '@wordpress/icons';
 
+import { onTestModeChange } from './testMode';
+
 export default function TestModeBanner() {
-  if ( ! window.missiondpAdmin?.testMode ) {
+  const [ isOn, setIsOn ] = useState( window.missiondpAdmin?.testMode );
+
+  useEffect( () => onTestModeChange( setIsOn ), [] );
+
+  if ( ! isOn ) {
     return null;
   }
 

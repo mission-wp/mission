@@ -5,6 +5,7 @@ import { __ } from '@wordpress/i18n';
 import { defaultFixedFee } from '@shared/fees';
 import SkeletonBar from '@shared/components/SkeletonBar';
 
+import { showTestMode } from '../components/testMode';
 import Toast from '../components/Toast';
 import GeneralPanel from './settings/GeneralPanel';
 import EmailsPanel from './settings/EmailsPanel';
@@ -281,12 +282,7 @@ export default function Settings() {
         message: __( 'Settings saved.', 'mission-donation-platform' ),
       } );
 
-      const adminBarNode = document.getElementById(
-        'wp-admin-bar-mission-test-mode'
-      );
-      if ( adminBarNode ) {
-        adminBarNode.classList.toggle( 'hidden', ! data.test_mode );
-      }
+      showTestMode( !! data.test_mode );
     } catch ( error ) {
       setToastKey( ( k ) => k + 1 );
       setToast( {
