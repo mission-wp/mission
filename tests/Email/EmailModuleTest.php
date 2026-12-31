@@ -351,6 +351,18 @@ class EmailModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Emails customized while the editor still broke their links are repaired.
+	 */
+	public function test_custom_body_with_broken_link_tags_is_repaired(): void {
+		$this->set_email_settings( 'payment_failed', [ 'body' => '<a href="http://page_url">Page</a> <a href="http://donor_dashboard#recurring">Update</a>' ] );
+
+		$html = $this->module->render_template( 'payment-failed', [ 'page_url' => 'https://example.org/page' ] );
+
+		$this->assertStringContainsString( 'href="https://example.org/page"', $html );
+		$this->assertStringContainsString( 'href="' . home_url( '/' ) . '#recurring"', $html );
+	}
+
+	/**
 	 * Test render_template_body returns the body without header or footer.
 	 */
 	public function test_render_template_body_returns_body_only(): void {

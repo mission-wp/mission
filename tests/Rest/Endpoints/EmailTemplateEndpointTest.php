@@ -7,6 +7,7 @@
 
 namespace MissionDP\Tests\Rest\Endpoints;
 
+use MissionDP\Email\EmailModule;
 use WP_REST_Request;
 use WP_UnitTestCase;
 
@@ -91,7 +92,33 @@ class EmailTemplateEndpointTest extends WP_UnitTestCase {
 			$this->assertSame( 200, $response->get_status(), "Type {$type} did not return 200." );
 			$this->assertNotSame( '', $data['body'], "Type {$type} rendered an empty body." );
 			$this->assertNotSame( '', $data['subject'], "Type {$type} has no default subject." );
+			$this->assertDoesNotMatchRegularExpression( '#https?://[a-z_]+["\#]#', $data['body'], "Type {$type} has a merge tag that no longer works as a link." );
 		}
+	}
+
+	/**
+	 * A default template that is edited and saved still links to the real page.
+	 */
+	public function test_edited_default_keeps_its_link(): void {
+		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/settings' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body(
+			wp_json_encode(
+				[
+					'emails' => [
+						'password_reset' => [ 'body' => '<p>Hello!</p>' . $this->get_template( 'password_reset' )->get_data()['body'] ],
+					],
+				]
+			)
+		);
+		$this->assertSame( 200, $this->server->dispatch( $request )->get_status() );
+
+		$email = new EmailModule();
+		$email->init();
+		$html = $email->render_template( 'password-reset', [ 'reset_url' => 'https://example.org/reset?key=1' ] );
+
+		$this->assertStringContainsString( '<p>Hello!</p>', $html );
+		$this->assertStringContainsString( 'href="https://example.org/reset?key=1"', $html );
 	}
 
 	/**

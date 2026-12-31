@@ -48,6 +48,11 @@ class EmailModule {
 	];
 
 	/**
+	 * Merge tags that are used as links.
+	 */
+	private const LINK_TAGS = [ 'accept_url', 'donor_dashboard', 'page_url', 'reset_url', 'site_url', 'verification_url' ];
+
+	/**
 	 * Template directory path.
 	 *
 	 * @var string
@@ -241,7 +246,21 @@ class EmailModule {
 
 		ob_start();
 		include $template_file;
-		return ob_get_clean();
+		return $this->restore_link_tags( ob_get_clean() );
+	}
+
+	/**
+	 * Put back the merge tags that esc_url() turned into web addresses.
+	 *
+	 * Templates escape their links, so the editor's copy of a template would
+	 * otherwise link to http://reset_url instead of {reset_url}. Emails
+	 * customized before this was fixed were saved that way.
+	 *
+	 * @param string $body Email body HTML.
+	 * @return string
+	 */
+	private function restore_link_tags( string $body ): string {
+		return preg_replace( '#https?://(' . implode( '|', self::LINK_TAGS ) . ')\b#', '{$1}', $body );
 	}
 
 	/**
@@ -253,7 +272,7 @@ class EmailModule {
 	public function get_custom_body( string $email_type ): string {
 		$emails = $this->settings->get( 'emails', [] );
 
-		return $emails[ $email_type ]['body'] ?? '';
+		return $this->restore_link_tags( $emails[ $email_type ]['body'] ?? '' );
 	}
 
 	/**
