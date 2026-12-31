@@ -15,6 +15,7 @@ use MissionDP\Database\MigratedScheduleRepair;
 use MissionDP\Migration\MigrationJobHandler;
 use MissionDP\Migration\MigrationService;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
+use MissionDP\Migration\Writers\MergedRecords;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
 use MissionDP\Models\MigrationPhase;
@@ -533,6 +534,7 @@ class GiveWPMigrationPipelineTest extends GiveWPTestCase {
 		$existing_bob->save();
 
 		$job_id = $this->migrate();
+		update_option( MergedRecords::RERUN_OPTION, '1' );
 
 		$rollback = $this->service->start_rollback( $job_id, $this->user_id );
 		$this->assertIsArray( $rollback );
@@ -559,6 +561,7 @@ class GiveWPMigrationPipelineTest extends GiveWPTestCase {
 		$this->assertSame( 'rollback', $status['job_type'] );
 
 		$this->assertFalse( get_option( MigrationService::LOCK_OPTION ) );
+		$this->assertFalse( get_option( MergedRecords::RERUN_OPTION ), 'With nothing left, there is nothing to run again.' );
 	}
 
 	/**

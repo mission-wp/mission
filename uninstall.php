@@ -42,6 +42,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		'missiondp_dashboard_page_id',
 		'missiondp_installed_at',
 		'missiondp_migration_lock',
+		'missiondp_migration_rerun_needed',
 		'missiondp_db_migrating',
 		'missiondp_flush_rewrite_rules',
 		'missiondp_statement_run',

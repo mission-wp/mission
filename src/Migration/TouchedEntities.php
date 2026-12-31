@@ -29,13 +29,13 @@ class TouchedEntities {
 	/**
 	 * Accumulate distinct touched IDs for a bucket.
 	 *
-	 * @param string $bucket 'donors' or 'campaigns'.
+	 * @param string $bucket 'donors', 'campaigns' or 'subscriptions'.
 	 * @param int[]  $ids    Touched IDs.
 	 */
 	public function track_many( string $bucket, array $ids ): void {
 		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
 
-		if ( empty( $ids ) || ! in_array( $bucket, [ 'donors', 'campaigns' ], true ) ) {
+		if ( empty( $ids ) || ! in_array( $bucket, [ 'donors', 'campaigns', 'subscriptions' ], true ) ) {
 			return;
 		}
 
@@ -43,15 +43,24 @@ class TouchedEntities {
 		$existing = get_transient( $key );
 
 		if ( ! is_array( $existing ) ) {
-			$existing = [
-				'donors'    => [],
-				'campaigns' => [],
-			];
+			$existing = [];
 		}
 
 		$existing[ $bucket ] = array_values( array_unique( array_merge( $existing[ $bucket ] ?? [], $ids ) ) );
 
 		set_transient( $key, $existing, DAY_IN_SECONDS );
+	}
+
+	/**
+	 * Get the touched IDs of a bucket.
+	 *
+	 * @param string $bucket 'donors', 'campaigns' or 'subscriptions'.
+	 * @return int[]
+	 */
+	public function get( string $bucket ): array {
+		$touched = get_transient( $this->transient_key() );
+
+		return is_array( $touched ) ? $touched[ $bucket ] ?? [] : [];
 	}
 
 	/**

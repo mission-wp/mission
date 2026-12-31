@@ -45,8 +45,10 @@ class TransactionWriter extends AbstractWriter {
 			array_column( $records, 'source_subscription_id' )
 		);
 
-		$touched_donors    = [];
-		$touched_campaigns = [];
+		$merged                = new MergedRecords();
+		$touched_donors        = [];
+		$touched_campaigns     = [];
+		$touched_subscriptions = [];
 
 		foreach ( $records as $record ) {
 			$source_id       = (int) $record['source_id'];
@@ -56,6 +58,7 @@ class TransactionWriter extends AbstractWriter {
 			try {
 				if ( isset( $source_map[ (string) $source_id ] ) ) {
 					$this->backfill_meta( $source_map[ (string) $source_id ], (array) ( $record['backfill_meta'] ?? [] ) );
+					array_push( $touched_campaigns, ...$merged->separate_donation( $source_map[ (string) $source_id ], $record, $campaign_id, $subscription_id ) );
 					++$result['skipped'];
 					continue;
 				}
@@ -123,6 +126,9 @@ class TransactionWriter extends AbstractWriter {
 				if ( null !== $campaign_id ) {
 					$touched_campaigns[] = $campaign_id;
 				}
+				if ( null !== $subscription_id ) {
+					$touched_subscriptions[] = $subscription_id;
+				}
 
 				++$result['imported'];
 			} catch ( Throwable $e ) {
@@ -133,6 +139,7 @@ class TransactionWriter extends AbstractWriter {
 
 		$touched->track_many( 'donors', $touched_donors );
 		$touched->track_many( 'campaigns', $touched_campaigns );
+		$touched->track_many( 'subscriptions', $touched_subscriptions );
 
 		return $result;
 	}

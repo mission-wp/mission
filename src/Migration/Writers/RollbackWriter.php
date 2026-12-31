@@ -152,6 +152,10 @@ class RollbackWriter extends AbstractWriter {
 		( new TouchedEntities( 'rollback_' . $this->job_id ) )->recompute_and_clear();
 		// The migration run's own touched transient is now stale too.
 		( new TouchedEntities( $this->job_id ) )->clear();
+
+		if ( ! Transaction::get_meta_for_all( self::CREATED_META_KEY ) ) {
+			delete_option( MergedRecords::RERUN_OPTION );
+		}
 	}
 
 	/**

@@ -144,11 +144,12 @@ class DatabaseModule {
 				( new MigratedScheduleRepair() )->run();
 			}
 
-			if ( version_compare( $installed_version, '1.4.10', '<' ) ) {
-				( new MigratedFeeRepair( new GiveWPSource() ) )->run();
-			}
-
 			if ( version_compare( $installed_version, '1.4.11', '<' ) ) {
+				( new CampaignDataStore() )->delete_orphaned_meta();
+
+				// Before the other repairs, because they use the GiveWP IDs this corrects.
+				( new MigratedMergeRepair( new GiveWPSource() ) )->run();
+				( new MigratedFeeRepair( new GiveWPSource() ) )->run();
 				( new MigratedCampaignRepair( new GiveWPSource() ) )->run();
 			}
 

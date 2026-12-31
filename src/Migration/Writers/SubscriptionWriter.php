@@ -7,6 +7,7 @@
 
 namespace MissionDP\Migration\Writers;
 
+use MissionDP\Migration\TouchedEntities;
 use MissionDP\Models\Subscription;
 use Throwable;
 
@@ -39,6 +40,8 @@ class SubscriptionWriter extends AbstractWriter {
 		);
 		$donor_map     = $this->map_donors( $records );
 		$campaign_maps = $this->map_campaigns( $records );
+		$merged        = new MergedRecords();
+		$touched       = [];
 
 		foreach ( $records as $record ) {
 			$source_id   = (int) $record['source_id'];
@@ -46,6 +49,7 @@ class SubscriptionWriter extends AbstractWriter {
 
 			try {
 				if ( isset( $source_map[ (string) $source_id ] ) ) {
+					array_push( $touched, ...$merged->separate_subscription( $source_map[ (string) $source_id ], $record, $campaign_id, $this->source_key( 'payment_id' ) ) );
 					++$result['skipped'];
 					continue;
 				}
@@ -111,6 +115,8 @@ class SubscriptionWriter extends AbstractWriter {
 				$result['error_details'][] = $this->error_entry( $source_id, $e->getMessage() );
 			}
 		}
+
+		( new TouchedEntities( $this->job_id ) )->track_many( 'campaigns', $touched );
 
 		return $result;
 	}

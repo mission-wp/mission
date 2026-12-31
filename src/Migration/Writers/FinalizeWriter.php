@@ -17,14 +17,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Runs after all entities are written, when both sides of the
  * subscription/transaction relationship exist. Cursor-paginates over the
- * subscriptions this run created, fills in initial_transaction_id,
+ * subscriptions this run created or added donations to, fills in initial_transaction_id,
  * renewal_count, and total_renewed, then (once the cursor is exhausted)
  * recomputes every touched donor and campaign aggregate.
  */
 class FinalizeWriter extends AbstractWriter {
 
 	/**
-	 * Process the next batch of created subscriptions.
+	 * Process the next batch of new and changed subscriptions.
 	 *
 	 * @param int $after_id Last processed Mission subscription ID.
 	 * @param int $limit    Max subscriptions to process.
@@ -32,10 +32,21 @@ class FinalizeWriter extends AbstractWriter {
 	 * @return array{processed: int, errors: int, error_details: array<int, array{source_id: int, message: string}>, max_id: int, done: bool}
 	 */
 	public function process_batch( int $after_id, int $limit ): array {
-		$subscription_ids = Subscription::find_ids_with_meta( self::CREATED_META_KEY, $this->job_id, $limit, $after_id );
+		$merged           = new MergedRecords();
+		$touched          = new TouchedEntities( $this->job_id );
+		$changed          = array_merge( $touched->get( 'subscriptions' ), $merged->subscription_ids() );
+		$subscription_ids = array_unique(
+			array_merge(
+				Subscription::find_ids_with_meta( self::CREATED_META_KEY, $this->job_id, $limit, $after_id ),
+				array_filter( $changed, static fn( int $id ): bool => $id > $after_id )
+			)
+		);
+		sort( $subscription_ids );
+		$subscription_ids = array_slice( $subscription_ids, 0, $limit );
 
 		if ( empty( $subscription_ids ) ) {
-			( new TouchedEntities( $this->job_id ) )->recompute_and_clear();
+			$touched->recompute_and_clear();
+			$merged->clear();
 
 			return [
 				'processed'     => 0,
@@ -53,7 +64,8 @@ class FinalizeWriter extends AbstractWriter {
 			try {
 				$subscription = Subscription::find( $subscription_id );
 
-				if ( ! $subscription ) {
+				// Mission keeps count itself for subscriptions it already had.
+				if ( ! $subscription?->get_meta( self::CREATED_META_KEY ) ) {
 					continue;
 				}
 
