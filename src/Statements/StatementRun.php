@@ -17,16 +17,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Sends one year at a time, in batches.
  *
- * The queue is the statements table. The option only holds what the table
- * can't: which year is being sent, and whether the run is paused.
+ * The queue is the statements table. The run's state only holds what the
+ * table can't: which year is being sent, and whether it is paused.
  */
 class StatementRun {
-
-	/**
-	 * Option holding the current run. add_option() is atomic, so it doubles as
-	 * the lock against two runs at once.
-	 */
-	public const RUN_OPTION = 'missiondp_statement_run';
 
 	/**
 	 * Action Scheduler hook for one batch.
@@ -54,6 +48,13 @@ class StatementRun {
 	private const MAX_FAILURES = 5;
 
 	/**
+	 * The run in progress.
+	 *
+	 * @var StatementRunState
+	 */
+	private StatementRunState $state;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param StatementSender $sender Sends each statement.
@@ -62,7 +63,9 @@ class StatementRun {
 	public function __construct(
 		private StatementSender $sender,
 		private EmailModule $email,
-	) {}
+	) {
+		$this->state = new StatementRunState();
+	}
 
 	/**
 	 * Register hooks. Runs on every request so background workers can send.
@@ -112,7 +115,7 @@ class StatementRun {
 			'started_at' => current_time( 'mysql', true ),
 		];
 
-		if ( ! add_option( self::RUN_OPTION, $run, '', false ) ) {
+		if ( ! $this->state->create( $run ) ) {
 			return new WP_Error(
 				'already_sending',
 				__( 'Statements are already being sent. Wait for that to finish, or cancel it first.', 'mission-donation-platform' ),
@@ -120,10 +123,10 @@ class StatementRun {
 			);
 		}
 
-		$run['total'] = Statement::queue_year( $year );
+		$total = Statement::queue_year( $year );
 
-		if ( ! $run['total'] ) {
-			delete_option( self::RUN_OPTION );
+		if ( ! $total ) {
+			$this->state->delete( $run );
 
 			return new WP_Error(
 				'nothing_to_send',
@@ -132,10 +135,7 @@ class StatementRun {
 			);
 		}
 
-		update_option( self::RUN_OPTION, $run, false );
-		$this->schedule( 0 );
-
-		return true;
+		return $this->launch( $run, [ 'total' => $total ] );
 	}
 
 	/**
@@ -144,10 +144,14 @@ class StatementRun {
 	 * @return true|WP_Error
 	 */
 	public function resume(): bool|WP_Error {
-		$run = $this->get_run();
+		$run = $this->state->get();
 
 		if ( ! $run ) {
-			return new WP_Error( 'not_sending', __( 'No statements are being sent.', 'mission-donation-platform' ), [ 'status' => 400 ] );
+			return $this->not_sending();
+		}
+
+		if ( self::RUNNING === $run['status'] ) {
+			return true;
 		}
 
 		$blocked = $this->blocked_reason( $run['year'] );
@@ -156,34 +160,29 @@ class StatementRun {
 			return $blocked;
 		}
 
-		$run['status'] = self::RUNNING;
-		$run['error']  = '';
-
 		Statement::queue_year( $run['year'] );
-		update_option( self::RUN_OPTION, $run, false );
-		$this->schedule( 0 );
 
-		return true;
+		return $this->launch(
+			$run,
+			[
+				'status' => self::RUNNING,
+				'error'  => '',
+			]
+		);
 	}
 
 	/**
 	 * Stop sending, keeping the queue.
 	 *
-	 * @param string $error Why, when something went wrong.
 	 * @return void
 	 */
-	public function pause( string $error = '' ): void {
-		$run = $this->get_run();
+	public function pause(): void {
+		$run = $this->state->get();
 
-		if ( ! $run ) {
-			return;
+		if ( $run ) {
+			$this->state->update( array_merge( $run, [ 'status' => self::PAUSED ] ) );
+			$this->unschedule();
 		}
-
-		$run['status'] = self::PAUSED;
-		$run['error']  = $error;
-
-		update_option( self::RUN_OPTION, $run, false );
-		$this->unschedule();
 	}
 
 	/**
@@ -192,13 +191,12 @@ class StatementRun {
 	 * @return void
 	 */
 	public function cancel(): void {
-		$run = $this->get_run();
+		$run = $this->state->get();
 
-		if ( ! $run ) {
+		if ( ! $run || ! $this->state->delete() ) {
 			return;
 		}
 
-		delete_option( self::RUN_OPTION );
 		$this->unschedule();
 		Statement::clear_queue( $run['year'] );
 		$this->announce( $run );
@@ -210,7 +208,7 @@ class StatementRun {
 	 * @return array{year: int, status: string, total: int, remaining: int, sent: int, percentage: int, error: string, minutes_left: int}|null
 	 */
 	public function status(): ?array {
-		$run = $this->get_run();
+		$run = $this->state->get();
 
 		if ( ! $run ) {
 			return null;
@@ -243,7 +241,7 @@ class StatementRun {
 	 * @return void
 	 */
 	public function keep_alive(): void {
-		$run = $this->get_run();
+		$run = $this->state->get();
 
 		if ( self::RUNNING !== ( $run['status'] ?? '' ) || ! function_exists( 'as_next_scheduled_action' ) ) {
 			return;
@@ -265,7 +263,7 @@ class StatementRun {
 	 * @return void
 	 */
 	public function process_batch(): void {
-		$run = $this->get_run();
+		$run = $this->state->get();
 
 		if ( self::RUNNING !== ( $run['status'] ?? '' ) ) {
 			return;
@@ -274,7 +272,7 @@ class StatementRun {
 		$blocked = $this->blocked_reason( $run['year'] );
 
 		if ( $blocked ) {
-			$this->pause( $blocked->get_error_message() );
+			$this->halt( $run, $blocked->get_error_message() );
 			return;
 		}
 
@@ -295,7 +293,7 @@ class StatementRun {
 			$failures = $error ? $failures + 1 : 0;
 
 			if ( $failures >= self::MAX_FAILURES ) {
-				$this->pause( $error );
+				$this->halt( $run, $error );
 				return;
 			}
 
@@ -309,10 +307,61 @@ class StatementRun {
 			return;
 		}
 
-		// Only one worker gets to delete the option, so the run is announced once.
-		if ( delete_option( self::RUN_OPTION ) ) {
+		// Only one worker gets to delete the run, so it is announced once.
+		if ( $this->state->delete( $run ) ) {
 			$this->announce( $run );
 		}
+	}
+
+	/**
+	 * Start sending a run whose queue is filled.
+	 *
+	 * @param array<string, mixed> $run     Run as last read.
+	 * @param array<string, mixed> $changes What to change about it.
+	 * @return true|WP_Error
+	 */
+	private function launch( array $run, array $changes ): bool|WP_Error {
+		$this->state->update( array_merge( $run, $changes ), $run );
+
+		// Another admin may have canceled it while the queue was filling.
+		if ( ( $this->state->get()['year'] ?? 0 ) !== $run['year'] ) {
+			Statement::clear_queue( $run['year'] );
+			return $this->not_sending();
+		}
+
+		$this->schedule( 0 );
+
+		return true;
+	}
+
+	/**
+	 * Pause a run that hit a problem, unless it was canceled or replaced since.
+	 *
+	 * @param array<string, mixed> $run   Run as last read.
+	 * @param string               $error What went wrong.
+	 * @return void
+	 */
+	private function halt( array $run, string $error ): void {
+		$paused = array_merge(
+			$run,
+			[
+				'status' => self::PAUSED,
+				'error'  => $error,
+			]
+		);
+
+		if ( $this->state->update( $paused, $run ) ) {
+			$this->unschedule();
+		}
+	}
+
+	/**
+	 * Error for when there is no run to work with.
+	 *
+	 * @return WP_Error
+	 */
+	private function not_sending(): WP_Error {
+		return new WP_Error( 'not_sending', __( 'No statements are being sent.', 'mission-donation-platform' ), [ 'status' => 400 ] );
 	}
 
 	/**
@@ -333,20 +382,6 @@ class StatementRun {
 		}
 
 		return $blocked;
-	}
-
-	/**
-	 * Read the current run from the database, skipping this request's cache:
-	 * a batch can outlive a cancel or pause made elsewhere.
-	 *
-	 * @return array{year: int, status: string, total: int, error: string, started_at: string}|null
-	 */
-	private function get_run(): ?array {
-		wp_cache_delete( self::RUN_OPTION, 'options' );
-
-		$run = get_option( self::RUN_OPTION );
-
-		return is_array( $run ) ? $run : null;
 	}
 
 	/**

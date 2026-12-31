@@ -16,6 +16,7 @@ use MissionDP\Receipts\AnnualStatement;
 use MissionDP\Reporting\ReportingService;
 use MissionDP\Settings\SettingsService;
 use MissionDP\Statements\StatementRun;
+use MissionDP\Statements\StatementRunState;
 use MissionDP\Statements\StatementSender;
 use WP_UnitTestCase;
 
@@ -94,7 +95,7 @@ class StatementSenderTest extends WP_UnitTestCase {
 
 		remove_filter( 'pre_wp_mail', [ $this, 'capture_mail' ] );
 		remove_filter( 'mission_receipt_html', [ $this, 'stub_html' ] );
-		delete_option( StatementRun::RUN_OPTION );
+		delete_option( StatementRunState::OPTION );
 		delete_option( SettingsService::OPTION_NAME );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -253,6 +254,62 @@ class StatementSenderTest extends WP_UnitTestCase {
 		$this->run_batch();
 
 		$this->assertSame( [ 'one@example.com', 'two@example.com' ], $this->recipients() );
+	}
+
+	/**
+	 * A batch that outlives its run leaves the next run alone.
+	 *
+	 * @dataProvider old_batch_results
+	 *
+	 * @param bool $sent Whether the old batch's emails go out.
+	 */
+	public function test_an_old_batch_does_not_touch_a_new_run( bool $sent ): void {
+		foreach ( range( 1, 6 ) as $i ) {
+			$this->create_giver( "donor{$i}@example.com" );
+		}
+		$this->create_giver( 'earlier@example.com', [ 'date_completed' => '2024-06-01 12:00:00' ] );
+		$attempts      = 0;
+		$this->on_mail = function () use ( &$attempts, $sent ): bool {
+			if ( 5 === ++$attempts ) {
+				$this->run->cancel();
+				$this->assertTrue( $this->run->start( 2024 ) );
+			}
+			return $sent;
+		};
+
+		$this->run->start( self::YEAR );
+		$this->run_batch();
+
+		$status = $this->run->status();
+		$this->assertNotNull( $status, 'The new run is gone.' );
+		$this->assertSame( [ 2024, StatementRun::RUNNING, 1 ], [ $status['year'], $status['status'], $status['remaining'] ] );
+	}
+
+	/**
+	 * How the old batch's emails fare.
+	 *
+	 * @return array<string, array{bool}>
+	 */
+	public static function old_batch_results(): array {
+		return [
+			'finishes'      => [ true ],
+			'keeps failing' => [ false ],
+		];
+	}
+
+	/**
+	 * Only one of two requests that start a run at the same moment gets it.
+	 */
+	public function test_only_one_run_can_be_created(): void {
+		$state = new StatementRunState();
+
+		$this->assertTrue( $state->create( [ 'year' => 2024 ] ) );
+		$this->assertFalse( $state->create( [ 'year' => 2025 ] ) );
+		$this->assertSame( [ 'year' => 2024 ], $state->get() );
+
+		$this->assertTrue( $state->delete() );
+		$this->assertFalse( $state->update( [ 'year' => 2024 ] ) );
+		$this->assertNull( $state->get() );
 	}
 
 	/**

@@ -11,7 +11,7 @@ use MissionDP\Database\DatabaseModule;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Transaction;
 use MissionDP\Settings\SettingsService;
-use MissionDP\Statements\StatementRun;
+use MissionDP\Statements\StatementRunState;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_UnitTestCase;
@@ -60,7 +60,7 @@ class StatementsEndpointTest extends WP_UnitTestCase {
 
 		$wp_rest_server = null;
 		remove_filter( 'pre_wp_mail', '__return_true' );
-		delete_option( StatementRun::RUN_OPTION );
+		delete_option( StatementRunState::OPTION );
 		delete_option( SettingsService::OPTION_NAME );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
