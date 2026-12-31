@@ -2,15 +2,20 @@
 
 ## 1.7.0 (Unreleased)
 
+* Security: Updated the library that creates PDF receipts, with its latest security fixes
+* Feature: Email every donor their year-end giving statement as a PDF, or send and download them for any year from a donor's page
 * Feature: Import everything at once by uploading the ZIP from Export All Data
 * Feature: Export and import fundraisers and teams, with their campaigns, captains, and donation credit
 * Enhancement: Campaign, fundraiser, and team images are now copied to your site when you import them
-* Fix: Peer-to-peer campaigns now stay peer-to-peer when you export and import them
-* Fix: Campaigns now keep their milestones when you export and import them
+* Fix: Campaigns now keep their milestones and peer-to-peer setting when you export and import them
 * Fix: The "campaign ended" message now appears on ended campaign pages, with links to your active campaigns
 * Fix: When a campaign ends and is set to stop accepting donations, its forms now close everywhere on your site
-* Fix: Custom form questions and answers now show accents and quotation marks correctly
-* Fix: Large imports now show their progress from the start and can be canceled right away
+* Fix: Donations now show the currency they were made in, and donor totals and yearly statements show each currency separately
+* Fix: Custom form answers and PDF receipts now show accents, quotation marks, and Polish, Greek, and Cyrillic letters correctly
+* Fix: Donors can now turn off donation receipt emails from their dashboard, and the unused "Campaign Updates" option is gone
+* Fix: Exports, import templates, and receipts now download with every permalink setting
+* Fix: Imports now show progress from the start, can be canceled right away, and remove unused uploads within a day
+* Fix: Tools pages now fit on phone screens
 * Tweak: Donations above $1,000 now start with a smaller suggested tip
 
 ## 1.6.5 (2026-12-27)

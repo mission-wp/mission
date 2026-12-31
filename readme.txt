@@ -60,7 +60,7 @@ Drop the Donor Dashboard block on any page and your supporters get a self-servic
 
 * See a complete donation history
 * Manage recurring donations: pause, resume, or cancel without contacting you
-* Download a receipt for any donation
+* Download a receipt for any donation, and a statement for any year
 * Update their profile and email address
 * Sign in with a magic-link email, so there's no password to forget
 
@@ -93,11 +93,17 @@ Let your supporters fundraise for you. Mark a campaign as peer-to-peer and anyon
 
 Peer-to-peer crowdfunding is the feature other donation platforms charge hundreds of dollars a year for. In Mission it's free, like everything else.
 
+=== 🧾 Year-end giving statements ===
+
+When tax season comes around, email every donor a PDF statement of what they gave that year. Mission sends them in the background, skips anyone who opted out, and shows you if any didn't go through.
+
+Prefer to send them yourself? Download every statement in one ZIP, or open a donor's page to email or download just theirs.
+
 === 📊 Reports and exports you can actually use ===
 
 The admin dashboard surfaces what fundraisers care about: total revenue, donation count, average donation, repeat donor count, top donor, and month-over-month growth, in test and live modes side by side.
 
-Need the data outside WordPress? Export donors, transactions, campaigns, and subscriptions to CSV or JSON in a single click.
+Need the data outside WordPress? Export donors, transactions, campaigns, subscriptions, fundraisers, and teams to CSV or JSON, one at a time or all together in a single ZIP.
 
 A built-in activity log records every donation, refund, subscription event, webhook, email, and admin action with a 90-day retention window so you can audit anything that happened on your site.
 
@@ -216,15 +222,20 @@ This plugin connects to the following third-party services:
 == Changelog ==
 
 = 1.7.0 =
+* Security: Updated the library that creates PDF receipts, with its latest security fixes
+* Feature: Email every donor their year-end giving statement as a PDF, or send and download them for any year from a donor's page
 * Feature: Import everything at once by uploading the ZIP from Export All Data
 * Feature: Export and import fundraisers and teams, with their campaigns, captains, and donation credit
 * Enhancement: Campaign, fundraiser, and team images are now copied to your site when you import them
-* Fix: Peer-to-peer campaigns now stay peer-to-peer when you export and import them
-* Fix: Campaigns now keep their milestones when you export and import them
+* Fix: Campaigns now keep their milestones and peer-to-peer setting when you export and import them
 * Fix: The "campaign ended" message now appears on ended campaign pages, with links to your active campaigns
 * Fix: When a campaign ends and is set to stop accepting donations, its forms now close everywhere on your site
-* Fix: Custom form questions and answers now show accents and quotation marks correctly
-* Fix: Large imports now show their progress from the start and can be canceled right away
+* Fix: Donations now show the currency they were made in, and donor totals and yearly statements show each currency separately
+* Fix: Custom form answers and PDF receipts now show accents, quotation marks, and Polish, Greek, and Cyrillic letters correctly
+* Fix: Donors can now turn off donation receipt emails from their dashboard, and the unused "Campaign Updates" option is gone
+* Fix: Exports, import templates, and receipts now download with every permalink setting
+* Fix: Imports now show progress from the start, can be canceled right away, and remove unused uploads within a day
+* Fix: Tools pages now fit on phone screens
 * Tweak: Donations above $1,000 now start with a smaller suggested tip
 
 = 1.6.5 =
