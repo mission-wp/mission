@@ -13,6 +13,7 @@ use MissionDP\Migration\Migrators\GiveWP\Readers\CampaignLookup;
 use MissionDP\Migration\Migrators\GiveWP\Readers\CampaignReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\DonorReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\FundReader;
+use MissionDP\Migration\Migrators\GiveWP\Readers\LeftoverReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\PaymentReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\SubscriptionReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\TotalsReader;
@@ -278,6 +279,41 @@ class GiveWPMigrator implements MigratorInterface {
 			);
 		}
 
+		$leftovers = $this->describe_leftovers();
+
+		if ( $leftovers ) {
+			/* translators: %s: list of things with their numbers, like "3 dedications and 12 notes". */
+			$warnings[] = sprintf( __( 'Mission can\'t move everything yet. These stay in GiveWP: %s.', 'mission-donation-platform' ), wp_sprintf( '%l', $leftovers ) );
+		}
+
 		return $warnings;
+	}
+
+	/**
+	 * Describe what stays in GiveWP, with counts.
+	 *
+	 * @return string[]
+	 */
+	private function describe_leftovers(): array {
+		$counts = ( new LeftoverReader( $this->source ) )->counts();
+		$labels = [
+			/* translators: %s: number of dedications. */
+			'dedications' => _n( '%s dedication', '%s dedications', $counts['dedications'], 'mission-donation-platform' ),
+			/* translators: %s: number of donations. */
+			'answers'     => _n( 'the answers to custom questions on %s donation', 'the answers to custom questions on %s donations', $counts['answers'], 'mission-donation-platform' ),
+			/* translators: %s: number of notes. */
+			'notes'       => _n( '%s note on donations and donors', '%s notes on donations and donors', $counts['notes'], 'mission-donation-platform' ),
+			/* translators: %s: number of fundraisers. */
+			'fundraisers' => _n( '%s fundraiser', '%s fundraisers', $counts['fundraisers'], 'mission-donation-platform' ),
+			/* translators: %s: number of teams. */
+			'teams'       => _n( '%s team', '%s teams', $counts['teams'], 'mission-donation-platform' ),
+		];
+
+		$found = [];
+		foreach ( array_filter( $counts ) as $key => $count ) {
+			$found[] = sprintf( $labels[ $key ], number_format_i18n( $count ) );
+		}
+
+		return $found;
 	}
 }

@@ -17,6 +17,25 @@ require_once __DIR__ . '/GiveWPTestCase.php';
 class GiveWPReceiptTest extends GiveWPTestCase {
 
 	/**
+	 * Add the tables of GiveWP's notes and the peer-to-peer add-on.
+	 *
+	 * @return array<string, string>
+	 */
+	protected static function give_tables(): array {
+		return parent::give_tables() + [
+			'give_comments'        => '
+				comment_ID bigint(20) NOT NULL AUTO_INCREMENT,
+				comment_content longtext,
+				comment_type varchar(100) NOT NULL,
+				PRIMARY KEY (comment_ID)',
+			'give_p2p_fundraisers' => '
+				id bigint(20) NOT NULL AUTO_INCREMENT,
+				campaign_id bigint(20) NOT NULL,
+				PRIMARY KEY (id)',
+		];
+	}
+
+	/**
 	 * The receipt puts GiveWP's own totals next to Mission's, with the
 	 * campaigns that differ first, and lists what was not moved.
 	 */
@@ -60,5 +79,35 @@ class GiveWPReceiptTest extends GiveWPTestCase {
 		$csv = array_map( 'str_getcsv', explode( "\n", trim( ( new MigrationEndpoint( $this->service ) )->build_not_moved_csv( $job_id ) ) ) );
 		$this->assertCount( 2, $csv );
 		$this->assertSame( [ 'transactions', (string) $nameless ], array_slice( $csv[1], 0, 2 ) );
+	}
+
+	/**
+	 * The scan counts what Mission can't move yet, and says nothing when
+	 * there is none.
+	 */
+	public function test_scan_counts_what_stays_behind(): void {
+		global $wpdb;
+
+		$this->assertStringNotContainsString( 'stay in GiveWP', implode( ' ', $this->service->scan( 'givewp' )['warnings'] ) );
+
+		$forms = [
+			'give-form-fields'  => serialize( [ [ 'input_type' => 'text', 'name' => 'shirt_size' ], [ 'input_type' => 'html', 'name' => 'intro' ] ] ),
+			'formBuilderFields' => wp_json_encode( [ [ 'name' => 'givewp/section', 'innerBlocks' => [ [ 'name' => 'givewp/text', 'attributes' => [ 'fieldName' => 'heard_from' ] ] ] ] ] ),
+		];
+		foreach ( $forms as $key => $value ) {
+			$wpdb->insert( "{$wpdb->prefix}give_formmeta", [ 'form_id' => 1, 'meta_key' => $key, 'meta_value' => $value ] );
+		}
+		$this->give_gift( [ 'shirt_size' => 'L', 'heard_from' => 'Radio', '_give_tributes_accept' => 'yes' ] );
+		$this->give_gift( [ 'heard_from' => 'A friend', '_give_tributes_accept' => 'no' ] );
+		$this->give_gift( [ 'intro' => 'Hello', 'heard_from' => '' ] );
+		foreach ( [ 'Called to say thanks.', 'Status changed from Pending to Complete.' ] as $note ) {
+			$wpdb->insert( "{$wpdb->prefix}give_comments", [ 'comment_content' => $note, 'comment_type' => 'donation' ] );
+		}
+		$wpdb->insert( "{$wpdb->prefix}give_p2p_fundraisers", [ 'campaign_id' => 1 ] );
+
+		$this->assertStringContainsString(
+			'1 dedication, the answers to custom questions on 2 donations, 1 note on donations and donors, and 1 fundraiser.',
+			implode( ' ', $this->service->scan( 'givewp' )['warnings'] )
+		);
 	}
 }
