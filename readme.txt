@@ -232,6 +232,7 @@ This plugin connects to the following third-party services:
 * Fix: When a campaign ends and is set to stop accepting donations, its forms now close everywhere on your site
 * Fix: Donations now show the currency they were made in, and donor totals and yearly statements show each currency separately
 * Fix: Custom form answers and PDF receipts now show accents, quotation marks, and Polish, Greek, and Cyrillic letters correctly
+* Fix: Buttons in customized emails now open the right page, including in emails you already customized
 * Fix: Donors can now turn off donation receipt emails from their dashboard, and the unused "Campaign Updates" option is gone
 * Fix: Exports, import templates, and receipts now download with every permalink setting
 * Fix: Imports now show progress from the start, can be canceled right away, and remove unused uploads within a day
