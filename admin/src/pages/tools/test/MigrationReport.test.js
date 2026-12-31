@@ -28,13 +28,14 @@ const phase = ( entity, imported, skipped, errorDetails = [] ) => ( {
   error_details: errorDetails,
 } );
 
-const showReport = ( phases ) =>
+const showReport = ( phases, comparison = [] ) =>
   render(
     <MigrationReport
       job={ {
         job_id: 'job-1',
         status: 'completed',
         phases,
+        comparison,
         totals: {
           errors: phases.reduce( ( sum, { errors } ) => sum + errors, 0 ),
         },
@@ -87,5 +88,35 @@ describe( 'MigrationReport', () => {
     expect( screen.getByText( 'Download list' ).href ).toContain(
       'job_id=job-1'
     );
+  } );
+
+  it( 'marks the campaigns and currencies that differ', () => {
+    const total = ( count, amount ) => ( { count, amount } );
+    showReport(
+      [],
+      [
+        {
+          title: 'Garden',
+          currency: 'usd',
+          source: total( 2, 5000 ),
+          mission: total( 1, 2500 ),
+        },
+        {
+          title: '',
+          currency: 'jpy',
+          source: total( 1, 518 ),
+          mission: total( 1, 518 ),
+        },
+      ]
+    );
+
+    expect( cells( 'Garden' ) ).toEqual( [
+      '$50.002 donations',
+      '$25.001 donation',
+      'Different',
+    ] );
+    expect( cells( 'No campaign' )[ 2 ] ).toBe( 'Same' );
+    expect( cells( 'Total USD' )[ 2 ] ).toBe( 'Different' );
+    expect( cells( 'Total JPY' )[ 2 ] ).toBe( 'Same' );
   } );
 } );

@@ -15,6 +15,7 @@ use MissionDP\Migration\Migrators\GiveWP\Readers\DonorReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\FundReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\PaymentReader;
 use MissionDP\Migration\Migrators\GiveWP\Readers\SubscriptionReader;
+use MissionDP\Migration\Migrators\GiveWP\Readers\TotalsReader;
 use MissionDP\Settings\SettingsService;
 
 defined( 'ABSPATH' ) || exit;
@@ -128,13 +129,27 @@ class GiveWPMigrator implements MigratorInterface {
 	}
 
 	/**
+	 * {@inheritDoc}
+	 */
+	public function get_totals(): array {
+		return ( new TotalsReader( $this->source, new CampaignLookup( $this->source ), $this->currency() ) )->get();
+	}
+
+	/**
+	 * Get the currency of donations that don't say.
+	 */
+	private function currency(): string {
+		return (string) ( new SettingsService() )->get( 'currency', 'USD' );
+	}
+
+	/**
 	 * Lazily build the entity readers.
 	 *
 	 * @return array<string, CampaignReader|DonorReader|SubscriptionReader|PaymentReader>
 	 */
 	private function readers(): array {
 		if ( null === $this->readers ) {
-			$currency  = (string) ( new SettingsService() )->get( 'currency', 'USD' );
+			$currency  = $this->currency();
 			$campaigns = new CampaignLookup( $this->source );
 
 			$this->readers = [

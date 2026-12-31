@@ -147,7 +147,7 @@ class MigrationPhaseDataStore implements DataStoreInterface {
 	public function update_field( int $id, string $field, mixed $value ): bool {
 		global $wpdb;
 
-		$allowed = [ 'error_details', 'last_error', 'status', 'started_at', 'completed_at' ];
+		$allowed = [ 'error_details', 'report', 'last_error', 'status', 'started_at', 'completed_at' ];
 
 		if ( ! in_array( $field, $allowed, true ) ) {
 			return false;
@@ -387,6 +387,7 @@ class MigrationPhaseDataStore implements DataStoreInterface {
 			'skipped'         => $model->skipped,
 			'errors'          => $model->errors,
 			'error_details'   => $model->error_details,
+			'report'          => $model->report,
 			'last_error'      => $model->last_error,
 			'last_source_id'  => $model->last_source_id,
 			'started_at'      => $model->started_at,

@@ -98,4 +98,12 @@ interface MigratorInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function read_batch( string $entity, int $after_id, int $limit, array $options ): array;
+
+	/**
+	 * Add up the completed live donations per campaign and currency, from the
+	 * source's own amounts. The receipt compares these with Mission's.
+	 *
+	 * @return array<int, array{source_meta_key: string, source_id: int, title: string, currency: string, count: int, amount: int}>
+	 */
+	public function get_totals(): array;
 }

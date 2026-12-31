@@ -2,6 +2,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 
 import MigrationReceipt from './MigrationReceipt';
 import MovedSubscriptions from './MovedSubscriptions';
+import TotalsComparison from './TotalsComparison';
 import { InfoIcon, WarningIcon } from './icons';
 
 export default function MigrationReport( {
@@ -88,6 +89,8 @@ export default function MigrationReport( {
       <MovedSubscriptions moved={ moved } />
 
       <MigrationReceipt job={ job } />
+
+      <TotalsComparison rows={ job.comparison } sourceName={ sourceName } />
 
       { isCompleted && (
         <div className="mission-import-callout">

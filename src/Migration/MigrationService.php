@@ -15,6 +15,7 @@ use MissionDP\Migration\Writers\RollbackWriter;
 use MissionDP\Migration\Writers\SubscriptionWriter;
 use MissionDP\Migration\Writers\TransactionWriter;
 use MissionDP\Models\MigrationPhase;
+use MissionDP\Reporting\MigrationTotalsReport;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -211,6 +212,7 @@ class MigrationService {
 		}
 
 		$first = $phases[0];
+		$last  = end( $phases );
 
 		return [
 			'job_id'       => $job_id,
@@ -220,8 +222,9 @@ class MigrationService {
 			'options'      => $first->get_options(),
 			'phases'       => array_map( static fn( MigrationPhase $phase ): array => $phase->to_array(), $phases ),
 			'totals'       => $totals,
+			'comparison'   => $last->report ? json_decode( $last->report, true ) : [],
 			'started_at'   => $first->started_at,
-			'completed_at' => end( $phases )->completed_at,
+			'completed_at' => $last->completed_at,
 		];
 	}
 
@@ -382,6 +385,11 @@ class MigrationService {
 		if ( self::FINALIZE_PHASE === $phase->entity ) {
 			$writer = new FinalizeWriter( $this->key_prefix( $phase->source ), $phase->job_id );
 			$result = $writer->process_batch( $phase->last_source_id, $batch_size );
+
+			if ( $result['done'] ) {
+				$totals = $this->registry->get( $phase->source )?->get_totals() ?? [];
+				$phase->save_report( ( new MigrationTotalsReport( $this->key_prefix( $phase->source ) ) )->compare( $totals ) );
+			}
 
 			return [
 				'processed'     => $result['processed'],

@@ -667,7 +667,8 @@
   }
 
   // The rows already have a line of their own.
-  tbody th {
+  tbody th,
+  tfoot th {
     border-bottom: 0;
   }
 
@@ -687,9 +688,35 @@
     font-variant-numeric: tabular-nums;
   }
 
+  tfoot tr:first-child > * {
+    border-top: 2px solid #e8e6e1;
+  }
+
   .is-different {
     color: #b3261e;
     font-weight: 600;
+  }
+
+  .is-same {
+    color: #2fa36b;
+  }
+
+  .is-different > span,
+  .is-same > span {
+    align-items: center;
+    display: inline-flex;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 600px) {
+
+  .mission-migration-table__result {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
   }
 }
 

@@ -457,6 +457,7 @@ class Schema {
   skipped int(10) unsigned NOT NULL DEFAULT 0,
   errors int(10) unsigned NOT NULL DEFAULT 0,
   error_details longtext,
+  report longtext,
   last_error text,
   last_source_id bigint(20) unsigned NOT NULL DEFAULT 0,
   started_at datetime DEFAULT NULL,

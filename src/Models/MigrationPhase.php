@@ -47,6 +47,7 @@ class MigrationPhase extends Model {
 	public int $skipped;
 	public int $errors;
 	public string $error_details;
+	public string $report;
 	public string $last_error;
 	public int $last_source_id;
 	public ?string $started_at;
@@ -74,6 +75,7 @@ class MigrationPhase extends Model {
 		$this->skipped         = (int) ( $data['skipped'] ?? 0 );
 		$this->errors          = (int) ( $data['errors'] ?? 0 );
 		$this->error_details   = (string) ( $data['error_details'] ?? '' );
+		$this->report          = (string) ( $data['report'] ?? '' );
 		$this->last_error      = (string) ( $data['last_error'] ?? '' );
 		$this->last_source_id  = (int) ( $data['last_source_id'] ?? 0 );
 		$this->started_at      = isset( $data['started_at'] ) ? (string) $data['started_at'] : null;
@@ -173,6 +175,18 @@ class MigrationPhase extends Model {
 		/** @var MigrationPhaseDataStore $store */
 		$store = static::store();
 		$store->update_field( $this->id, 'error_details', $this->error_details );
+	}
+
+	/**
+	 * Save what the job found out, to show with its receipt.
+	 *
+	 * @param array<int, array<string, mixed>> $report Report rows.
+	 */
+	public function save_report( array $report ): void {
+		$this->report = (string) wp_json_encode( $report );
+		/** @var MigrationPhaseDataStore $store */
+		$store = static::store();
+		$store->update_field( $this->id, 'report', $this->report );
 	}
 
 	/**
