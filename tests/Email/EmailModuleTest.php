@@ -446,6 +446,38 @@ class EmailModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Attachments can hold personal data, so none may stay behind in the temp folder.
+	 */
+	public function test_attachments_are_deleted_even_after_a_crash(): void {
+		$paths  = [];
+		$mailer = static function ( $return, array $atts ) use ( &$paths ): bool {
+			$paths = array_values( $atts['attachments'] );
+			throw new \RuntimeException( 'Mail plugin crashed.' );
+		};
+		add_filter( 'pre_wp_mail', $mailer, 10, 2 );
+
+		try {
+			$this->module->send( 'donor@example.com', 'Test subject', '<p>Hello</p>', attachments: [ 'statement.pdf' => '%PDF' ] );
+			$this->fail( 'The crash was hidden.' );
+		} catch ( \RuntimeException ) {
+			$this->assertCount( 1, $paths );
+			$this->assertFileDoesNotExist( $paths[0] );
+		}
+
+		// A server that stops mid-email never gets to delete the file itself.
+		// phpcs:disable WordPress.WP.AlternativeFunctions
+		touch( $paths[0], time() - DAY_IN_SECONDS );
+		do_action( 'missiondp_daily_cleanup' );
+		$this->assertFileDoesNotExist( $paths[0] );
+
+		touch( $paths[0] );
+		do_action( 'missiondp_daily_cleanup' );
+		$this->assertFileExists( $paths[0] );
+		unlink( $paths[0] );
+		// phpcs:enable
+	}
+
+	/**
 	 * Test values typed by donors are escaped in a customized body, while the
 	 * admin's own markup is kept.
 	 */

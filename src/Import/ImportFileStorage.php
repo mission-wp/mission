@@ -7,6 +7,7 @@
 
 namespace MissionDP\Import;
 
+use MissionDP\Helpers\TempFiles;
 use MissionDP\Models\ImportJob;
 use WP_Error;
 
@@ -144,11 +145,7 @@ class ImportFileStorage {
 	 * Delete uploads that were previewed but never imported.
 	 */
 	public function delete_abandoned_uploads(): void {
-		foreach ( glob( get_temp_dir() . self::TEMP_PREFIX . '*' ) ?: [] as $path ) {
-			if ( is_file( $path ) && filemtime( $path ) < time() - self::FILE_ID_TTL ) {
-				wp_delete_file( $path );
-			}
-		}
+		TempFiles::delete_old( self::TEMP_PREFIX, self::FILE_ID_TTL );
 	}
 
 	/**

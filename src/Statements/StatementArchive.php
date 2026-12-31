@@ -7,6 +7,7 @@
 
 namespace MissionDP\Statements;
 
+use MissionDP\Helpers\TempFiles;
 use MissionDP\Models\Donor;
 use MissionDP\Receipts\AnnualStatement;
 use MissionDP\Reporting\ReportingService;
@@ -148,11 +149,7 @@ class StatementArchive {
 	 * @return void
 	 */
 	public function delete_old_files(): void {
-		foreach ( glob( get_temp_dir() . self::FILE_PREFIX . '*' ) ?: [] as $path ) {
-			if ( filemtime( $path ) < time() - self::LIFETIME ) {
-				wp_delete_file( $path );
-			}
-		}
+		TempFiles::delete_old( self::FILE_PREFIX, self::LIFETIME );
 	}
 
 	/**

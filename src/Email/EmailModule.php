@@ -8,6 +8,7 @@
 namespace MissionDP\Email;
 
 use MissionDP\Currency\Currency;
+use MissionDP\Helpers\TempFiles;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Transaction;
 use MissionDP\Settings\SettingsService;
@@ -46,6 +47,11 @@ class EmailModule {
 		'p2p_team_member_joined'           => 'p2p-team-member-joined',
 		'p2p_team_approved'                => 'p2p-team-approved',
 	];
+
+	/**
+	 * Start of the name of every attachment waiting in the temp folder.
+	 */
+	private const ATTACHMENT_PREFIX = 'mission-email-';
 
 	/**
 	 * Merge tags that are used as links.
@@ -381,10 +387,13 @@ class EmailModule {
 		$subject = apply_filters( 'mission_email_subject', $subject, $to );
 		$message = apply_filters( 'mission_email_message', $message, $to );
 
-		$files  = $this->write_attachments( $attachments );
-		$result = null !== $files && wp_mail( $to, $subject, $message, $headers, $files );
+		$files = $this->write_attachments( $attachments );
 
-		array_map( 'wp_delete_file', $files ?? [] );
+		try {
+			$result = null !== $files && wp_mail( $to, $subject, $message, $headers, $files );
+		} finally {
+			array_map( 'wp_delete_file', $files ?? [] );
+		}
 
 		if ( $result ) {
 			/**
@@ -418,7 +427,7 @@ class EmailModule {
 
 		foreach ( $attachments as $filename => $contents ) {
 			// The file type sent to mail apps comes from this extension, so it can't be .tmp.
-			$files[ $filename ] = get_temp_dir() . 'mission-email-' . wp_generate_password( 20, false ) . '.' . pathinfo( $filename, PATHINFO_EXTENSION );
+			$files[ $filename ] = get_temp_dir() . self::ATTACHMENT_PREFIX . wp_generate_password( 20, false ) . '.' . pathinfo( $filename, PATHINFO_EXTENSION );
 
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- WP_Filesystem unavailable in background workers.
 			if ( strlen( $contents ) !== file_put_contents( $files[ $filename ], $contents ) ) {
@@ -428,6 +437,15 @@ class EmailModule {
 		}
 
 		return $files;
+	}
+
+	/**
+	 * Delete attachments left behind when the server stopped in the middle of an email.
+	 *
+	 * @return void
+	 */
+	public function delete_old_attachments(): void {
+		TempFiles::delete_old( self::ATTACHMENT_PREFIX, HOUR_IN_SECONDS );
 	}
 
 	/**

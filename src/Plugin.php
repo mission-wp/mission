@@ -229,6 +229,7 @@ class Plugin {
 		( new Statements\StatementArchive( $statements, $reporting, $settings ) )->register();
 
 		add_action( 'missiondp_daily_cleanup', [ Helpers\AttemptCounter::class, 'purge_expired' ] );
+		add_action( 'missiondp_daily_cleanup', [ $this->email_module, 'delete_old_attachments' ] );
 	}
 
 	/**
