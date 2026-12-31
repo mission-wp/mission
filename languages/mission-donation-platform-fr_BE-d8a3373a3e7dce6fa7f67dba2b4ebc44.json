@@ -158,6 +158,9 @@
 			"Status": [
 				"État"
 			],
+			"Download": [
+				"Télécharger"
+			],
 			"View page": [
 				"Voir la page"
 			],
@@ -193,6 +196,9 @@
 			],
 			"Started": [
 				"Début"
+			],
+			"Resume": [
+				"Reprendre"
 			],
 			"Cancelled": [
 				"Annulé"
@@ -413,6 +419,9 @@
 			],
 			"Organization": [
 				"Organisation"
+			],
+			"Total": [
+				"Total"
 			],
 			"%d donation": [
 				"%d don",
@@ -3816,6 +3825,130 @@
 			],
 			"Some images could not be copied. Show details": [
 				"Certaines images n’ont pas pu être copiées. Afficher les détails"
+			],
+			"Year-End Statements": [
+				"Relevés annuels"
+			],
+			"Giving Statements": [
+				"Relevés de dons"
+			],
+			"Year": [
+				"Année"
+			],
+			"Emailed": [
+				"Envoyés"
+			],
+			"Not yet": [
+				"Pas encore"
+			],
+			"Statement sent to %s.": [
+				"Relevé envoyé à %s."
+			],
+			"The statement could not be sent.": [
+				"Le relevé n’a pas pu être envoyé."
+			],
+			"Year-end statement": [
+				"Relevé annuel"
+			],
+			"Sent with a PDF of the year’s donations when you email statements from Tools": [
+				"Envoyé avec un PDF des dons de l’année lorsque vous envoyez les relevés depuis Outils"
+			],
+			"Total given": [
+				"Total donné"
+			],
+			"Emailing %d statements is paused": [
+				"L’envoi des relevés %d est en pause"
+			],
+			"Emailing %d statements": [
+				"Envoi des relevés %d en cours"
+			],
+			"Resume to email the donors who are still waiting, or cancel to stop here.": [
+				"Reprenez l’envoi pour les donateurs restants, ou annulez pour vous arrêter là."
+			],
+			"You can leave this page. Emails keep going out in the background, a few at a time so your host doesn’t block them.": [
+				"Vous pouvez quitter cette page. Les e-mails continuent de partir en arrière-plan, quelques-uns à la fois pour que votre hébergeur ne les bloque pas."
+			],
+			"Statements emailed": [
+				"Relevés envoyés"
+			],
+			"%1$s emailed, %2$s waiting": [
+				"%1$s envoyés, %2$s en attente"
+			],
+			"about %s minute left": [
+				"environ %s minute restante",
+				"environ %s minutes restantes"
+			],
+			"The year-end statement email is turned off.": [
+				"L’e-mail du relevé annuel est désactivé."
+			],
+			"Open email settings": [
+				"Ouvrir les réglages des e-mails"
+			],
+			"Ready to email": [
+				"Prêts à envoyer"
+			],
+			"Opted out": [
+				"Désinscrits"
+			],
+			"Email each donor a PDF of everything they gave in a year. Donors who already got theirs, or who turned these emails off, are skipped.": [
+				"Envoyez à chaque donateur un PDF de tous ses dons de l’année. Ceux qui l’ont déjà reçu ou qui ont désactivé ces e-mails sont ignorés."
+			],
+			"Statements appear here once you have completed donations.": [
+				"Les relevés apparaîtront ici dès que vous aurez des dons finalisés."
+			],
+			"Send me a sample": [
+				"M’envoyer un exemple"
+			],
+			"Email %s donor": [
+				"Envoyer à %s donateur",
+				"Envoyer à %s donateurs"
+			],
+			"Email donors": [
+				"Envoyer aux donateurs"
+			],
+			"Not Delivered": [
+				"Non distribués"
+			],
+			"These donors may not have their statement yet.": [
+				"Ces donateurs n’ont peut-être pas encore reçu leur relevé."
+			],
+			"Send again": [
+				"Renvoyer"
+			],
+			"Download All Statements": [
+				"Télécharger tous les relevés"
+			],
+			"Preparing %1$d statements: %2$s of %3$s. Keep this page open.": [
+				"Préparation des relevés %1$d : %2$s sur %3$s. Gardez cette page ouverte."
+			],
+			"One PDF per donor in a ZIP file, for printing or mailing. Includes donors who turned these emails off.": [
+				"Un PDF par donateur dans un fichier ZIP, à imprimer ou à envoyer par courrier. Inclut les donateurs qui ont désactivé ces e-mails."
+			],
+			"Preparing…": [
+				"Préparation…"
+			],
+			"Finished emailing %d statements.": [
+				"L’envoi des relevés %d est terminé."
+			],
+			"Sample sent to your email.": [
+				"Exemple envoyé à votre adresse e-mail."
+			],
+			"Email %d statements": [
+				"Envoyer les relevés %d"
+			],
+			"This emails %s donor their statement as a PDF.": [
+				"%s donateur recevra son relevé au format PDF.",
+				"%s donateurs recevront leur relevé au format PDF."
+			],
+			"It takes about %s minute, and you can leave this page while it runs.": [
+				"Cela prend environ %s minute, et vous pouvez quitter cette page entre-temps.",
+				"Cela prend environ %s minutes, et vous pouvez quitter cette page entre-temps."
+			],
+			"Send emails": [
+				"Envoyer les e-mails"
+			],
+			"Statements": [
+				"Relevés"
 			]
 		}
 	}

@@ -169,6 +169,9 @@
 			"Status": [
 				"Estado"
 			],
+			"Download": [
+				"Descargar"
+			],
 			"Recent Donations": [
 				"Donaciones recientes"
 			],
@@ -198,6 +201,9 @@
 			],
 			"Started": [
 				"Iniciada"
+			],
+			"Resume": [
+				"Reanudar"
 			],
 			"Cancelled": [
 				"Cancelada"
@@ -356,6 +362,9 @@
 			],
 			"Organization": [
 				"Organización"
+			],
+			"Total": [
+				"Total"
 			],
 			"%d donation": [
 				"%d donación",
@@ -3816,6 +3825,130 @@
 			],
 			"Some images could not be copied. Show details": [
 				"Algunas imágenes no se pudieron copiar. Mostrar detalles"
+			],
+			"Year-End Statements": [
+				"Resúmenes anuales"
+			],
+			"Giving Statements": [
+				"Resúmenes de donaciones"
+			],
+			"Year": [
+				"Año"
+			],
+			"Emailed": [
+				"Enviados"
+			],
+			"Not yet": [
+				"Aún no"
+			],
+			"Statement sent to %s.": [
+				"Resumen enviado a %s."
+			],
+			"The statement could not be sent.": [
+				"No se pudo enviar el resumen."
+			],
+			"Year-end statement": [
+				"Resumen anual"
+			],
+			"Sent with a PDF of the year’s donations when you email statements from Tools": [
+				"Se envía con un PDF de las donaciones del año cuando mandas los resúmenes desde Herramientas"
+			],
+			"Total given": [
+				"Total donado"
+			],
+			"Emailing %d statements is paused": [
+				"El envío de los resúmenes de %d está en pausa"
+			],
+			"Emailing %d statements": [
+				"Enviando los resúmenes de %d"
+			],
+			"Resume to email the donors who are still waiting, or cancel to stop here.": [
+				"Reanuda el envío para los donantes que faltan o cancélalo para detenerlo aquí."
+			],
+			"You can leave this page. Emails keep going out in the background, a few at a time so your host doesn’t block them.": [
+				"Puedes salir de esta página. Los correos se siguen enviando en segundo plano, poco a poco para que tu proveedor de alojamiento no los bloquee."
+			],
+			"Statements emailed": [
+				"Resúmenes enviados"
+			],
+			"%1$s emailed, %2$s waiting": [
+				"%1$s enviados, %2$s en espera"
+			],
+			"about %s minute left": [
+				"queda aproximadamente %s minuto",
+				"quedan aproximadamente %s minutos"
+			],
+			"The year-end statement email is turned off.": [
+				"El correo del resumen anual está desactivado."
+			],
+			"Open email settings": [
+				"Abrir los ajustes de correo"
+			],
+			"Ready to email": [
+				"Listos para enviar"
+			],
+			"Opted out": [
+				"No quieren recibirlo"
+			],
+			"Email each donor a PDF of everything they gave in a year. Donors who already got theirs, or who turned these emails off, are skipped.": [
+				"Envía a cada donante un PDF con todo lo que donó en un año. Se omite a quienes ya lo recibieron o desactivaron estos correos."
+			],
+			"Statements appear here once you have completed donations.": [
+				"Los resúmenes aparecerán aquí cuando tengas donaciones completadas."
+			],
+			"Send me a sample": [
+				"Enviarme una muestra"
+			],
+			"Email %s donor": [
+				"Enviar a %s donante",
+				"Enviar a %s donantes"
+			],
+			"Email donors": [
+				"Enviar a los donantes"
+			],
+			"Not Delivered": [
+				"No entregados"
+			],
+			"These donors may not have their statement yet.": [
+				"Es posible que estos donantes aún no tengan su resumen."
+			],
+			"Send again": [
+				"Volver a enviar"
+			],
+			"Download All Statements": [
+				"Descargar todos los resúmenes"
+			],
+			"Preparing %1$d statements: %2$s of %3$s. Keep this page open.": [
+				"Preparando los resúmenes de %1$d: %2$s de %3$s. Mantén esta página abierta."
+			],
+			"One PDF per donor in a ZIP file, for printing or mailing. Includes donors who turned these emails off.": [
+				"Un PDF por donante en un archivo ZIP, para imprimir o enviar por correo postal. Incluye a quienes desactivaron estos correos."
+			],
+			"Preparing…": [
+				"Preparando…"
+			],
+			"Finished emailing %d statements.": [
+				"Se terminaron de enviar los resúmenes de %d."
+			],
+			"Sample sent to your email.": [
+				"Muestra enviada a tu correo."
+			],
+			"Email %d statements": [
+				"Enviar los resúmenes de %d"
+			],
+			"This emails %s donor their statement as a PDF.": [
+				"Se enviará a %s donante su resumen en PDF.",
+				"Se enviará a %s donantes su resumen en PDF."
+			],
+			"It takes about %s minute, and you can leave this page while it runs.": [
+				"Tarda aproximadamente %s minuto y puedes salir de esta página mientras tanto.",
+				"Tarda aproximadamente %s minutos y puedes salir de esta página mientras tanto."
+			],
+			"Send emails": [
+				"Enviar correos"
+			],
+			"Statements": [
+				"Resúmenes"
 			]
 		}
 	}

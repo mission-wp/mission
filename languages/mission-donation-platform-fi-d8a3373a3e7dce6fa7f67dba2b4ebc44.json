@@ -130,6 +130,9 @@
 			"Status": [
 				"Tila"
 			],
+			"Download": [
+				"Lataa"
+			],
 			"Recent Donations": [
 				"Viimeaikaiset lahjoitukset"
 			],
@@ -159,6 +162,9 @@
 			],
 			"Started": [
 				"Aloitettu"
+			],
+			"Resume": [
+				"Jatka"
 			],
 			"Cancelled": [
 				"Peruutettu"
@@ -276,6 +282,9 @@
 			],
 			"Organization": [
 				"Organisaatio"
+			],
+			"Total": [
+				"Yhteensä"
 			],
 			"%d donation": [
 				"%d lahjoitus",
@@ -3816,6 +3825,130 @@
 			],
 			"Some images could not be copied. Show details": [
 				"Joitakin kuvia ei voitu kopioida. Näytä tiedot"
+			],
+			"Year-End Statements": [
+				"Vuosiyhteenvedot"
+			],
+			"Giving Statements": [
+				"Lahjoitusyhteenvedot"
+			],
+			"Year": [
+				"Vuosi"
+			],
+			"Emailed": [
+				"Lähetetty"
+			],
+			"Not yet": [
+				"Ei vielä"
+			],
+			"Statement sent to %s.": [
+				"Yhteenveto lähetetty osoitteeseen %s."
+			],
+			"The statement could not be sent.": [
+				"Yhteenvetoa ei voitu lähettää."
+			],
+			"Year-end statement": [
+				"Vuosiyhteenveto"
+			],
+			"Sent with a PDF of the year’s donations when you email statements from Tools": [
+				"Lähetetään vuoden lahjoitukset sisältävän PDF:n kanssa, kun lähetät yhteenvedot Työkaluista"
+			],
+			"Total given": [
+				"Lahjoitettu yhteensä"
+			],
+			"Emailing %d statements is paused": [
+				"Vuoden %d yhteenvetojen lähetys on keskeytetty"
+			],
+			"Emailing %d statements": [
+				"Lähetetään vuoden %d yhteenvetoja"
+			],
+			"Resume to email the donors who are still waiting, or cancel to stop here.": [
+				"Jatka lähettääksesi yhteenvedot vielä odottaville lahjoittajille tai lopeta tähän peruuttamalla."
+			],
+			"You can leave this page. Emails keep going out in the background, a few at a time so your host doesn’t block them.": [
+				"Voit poistua tältä sivulta. Sähköposteja lähetetään taustalla muutama kerrallaan, jotta palveluntarjoajasi ei estä niitä."
+			],
+			"Statements emailed": [
+				"Lähetetyt yhteenvedot"
+			],
+			"%1$s emailed, %2$s waiting": [
+				"%1$s lähetetty, %2$s odottaa"
+			],
+			"about %s minute left": [
+				"noin %s minuutti jäljellä",
+				"noin %s minuuttia jäljellä"
+			],
+			"The year-end statement email is turned off.": [
+				"Vuosiyhteenvedon sähköposti on poistettu käytöstä."
+			],
+			"Open email settings": [
+				"Avaa sähköpostiasetukset"
+			],
+			"Ready to email": [
+				"Valmiina lähetettäväksi"
+			],
+			"Opted out": [
+				"Kieltäytyneet"
+			],
+			"Email each donor a PDF of everything they gave in a year. Donors who already got theirs, or who turned these emails off, are skipped.": [
+				"Lähetä jokaiselle lahjoittajalle PDF kaikista vuoden lahjoituksista. Ne, jotka ovat jo saaneet omansa tai poistaneet nämä sähköpostit käytöstä, ohitetaan."
+			],
+			"Statements appear here once you have completed donations.": [
+				"Yhteenvedot näkyvät täällä, kun sinulla on valmiita lahjoituksia."
+			],
+			"Send me a sample": [
+				"Lähetä minulle malli"
+			],
+			"Email %s donor": [
+				"Lähetä %s lahjoittajalle",
+				"Lähetä %s lahjoittajalle"
+			],
+			"Email donors": [
+				"Lähetä lahjoittajille"
+			],
+			"Not Delivered": [
+				"Ei toimitettu"
+			],
+			"These donors may not have their statement yet.": [
+				"Nämä lahjoittajat eivät ehkä ole vielä saaneet yhteenvetoaan."
+			],
+			"Send again": [
+				"Lähetä uudelleen"
+			],
+			"Download All Statements": [
+				"Lataa kaikki yhteenvedot"
+			],
+			"Preparing %1$d statements: %2$s of %3$s. Keep this page open.": [
+				"Valmistellaan vuoden %1$d yhteenvetoja: %2$s/%3$s. Pidä tämä sivu avoinna."
+			],
+			"One PDF per donor in a ZIP file, for printing or mailing. Includes donors who turned these emails off.": [
+				"Yksi PDF lahjoittajaa kohti ZIP-tiedostossa tulostusta tai postitusta varten. Mukana ovat myös ne, jotka ovat poistaneet nämä sähköpostit käytöstä."
+			],
+			"Preparing…": [
+				"Valmistellaan…"
+			],
+			"Finished emailing %d statements.": [
+				"Vuoden %d yhteenvedot on lähetetty."
+			],
+			"Sample sent to your email.": [
+				"Malli lähetetty sähköpostiisi."
+			],
+			"Email %d statements": [
+				"Lähetä vuoden %d yhteenvedot"
+			],
+			"This emails %s donor their statement as a PDF.": [
+				"Tämä lähettää yhteenvedon PDF-tiedostona %s lahjoittajalle.",
+				"Tämä lähettää yhteenvedot PDF-tiedostoina %s lahjoittajalle."
+			],
+			"It takes about %s minute, and you can leave this page while it runs.": [
+				"Se kestää noin %s minuutin, ja voit poistua tältä sivulta sillä välin.",
+				"Se kestää noin %s minuuttia, ja voit poistua tältä sivulta sillä välin."
+			],
+			"Send emails": [
+				"Lähetä sähköpostit"
+			],
+			"Statements": [
+				"Yhteenvedot"
 			]
 		}
 	}
