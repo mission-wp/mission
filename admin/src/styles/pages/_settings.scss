@@ -1321,7 +1321,7 @@ input.mission-admin-email-row__input {
 @media (max-width: 768px) {
 
   .mission-settings-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
