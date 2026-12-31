@@ -43,6 +43,22 @@ class DonorDataStore implements DataStoreInterface {
 	];
 
 	/**
+	 * Joins what each donor (`d`) gave in currencies other than the site's (`oc`).
+	 *
+	 * Stored totals add every currency together. Taking `oc.total` off one leaves
+	 * the site's currency, including totals that came from an import file.
+	 *
+	 * Takes the transactions table, the test mode flag and the site's currency.
+	 */
+	public const OTHER_CURRENCIES_JOIN = "
+		LEFT JOIN (
+			SELECT donor_id, SUM(amount - LEAST(amount_refunded, amount)) AS total
+			FROM %i
+			WHERE status = 'completed' AND is_test = %d AND currency <> %s
+			GROUP BY donor_id
+		) AS oc ON oc.donor_id = d.id";
+
+	/**
 	 * Get the fully-prefixed table name.
 	 *
 	 * @return string
@@ -327,7 +343,8 @@ class DonorDataStore implements DataStoreInterface {
 	/**
 	 * Query donors.
 	 *
-	 * @param array<string, mixed> $args Query arguments.
+	 * @param array<string, mixed> $args Query arguments. With `total_currency`, sorting by
+	 *                                   total looks only at what was given in that currency.
 	 *
 	 * @return Donor[]
 	 */
@@ -344,10 +361,25 @@ class DonorDataStore implements DataStoreInterface {
 		$page     = max( 1, (int) ( $args['page'] ?? 1 ) );
 		$offset   = ( $page - 1 ) * $per_page;
 
-		$sql = 'SELECT * FROM %i AS d' . $where_sql . " ORDER BY %i {$direction}, id {$direction} LIMIT %d OFFSET %d";
+		$join_sql    = '';
+		$join_params = [];
+		$order_sql   = 'd.%i';
+
+		if ( ! empty( $args['total_currency'] ) && in_array( $orderby, [ 'total_donated', 'test_total_donated' ], true ) ) {
+			$join_sql    = self::OTHER_CURRENCIES_JOIN;
+			$join_params = [
+				$wpdb->prefix . 'missiondp_transactions',
+				'test_total_donated' === $orderby ? 1 : 0,
+				$args['total_currency'],
+			];
+			$order_sql   = 'd.%i - COALESCE(oc.total, 0)';
+		}
+
+		$sql = 'SELECT d.* FROM %i AS d' . $join_sql . $where_sql . " ORDER BY {$order_sql} {$direction}, d.id {$direction} LIMIT %d OFFSET %d";
 
 		$prepare_args = array_merge(
 			[ $this->get_table_name() ],
+			$join_params,
 			$where_params,
 			[ $orderby, $per_page, $offset ]
 		);

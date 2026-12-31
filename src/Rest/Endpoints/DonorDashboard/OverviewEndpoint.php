@@ -65,11 +65,12 @@ class OverviewEndpoint {
 			return $donor;
 		}
 
-		$is_test = $this->settings->get( 'test_mode', false );
+		$is_test = (bool) $this->settings->get( 'test_mode', false );
 
 		$total_donated     = $is_test ? $donor->test_total_donated : $donor->total_donated;
 		$transaction_count = $is_test ? $donor->test_transaction_count : $donor->transaction_count;
 		$average_donation  = $transaction_count > 0 ? (int) round( $total_donated / $transaction_count ) : 0;
+		$giving            = $this->reporting->donor_giving( $donor, $is_test );
 
 		$recent = $donor->transactions(
 			[
@@ -101,6 +102,8 @@ class OverviewEndpoint {
 					'total_donated'     => $total_donated,
 					'transaction_count' => $transaction_count,
 					'average_donation'  => $average_donation,
+					'totals'            => $giving['totals'],
+					'averages'          => $giving['averages'],
 				],
 				'recent_transactions'  => array_map( [ $this, 'prepare_transaction' ], $recent ),
 				'active_subscriptions' => array_map( [ $this, 'prepare_subscription' ], $active_subs ),

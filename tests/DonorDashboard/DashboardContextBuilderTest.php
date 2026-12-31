@@ -206,6 +206,23 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test overview stats never add different currencies together.
+	 */
+	public function test_overview_stats_keep_currencies_apart(): void {
+		$donor = $this->create_donor();
+		$this->create_transaction( [ 'donor_id' => $donor->id, 'amount' => 4000, 'currency' => 'usd' ] );
+		$this->create_transaction( [ 'donor_id' => $donor->id, 'amount' => 2000, 'currency' => 'usd' ] );
+		$this->create_transaction( [ 'donor_id' => $donor->id, 'amount' => 1500, 'currency' => 'eur' ] );
+		Donor::recompute_aggregates( $donor->id );
+
+		$stats = $this->build( Donor::find( $donor->id ) )['context']['overview']['stats'];
+
+		$this->assertSame( '3', $stats[0]['value'] );
+		$this->assertSame( '$60.00 + €15.00', $stats[1]['value'] );
+		$this->assertSame( '$30.00 · €15.00', $stats[2]['value'] );
+	}
+
+	/**
 	 * Test recent transactions are formatted with their campaign names.
 	 */
 	public function test_recent_transactions_prepared(): void {

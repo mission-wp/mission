@@ -148,11 +148,8 @@ class DashboardContextBuilder {
 		);
 
 		// ── Overview ──
-		$total_donated     = $this->is_test ? $donor->test_total_donated : $donor->total_donated;
 		$transaction_count = $this->is_test ? $donor->test_transaction_count : $donor->transaction_count;
-		$average_donation  = $transaction_count > 0 ? (int) round( $total_donated / $transaction_count ) : 0;
-
-		$overview_stats = $this->build_overview_stats( $total_donated, $transaction_count, $average_donation );
+		$overview_stats    = $this->build_overview_stats( $transaction_count );
 
 		// ── Prepare data ──
 		$prepared_transactions        = array_map( [ $this, 'prepare_overview_transaction' ], $recent_transactions );
@@ -611,18 +608,21 @@ class DashboardContextBuilder {
 
 	// ── Overview stats ──
 
-	private function build_overview_stats( int $total_donated, int $transaction_count, int $average_donation ): array {
+	private function build_overview_stats( int $transaction_count ): array {
+		$giving = $this->reporting->donor_giving( $this->donor, $this->is_test );
+		$none   = [ $this->currency => 0 ];
+
 		$stats = [
 			[
 				'value' => (string) $transaction_count,
 				'label' => _n( 'Donation Made', 'Donations Made', $transaction_count, 'mission-donation-platform' ),
 			],
 			[
-				'value' => Currency::format_amount( $total_donated, $this->currency ),
+				'value' => Currency::format_totals( $giving['totals'] ?: $none ),
 				'label' => __( 'Lifetime Given', 'mission-donation-platform' ),
 			],
 			[
-				'value' => Currency::format_amount( $average_donation, $this->currency ),
+				'value' => Currency::format_totals( $giving['averages'] ?: $none, ' · ' ),
 				'label' => __( 'Avg. Donation', 'mission-donation-platform' ),
 			],
 		];

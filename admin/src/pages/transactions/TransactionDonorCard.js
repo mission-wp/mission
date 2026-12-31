@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { formatAmount } from '@shared/currency';
+import { formatTotals } from '@shared/currency';
 import DonorAvatar from '../../components/DonorAvatar';
 
 export default function TransactionDonorCard( { donor } ) {
@@ -78,7 +78,7 @@ export default function TransactionDonorCard( { donor } ) {
         >
           <div>
             <strong style={ { color: '#1a1a2e' } }>
-              { formatAmount( donor.total_donated ) }
+              { formatTotals( donor.totals ) }
             </strong>{ ' ' }
             { __( 'lifetime', 'mission-donation-platform' ) }
           </div>

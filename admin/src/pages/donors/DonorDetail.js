@@ -8,7 +8,7 @@ import {
 } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
-import { formatAmount } from '@shared/currency';
+import { formatTotals } from '@shared/currency';
 import { BRAND_COLOR } from '@shared/color';
 import DonorAvatar from '../../components/DonorAvatar';
 import ProfileHeader from '../../components/ProfileHeader';
@@ -100,11 +100,6 @@ export default function DonorDetail( { id } ) {
     [ donor.first_name, donor.last_name ].filter( Boolean ).join( ' ' ) ||
     __( 'Anonymous', 'mission-donation-platform' );
 
-  const avgDonation =
-    donor.transaction_count > 0
-      ? Math.round( donor.total_donated / donor.transaction_count )
-      : 0;
-
   return (
     <div className="mission-admin-page">
       <VStack spacing={ 6 }>
@@ -159,7 +154,7 @@ export default function DonorDetail( { id } ) {
           }
           stats={ [
             {
-              value: formatAmount( donor.total_donated ),
+              value: formatTotals( donor.totals ),
               label: __( 'Lifetime given', 'mission-donation-platform' ),
             },
             {
@@ -167,7 +162,7 @@ export default function DonorDetail( { id } ) {
               label: __( 'Donations', 'mission-donation-platform' ),
             },
             {
-              value: formatAmount( avgDonation ),
+              value: formatTotals( donor.averages, ' · ' ),
               label: __( 'Avg. donation', 'mission-donation-platform' ),
             },
           ] }

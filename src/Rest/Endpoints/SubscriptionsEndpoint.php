@@ -392,6 +392,7 @@ class SubscriptionsEndpoint {
 				'last_name'         => $donor->last_name,
 				'gravatar_hash'     => md5( strtolower( trim( $donor->email ) ) ),
 				'total_donated'     => $is_test ? $donor->test_total_donated : $donor->total_donated,
+				'totals'            => $this->reporting->donor_giving( $donor, $is_test )['totals'],
 				'transaction_count' => $is_test ? $donor->test_transaction_count : $donor->transaction_count,
 				'address_1'         => $donor->address_1,
 				'address_2'         => $donor->address_2,

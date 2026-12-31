@@ -94,3 +94,18 @@ export function formatAmount(
     return `$${ fractionDigits ? value.toFixed( decimals ) : value }`;
   }
 }
+
+/**
+ * Format totals held in one or more currencies, without adding them together.
+ *
+ * @param {Object<string, number>} totals      Amounts in minor units, keyed by currency code.
+ * @param {string}                 [separator] Text between currencies. Averages can't be summed, so they need another one.
+ * @return {string} Formatted string like "$45.00 + €20.00", or zero in the site currency when there are none.
+ */
+export function formatTotals( totals, separator = ' + ' ) {
+  return (
+    Object.entries( totals )
+      .map( ( [ currency, amount ] ) => formatAmount( amount, currency ) )
+      .join( separator ) || formatAmount( 0 )
+  );
+}

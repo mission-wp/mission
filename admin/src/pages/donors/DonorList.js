@@ -16,7 +16,7 @@ import {
 import { DataViews } from '@wordpress/dataviews/wp';
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
-import { formatAmount } from '@shared/currency';
+import { formatAmount, formatTotals } from '@shared/currency';
 import { usePersistedView } from '@shared/hooks/use-persisted-view';
 import { usePaginatedFetch } from '@shared/hooks/use-paginated-fetch';
 import DonorAvatar from '../../components/DonorAvatar';
@@ -101,10 +101,8 @@ const fields = [
       item._isSkeleton ? (
         <SkeletonBar width="50%" height="16px" />
       ) : (
-        <Text
-          style={ { textAlign: 'right', display: 'block', fontWeight: 500 } }
-        >
-          { formatAmount( item.total_donated ) }
+        <Text style={ { fontWeight: 500 } }>
+          { formatTotals( item.totals ) }
         </Text>
       ),
   },

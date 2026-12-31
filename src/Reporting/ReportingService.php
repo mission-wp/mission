@@ -10,7 +10,9 @@ namespace MissionDP\Reporting;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Custom-table layer; direct $wpdb is required. Identifiers use %i and values use %s/%d throughout.
 // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Reporting queries assemble SQL from literal fragments + the SearchClauseBuilder helper (whose placeholders are matched in $where_args) and whitelisted ASC/DESC direction strings.
 
+use MissionDP\Database\DataStore\DonorDataStore;
 use MissionDP\Database\SearchClauseBuilder;
+use MissionDP\Models\Donor;
 use MissionDP\Settings\SettingsService;
 
 defined( 'ABSPATH' ) || exit;
@@ -58,6 +60,27 @@ class ReportingService {
 	 */
 	private function is_test_mode(): bool {
 		return (bool) $this->settings->get( 'test_mode' );
+	}
+
+	/**
+	 * Get the site's currency code, in lowercase like stored donations.
+	 *
+	 * @return string
+	 */
+	public function site_currency(): string {
+		return strtolower( (string) $this->settings->get( 'currency', 'USD' ) );
+	}
+
+	/**
+	 * Get the prepare() args for DonorDataStore::OTHER_CURRENCIES_JOIN.
+	 *
+	 * @param bool $is_test Whether to look at test donations.
+	 * @return array{0: string, 1: int, 2: string}
+	 */
+	private function other_currencies_args( bool $is_test ): array {
+		global $wpdb;
+
+		return [ $wpdb->prefix . 'missiondp_transactions', (int) $is_test, $this->site_currency() ];
 	}
 
 	/**
@@ -131,7 +154,92 @@ class ReportingService {
 	}
 
 	/**
-	 * Get donor summary stats.
+	 * Get what a donor has given in each currency.
+	 *
+	 * @param Donor     $donor   The donor.
+	 * @param bool|null $is_test Override test mode (null = use settings).
+	 * @return array{totals: array<string, int>, averages: array<string, int>} Keyed by currency code, the site's own first.
+	 */
+	public function donor_giving( Donor $donor, ?bool $is_test = null ): array {
+		return $this->donors_giving( [ $donor ], $is_test )[ $donor->id ];
+	}
+
+	/**
+	 * Get what each donor has given in each currency.
+	 *
+	 * Donors can be imported with a total but no donations behind it. The part of
+	 * a stored total that donations don't explain counts as the site's currency.
+	 *
+	 * @param Donor[]   $donors  Donors.
+	 * @param bool|null $is_test Override test mode (null = use settings).
+	 * @return array<int, array{totals: array<string, int>, averages: array<string, int>}> Keyed by donor ID.
+	 */
+	public function donors_giving( array $donors, ?bool $is_test = null ): array {
+		global $wpdb;
+
+		if ( ! $donors ) {
+			return [];
+		}
+
+		$is_test   ??= $this->is_test_mode();
+		$site        = strtoupper( $this->site_currency() );
+		$ids         = array_map( static fn( Donor $donor ): int => (int) $donor->id, $donors );
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		$net         = self::TX_NET_AMOUNT_SQL;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT donor_id, currency, SUM({$net}) AS total, COUNT(*) AS donations
+				FROM %i
+				WHERE donor_id IN ( {$placeholder} ) AND status = 'completed' AND is_test = %d
+				GROUP BY donor_id, currency
+				ORDER BY currency ASC",
+				$wpdb->prefix . 'missiondp_transactions',
+				...[ ...$ids, (int) $is_test ]
+			),
+			ARRAY_A
+		);
+
+		$given = [];
+		foreach ( $rows ?: [] as $row ) {
+			$given[ (int) $row['donor_id'] ][ strtoupper( $row['currency'] ) ] = [
+				'total' => (int) $row['total'],
+				'count' => (int) $row['donations'],
+			];
+		}
+
+		$giving = [];
+		foreach ( $donors as $donor ) {
+			$by_currency = $given[ $donor->id ] ?? [];
+			$total       = $is_test ? $donor->test_total_donated : $donor->total_donated;
+			$count       = $is_test ? $donor->test_transaction_count : $donor->transaction_count;
+
+			$site_total = ( $by_currency[ $site ]['total'] ?? 0 ) + max( 0, $total - array_sum( array_column( $by_currency, 'total' ) ) );
+			$site_count = ( $by_currency[ $site ]['count'] ?? 0 ) + max( 0, $count - array_sum( array_column( $by_currency, 'count' ) ) );
+
+			// Added first so the site's currency leads.
+			$by_currency = [
+				$site => [
+					'total' => $site_total,
+					'count' => $site_count,
+				],
+			] + $by_currency;
+			$by_currency = array_filter( $by_currency, static fn( array $row ): bool => $row['total'] > 0 );
+
+			$giving[ $donor->id ] = [
+				'totals'   => array_map( static fn( array $row ): int => $row['total'], $by_currency ),
+				'averages' => array_map(
+					static fn( array $row ): int => (int) round( $row['total'] / $row['count'] ),
+					array_filter( $by_currency, static fn( array $row ): bool => $row['count'] > 0 )
+				),
+			];
+		}
+
+		return $giving;
+	}
+
+	/**
+	 * Get donor summary stats. Amounts cover the site's currency only.
 	 *
 	 * @return array{total_donors: int, top_donor_name: string, top_donor_total: int, average_donated: int, repeat_donors: int}
 	 */
@@ -146,23 +254,30 @@ class ReportingService {
 			$wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE %i > 0', $table, $count_col )
 		);
 
+		$other_currencies = $this->other_currencies_args( $this->is_test_mode() );
+
 		$top_donor = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT first_name, last_name, %i AS top_donated FROM %i WHERE %i > 0 ORDER BY %i DESC LIMIT 1',
+				'SELECT d.first_name, d.last_name, d.%i - COALESCE(oc.total, 0) AS top_donated
+				FROM %i AS d' . DonorDataStore::OTHER_CURRENCIES_JOIN . '
+				WHERE d.%i > 0 AND d.%i > COALESCE(oc.total, 0)
+				ORDER BY top_donated DESC LIMIT 1',
 				$donated_col,
 				$table,
-				$count_col,
-				$donated_col
+				...[ ...$other_currencies, $count_col, $donated_col ]
 			),
 			ARRAY_A
 		);
 
+		// Donors who only gave in another currency would drag the average down.
 		$average_donated = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				'SELECT COALESCE(AVG(%i), 0) FROM %i WHERE %i > 0',
+				'SELECT COALESCE(AVG(d.%i - COALESCE(oc.total, 0)), 0)
+				FROM %i AS d' . DonorDataStore::OTHER_CURRENCIES_JOIN . '
+				WHERE d.%i > 0 AND ( oc.donor_id IS NULL OR d.%i > oc.total )',
 				$donated_col,
 				$table,
-				$count_col
+				...[ ...$other_currencies, $count_col, $donated_col ]
 			)
 		);
 
@@ -190,11 +305,13 @@ class ReportingService {
 	/**
 	 * Get detail stats for a single donor (is_recurring, is_top_donor).
 	 *
-	 * @param \MissionDP\Models\Donor $donor   The donor.
-	 * @param bool|null             $is_test Override test mode (null = use settings).
+	 * Top donors are ranked by what they gave in the site's currency.
+	 *
+	 * @param Donor     $donor   The donor.
+	 * @param bool|null $is_test Override test mode (null = use settings).
 	 * @return array{is_recurring: bool, is_top_donor: bool}
 	 */
-	public function donor_detail_stats( \MissionDP\Models\Donor $donor, ?bool $is_test = null ): array {
+	public function donor_detail_stats( Donor $donor, ?bool $is_test = null ): array {
 		global $wpdb;
 
 		$test_mode   = $is_test ?? $this->is_test_mode();
@@ -203,8 +320,7 @@ class ReportingService {
 		$donated_col = $test_mode ? 'test_total_donated' : 'total_donated';
 		$count_col   = $test_mode ? 'test_transaction_count' : 'transaction_count';
 
-		$donor_donated = $test_mode ? $donor->test_total_donated : $donor->total_donated;
-		$donor_count   = $test_mode ? $donor->test_transaction_count : $donor->transaction_count;
+		$donor_donated = $this->donor_giving( $donor, $test_mode )['totals'][ strtoupper( $this->site_currency() ) ] ?? 0;
 
 		$has_sub = (bool) $wpdb->get_var(
 			$wpdb->prepare( 'SELECT 1 FROM %i WHERE donor_id = %d AND status = \'active\' AND is_test = %d LIMIT 1', $sub_table, $donor->id, (int) $test_mode )
@@ -215,14 +331,13 @@ class ReportingService {
 		);
 		$is_top       = false;
 
-		if ( $total_donors > 0 && $donor_count > 0 ) {
+		if ( $total_donors > 0 && $donor_donated > 0 ) {
 			$rank   = (int) $wpdb->get_var(
 				$wpdb->prepare(
-					'SELECT COUNT(*) FROM %i WHERE %i > %d AND %i > 0',
+					'SELECT COUNT(*) FROM %i AS d' . DonorDataStore::OTHER_CURRENCIES_JOIN . '
+					WHERE d.%i - COALESCE(oc.total, 0) > %d AND d.%i > 0',
 					$donor_table,
-					$donated_col,
-					$donor_donated,
-					$count_col
+					...[ ...$this->other_currencies_args( $test_mode ), $donated_col, $donor_donated, $count_col ]
 				)
 			);
 			$is_top = $rank < max( 1, (int) ceil( $total_donors * 0.1 ) );
