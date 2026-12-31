@@ -4,6 +4,7 @@
  * Handles annual and per-transaction PDF receipt downloads.
  */
 import { getContext } from '@wordpress/interactivity';
+import { buildRestUrl } from '@shared/rest-url';
 
 export const receiptsActions = {
   /**
@@ -15,7 +16,11 @@ export const receiptsActions = {
   downloadAnnualReceipt() {
     const ctx = getContext();
     const { year } = ctx.receipt;
-    const url = `${ ctx.restUrl }donor-dashboard/receipts/${ year }/pdf?_wpnonce=${ ctx.nonce }`;
+    const url = buildRestUrl(
+      ctx.restUrl,
+      `donor-dashboard/receipts/${ year }/pdf`,
+      { _wpnonce: ctx.nonce }
+    );
     window.open( url, '_blank' );
   },
 
@@ -28,7 +33,11 @@ export const receiptsActions = {
   downloadTransactionReceipt() {
     const ctx = getContext();
     const { id } = ctx.txn;
-    const url = `${ ctx.restUrl }donor-dashboard/transactions/${ id }/receipt?_wpnonce=${ ctx.nonce }`;
+    const url = buildRestUrl(
+      ctx.restUrl,
+      `donor-dashboard/transactions/${ id }/receipt`,
+      { _wpnonce: ctx.nonce }
+    );
     window.open( url, '_blank' );
   },
 };

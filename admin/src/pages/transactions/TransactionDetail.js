@@ -15,6 +15,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
 import { formatAmount } from '@shared/currency';
 import { minorToMajor, majorToMinor } from '@shared/currencies';
+import { buildRestUrl } from '@shared/rest-url';
 import Toast from '../../components/Toast';
 import StatusBadge from '../../components/StatusBadge';
 import ActionsDropdown from '../../components/ActionsDropdown';
@@ -306,8 +307,11 @@ export default function TransactionDetail( { id } ) {
                 label: __( 'Download PDF', 'mission-donation-platform' ),
                 icon: <DownloadIcon />,
                 onClick: () => {
+                  const { restUrl, restNonce } = window.missiondpAdmin;
                   window.open(
-                    `${ window.missiondpAdmin.restUrl }transactions/${ id }/receipt-pdf?_wpnonce=${ window.missiondpAdmin.restNonce }`,
+                    buildRestUrl( restUrl, `transactions/${ id }/receipt-pdf`, {
+                      _wpnonce: restNonce,
+                    } ),
                     '_blank'
                   );
                 },
@@ -316,8 +320,14 @@ export default function TransactionDetail( { id } ) {
                 label: __( 'Export CSV', 'mission-donation-platform' ),
                 icon: <FileIcon />,
                 onClick: () => {
+                  const { restUrl, restNonce } = window.missiondpAdmin;
                   window.open(
-                    `${ window.missiondpAdmin.restUrl }export/download?type=transactions&id=${ id }&format=csv&_wpnonce=${ window.missiondpAdmin.restNonce }`,
+                    buildRestUrl( restUrl, 'export/download', {
+                      type: 'transactions',
+                      id,
+                      format: 'csv',
+                      _wpnonce: restNonce,
+                    } ),
                     '_blank'
                   );
                 },

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { __, _x, sprintf } from '@wordpress/i18n';
+import { buildRestUrl } from '@shared/rest-url';
 import {
   IMPORT_JOB_STATUS,
   IMPORT_MAX_BYTES as MAX_BYTES,
@@ -380,12 +381,12 @@ export default function ImportPanel() {
   };
 
   const handleDownloadTemplate = ( templateType ) => {
-    const qs = new URLSearchParams( {
-      type: templateType,
-      _wpnonce: window.missiondpAdmin?.restNonce,
-    } );
+    const { restUrl, restNonce } = window.missiondpAdmin ?? {};
     window.open(
-      `${ window.missiondpAdmin?.restUrl }import/template?${ qs.toString() }`,
+      buildRestUrl( restUrl, 'import/template', {
+        type: templateType,
+        _wpnonce: restNonce,
+      } ),
       '_blank'
     );
   };

@@ -6,6 +6,7 @@
 import { getContext } from '@wordpress/interactivity';
 import { t } from '@shared/context-i18n';
 import { formatAmount } from '@shared/currency';
+import { buildRestUrl } from '@shared/rest-url';
 
 /**
  * Format a date string from the REST API into a short display format.
@@ -61,24 +62,15 @@ async function fetchHistory( ctx ) {
   const { history } = ctx;
   history.loading = true;
 
-  const params = new URLSearchParams( {
-    page: history.page,
-    per_page: history.perPage,
-  } );
-
-  if ( history.filterYear ) {
-    params.set( 'year', history.filterYear );
-  }
-  if ( history.filterCampaign ) {
-    params.set( 'campaign_id', history.filterCampaign );
-  }
-  if ( history.filterType ) {
-    params.set( 'type', history.filterType );
-  }
-
   try {
     const response = await fetch(
-      `${ ctx.restUrl }donor-dashboard/transactions?${ params }`,
+      buildRestUrl( ctx.restUrl, 'donor-dashboard/transactions', {
+        page: history.page,
+        per_page: history.perPage,
+        year: history.filterYear,
+        campaign_id: history.filterCampaign,
+        type: history.filterType,
+      } ),
       {
         credentials: 'same-origin',
         headers: { 'X-WP-Nonce': ctx.nonce },
