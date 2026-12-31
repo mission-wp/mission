@@ -354,6 +354,38 @@ class StatementSenderTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Donors get the site's language, even when an admin with another language sends it.
+	 */
+	public function test_statements_use_the_language_of_the_site(): void {
+		$donor = $this->create_giver( 'one@example.com' );
+		$admin = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		update_user_meta( $admin, 'locale', 'es_ES' );
+		wp_set_current_user( $admin );
+		$_GET['_locale']        = 'user';
+		$_SERVER['HTTP_ACCEPT'] = 'application/json';
+		$this->assertSame( 'es_ES', determine_locale() );
+
+		$locales       = [];
+		$this->on_mail = static function () use ( &$locales ): bool {
+			$locales['email'] = determine_locale();
+			return true;
+		};
+		$on_pdf        = static function ( string $html ) use ( &$locales ): string {
+			$locales['pdf'] = determine_locale();
+			return $html;
+		};
+		add_filter( 'mission_receipt_html', $on_pdf );
+		$this->sender->send_to_donor( $donor, self::YEAR );
+		$after = determine_locale();
+
+		remove_filter( 'mission_receipt_html', $on_pdf );
+		unset( $_GET['_locale'], $_SERVER['HTTP_ACCEPT'] );
+
+		$this->assertSame( [ 'pdf' => 'en_US', 'email' => 'en_US' ], $locales );
+		$this->assertSame( 'es_ES', $after );
+	}
+
+	/**
 	 * A donor who already has their statement isn't emailed again because a re-send failed.
 	 */
 	public function test_failed_resend_does_not_lead_to_a_repeat(): void {

@@ -122,20 +122,27 @@ class StatementSender {
 		};
 		add_action( 'wp_mail_failed', $capture );
 
+		// Donors get the site's language, not that of the admin whose request this may be.
+		$switched = switch_to_locale( get_locale() );
+		$pdf      = false;
+		$sent     = false;
+
 		try {
-			$pdf = $this->statements->build( $donor, $statement->tax_year );
-
-			if ( ! $pdf ) {
-				$statement->delete();
-				return $requested ? __( 'This donor has no donations for that year.', 'mission-donation-platform' ) : null;
-			}
-
-			$sent = $this->email->send_annual_statement( $donor, $statement->tax_year, $pdf );
+			$pdf  = $this->statements->build( $donor, $statement->tax_year );
+			$sent = $pdf && $this->email->send_annual_statement( $donor, $statement->tax_year, $pdf );
 		} catch ( \Throwable $e ) {
-			$sent       = false;
 			$mail_error = $e->getMessage();
 		} finally {
 			remove_action( 'wp_mail_failed', $capture );
+
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+
+		if ( null === $pdf ) {
+			$statement->delete();
+			return $requested ? __( 'This donor has no donations for that year.', 'mission-donation-platform' ) : null;
 		}
 
 		if ( ! $sent ) {
