@@ -25,6 +25,13 @@ class GiveWPSource {
 	private array $table_exists = [];
 
 	/**
+	 * Cached column presence keyed by table suffix, then column.
+	 *
+	 * @var array<string, array<string, bool>>
+	 */
+	private array $columns = [];
+
+	/**
 	 * Cached form ID => campaign ID junction map.
 	 *
 	 * @var array<int, int>|null
@@ -67,6 +74,52 @@ class GiveWPSource {
 		$this->table_exists[ $table ] = $exists;
 
 		return $exists;
+	}
+
+	/**
+	 * Whether a GiveWP table has a column. Inspects one row instead of SHOW
+	 * COLUMNS so it also works on SQLite-based WordPress.
+	 *
+	 * @param string $suffix Table suffix.
+	 * @param string $column Column name.
+	 */
+	public function has_column( string $suffix, string $column ): bool {
+		global $wpdb;
+
+		if ( empty( $this->columns[ $suffix ] ) ) {
+			$row = $this->table_exists( $suffix )
+				? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i LIMIT 1', $this->table( $suffix ) ), ARRAY_A )
+				: null;
+
+			$this->columns[ $suffix ] = array_fill_keys( array_keys( $row ?: [] ), true );
+		}
+
+		return isset( $this->columns[ $suffix ][ $column ] );
+	}
+
+	/**
+	 * Load whole rows matching a set of IDs. Read optional columns with `??`,
+	 * since older GiveWP versions lack some.
+	 *
+	 * @param string            $suffix Table suffix.
+	 * @param string            $column ID column to match.
+	 * @param array<int|string> $ids    IDs to look up.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function rows( string $suffix, string $column, array $ids ): array {
+		global $wpdb;
+
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+
+		if ( empty( $ids ) ) {
+			return [];
+		}
+
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		$sql          = "SELECT * FROM %i WHERE %i IN ( {$placeholders} )";
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- identifiers use %i, values use counted %d placeholders.
+		return $wpdb->get_results( $wpdb->prepare( $sql, array_merge( [ $this->table( $suffix ), $column ], $ids ) ), ARRAY_A ) ?: [];
 	}
 
 	/**
@@ -146,6 +199,20 @@ class GiveWPSource {
 	 */
 	public function donor_meta( array $donor_ids, array $meta_keys ): array {
 		return $this->load_meta( 'donormeta', 'donor_id', $donor_ids, $meta_keys );
+	}
+
+	/**
+	 * Batch-load subscription meta for a set of subscription IDs.
+	 *
+	 * @param int[]    $subscription_ids Subscription IDs.
+	 * @param string[] $meta_keys        Meta keys to load.
+	 *
+	 * @return array<int, array<string, string>> Map of subscription ID => meta key => value.
+	 */
+	public function subscription_meta( array $subscription_ids, array $meta_keys ): array {
+		return $this->table_exists( 'subscriptionmeta' )
+			? $this->load_meta( 'subscriptionmeta', 'subscription_id', $subscription_ids, $meta_keys )
+			: [];
 	}
 
 	/**

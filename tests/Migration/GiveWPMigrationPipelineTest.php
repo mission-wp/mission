@@ -37,6 +37,21 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 	private const BATCH_SIZE = 2;
 
 	/**
+	 * Fixture GiveWP tables.
+	 */
+	private const GIVE_TABLES = [
+		'give_donors',
+		'give_donormeta',
+		'give_donationmeta',
+		'give_subscriptions',
+		'give_subscriptionmeta',
+		'give_campaigns',
+		'give_campaign_forms',
+		'give_funds',
+		'give_revenue',
+	];
+
+	/**
 	 * Service under test.
 	 *
 	 * @var MigrationService
@@ -138,6 +153,34 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 				form_id int(10) NOT NULL
 			)"
 		);
+
+		$wpdb->query(
+			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}give_funds (
+				id bigint(20) NOT NULL AUTO_INCREMENT,
+				title varchar(255) NOT NULL DEFAULT '',
+				is_default tinyint(1) NOT NULL DEFAULT 0,
+				PRIMARY KEY (id)
+			)"
+		);
+
+		$wpdb->query(
+			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}give_revenue (
+				id bigint(20) NOT NULL AUTO_INCREMENT,
+				donation_id bigint(20) NOT NULL DEFAULT 0,
+				fund_id bigint(20) DEFAULT NULL,
+				PRIMARY KEY (id)
+			)"
+		);
+
+		$wpdb->query(
+			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}give_subscriptionmeta (
+				meta_id bigint(20) NOT NULL AUTO_INCREMENT,
+				subscription_id bigint(20) NOT NULL DEFAULT 0,
+				meta_key varchar(255) DEFAULT NULL,
+				meta_value longtext,
+				PRIMARY KEY (meta_id)
+			)"
+		);
 	}
 
 	/**
@@ -146,7 +189,7 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 	public static function tear_down_after_class(): void {
 		global $wpdb;
 
-		foreach ( [ 'give_donors', 'give_donormeta', 'give_donationmeta', 'give_subscriptions', 'give_campaigns', 'give_campaign_forms' ] as $table ) {
+		foreach ( self::GIVE_TABLES as $table ) {
 			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$table}" );
 		}
 
@@ -173,7 +216,7 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 
 		global $wpdb;
 
-		foreach ( [ 'give_donors', 'give_donormeta', 'give_donationmeta', 'give_subscriptions', 'give_campaigns', 'give_campaign_forms' ] as $table ) {
+		foreach ( self::GIVE_TABLES as $table ) {
 			$wpdb->query( "DELETE FROM {$wpdb->prefix}{$table}" );
 		}
 
@@ -406,7 +449,7 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		);
 		$s1 = (int) $wpdb->insert_id;
 
-		// S2: finished daily subscription (lossy cadence, terminal status).
+		// S2: finished daily subscription (custom cadence, terminal status).
 		$wpdb->insert(
 			"{$wpdb->prefix}give_subscriptions",
 			[
@@ -616,7 +659,7 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( 'pending', $p2->status );
 		$this->assertSame( $drive->id, $p2->campaign_id, 'Campaign should resolve via the form junction.' );
 
-		// Subscriptions: statuses, frequencies, and lossy cadence metadata.
+		// Subscriptions: statuses and frequencies.
 		$this->assertSame( 2, Subscription::count() );
 
 		$s1_map = Subscription::find_ids_by_meta( '_givewp_subscription_id', [ $ids['s1'] ] );
@@ -630,9 +673,8 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$s2_map = Subscription::find_ids_by_meta( '_givewp_subscription_id', [ $ids['s2'] ] );
 		$s2     = Subscription::find( $s2_map[ (string) $ids['s2'] ] );
 		$this->assertSame( 'cancelled', $s2->status );
-		$this->assertSame( 'monthly', $s2->frequency, 'Daily cadence has no Mission equivalent.' );
+		$this->assertSame( 'daily', $s2->frequency );
 		$this->assertSame( 'completed', $s2->get_meta( '_givewp_original_status' ) );
-		$this->assertSame( 'day:1', $s2->get_meta( '_givewp_billing_period' ) );
 
 		// Renewal linkage: P5 is a child of P4 within subscription S1.
 		$p4_map = Transaction::find_ids_by_meta( '_givewp_payment_id', [ $ids['p4'] ] );
@@ -640,7 +682,8 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$p4     = Transaction::find( $p4_map[ (string) $ids['p4'] ] );
 		$p5     = Transaction::find( $p5_map[ (string) $ids['p5'] ] );
 
-		$this->assertSame( 'recurring', $p4->type );
+		$this->assertSame( 'monthly', $p4->type );
+		$this->assertSame( 'daily', $p2->type, 'A plan\'s first donation counts as recurring even without a link to the plan.' );
 		$this->assertSame( $s1->id, $p4->subscription_id );
 		$this->assertSame( $s1->id, $p5->subscription_id );
 		$this->assertSame( $p4->id, $p5->parent_id );
@@ -1167,4 +1210,81 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$dana = $this->migrated( Donor::class, '_givewp_donor_id', $ids['dana'] );
 		$this->assertSame( '2026-01-01 06:20:00', $dana->first_transaction );
 	}
+
+	// -------------------------------------------------------------------------
+	// Recurring donations
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Insert a GiveWP subscription with its first donation and renewals.
+	 *
+	 * @param array<string, mixed> $row     Subscription columns.
+	 * @param string[]             $dates   Local dates of its donations, first one first.
+	 * @param string               $gateway Gateway of the donations.
+	 * @return array{id: int, payments: int[]} Source IDs.
+	 */
+	private function give_subscription( array $row, array $dates, string $gateway = 'stripe' ): array {
+		global $wpdb;
+
+		$donor = $this->give_donor( uniqid( 'donor' ) . '@example.com', 'Rosa Diaz' );
+		$meta  = [
+			'_give_payment_total'         => '25.00',
+			'_give_payment_currency'      => 'USD',
+			'_give_payment_gateway'       => $gateway,
+			'_give_payment_mode'          => 'live',
+			'_give_payment_donor_id'      => (string) $donor,
+			'_give_is_donation_recurring' => '1',
+		];
+
+		$payments = [];
+		foreach ( $dates as $index => $date ) {
+			$payments[] = $this->give_payment( $index ? 'give_subscription' : 'publish', $meta, $payments[0] ?? 0, $date );
+		}
+
+		$wpdb->insert(
+			"{$wpdb->prefix}give_subscriptions",
+			$row + [
+				'customer_id'       => $donor,
+				'recurring_amount'  => '25.00',
+				'parent_payment_id' => $payments[0] ?? 0,
+				'created'           => $dates[0] ?? '2026-09-01 09:00:00',
+				'profile_id'        => 'sub_' . $donor,
+			]
+		);
+
+		return [
+			'id'       => (int) $wpdb->insert_id,
+			'payments' => $payments,
+		];
+	}
+
+	/**
+	 * A gift every two weeks stays that way, and its next payment is counted
+	 * from the last one because GiveWP's own date is a week early.
+	 */
+	public function test_custom_schedule_is_kept(): void {
+		update_option( 'timezone_string', 'America/Chicago' );
+
+		$give = $this->give_subscription(
+			[
+				'period'     => 'week',
+				'frequency'  => 2,
+				'expiration' => '2026-10-09 23:59:59',
+			],
+			[ '2026-09-04 09:00:00', '2026-09-18 09:00:00', '2026-10-02 09:00:00' ]
+		);
+		$this->migrate();
+
+		$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $give['id'] );
+		$this->assertSame( 'every_2_weeks', $subscription->frequency );
+		$this->assertSame( '2026-10-16 14:00:00', $subscription->date_next_renewal );
+		$this->assertSame( 2, $subscription->renewal_count );
+
+		foreach ( $give['payments'] as $payment_id ) {
+			$transaction = $this->migrated( Transaction::class, '_givewp_payment_id', $payment_id );
+			$this->assertSame( 'every_2_weeks', $transaction->type );
+			$this->assertSame( $subscription->id, $transaction->subscription_id );
+		}
+	}
+
 }

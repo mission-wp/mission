@@ -34,13 +34,6 @@ class SubscriptionReader {
 	];
 
 	/**
-	 * Cached column presence for the subscriptions table.
-	 *
-	 * @var array<string, bool>|null
-	 */
-	private ?array $columns = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param GiveWPSource $source   Source DB access.
@@ -121,6 +114,7 @@ class SubscriptionReader {
 		$parent_ids  = array_map( static fn( array $row ): int => (int) $row['parent_payment_id'], $rows );
 		$parent_meta = $this->source->donation_meta( $parent_ids, self::PARENT_META_KEYS );
 
+		$next_dates        = ( new RenewalDateReader() )->for_subscriptions( $rows );
 		$form_campaign_map = $this->source->form_campaign_map();
 		$records           = [];
 
@@ -158,7 +152,7 @@ class SubscriptionReader {
 				'is_test'                 => $is_test,
 				'date_created'            => DateConverter::to_utc( $row['created'] ),
 				'date_next_renewal'       => in_array( $status, [ Subscription::STATUS_ACTIVE, Subscription::STATUS_PAST_DUE ], true )
-					? DateConverter::to_utc( $row['expiration'] ?? null )
+					? $next_dates[ (int) $row['id'] ]
 					: null,
 				'source_donor_id'         => (int) $row['customer_id'],
 				'source_campaign_id'      => $source_campaign_id,
@@ -221,7 +215,7 @@ class SubscriptionReader {
 	 * back to the parent payment's mode meta.
 	 */
 	private function test_mode_condition(): string {
-		if ( $this->has_column( 'payment_mode' ) ) {
+		if ( $this->source->has_column( 'subscriptions', 'payment_mode' ) ) {
 			return 's.payment_mode = %s';
 		}
 
@@ -234,31 +228,10 @@ class SubscriptionReader {
 	 * @return array<int, mixed>
 	 */
 	private function test_mode_params(): array {
-		if ( $this->has_column( 'payment_mode' ) ) {
+		if ( $this->source->has_column( 'subscriptions', 'payment_mode' ) ) {
 			return [ 'test' ];
 		}
 
 		return [ $this->source->table( 'donationmeta' ), '_give_payment_mode', 'test' ];
-	}
-
-	/**
-	 * Whether the subscriptions table has a column. Inspects one row instead
-	 * of SHOW COLUMNS so it also works on SQLite-based WordPress.
-	 *
-	 * @param string $column Column name.
-	 */
-	private function has_column( string $column ): bool {
-		global $wpdb;
-
-		if ( null === $this->columns ) {
-			$row = $wpdb->get_row(
-				$wpdb->prepare( 'SELECT * FROM %i LIMIT 1', $this->source->table( 'subscriptions' ) ),
-				ARRAY_A
-			);
-
-			$this->columns = array_fill_keys( array_keys( $row ?: [] ), true );
-		}
-
-		return isset( $this->columns[ $column ] );
 	}
 }

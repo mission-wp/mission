@@ -8,45 +8,34 @@
 namespace MissionDP\Migration\Migrators\GiveWP\Maps;
 
 use MissionDP\Constants\Frequency;
+use MissionDP\Subscriptions\Schedule;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Maps GiveWP (period, frequency multiplier) pairs to Mission frequencies.
- *
- * GiveWP supports arbitrary cadences (every 2 weeks, every 6 months, daily)
- * that Mission does not. Those map lossily to 'monthly'; the writer records
- * the original cadence in subscription meta and surfaces a warning.
+ * Maps GiveWP (period, frequency multiplier) pairs to Mission schedules.
  */
 class FrequencyMap {
 
 	/**
-	 * Map a GiveWP period + frequency to a Mission frequency.
+	 * Map a GiveWP period + frequency to a Mission schedule.
 	 *
 	 * @param string $period    GiveWP period (day, week, month, quarter, year).
 	 * @param int    $frequency GiveWP frequency multiplier (1 = every period).
 	 *
-	 * @return array{frequency: string, lossy: bool}
+	 * @return array{frequency: string, lossy: bool} Lossy when the period is unknown and monthly is a guess.
 	 */
 	public static function map( string $period, int $frequency ): array {
-		$exact = match ( true ) {
-			'week' === $period && 1 === $frequency => Frequency::WEEKLY,
-			'month' === $period && 1 === $frequency => Frequency::MONTHLY,
-			'month' === $period && 3 === $frequency, 'quarter' === $period && 1 === $frequency => Frequency::QUARTERLY,
-			'year' === $period && 1 === $frequency => Frequency::ANNUALLY,
-			default => null,
-		};
+		// Rows from before GiveWP had multipliers can hold 0.
+		$count = max( 1, $frequency );
 
-		if ( null !== $exact ) {
-			return [
-				'frequency' => $exact,
-				'lossy'     => false,
-			];
-		}
+		$schedule = 'quarter' === $period
+			? Schedule::from_interval( 'month', 3 * $count )
+			: Schedule::from_interval( $period, $count );
 
 		return [
-			'frequency' => Frequency::MONTHLY,
-			'lossy'     => true,
+			'frequency' => $schedule ?? Frequency::MONTHLY,
+			'lossy'     => null === $schedule,
 		];
 	}
 }

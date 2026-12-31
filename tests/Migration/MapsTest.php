@@ -112,14 +112,41 @@ class MapsTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Unsupported cadences fall back to monthly and are flagged lossy.
+	 * Other cadences keep their schedule, however GiveWP spelled it.
 	 */
-	public function test_frequency_lossy_mappings(): void {
-		foreach ( [ [ 'day', 1 ], [ 'week', 2 ], [ 'month', 6 ], [ 'year', 2 ], [ 'half_year', 1 ] ] as $pair ) {
-			$result = FrequencyMap::map( $pair[0], $pair[1] );
-			$this->assertSame( 'monthly', $result['frequency'], "{$pair[0]} x{$pair[1]}" );
-			$this->assertTrue( $result['lossy'], "{$pair[0]} x{$pair[1]} should be lossy" );
+	public function test_frequency_custom_mappings(): void {
+		$expected = [
+			'daily'          => [ 'day', 1 ],
+			'every_2_weeks'  => [ 'week', 2 ],
+			'every_6_months' => [ 'quarter', 2 ],
+			'annually'       => [ 'month', 12 ],
+			'every_2_years'  => [ 'year', 2 ],
+			// Old rows can have no multiplier.
+			'monthly'        => [ 'month', 0 ],
+		];
+
+		foreach ( $expected as $frequency => $pair ) {
+			$this->assertSame(
+				[
+					'frequency' => $frequency,
+					'lossy'     => false,
+				],
+				FrequencyMap::map( ...$pair )
+			);
 		}
+	}
+
+	/**
+	 * A period GiveWP never had falls back to monthly and is flagged lossy.
+	 */
+	public function test_frequency_lossy_mapping(): void {
+		$this->assertSame(
+			[
+				'frequency' => 'monthly',
+				'lossy'     => true,
+			],
+			FrequencyMap::map( 'half_year', 1 )
+		);
 	}
 
 	// -------------------------------------------------------------------------

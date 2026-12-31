@@ -13,6 +13,7 @@ use MissionDP\Constants\Frequency;
 use MissionDP\Migration\AmountConverter;
 use MissionDP\Migration\DateConverter;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
+use MissionDP\Migration\Migrators\GiveWP\Maps\FrequencyMap;
 use MissionDP\Migration\Migrators\GiveWP\Maps\GatewayMap;
 use MissionDP\Migration\Migrators\GiveWP\Maps\StatusMap;
 use MissionDP\Models\Transaction;
@@ -44,6 +45,8 @@ class PaymentReader {
 		'_give_is_donation_recurring',
 	];
 
+	private SubscriptionLookup $subscriptions;
+
 	/**
 	 * Constructor.
 	 *
@@ -53,7 +56,9 @@ class PaymentReader {
 	public function __construct(
 		private GiveWPSource $source,
 		private string $currency,
-	) {}
+	) {
+		$this->subscriptions = new SubscriptionLookup( $source );
+	}
 
 	/**
 	 * Count migratable donations.
@@ -118,6 +123,7 @@ class PaymentReader {
 		$payment_ids = array_map( static fn( array $row ): int => (int) $row['ID'], $rows );
 		$meta        = $this->source->donation_meta( $payment_ids, self::META_KEYS );
 
+		$subscriptions     = $this->subscriptions->for_payments( $rows, $meta );
 		$form_campaign_map = $this->source->form_campaign_map();
 		$records           = [];
 
@@ -130,10 +136,15 @@ class PaymentReader {
 			$amount   = AmountConverter::to_minor_units( (string) ( $m['_give_payment_total'] ?? '0' ), $currency );
 			$date     = DateConverter::post_date_utc( $row );
 
-			$source_subscription_id = (int) ( $m['subscription_id'] ?? 0 );
-			$is_recurring           = $source_subscription_id > 0
+			$subscription = $subscriptions[ $payment_id ] ?? null;
+			$is_recurring = ! empty( $m['subscription_id'] )
 				|| ! empty( $m['_give_is_donation_recurring'] )
 				|| (int) $row['post_parent'] > 0;
+
+			// Without its subscription, all that is left to know is that the donation was recurring.
+			$type = $subscription
+				? FrequencyMap::map( (string) $subscription['period'], (int) $subscription['frequency'] )['frequency']
+				: ( $is_recurring ? 'recurring' : Frequency::ONE_TIME );
 
 			$form_id            = (int) ( $m['_give_payment_form_id'] ?? 0 );
 			$source_campaign_id = (int) ( $m['_give_campaign_id'] ?? 0 );
@@ -144,7 +155,7 @@ class PaymentReader {
 			$record = [
 				'source_id'              => $payment_id,
 				'status'                 => $status,
-				'type'                   => $is_recurring ? 'recurring' : Frequency::ONE_TIME,
+				'type'                   => $type,
 				'amount'                 => $amount,
 				'total_amount'           => $amount,
 				'currency'               => $currency,
@@ -160,7 +171,7 @@ class PaymentReader {
 				'source_campaign_id'     => $source_campaign_id,
 				'source_form_id'         => $form_id,
 				'campaign_title'         => (string) ( $m['_give_payment_form_title'] ?? '' ),
-				'source_subscription_id' => $source_subscription_id,
+				'source_subscription_id' => (int) ( $subscription['id'] ?? 0 ),
 				'source_parent_id'       => (int) $row['post_parent'],
 				'meta'                   => [],
 			];
