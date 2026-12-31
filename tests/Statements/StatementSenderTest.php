@@ -366,6 +366,34 @@ class StatementSenderTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A batch that crashes every time pauses the run instead of losing one donor after another.
+	 */
+	public function test_repeated_crashes_pause_the_run(): void {
+		foreach ( range( 1, 8 ) as $i ) {
+			$this->create_giver( "donor{$i}@example.com" );
+		}
+		$crash = static function (): void {
+			throw new \RuntimeException( 'Another plugin crashed.' );
+		};
+		add_action( 'mission_statement_sent', $crash );
+
+		$this->run->start( self::YEAR );
+		$crashes = 0;
+		foreach ( range( 1, 7 ) as $i ) {
+			try {
+				$this->run_batch();
+			} catch ( \RuntimeException ) {
+				++$crashes;
+			}
+		}
+		remove_action( 'mission_statement_sent', $crash );
+
+		$this->assertSame( 5, $crashes );
+		$this->assertSame( StatementRun::PAUSED, $this->run->status()['status'] );
+		$this->assertStringContainsString( 'error log', $this->run->status()['error'] );
+	}
+
+	/**
 	 * Bad addresses pause the run, but resuming reaches everyone behind them and ends.
 	 */
 	public function test_bad_addresses_do_not_block_other_donors(): void {

@@ -273,8 +273,21 @@ class StatementRun {
 			return;
 		}
 
-		$deadline = time() + self::BATCH_SECONDS;
+		if ( $run['failures'] >= self::MAX_FAILURES ) {
+			$this->halt( $run, __( 'Sending keeps stopping partway. Check your site\'s error log, then resume.', 'mission-donation-platform' ) );
+			return;
+		}
+
 		$failures = $run['failures'];
+		$started  = array_merge( $run, [ 'failures' => $failures + 1 ] );
+
+		// If this batch crashes, the next one is already scheduled and the crash counts as a failure.
+		if ( ! $this->state->update( $started, $run ) ) {
+			return;
+		}
+
+		$this->schedule( self::BATCH_INTERVAL );
+		$deadline = time() + self::BATCH_SECONDS;
 
 		foreach ( Statement::next_queued( $run['year'], $this->get_batch_size() ) as $statement ) {
 			$is_retry = '' !== $statement->error;
@@ -294,7 +307,7 @@ class StatementRun {
 			}
 
 			if ( $failures >= self::MAX_FAILURES ) {
-				$this->halt( $run, $error );
+				$this->halt( $started, $error );
 				return;
 			}
 
@@ -305,13 +318,13 @@ class StatementRun {
 
 		if ( $this->count_queued( $run['year'] ) > 0 ) {
 			// A slow mail server may only fit one failure in a batch, so the count carries over.
-			$this->state->update( array_merge( $run, [ 'failures' => $failures ] ), $run );
-			$this->schedule( self::BATCH_INTERVAL );
+			$this->state->update( array_merge( $started, [ 'failures' => $failures ] ), $started );
 			return;
 		}
 
 		// Only one worker gets to delete the run, so it is announced once.
-		if ( $this->state->delete( $run ) ) {
+		if ( $this->state->delete( $started ) ) {
+			$this->unschedule();
 			$this->announce( $run );
 		}
 	}
