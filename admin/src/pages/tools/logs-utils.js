@@ -90,7 +90,7 @@ export function buildLogMessage( entry ) {
 
   switch ( event ) {
     case 'donation_completed': {
-      const amt = data.amount ? formatAmount( data.amount ) : '';
+      const amt = data.amount ? formatAmount( data.amount, data.currency ) : '';
       const name = data.donor_name ? esc( data.donor_name ) : 'a donor';
       return amt
         ? `Payment of <strong>${ amt }</strong> completed for ${ name }`
@@ -98,7 +98,7 @@ export function buildLogMessage( entry ) {
     }
 
     case 'recurring_donation_processed': {
-      const amt = data.amount ? formatAmount( data.amount ) : '';
+      const amt = data.amount ? formatAmount( data.amount, data.currency ) : '';
       const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
       const name = data.donor_name ? esc( data.donor_name ) : 'a donor';
       return amt
@@ -107,7 +107,7 @@ export function buildLogMessage( entry ) {
     }
 
     case 'donation_refunded': {
-      const amt = data.amount ? formatAmount( data.amount ) : '';
+      const amt = data.amount ? formatAmount( data.amount, data.currency ) : '';
       const name = data.donor_name ? esc( data.donor_name ) : 'a donor';
       return amt
         ? `Refund of <strong>${ amt }</strong> processed for ${ name }`
@@ -115,7 +115,7 @@ export function buildLogMessage( entry ) {
     }
 
     case 'payment_failed': {
-      const amt = data.amount ? formatAmount( data.amount ) : '';
+      const amt = data.amount ? formatAmount( data.amount, data.currency ) : '';
       const name = data.donor_name ? esc( data.donor_name ) : 'a donor';
       return amt
         ? `Payment of <strong>${ amt }</strong> failed for ${ name }`
@@ -123,7 +123,7 @@ export function buildLogMessage( entry ) {
     }
 
     case 'subscription_created': {
-      const amt = data.amount ? formatAmount( data.amount ) : '';
+      const amt = data.amount ? formatAmount( data.amount, data.currency ) : '';
       const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
       const name = data.donor_name ? esc( data.donor_name ) : 'a donor';
       return amt
@@ -142,7 +142,9 @@ export function buildLogMessage( entry ) {
     }
 
     case 'subscription_amount_increased': {
-      const amt = data.new_amount ? formatAmount( data.new_amount ) : '';
+      const amt = data.new_amount
+        ? formatAmount( data.new_amount, data.currency )
+        : '';
       const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
       const name = data.donor_name ? esc( data.donor_name ) : 'A donor';
       return amt
@@ -151,7 +153,9 @@ export function buildLogMessage( entry ) {
     }
 
     case 'subscription_amount_decreased': {
-      const amt = data.new_amount ? formatAmount( data.new_amount ) : '';
+      const amt = data.new_amount
+        ? formatAmount( data.new_amount, data.currency )
+        : '';
       const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
       const name = data.donor_name ? esc( data.donor_name ) : 'A donor';
       return amt
@@ -446,7 +450,10 @@ export function buildDetailRows( entry ) {
     case 'recurring_donation_processed':
     case 'payment_failed':
     case 'donation_refunded':
-      push( 'Amount', data.amount ? formatAmount( data.amount ) : '' );
+      push(
+        'Amount',
+        data.amount ? formatAmount( data.amount, data.currency ) : ''
+      );
       push( 'Donor', data.donor_name );
       push( 'Campaign', data.campaign_title );
       if ( data.frequency ) {
@@ -458,7 +465,10 @@ export function buildDetailRows( entry ) {
       break;
 
     case 'subscription_created':
-      push( 'Amount', data.amount ? formatAmount( data.amount ) : '' );
+      push(
+        'Amount',
+        data.amount ? formatAmount( data.amount, data.currency ) : ''
+      );
       push( 'Frequency', data.frequency );
       push( 'Donor', data.donor_name );
       push( 'Campaign', data.campaign_title );
@@ -466,7 +476,10 @@ export function buildDetailRows( entry ) {
 
     case 'subscription_cancelled':
     case 'subscription_failed':
-      push( 'Amount', data.amount ? formatAmount( data.amount ) : '' );
+      push(
+        'Amount',
+        data.amount ? formatAmount( data.amount, data.currency ) : ''
+      );
       push( 'Frequency', data.frequency );
       push( 'Donor', data.donor_name );
       break;
@@ -475,11 +488,11 @@ export function buildDetailRows( entry ) {
     case 'subscription_amount_decreased':
       push(
         'Previous amount',
-        data.old_amount ? formatAmount( data.old_amount ) : ''
+        data.old_amount ? formatAmount( data.old_amount, data.currency ) : ''
       );
       push(
         'New amount',
-        data.new_amount ? formatAmount( data.new_amount ) : ''
+        data.new_amount ? formatAmount( data.new_amount, data.currency ) : ''
       );
       push( 'Frequency', data.frequency );
       push( 'Donor', data.donor_name );
@@ -512,7 +525,14 @@ export function buildDetailRows( entry ) {
     case 'campaign_goal_reached':
       push( 'Campaign', data.title );
       push( 'Percentage', data.percentage ? `${ data.percentage }%` : '' );
-      push( 'Goal', data.goal_amount ? formatAmount( data.goal_amount ) : '' );
+      if ( data.goal_amount ) {
+        push(
+          'Goal',
+          ( data.goal_type || 'amount' ) === 'amount'
+            ? formatAmount( data.goal_amount, data.currency )
+            : `${ data.goal_amount.toLocaleString() } ${ data.goal_type }`
+        );
+      }
       break;
 
     case 'plugin_updated':

@@ -128,7 +128,7 @@ defined( 'ABSPATH' ) || exit;
 						<?php // Amount input. ?>
 						<div class="mission-dd-ca-label" data-wp-text="state.changeAmountLabel"></div>
 						<div class="mission-dd-ca-amount-field">
-							<span class="mission-dd-ca-amount-prefix" data-wp-text="context.recurring.currencySymbol"></span>
+							<span class="mission-dd-ca-amount-prefix" data-wp-text="context.sub.currencySymbol"></span>
 							<input
 								type="number"
 								min="1"
@@ -201,7 +201,7 @@ defined( 'ABSPATH' ) || exit;
 										<div class="mission-dd-ca-tip-custom-row">
 											<button type="button" class="mission-dd-ca-tip-custom-btn" data-wp-on--click="actions.changeTipCustomDown" aria-label="<?php esc_attr_e( 'Decrease tip', 'mission-donation-platform' ); ?>">&minus;</button>
 											<div class="mission-dd-ca-tip-custom-input-wrap">
-												<span class="mission-dd-ca-tip-custom-prefix" data-wp-text="context.recurring.currencySymbol"></span>
+												<span class="mission-dd-ca-tip-custom-prefix" data-wp-text="context.sub.currencySymbol"></span>
 												<input
 													type="number"
 													class="mission-dd-ca-tip-custom-input"

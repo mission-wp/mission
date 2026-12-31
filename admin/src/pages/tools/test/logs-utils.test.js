@@ -21,6 +21,19 @@ describe( 'buildLogMessage', () => {
     );
   } );
 
+  it( 'uses the currency the donation was made in', () => {
+    const entry = {
+      event: 'donation_completed',
+      data: { amount: 5000, currency: 'eur', donor_name: 'Jane' },
+    };
+
+    expect( buildLogMessage( entry ) ).toContain( '€50.00' );
+    expect( buildDetailRows( entry ) ).toContainEqual( {
+      label: 'Amount',
+      value: '€50.00',
+    } );
+  } );
+
   it( 'falls back to a generic message without an amount', () => {
     const msg = buildLogMessage( { event: 'donation_completed', data: {} } );
     expect( msg ).toBe( 'Donation completed' );
@@ -198,6 +211,19 @@ describe( 'buildDetailRows', () => {
 
   afterEach( () => {
     delete window.missiondpAdmin;
+  } );
+
+  it( 'shows a goal as money or as a count, depending on its type', () => {
+    const goalRow = ( data ) =>
+      buildDetailRows( { event: 'campaign_goal_reached', data } )[ 0 ];
+
+    expect(
+      goalRow( { goal_amount: 50000, goal_type: 'amount', currency: 'EUR' } )
+    ).toEqual( { label: 'Goal', value: '€500.00' } );
+    expect( goalRow( { goal_amount: 50, goal_type: 'donors' } ) ).toEqual( {
+      label: 'Goal',
+      value: '50 donors',
+    } );
   } );
 
   it( 'builds donation rows and skips empty values', () => {

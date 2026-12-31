@@ -236,7 +236,6 @@ class DashboardContextBuilder {
 			'recurring'            => [
 				'activeSubscriptions'    => $prepared_active_recurring,
 				'cancelledSubscriptions' => $prepared_cancelled_recurring,
-				'currencySymbol'         => Currency::get_symbol( $this->currency ),
 				'hasActive'              => count( $active_subscriptions ) > 0,
 				'hasCancelled'           => count( $cancelled_subscriptions ) > 0,
 				'hasAny'                 => count( $active_subscriptions ) + count( $cancelled_subscriptions ) > 0,
@@ -437,7 +436,7 @@ class DashboardContextBuilder {
 
 		return [
 			'id'              => $txn->id,
-			'formattedAmount' => Currency::format_amount( $txn->amount, $this->currency ),
+			'formattedAmount' => Currency::format_amount( $txn->amount, $txn->currency ),
 			'formattedDate'   => $txn->date_completed
 				? wp_date( 'M j, Y', strtotime( $txn->date_completed ) )
 				: wp_date( 'M j, Y', strtotime( $txn->date_created ) ),
@@ -453,7 +452,7 @@ class DashboardContextBuilder {
 
 		return [
 			'id'              => $sub->id,
-			'formattedAmount' => Currency::format_amount( $sub->amount, $this->currency ),
+			'formattedAmount' => Currency::format_amount( $sub->amount, $sub->currency ),
 			'frequencySuffix' => $this->frequency_suffix[ $sub->frequency ] ?? $sub->frequency,
 			'campaignName'    => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'nextPayment'     => $sub->date_next_renewal
@@ -472,13 +471,14 @@ class DashboardContextBuilder {
 			'amount'                   => $sub->amount,
 			'tipAmount'                => $sub->tip_amount,
 			'currency'                 => strtoupper( $sub->currency ),
-			'formattedAmount'          => Currency::format_amount( $sub->amount, $this->currency ),
+			'currencySymbol'           => Currency::get_symbol( $sub->currency ),
+			'formattedAmount'          => Currency::format_amount( $sub->amount, $sub->currency ),
 			'frequency'                => $sub->frequency,
 			'frequencySuffix'          => $this->frequency_suffix[ $sub->frequency ] ?? $sub->frequency,
 			'frequencyLabel'           => $this->frequency_labels[ $sub->frequency ] ?? ucfirst( $sub->frequency ),
 			'campaignName'             => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'paymentsMade'             => (string) ( 1 + $sub->renewal_count ),
-			'totalContributed'         => Currency::format_amount( $sub->total_contributed(), $this->currency ),
+			'totalContributed'         => Currency::format_amount( $sub->total_contributed(), $sub->currency ),
 			'started'                  => wp_date( 'M j, Y', strtotime( $sub->date_created ) ),
 			'nextPayment'              => $sub->date_next_renewal
 				? wp_date( 'M j, Y', strtotime( $sub->date_next_renewal ) )
@@ -523,12 +523,12 @@ class DashboardContextBuilder {
 
 		return [
 			'id'               => $sub->id,
-			'formattedAmount'  => Currency::format_amount( $sub->amount, $this->currency ),
+			'formattedAmount'  => Currency::format_amount( $sub->amount, $sub->currency ),
 			'frequencySuffix'  => $this->frequency_suffix[ $sub->frequency ] ?? $sub->frequency,
 			'frequencyLabel'   => $this->frequency_labels[ $sub->frequency ] ?? ucfirst( $sub->frequency ),
 			'campaignName'     => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'paymentsMade'     => (string) ( 1 + $sub->renewal_count ),
-			'totalContributed' => Currency::format_amount( $sub->total_contributed(), $this->currency ),
+			'totalContributed' => Currency::format_amount( $sub->total_contributed(), $sub->currency ),
 			'period'           => $period,
 			'cancelled'        => $sub->date_cancelled
 				? wp_date( 'M j, Y', strtotime( $sub->date_cancelled ) )
@@ -542,7 +542,7 @@ class DashboardContextBuilder {
 
 		return [
 			'id'              => $txn->id,
-			'formattedAmount' => Currency::format_amount( $txn->amount, $this->currency ),
+			'formattedAmount' => Currency::format_amount( $txn->amount, $txn->currency ),
 			'formattedDate'   => $txn->date_completed
 				? wp_date( 'M j, Y', strtotime( $txn->date_completed ) )
 				: wp_date( 'M j, Y', strtotime( $txn->date_created ) ),

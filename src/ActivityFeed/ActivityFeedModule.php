@@ -10,6 +10,7 @@ namespace MissionDP\ActivityFeed;
 use MissionDP\Models\ActivityLog;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Transaction;
+use MissionDP\Settings\SettingsService;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -402,6 +403,7 @@ class ActivityFeedModule {
 
 		$data = [
 			'amount'         => $transaction->amount,
+			'currency'       => $transaction->currency,
 			'donor_id'       => $transaction->donor_id,
 			'donor_name'     => $donor?->full_name() ?: '',
 			'campaign_id'    => $transaction->campaign_id,
@@ -449,6 +451,7 @@ class ActivityFeedModule {
 			$transaction->id,
 			[
 				'amount'         => $transaction->amount,
+				'currency'       => $transaction->currency,
 				'donor_id'       => $transaction->donor_id,
 				'donor_name'     => $donor?->full_name() ?: '',
 				'campaign_id'    => $transaction->campaign_id,
@@ -476,6 +479,7 @@ class ActivityFeedModule {
 			$subscription->id,
 			[
 				'amount'         => $subscription->amount,
+				'currency'       => $subscription->currency,
 				'frequency'      => $subscription->frequency,
 				'donor_id'       => $subscription->donor_id,
 				'donor_name'     => $donor?->full_name() ?: '',
@@ -503,6 +507,7 @@ class ActivityFeedModule {
 			$subscription->id,
 			[
 				'amount'     => $subscription->amount,
+				'currency'   => $subscription->currency,
 				'frequency'  => $subscription->frequency,
 				'donor_id'   => $subscription->donor_id,
 				'donor_name' => $donor?->full_name() ?: '',
@@ -529,6 +534,7 @@ class ActivityFeedModule {
 			$subscription->id,
 			[
 				'amount'     => $subscription->amount,
+				'currency'   => $subscription->currency,
 				'frequency'  => $subscription->frequency,
 				'donor_id'   => $subscription->donor_id,
 				'donor_name' => $donor?->full_name() ?: '',
@@ -563,6 +569,7 @@ class ActivityFeedModule {
 			[
 				'old_amount' => $old_amount,
 				'new_amount' => $new_amount,
+				'currency'   => $subscription->currency,
 				'frequency'  => $subscription->frequency,
 				'donor_id'   => $subscription->donor_id,
 				'donor_name' => $donor?->full_name() ?: '',
@@ -832,6 +839,7 @@ class ActivityFeedModule {
 				'campaign_id' => $campaign->id,
 				'goal_amount' => $campaign->goal_amount,
 				'goal_type'   => $campaign->goal_type ?? 'amount',
+				'currency'    => ( new SettingsService() )->get( 'currency', 'USD' ),
 				'percentage'  => $pct_milestones[ $milestone_id ],
 			],
 			$is_test
@@ -963,6 +971,7 @@ class ActivityFeedModule {
 			$transaction->id,
 			[
 				'amount'         => $transaction->amount,
+				'currency'       => $transaction->currency,
 				'donor_id'       => $transaction->donor_id,
 				'donor_name'     => $donor?->full_name() ?: '',
 				'campaign_id'    => $transaction->campaign_id,

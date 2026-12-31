@@ -220,10 +220,11 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 			'donor_id'    => $donor->id,
 			'campaign_id' => $campaign->id,
 		] );
-		// A transaction whose campaign is gone.
+		// Made in another currency, for a campaign that is gone.
 		$this->create_transaction( [
 			'donor_id'       => $donor->id,
 			'campaign_id'    => 999999,
+			'currency'       => 'eur',
 			'date_completed' => '2026-05-01 10:00:00',
 		] );
 
@@ -236,6 +237,8 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 		$this->assertSame( '$50.00', $recent[0]['formattedAmount'] );
 		$this->assertSame( date_i18n( 'M j, Y', strtotime( '2026-06-01 10:00:00' ) ), $recent[0]['formattedDate'] );
 		$this->assertSame( 'Deleted Campaign', $recent[1]['campaignName'] );
+		$this->assertSame( '€50.00', $recent[1]['formattedAmount'] );
+		$this->assertContains( '€50.00', array_column( $result['context']['history']['transactions'], 'formattedAmount' ) );
 	}
 
 	// -------------------------------------------------------------------------
@@ -250,11 +253,13 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 
 		$this->create_subscription( [
 			'donor_id'          => $donor->id,
+			'currency'          => 'eur',
 			'date_next_renewal' => '2026-07-01 00:00:00',
 		] );
 		$this->create_subscription( [
 			'donor_id'       => $donor->id,
 			'status'         => Subscription::STATUS_CANCELLED,
+			'currency'       => 'eur',
 			'date_created'   => '2025-01-15 00:00:00',
 			'date_cancelled' => '2025-11-20 00:00:00',
 			'renewal_count'  => 10,
@@ -273,14 +278,16 @@ class DashboardContextBuilderTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $recurring['cancelledSubscriptions'] );
 
 		$active = $recurring['activeSubscriptions'][0];
-		$this->assertSame( '$25.00', $active['formattedAmount'] );
+		$this->assertSame( '€25.00', $active['formattedAmount'] );
+		$this->assertSame( '€', $active['currencySymbol'] );
 		$this->assertSame( '/ month', $active['frequencySuffix'] );
 		$this->assertSame( date_i18n( 'M j, Y', strtotime( '2026-07-01 00:00:00' ) ), $active['nextPayment'] );
 
 		$cancelled = $recurring['cancelledSubscriptions'][0];
-		// 1 initial payment + 10 renewals; $25.00 + $250.00 contributed.
+		// 1 initial payment + 10 renewals; €25.00 + €250.00 contributed.
 		$this->assertSame( '11', $cancelled['paymentsMade'] );
-		$this->assertSame( '$275.00', $cancelled['totalContributed'] );
+		$this->assertSame( '€25.00', $cancelled['formattedAmount'] );
+		$this->assertSame( '€275.00', $cancelled['totalContributed'] );
 		$this->assertSame(
 			date_i18n( 'M Y', strtotime( '2025-01-15' ) ) . ' – ' . date_i18n( 'M Y', strtotime( '2025-11-20' ) ),
 			$cancelled['period']

@@ -390,7 +390,9 @@ function getEventText( event ) {
     eventType === 'donation_completed' ||
     eventType === 'transaction_completed'
   ) {
-    const amount = data.amount ? formatAmount( data.amount ) : '';
+    const amount = data.amount
+      ? formatAmount( data.amount, data.currency )
+      : '';
     const donor = donorLink(
       data.donor_name || data.donor_email,
       data.donor_id
@@ -431,7 +433,9 @@ function getEventText( event ) {
 
   if ( eventType === 'recurring_donation_processed' ) {
     const donor = donorLink( data.donor_name, data.donor_id );
-    const amount = data.amount ? formatAmount( data.amount ) : '';
+    const amount = data.amount
+      ? formatAmount( data.amount, data.currency )
+      : '';
     const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
 
     if ( donor && amount ) {
@@ -454,7 +458,9 @@ function getEventText( event ) {
     eventType === 'donation_refunded' ||
     eventType === 'transaction_refunded'
   ) {
-    const amount = data.amount ? formatAmount( data.amount ) : '';
+    const amount = data.amount
+      ? formatAmount( data.amount, data.currency )
+      : '';
     const donor = donorLink( data.donor_name, data.donor_id );
 
     if ( amount && donor ) {
@@ -484,7 +490,9 @@ function getEventText( event ) {
       data.donor_name || data.donor_email,
       data.donor_id
     );
-    const amount = data.amount ? formatAmount( data.amount ) : '';
+    const amount = data.amount
+      ? formatAmount( data.amount, data.currency )
+      : '';
     const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
     const campaign = campaignLink( data.campaign_title, data.campaign_id );
 
@@ -520,7 +528,9 @@ function getEventText( event ) {
 
   if ( eventType === 'subscription_amount_increased' ) {
     const donor = donorLink( data.donor_name, data.donor_id );
-    const amount = data.new_amount ? formatAmount( data.new_amount ) : '';
+    const amount = data.new_amount
+      ? formatAmount( data.new_amount, data.currency )
+      : '';
     const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
 
     if ( donor && amount ) {
@@ -544,7 +554,9 @@ function getEventText( event ) {
 
   if ( eventType === 'subscription_amount_decreased' ) {
     const donor = donorLink( data.donor_name, data.donor_id );
-    const amount = data.new_amount ? formatAmount( data.new_amount ) : '';
+    const amount = data.new_amount
+      ? formatAmount( data.new_amount, data.currency )
+      : '';
     const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
 
     if ( donor && amount ) {
@@ -657,7 +669,7 @@ function getEventText( event ) {
     let goal = '';
     if ( data.goal_amount ) {
       if ( gType === 'amount' ) {
-        goal = formatAmount( data.goal_amount );
+        goal = formatAmount( data.goal_amount, data.currency );
       } else {
         const count = Number( data.goal_amount ).toLocaleString();
         if ( gType === 'donors' ) {

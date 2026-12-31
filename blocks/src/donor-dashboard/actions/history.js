@@ -30,16 +30,15 @@ function formatTxnDate( txn ) {
 /**
  * Map a REST transaction object to the shape used by the template context.
  *
- * @param {Object} txn      Raw transaction from REST.
- * @param {string} currency Currency code.
- * @param {Object} ctx      Dashboard context, for translated labels.
+ * @param {Object} txn Raw transaction from REST.
+ * @param {Object} ctx Dashboard context, for translated labels.
  * @return {Object} Prepared transaction for context.
  */
-function prepareTxn( txn, currency, ctx ) {
+function prepareTxn( txn, ctx ) {
   const isRecurring = txn.type !== 'one_time';
   return {
     id: txn.id,
-    formattedAmount: formatAmount( txn.amount, currency ),
+    formattedAmount: formatAmount( txn.amount, txn.currency ),
     formattedDate: formatTxnDate( txn ),
     campaignName: txn.campaign_name,
     status: txn.status,
@@ -79,14 +78,8 @@ async function fetchHistory( ctx ) {
 
     if ( response.ok ) {
       const data = await response.json();
-      const currency =
-        data[ 0 ]?.currency?.toUpperCase() ||
-        history.transactions[ 0 ]?.currency ||
-        'USD';
 
-      history.transactions = data.map( ( txn ) =>
-        prepareTxn( txn, currency, ctx )
-      );
+      history.transactions = data.map( ( txn ) => prepareTxn( txn, ctx ) );
       history.total = parseInt( response.headers.get( 'X-WP-Total' ) ) || 0;
       history.totalPages =
         parseInt( response.headers.get( 'X-WP-TotalPages' ) ) || 0;

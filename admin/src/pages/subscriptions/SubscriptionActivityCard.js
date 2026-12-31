@@ -42,7 +42,7 @@ const DOT_CLASSES = {
   status_changed: 'is-pending',
 };
 
-function getEventLabel( entry ) {
+function getEventLabel( entry, currency ) {
   if (
     entry.event === 'status_changed' &&
     entry.data?.old_status &&
@@ -59,8 +59,8 @@ function getEventLabel( entry ) {
 
   if ( entry.event === 'subscription_amount_increased' && entry.data ) {
     const suffix = FREQUENCY_SUFFIXES[ entry.data.frequency ] || '';
-    const from = formatAmount( entry.data.old_amount ) + suffix;
-    const to = formatAmount( entry.data.new_amount ) + suffix;
+    const from = formatAmount( entry.data.old_amount, currency ) + suffix;
+    const to = formatAmount( entry.data.new_amount, currency ) + suffix;
     return sprintf(
       /* translators: 1: old amount with frequency, 2: new amount with frequency */
       __( 'Amount increased from %1$s to %2$s', 'mission-donation-platform' ),
@@ -71,8 +71,8 @@ function getEventLabel( entry ) {
 
   if ( entry.event === 'subscription_amount_decreased' && entry.data ) {
     const suffix = FREQUENCY_SUFFIXES[ entry.data.frequency ] || '';
-    const from = formatAmount( entry.data.old_amount ) + suffix;
-    const to = formatAmount( entry.data.new_amount ) + suffix;
+    const from = formatAmount( entry.data.old_amount, currency ) + suffix;
+    const to = formatAmount( entry.data.new_amount, currency ) + suffix;
     return sprintf(
       /* translators: 1: old amount with frequency, 2: new amount with frequency */
       __( 'Amount decreased from %1$s to %2$s', 'mission-donation-platform' ),
@@ -126,7 +126,7 @@ export default function SubscriptionActivityCard( { subscription } ) {
           : null
       }
       mapEntry={ ( entry ) => ( {
-        title: getEventLabel( entry ),
+        title: getEventLabel( entry, subscription?.currency ),
         date: formatDateTime( entry.date_created ),
         dotClass: DOT_CLASSES[ entry.event ] || '',
       } ) }
