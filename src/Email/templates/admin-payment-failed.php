@@ -3,7 +3,7 @@
  * Admin notification: recurring payment failed.
  *
  * @var array $data Template data: subscription, donor, donor_name, amount_formatted,
- *                   date_formatted, campaign_name, frequency_label, admin_url.
+ *                   date_formatted, campaign_name, frequency_label, frequency_adjective, admin_url.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 			[ 'strong' => [] ]
 		),
 		esc_html( $data['amount_formatted'] ),
-		esc_html( strtolower( $data['frequency_label'] ?? '' ) ),
+		esc_html( $data['frequency_adjective'] ?? '' ),
 		esc_html( $data['donor_name'] )
 	);
 	?>

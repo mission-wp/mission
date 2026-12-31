@@ -7,9 +7,10 @@
 
 namespace MissionDP\Email;
 
-use MissionDP\Constants\Frequency;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
+use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\ScheduleLabels;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,18 +18,6 @@ defined( 'ABSPATH' ) || exit;
  * Subscription email listener class.
  */
 class SubscriptionEmailListener {
-
-	/**
-	 * Frequency labels for email content.
-	 *
-	 * @var array<string, string>
-	 */
-	private const FREQUENCY_LABELS = [
-		Frequency::WEEKLY    => 'Weekly',
-		Frequency::MONTHLY   => 'Monthly',
-		Frequency::QUARTERLY => 'Quarterly',
-		Frequency::ANNUALLY  => 'Annually',
-	];
 
 	/**
 	 * Email module instance.
@@ -168,9 +157,9 @@ class SubscriptionEmailListener {
 		return [
 			'{donor_name}'        => $donor->first_name ?: __( 'Friend', 'mission-donation-platform' ),
 			'{amount}'            => $data['amount_formatted'],
-			'{frequency}'         => $data['frequency_label'],
+			'{frequency}'         => ucfirst( $data['frequency_adjective'] ),
 			'{next_renewal_date}' => $data['next_renewal_formatted'],
-			'{organization}'      => ( new \MissionDP\Settings\SettingsService() )->get( 'org_name', get_bloginfo( 'name' ) ),
+			'{organization}'      => ( new SettingsService() )->get( 'org_name', get_bloginfo( 'name' ) ),
 		];
 	}
 
@@ -186,11 +175,10 @@ class SubscriptionEmailListener {
 			? wp_date( get_option( 'date_format' ), strtotime( $subscription->date_next_renewal ) )
 			: __( 'N/A', 'mission-donation-platform' );
 
-		return [
+		return ScheduleLabels::for_email( $subscription->frequency ) + [
 			'subscription'           => $subscription,
 			'donor'                  => $donor,
 			'amount_formatted'       => $this->email->format_amount( $subscription->total_amount, $subscription->currency ),
-			'frequency_label'        => self::FREQUENCY_LABELS[ $subscription->frequency ] ?? $subscription->frequency,
 			'next_renewal_formatted' => $next_renewal,
 			'dashboard_url'          => $this->email->get_dashboard_url(),
 		];

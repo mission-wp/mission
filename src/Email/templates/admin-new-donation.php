@@ -3,7 +3,7 @@
  * Admin notification: new donation received.
  *
  * @var array $data Template data: donor, donor_name, amount_formatted, date_formatted, campaign_name,
- *                   donation_type ('one_time'|'recurring'), frequency_label, admin_url,
+ *                   donation_type ('one_time'|'recurring'), frequency_label, frequency_qualifier, admin_url,
  *                   transaction (one-time) or subscription (recurring).
  */
 
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 				[ 'strong' => [] ]
 			),
 			esc_html( $data['donor_name'] ),
-			esc_html( strtolower( $data['frequency_label'] ?? '' ) ),
+			esc_html( $data['frequency_qualifier'] ?? '' ),
 			esc_html( $data['amount_formatted'] )
 		);
 	} else {

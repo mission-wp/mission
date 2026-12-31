@@ -7,6 +7,7 @@
 
 namespace MissionDP\Rest\Endpoints;
 
+use MissionDP\Constants\Frequency;
 use MissionDP\Currency\Currency;
 use MissionDP\Email\EmailModule;
 use MissionDP\Models\Donor;
@@ -15,6 +16,7 @@ use MissionDP\Rest\Args;
 use MissionDP\Rest\RestModule;
 use MissionDP\Rest\Traits\AdminPermissionTrait;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\ScheduleLabels;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
@@ -154,12 +156,11 @@ class EmailTestEndpoint {
 			]
 		);
 
-		$base = [
+		$base = ScheduleLabels::for_email( Frequency::MONTHLY ) + [
 			'donor'                  => $donor,
 			'amount_formatted'       => Currency::format_amount( 5000, $currency ),
 			'date_formatted'         => wp_date( get_option( 'date_format' ) ),
 			'campaign_name'          => __( 'General Fund', 'mission-donation-platform' ),
-			'frequency_label'        => __( 'Monthly', 'mission-donation-platform' ),
 			'next_renewal_formatted' => wp_date( get_option( 'date_format' ), strtotime( '+1 month' ) ),
 		];
 

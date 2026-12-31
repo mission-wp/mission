@@ -212,6 +212,29 @@ class SubscriptionEmailListenerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test schedules that can't sit in front of a noun are only named in the details.
+	 */
+	public function test_custom_schedule_reads_naturally(): void {
+		$donor        = $this->create_donor();
+		$subscription = $this->create_subscription( [
+			'donor_id'  => $donor->id,
+			'frequency' => 'every_2_weeks',
+		] );
+		$transaction  = $this->create_renewal_transaction( [
+			'donor_id'        => $donor->id,
+			'subscription_id' => $subscription->id,
+		] );
+
+		$this->listener->on_subscription_renewed( $subscription, $transaction );
+		$this->listener->on_subscription_cancelled( $subscription );
+
+		[ $renewal, $cancelled ] = $this->sent_emails();
+		$this->assertSame( 'Thank you for your recurring gift of $25.00', $renewal['subject'] );
+		$this->assertStringContainsString( 'Every 2 weeks', $renewal['body'] );
+		$this->assertMatchesRegularExpression( '/Your \$25\.00\s+recurring donation has been cancelled/', $cancelled['body'] );
+	}
+
+	/**
 	 * Test turning receipts off stops renewal receipts but not the emails about the gift itself.
 	 */
 	public function test_donor_can_turn_renewal_receipts_off(): void {

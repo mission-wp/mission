@@ -127,6 +127,8 @@ class EmailTemplateEndpoint {
 			'date_formatted'         => '{date}',
 			'campaign_name'          => '{campaign}',
 			'frequency_label'        => '{frequency}',
+			'frequency_adjective'    => '{frequency}',
+			'frequency_qualifier'    => '{frequency}',
 			'next_renewal_formatted' => '{next_renewal_date}',
 			'subject'                => $this->email->default_subject( $type ),
 		];

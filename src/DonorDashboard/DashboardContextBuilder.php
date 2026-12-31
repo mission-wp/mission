@@ -17,6 +17,7 @@ use MissionDP\Models\Donor;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
 use MissionDP\Reporting\ReportingService;
+use MissionDP\Subscriptions\ScheduleLabels;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,12 +46,6 @@ class DashboardContextBuilder {
 
 	private ?int $history_total_cache = null;
 
-	/** @var array<string, string> */
-	private array $frequency_suffix;
-
-	/** @var array<string, string> */
-	private array $frequency_labels;
-
 	/** @var array<int, Campaign|null> */
 	private array $campaign_map = [];
 
@@ -67,20 +62,6 @@ class DashboardContextBuilder {
 		$this->currency  = strtoupper( $this->settings['currency'] ?? 'USD' );
 		$this->is_test   = ! empty( $this->settings['test_mode'] );
 		$this->reporting = new ReportingService();
-
-		$this->frequency_suffix = [
-			Frequency::WEEKLY    => __( '/ week', 'mission-donation-platform' ),
-			Frequency::MONTHLY   => __( '/ month', 'mission-donation-platform' ),
-			Frequency::QUARTERLY => __( '/ quarter', 'mission-donation-platform' ),
-			Frequency::ANNUALLY  => __( '/ year', 'mission-donation-platform' ),
-		];
-
-		$this->frequency_labels = [
-			Frequency::WEEKLY    => __( 'Weekly', 'mission-donation-platform' ),
-			Frequency::MONTHLY   => __( 'Monthly', 'mission-donation-platform' ),
-			Frequency::QUARTERLY => __( 'Quarterly', 'mission-donation-platform' ),
-			Frequency::ANNUALLY  => __( 'Annually', 'mission-donation-platform' ),
-		];
 	}
 
 	/**
@@ -440,7 +421,7 @@ class DashboardContextBuilder {
 		return [
 			'id'              => $sub->id,
 			'formattedAmount' => Currency::format_amount( $sub->amount, $sub->currency ),
-			'frequencySuffix' => $this->frequency_suffix[ $sub->frequency ] ?? $sub->frequency,
+			'frequencySuffix' => ScheduleLabels::suffix( $sub->frequency ),
 			'campaignName'    => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'nextPayment'     => $sub->date_next_renewal
 				? wp_date( 'M j, Y', strtotime( $sub->date_next_renewal ) )
@@ -461,8 +442,8 @@ class DashboardContextBuilder {
 			'currencySymbol'           => Currency::get_symbol( $sub->currency ),
 			'formattedAmount'          => Currency::format_amount( $sub->amount, $sub->currency ),
 			'frequency'                => $sub->frequency,
-			'frequencySuffix'          => $this->frequency_suffix[ $sub->frequency ] ?? $sub->frequency,
-			'frequencyLabel'           => $this->frequency_labels[ $sub->frequency ] ?? ucfirst( $sub->frequency ),
+			'frequencySuffix'          => ScheduleLabels::suffix( $sub->frequency ),
+			'frequencyLabel'           => ScheduleLabels::label( $sub->frequency ),
 			'campaignName'             => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'paymentsMade'             => (string) ( 1 + $sub->renewal_count ),
 			'totalContributed'         => Currency::format_amount( $sub->total_contributed(), $sub->currency ),
@@ -511,8 +492,8 @@ class DashboardContextBuilder {
 		return [
 			'id'               => $sub->id,
 			'formattedAmount'  => Currency::format_amount( $sub->amount, $sub->currency ),
-			'frequencySuffix'  => $this->frequency_suffix[ $sub->frequency ] ?? $sub->frequency,
-			'frequencyLabel'   => $this->frequency_labels[ $sub->frequency ] ?? ucfirst( $sub->frequency ),
+			'frequencySuffix'  => ScheduleLabels::suffix( $sub->frequency ),
+			'frequencyLabel'   => ScheduleLabels::label( $sub->frequency ),
 			'campaignName'     => $campaign?->title ?? __( 'Deleted Campaign', 'mission-donation-platform' ),
 			'paymentsMade'     => (string) ( 1 + $sub->renewal_count ),
 			'totalContributed' => Currency::format_amount( $sub->total_contributed(), $sub->currency ),

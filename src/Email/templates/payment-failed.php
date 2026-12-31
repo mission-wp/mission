@@ -34,7 +34,7 @@ defined( 'ABSPATH' ) || exit;
 		/* translators: %1$s: donation amount, %2$s: frequency label */
 		esc_html__( 'We were unable to process your %1$s %2$s donation.', 'mission-donation-platform' ),
 		esc_html( $data['amount_formatted'] ),
-		esc_html( strtolower( $data['frequency_label'] ) )
+		esc_html( $data['frequency_adjective'] )
 	);
 	?>
 </p>

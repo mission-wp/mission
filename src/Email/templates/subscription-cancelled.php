@@ -2,7 +2,7 @@
 /**
  * Subscription cancelled email template.
  *
- * @var array $data Template data: subscription, donor, amount_formatted, frequency_label.
+ * @var array $data Template data: subscription, donor, amount_formatted, frequency_qualifier.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -32,7 +32,7 @@ defined( 'ABSPATH' ) || exit;
 		/* translators: %1$s: donation amount, %2$s: frequency label */
 		esc_html__( 'Your %1$s %2$s recurring donation has been cancelled.', 'mission-donation-platform' ),
 		esc_html( $data['amount_formatted'] ),
-		esc_html( strtolower( $data['frequency_label'] ) )
+		esc_html( $data['frequency_qualifier'] )
 	);
 	?>
 </p>
