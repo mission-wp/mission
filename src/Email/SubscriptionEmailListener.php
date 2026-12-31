@@ -116,6 +116,11 @@ class SubscriptionEmailListener {
 
 		$data = $this->build_email_data( $subscription, $donor );
 
+		// The donor dashboard can't update the card of a subscription Mission doesn't control.
+		if ( $subscription->is_managed_elsewhere() ) {
+			$data['contact_email'] = ( new SettingsService() )->get_contact_email();
+		}
+
 		$subject = $this->email->subject( 'payment_failed', $this->build_subject_tags( $data, $donor ) );
 
 		$html = $this->email->render_template( 'payment-failed', array_merge( $data, [ 'subject' => $subject ] ) );

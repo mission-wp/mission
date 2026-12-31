@@ -453,7 +453,9 @@ class DashboardContextBuilder {
 				: '',
 			'paymentMethod'            => $pm_last4
 				? DashboardLabels::payment_method_label( (string) $sub->get_meta( 'payment_method_brand' ), (string) $pm_last4 )
-				: __( 'Card on file', 'mission-donation-platform' ),
+				: DashboardLabels::gateway_label( $sub->payment_gateway ),
+			'managedElsewhere'         => $sub->is_managed_elsewhere(),
+			'enteredByHand'            => $sub->is_entered_by_hand(),
 			'cancelLoading'            => false,
 			'pauseLoading'             => false,
 			'actionError'              => '',

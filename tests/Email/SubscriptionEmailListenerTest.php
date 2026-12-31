@@ -279,6 +279,26 @@ class SubscriptionEmailListenerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test donors aren't sent to the dashboard for a donation it can't change.
+	 */
+	public function test_payment_failed_email_names_a_contact_when_managed_elsewhere(): void {
+		update_option( SettingsService::OPTION_NAME, [ 'email_reply_to' => 'office@example.org' ] );
+
+		$subscription = $this->create_subscription( [
+			'donor_id'        => $this->create_donor()->id,
+			'payment_gateway' => 'stripe',
+		] );
+		$this->listener->on_payment_failed( $subscription );
+		$subscription->update_meta( '_givewp_subscription_id', '7' );
+		$this->listener->on_payment_failed( $subscription );
+
+		[ $ours, $elsewhere ] = $this->sent_emails();
+		$this->assertStringContainsString( '#recurring', $ours['body'] );
+		$this->assertStringNotContainsString( '#recurring', $elsewhere['body'] );
+		$this->assertStringContainsString( 'mailto:office@example.org', $elsewhere['body'] );
+	}
+
+	/**
 	 * Test the cancellation notice is sent.
 	 */
 	public function test_cancellation_email_sent(): void {

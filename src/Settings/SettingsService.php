@@ -75,6 +75,15 @@ class SettingsService {
 	}
 
 	/**
+	 * Get the address donors can write to.
+	 *
+	 * @return string
+	 */
+	public function get_contact_email(): string {
+		return (string) ( $this->get( 'email_reply_to' ) ?: $this->get( 'email_from_address' ) );
+	}
+
+	/**
 	 * Update settings (partial merge).
 	 *
 	 * @param array<string, mixed> $values Key-value pairs to update.

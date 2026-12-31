@@ -171,3 +171,19 @@ describe( 'past-due subscriptions', () => {
     expect( recurringState.subIsPaused ).toBe( false );
   } );
 } );
+
+describe( 'past-due message', () => {
+  it.each( [
+    [ 'past_due', false, true, false ],
+    [ 'past_due', true, false, true ],
+    [ 'active', true, false, false ],
+  ] )(
+    'for a %s donation (managed elsewhere: %s)',
+    ( status, managedElsewhere, cardCheck, contact ) => {
+      Object.assign( ctx.sub, { status, managedElsewhere } );
+
+      expect( recurringState.subNeedsCardCheck ).toBe( cardCheck );
+      expect( recurringState.subNeedsContact ).toBe( contact );
+    }
+  );
+} );

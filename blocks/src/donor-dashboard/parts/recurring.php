@@ -32,8 +32,11 @@ defined( 'ABSPATH' ) || exit;
 					<span class="mission-dd-badge mission-dd-badge-past-due" data-wp-bind--hidden="!state.subIsPastDue"><?php esc_html_e( 'Payment failed', 'mission-donation-platform' ); ?></span>
 				</div>
 
-				<div class="mission-dd-subscription-error" data-wp-bind--hidden="!state.subIsPastDue">
+				<div class="mission-dd-subscription-error" data-wp-bind--hidden="!state.subNeedsCardCheck">
 					<?php esc_html_e( 'Your last payment did not go through. Please check your payment method to keep this donation going.', 'mission-donation-platform' ); ?>
+				</div>
+				<div class="mission-dd-subscription-error" data-wp-bind--hidden="!state.subNeedsContact">
+					<?php esc_html_e( 'Your last payment did not go through. Please contact us to keep this donation going.', 'mission-donation-platform' ); ?>
 				</div>
 
 				<!-- Error banner -->
@@ -69,11 +72,23 @@ defined( 'ABSPATH' ) || exit;
 					</div>
 				</div>
 
-				<div class="mission-dd-subscription-actions">
+				<!-- Set up in another plugin: donors can't change it here -->
+				<p class="mission-dd-subscription-contact" data-wp-bind--hidden="!context.sub.managedElsewhere">
+					<?php
+					printf(
+						/* translators: %s: email address of the organization */
+						esc_html__( 'To change or cancel this donation, contact us at %s.', 'mission-donation-platform' ),
+						'<a href="' . esc_url( 'mailto:' . $contact_email ) . '">' . esc_html( $contact_email ) . '</a>'
+					);
+					?>
+				</p>
+
+				<div class="mission-dd-subscription-actions" data-wp-bind--hidden="context.sub.managedElsewhere">
 					<?php if ( $show_update_payment ) : ?>
 					<button
 						class="mission-dd-btn"
 						data-wp-on--click="actions.openUpdatePayment"
+						data-wp-bind--hidden="context.sub.enteredByHand"
 					>
 						<span class="mission-dd-icon mission-dd-icon-credit-card" aria-hidden="true"></span>
 						<?php esc_html_e( 'Update Payment Method', 'mission-donation-platform' ); ?>

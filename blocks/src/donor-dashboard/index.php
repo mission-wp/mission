@@ -198,6 +198,7 @@ else :
 
 	// Whether to show the "Update Payment Method" button in the recurring panel.
 	$show_update_payment = $portal_features['update_payment'] ?? true;
+	$contact_email       = ( new \MissionDP\Settings\SettingsService() )->get_contact_email();
 
 	/**
 	 * Filters the available donor dashboard panels.
