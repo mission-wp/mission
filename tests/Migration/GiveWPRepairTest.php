@@ -7,6 +7,7 @@
 
 namespace MissionDP\Tests\Migration;
 
+use MissionDP\Database\MigratedCampaignRepair;
 use MissionDP\Database\MigratedFeeRepair;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Models\Campaign;
@@ -155,5 +156,39 @@ class GiveWPRepairTest extends GiveWPTestCase {
 
 		$this->assertSame( [ 4000, 0 ], [ $records['gift']->fresh()->amount, $records['gift']->fresh()->fee_amount ] );
 		$this->assertSame( [ 5180, 0 ], [ $imported->fresh()->amount, $imported->fresh()->fee_amount ] );
+	}
+
+	/**
+	 * Peer-to-peer goals lose their extra zeros and closed campaigns stay
+	 * closed, unless somebody changed them since.
+	 */
+	public function test_campaigns_are_corrected(): void {
+		global $wpdb;
+
+		$campaigns = [];
+		foreach ( [ 'Run', 'Edited', 'Core' ] as $title ) {
+			$wpdb->insert( "{$wpdb->prefix}give_campaigns", [ 'campaign_title' => $title, 'campaign_goal' => 500000, 'status' => 'archived' ] );
+			$give_id = (int) $wpdb->insert_id;
+			if ( 'Core' !== $title ) {
+				$wpdb->insert( "{$wpdb->prefix}give_p2p_campaigns", [ 'campaign_id' => $give_id ] );
+			}
+			$campaigns[ $title ] = $give_id;
+		}
+		$this->migrate();
+
+		$goals = [ 'Run' => 50000000, 'Edited' => 750000, 'Core' => 50000000 ];
+		foreach ( $goals as $title => $goal ) {
+			$campaigns[ $title ] = $this->migrated( Campaign::class, '_givewp_campaign_id', $campaigns[ $title ] );
+
+			$campaigns[ $title ]->goal_amount = $goal;
+			$campaigns[ $title ]->date_end    = null;
+			$campaigns[ $title ]->save();
+		}
+
+		( new MigratedCampaignRepair( new GiveWPSource() ) )->run();
+		( new MigratedCampaignRepair( new GiveWPSource() ) )->run();
+
+		$this->assertSame( [ 500000, 750000, 50000000 ], array_map( static fn( Campaign $c ): int => $c->fresh()->goal_amount, array_values( $campaigns ) ) );
+		$this->assertSame( Campaign::STATUS_ENDED, $this->save_in_admin( $campaigns['Run']->fresh() )->status );
 	}
 }

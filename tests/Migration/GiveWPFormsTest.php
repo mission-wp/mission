@@ -7,6 +7,8 @@
 
 namespace MissionDP\Tests\Migration;
 
+use MissionDP\Database\MigratedCampaignRepair;
+use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Transaction;
 
@@ -162,5 +164,39 @@ class GiveWPFormsTest extends GiveWPTestCase {
 			$this->assertSame( Campaign::STATUS_ACTIVE, $campaign->status, $status );
 			$this->assertSame( 'publish' === $status ? 'publish' : 'draft', get_post_status( $campaign->post_id ), $status );
 		}
+	}
+
+	/**
+	 * An earlier release read goals that count donations or donors as money.
+	 * The upgrade corrects them, unless somebody changed the goal since.
+	 */
+	public function test_upgrade_corrects_goals_that_count(): void {
+		$campaigns = [];
+		foreach ( [ 'Gifts', 'Edited' ] as $title ) {
+			$campaigns[ $title ] = $this->give_form(
+				'publish',
+				[
+					'_give_goal_option'             => 'enabled',
+					'_give_goal_format'             => 'donation',
+					'_give_set_goal'                => '1000.000000',
+					'_give_number_of_donation_goal' => '250',
+				],
+				$title
+			);
+		}
+		$this->migrate();
+
+		foreach ( [ 'Gifts' => 100000, 'Edited' => 777 ] as $title => $goal ) {
+			$campaign              = $this->campaign( $campaigns[ $title ] );
+			$campaign->goal_type   = 'amount';
+			$campaign->goal_amount = $goal;
+			$campaign->save();
+			$campaigns[ $title ] = $campaign;
+		}
+
+		( new MigratedCampaignRepair( new GiveWPSource() ) )->run();
+
+		$goals = array_map( static fn( Campaign $c ): array => [ $c->fresh()->goal_type, $c->fresh()->goal_amount ], $campaigns );
+		$this->assertSame( [ 'Gifts' => [ 'donations', 250 ], 'Edited' => [ 'amount', 777 ] ], $goals );
 	}
 }
