@@ -10,11 +10,15 @@
 * Enhancement: Recurring donations moved from GiveWP now keep their real schedule, like every 2 weeks or every 6 months, including ones you already moved
 * Enhancement: Donations moved from GiveWP now show their fund, and migrating again adds it to donations you already moved
 * Enhancement: After moving from GiveWP, see which recurring donations to cancel yourself, and get an email when one takes its last payment
+* Enhancement: The GiveWP scan now lists what stays behind, and after moving you can compare totals and see what was not moved and why
+* Enhancement: If an earlier move from GiveWP missed something, Mission now tells you, and running it again adds only what's missing
 * Fix: Campaigns now keep their milestones and peer-to-peer setting when you export and import them
 * Fix: The "campaign ended" message now appears on ended campaign pages, with links to your active campaigns
 * Fix: When a campaign ends and is set to stop accepting donations, its forms now close everywhere on your site
 * Fix: Donations now show the currency they were made in, and donor totals and yearly statements show each currency separately
 * Fix: Fees that donors covered now show separately from the gift on donations moved from GiveWP, including ones you already moved
+* Fix: Moving from GiveWP now includes donations from deleted donors and donations that share a payment ID
+* Fix: Campaigns moved from GiveWP now stay separate when they share a name, and keep their goals, drafts, and closed status
 * Fix: Custom form answers and PDF receipts now show accents, quotation marks, and Polish, Greek, and Cyrillic letters correctly
 * Fix: Buttons in customized emails now open the right page, including in emails you already customized
 * Fix: Donors can now turn off donation receipt emails from their dashboard, and the unused "Campaign Updates" option is gone
