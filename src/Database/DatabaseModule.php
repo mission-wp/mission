@@ -26,7 +26,7 @@ class DatabaseModule {
 	 *
 	 * @var string
 	 */
-	public const DB_VERSION = '1.4.9';
+	public const DB_VERSION = '1.4.10';
 
 	/**
 	 * Option name for storing database version.
@@ -142,6 +142,10 @@ class DatabaseModule {
 
 			if ( version_compare( $installed_version, '1.4.9', '<' ) ) {
 				( new MigratedScheduleRepair() )->run();
+			}
+
+			if ( version_compare( $installed_version, '1.4.10', '<' ) ) {
+				( new MigratedFeeRepair( new GiveWPSource() ) )->run();
 			}
 
 			update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
