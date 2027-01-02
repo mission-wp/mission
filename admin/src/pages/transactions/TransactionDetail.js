@@ -26,6 +26,7 @@ import {
   FileIcon,
   TrashIcon,
 } from '../shared/DetailComponents';
+import RefundElsewhereModal from './RefundElsewhereModal';
 import TransactionDetailsCard from './TransactionDetailsCard';
 import TransactionDonorCard from './TransactionDonorCard';
 import TransactionActivityCard from './TransactionActivityCard';
@@ -420,7 +421,14 @@ export default function TransactionDetail( { id } ) {
         </div>
       </VStack>
 
-      { showRefundModal && (
+      { showRefundModal && ! transaction.can_refund && (
+        <RefundElsewhereModal
+          transaction={ transaction }
+          onClose={ () => setShowRefundModal( false ) }
+        />
+      ) }
+
+      { showRefundModal && transaction.can_refund && (
         <Modal
           title={ __( 'Refund Transaction', 'mission-donation-platform' ) }
           onRequestClose={ () => setShowRefundModal( false ) }

@@ -335,6 +335,19 @@ class Transaction extends Model {
 	}
 
 	/**
+	 * Get the payment's page in the Stripe dashboard.
+	 *
+	 * @return string Empty string if the payment is not on Stripe.
+	 */
+	public function stripe_url(): string {
+		if ( ! preg_match( '/^(pi|ch|py)_/', (string) $this->gateway_transaction_id ) ) {
+			return '';
+		}
+
+		return 'https://dashboard.stripe.com/' . ( $this->is_test ? 'test/' : '' ) . 'payments/' . $this->gateway_transaction_id;
+	}
+
+	/**
 	 * Whether this is an old payment found while catching up on a subscription
 	 * that another plugin set up. That plugin may have sent a receipt for it.
 	 *

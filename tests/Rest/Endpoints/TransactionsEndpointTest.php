@@ -1193,6 +1193,26 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The API only refunds PaymentIntents. Other donations say where to go.
+	 */
+	public function test_donation_charged_by_another_plugin_is_refunded_elsewhere(): void {
+		( new SettingsService() )->add_stripe_account( [ 'account_id' => 'acct_first', 'site_token' => 'tok_first' ] );
+		$links = [
+			'ch_moved'  => 'https://dashboard.stripe.com/payments/ch_moved',
+			'PAYID-123' => '',
+		];
+
+		foreach ( $links as $gateway_id => $link ) {
+			$donation = $this->create_transaction( [ 'gateway_transaction_id' => $gateway_id ] );
+			$path     = "/mission-donation-platform/v1/transactions/{$donation->id}";
+			$details  = $this->dispatch_get( $path )->get_data();
+
+			$this->assertSame( [ false, $link ], [ $details['can_refund'], $details['stripe_url'] ] );
+			$this->assertSame( 'charged_elsewhere', $this->dispatch_post( "{$path}/refund", [ 'amount' => 1000 ] )->as_error()->get_error_code() );
+		}
+	}
+
+	/**
 	 * @return array<string, array{bool}>
 	 */
 	public function renewal_accounts(): array {

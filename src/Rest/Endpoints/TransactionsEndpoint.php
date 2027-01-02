@@ -425,6 +425,8 @@ class TransactionsEndpoint {
 			'currency'                => $txn->currency,
 			'payment_gateway'         => $txn->payment_gateway,
 			'gateway_transaction_id'  => $txn->gateway_transaction_id,
+			'can_refund'              => Transaction::is_payment_intent( (string) $txn->gateway_transaction_id ),
+			'stripe_url'              => $txn->stripe_url(),
 			'subscription_id'         => $txn->subscription_id,
 			'gateway_subscription_id' => $txn->gateway_subscription_id,
 			'gateway_customer_id'     => $txn->gateway_customer_id,
@@ -629,6 +631,14 @@ class TransactionsEndpoint {
 			);
 		}
 
+		if ( ! Transaction::is_payment_intent( $transaction->gateway_transaction_id ) ) {
+			return new WP_Error(
+				'charged_elsewhere',
+				__( 'Mission did not charge this donation. Refund it where it was charged.', 'mission-donation-platform' ),
+				[ 'status' => 400 ]
+			);
+		}
+
 		$refund_amount  = (int) $request->get_param( 'amount' );
 		$max_refundable = $transaction->total_amount - $transaction->amount_refunded;
 
@@ -710,13 +720,7 @@ class TransactionsEndpoint {
 
 		// The webhook will update amount_refunded and status, but update
 		// locally now so the UI reflects the change immediately.
-		$transaction->amount_refunded = $transaction->amount_refunded + $refund_amount;
-
-		if ( $transaction->amount_refunded >= $transaction->total_amount ) {
-			$transaction->status        = Transaction::STATUS_REFUNDED;
-			$transaction->date_refunded = current_time( 'mysql', true );
-		}
-
+		$transaction->apply_refund( $transaction->amount_refunded + $refund_amount );
 		$transaction->save();
 
 		return new WP_REST_Response( $this->prepare_transaction_detail( $transaction ) );
