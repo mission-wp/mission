@@ -335,6 +335,17 @@ class Transaction extends Model {
 	}
 
 	/**
+	 * Whether this is an old payment found while catching up on a subscription
+	 * that another plugin set up. That plugin may have sent a receipt for it.
+	 *
+	 * @return bool
+	 */
+	public function is_catching_up(): bool {
+		return strtotime( ( $this->date_completed ?: $this->date_created ) . ' UTC' ) < time() - 3 * DAY_IN_SECONDS
+			&& $this->subscription()?->is_managed_elsewhere();
+	}
+
+	/**
 	 * Note how much was refunded so far, fees and tip included. Does not save,
 	 * and never lowers the amount.
 	 *

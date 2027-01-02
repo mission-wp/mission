@@ -76,7 +76,7 @@ class SubscriptionEmailListener {
 	 */
 	public function on_subscription_renewed( Subscription $subscription, Transaction $transaction ): void {
 		$donor = $subscription->donor();
-		if ( ! $donor?->email ) {
+		if ( ! $donor?->email || $transaction->is_catching_up() ) {
 			return;
 		}
 

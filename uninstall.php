@@ -46,6 +46,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		'missiondp_db_migrating',
 		'missiondp_flush_rewrite_rules',
 		'missiondp_statement_run',
+		'missiondp_subscriptions_not_found',
 	];
 
 	foreach ( $options as $option ) {
@@ -129,6 +130,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		as_unschedule_all_actions( 'missiondp_migration_tick' );
 		as_unschedule_all_actions( 'missiondp_deliver_webhook' );
 		as_unschedule_all_actions( 'missiondp_statement_tick' );
+		as_unschedule_all_actions( 'missiondp_moved_subscriptions_tick' );
 	}
 
 	wp_cache_flush();

@@ -196,6 +196,13 @@ class Plugin {
 		$subscription_reconciler = new Subscriptions\SubscriptionReconciler();
 		$subscription_reconciler->init();
 
+		$stripe_settings = new Settings\SettingsService();
+		( new Subscriptions\MovedSubscriptionCheck(
+			new Reporting\MovedSubscriptionsReport(),
+			new Subscriptions\SubscriptionSync( new Subscriptions\StripeSubscriptionLookup( $stripe_settings ) ),
+			$stripe_settings
+		) )->register();
+
 		$pending_donation_reconciler = new Payments\PendingDonationReconciler(
 			new Payments\PaymentIntentVerifier( new Settings\SettingsService() ),
 			new Webhooks\PaymentIntentSucceededHandler()

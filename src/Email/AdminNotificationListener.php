@@ -203,7 +203,7 @@ class AdminNotificationListener {
 	 */
 	public function on_subscription_renewed( Subscription $subscription, Transaction $transaction ): void {
 		$donor = $subscription->donor();
-		if ( ! $donor ) {
+		if ( ! $donor || $transaction->is_catching_up() ) {
 			return;
 		}
 
