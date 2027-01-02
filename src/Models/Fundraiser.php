@@ -314,6 +314,35 @@ class Fundraiser extends Model {
 	}
 
 	/**
+	 * Save this fundraiser on a team without firing any events.
+	 *
+	 * The silent counterpart of save() plus move_to_team(), for imports. A
+	 * captain who changes teams still vacates the old captaincy.
+	 *
+	 * @param int|null $team_id    Team to be on, or null for none.
+	 * @param bool     $as_captain Whether this fundraiser leads the team.
+	 * @return bool True on success.
+	 */
+	public function save_silent_on_team( ?int $team_id, bool $as_captain = false ): bool {
+		$previous = $this->id ? $this->team() : null;
+		$leaves   = $previous && $previous->id !== $team_id;
+
+		if ( $leaves && $this->is_captain() && ! $previous->clear_captain() ) {
+			return false;
+		}
+
+		$this->team_id = $team_id;
+
+		if ( ! $this->save_silent() ) {
+			return false;
+		}
+
+		$team = $as_captain ? $this->team() : null;
+
+		return ! $team || $team->set_captain( $this );
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	protected function shell_post_type(): string {

@@ -158,12 +158,13 @@ class ImportEndpointTest extends WP_UnitTestCase {
 	/**
 	 * Dispatch a validate upload request.
 	 *
-	 * @param array $file $_FILES-style array.
+	 * @param array  $file $_FILES-style array.
+	 * @param string $type Data type.
 	 * @return \WP_REST_Response
 	 */
-	private function dispatch_validate( array $file ): \WP_REST_Response {
+	private function dispatch_validate( array $file, string $type = 'donors' ): \WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', '/mission-donation-platform/v1/import/validate' );
-		$request->set_param( 'type', 'donors' );
+		$request->set_param( 'type', $type );
 		$request->set_file_params( [ 'file' => $file ] );
 
 		return $this->server->dispatch( $request );
@@ -321,5 +322,67 @@ class ImportEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'import_in_progress', $second->get_data()['code'] );
 
 		remove_all_filters( 'mission_import_batch_size' );
+	}
+
+	/**
+	 * A running ZIP import belongs to its user, covers every type and blocks other imports.
+	 */
+	public function test_zip_import_through_rest(): void {
+		// Keep the import unfinished so it stays "active".
+		add_filter( 'mission_import_batch_size', static fn(): int => 1 );
+
+		$path               = wp_tempnam( 'mission-test-zip' );
+		$this->temp_files[] = $path;
+
+		$zip = new \ZipArchive();
+		$zip->open( $path, \ZipArchive::OVERWRITE );
+		$zip->addFromString( 'mission-donors.csv', "Email\nzip1@example.com\nzip2@example.com\n" );
+		$zip->close();
+
+		$call = function ( string $method, string $route, array $params ) {
+			$request = new WP_REST_Request( $method, "/mission-donation-platform/v1/import/{$route}" );
+			foreach ( $params as $key => $value ) {
+				$request->set_param( $key, $value );
+			}
+
+			return $this->server->dispatch( $request );
+		};
+
+		$file = [
+			'tmp_name' => $path,
+			'name'     => 'mission-export.zip',
+			'size'     => filesize( $path ),
+			'type'     => 'application/zip',
+			'error'    => 0,
+		];
+
+		// Only "All" takes a ZIP, and it takes nothing else.
+		$refused = [ $this->dispatch_validate( $file, 'donors' ), $this->dispatch_validate( $this->make_upload(), 'all' ) ];
+		foreach ( $refused as $response ) {
+			$this->assertSame( [ 400, 'invalid_extension' ], [ $response->get_status(), $response->get_data()['code'] ] );
+		}
+
+		$preview = $this->dispatch_validate( $file, 'all' );
+		$this->assertSame( 200, $preview->get_status() );
+
+		$started = $call( 'POST', 'start', [ 'file_id' => $preview->get_data()['file_id'], 'duplicate_strategy' => 'skip' ] );
+		$this->assertSame( 202, $started->get_status() );
+		$job_id = $started->get_data()['job_id'];
+
+		foreach ( [ 'all', 'campaigns' ] as $type ) {
+			$this->assertSame( $job_id, $call( 'GET', 'active', [ 'type' => $type ] )->get_data()['job']['job_id'] );
+		}
+
+		$conflict = $this->dispatch_start();
+		$this->assertSame( 409, $conflict->get_status() );
+		$this->assertSame( $job_id, $conflict->get_data()['data']['job']['job_id'] );
+
+		wp_set_current_user( $this->other_admin_id );
+		$this->assertSame( 404, $call( 'GET', 'status', [ 'job_id' => $job_id ] )->get_status() );
+		$this->assertSame( 404, $call( 'POST', 'cancel', [ 'job_id' => $job_id ] )->get_status() );
+
+		// "All" also finds a running import of a single type.
+		$single = $this->dispatch_start()->get_data()['job_id'];
+		$this->assertSame( $single, $call( 'GET', 'active', [ 'type' => 'all' ] )->get_data()['job']['job_id'] );
 	}
 }

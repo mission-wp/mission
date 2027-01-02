@@ -9,7 +9,9 @@ namespace MissionDP\Migration\Migrators\GiveWP\Readers;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Reads a foreign plugin's tables; no higher-level API exists.
 
+use MissionDP\Migration\DateConverter;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
+use MissionDP\Models\Donor;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,6 +35,15 @@ class DonorReader {
 	];
 
 	/**
+	 * Donation meta that from_donation() reads.
+	 */
+	public const DONATION_META_KEYS = [
+		'_give_payment_donor_email',
+		'_give_donor_billing_first_name',
+		'_give_donor_billing_last_name',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param GiveWPSource $source Source DB access.
@@ -50,6 +61,57 @@ class DonorReader {
 		return (int) $wpdb->get_var(
 			$wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE email <> %s', $this->source->table( 'donors' ), '' )
 		);
+	}
+
+	/**
+	 * Count the donors GiveWP deleted while keeping their donations.
+	 *
+	 * @return int Donors that neither plugin has a record of.
+	 */
+	public function count_deleted(): int {
+		global $wpdb;
+
+		$emails = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT e.meta_value FROM %i p
+				INNER JOIN %i e ON e.donation_id = p.ID AND e.meta_key = '_give_payment_donor_email' AND e.meta_value <> ''
+				INNER JOIN %i i ON i.donation_id = p.ID AND i.meta_key = '_give_payment_donor_id'
+				LEFT JOIN %i d ON d.id = CAST( i.meta_value AS UNSIGNED )
+				WHERE p.post_type = 'give_payment' AND p.post_status <> 'trash' AND d.id IS NULL
+					AND NOT EXISTS ( SELECT 1 FROM %i m WHERE m.donation_id = p.ID AND m.meta_key = '_give_payment_mode' AND m.meta_value = 'test' )",
+				$wpdb->posts,
+				$this->source->table( 'donationmeta' ),
+				$this->source->table( 'donationmeta' ),
+				$this->source->table( 'donors' ),
+				$this->source->table( 'donationmeta' )
+			)
+		);
+
+		if ( empty( $emails ) ) {
+			return 0;
+		}
+
+		$kept    = $wpdb->get_col( $wpdb->prepare( 'SELECT email FROM %i', $this->source->table( 'donors' ) ) );
+		$clean   = static fn( string $email ): string => strtolower( trim( $email ) );
+		$deleted = array_diff( array_unique( array_map( $clean, $emails ) ), array_map( $clean, $kept ) );
+
+		return count( array_filter( $deleted, static fn( string $email ): bool => ! Donor::find_by_email( $email ) ) );
+	}
+
+	/**
+	 * Get the donor details a donation carries itself.
+	 *
+	 * @param array<string, string> $meta Donation meta.
+	 * @param string                $date Donation date in UTC.
+	 * @return array<string, string> Mission donor fields.
+	 */
+	public static function from_donation( array $meta, string $date ): array {
+		return [
+			'email'        => strtolower( trim( $meta['_give_payment_donor_email'] ?? '' ) ),
+			'first_name'   => $meta['_give_donor_billing_first_name'] ?? '',
+			'last_name'    => $meta['_give_donor_billing_last_name'] ?? '',
+			'date_created' => $date,
+		];
 	}
 
 	/**
@@ -104,7 +166,7 @@ class DonorReader {
 				'state'        => (string) ( $donor_meta['_give_donor_address_billing_state_0'] ?? '' ),
 				'zip'          => (string) ( $donor_meta['_give_donor_address_billing_zip_0'] ?? '' ),
 				'country'      => substr( (string) ( $donor_meta['_give_donor_address_billing_country_0'] ?? '' ), 0, 2 ),
-				'date_created' => (string) $row['date_created'],
+				'date_created' => DateConverter::to_utc( $row['date_created'] ),
 				'meta'         => [],
 			];
 

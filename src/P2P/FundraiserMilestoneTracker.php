@@ -71,6 +71,20 @@ class FundraiserMilestoneTracker {
 
 		$fundraiser->update_meta( $meta_key, $reached );
 
+		/**
+		 * Filters whether newly reached milestones are announced.
+		 *
+		 * They are recorded either way. Imports return false, since donations
+		 * from the past are not news.
+		 *
+		 * @param bool       $announce   Whether to fire the milestone events.
+		 * @param Fundraiser $fundraiser The fundraiser.
+		 * @param bool       $is_test    Whether the totals are test-mode totals.
+		 */
+		if ( ! apply_filters( 'mission_announce_fundraiser_milestones', true, $fundraiser, $is_test ) ) {
+			return;
+		}
+
 		$mode = $is_test ? 'test' : 'live';
 
 		foreach ( $newly as $id ) {

@@ -75,6 +75,15 @@ class SettingsService {
 	}
 
 	/**
+	 * Get the address donors can write to.
+	 *
+	 * @return string
+	 */
+	public function get_contact_email(): string {
+		return (string) ( $this->get( 'email_reply_to' ) ?: $this->get( 'email_from_address' ) );
+	}
+
+	/**
 	 * Update settings (partial merge).
 	 *
 	 * @param array<string, mixed> $values Key-value pairs to update.
@@ -545,6 +554,11 @@ class SettingsService {
 					'subject' => '',
 					'body'    => '',
 				],
+				'annual_statement'                 => [
+					'enabled' => true,
+					'subject' => '',
+					'body'    => '',
+				],
 
 				'p2p_fundraiser_approved'          => [
 					'enabled' => true,
@@ -595,6 +609,10 @@ class SettingsService {
 					'recipients' => [],
 				],
 				'admin_subscription_cancelled'     => [
+					'enabled'    => true,
+					'recipients' => [],
+				],
+				'admin_payment_limit_reached'      => [
 					'enabled'    => true,
 					'recipients' => [],
 				],

@@ -1,6 +1,6 @@
 <?php
 /**
- * Resolves import row references (donor, campaign, transaction) to record IDs.
+ * Resolves import row references (donor, campaign, transaction, team, fundraiser) to records.
  *
  * @package MissionDP
  */
@@ -9,6 +9,8 @@ namespace MissionDP\Import;
 
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
+use MissionDP\Models\Fundraiser;
+use MissionDP\Models\Team;
 use MissionDP\Models\Transaction;
 use WP_Error;
 
@@ -46,6 +48,20 @@ class EntityResolver {
 	private array $transaction_lookup_cache = [];
 
 	/**
+	 * Per-batch cache for team lookups, keyed by campaign, ID and name.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $team_lookup_cache = [];
+
+	/**
+	 * Per-batch cache for fundraiser lookups, keyed by campaign, ID and email.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $fundraiser_lookup_cache = [];
+
+	/**
 	 * Reset all lookup caches. Called at the top of each batch so caches don't
 	 * grow unbounded across a multi-batch import.
 	 */
@@ -53,6 +69,8 @@ class EntityResolver {
 		$this->donor_lookup_cache       = [];
 		$this->campaign_lookup_cache    = [];
 		$this->transaction_lookup_cache = [];
+		$this->team_lookup_cache        = [];
+		$this->fundraiser_lookup_cache  = [];
 	}
 
 	/**
@@ -179,6 +197,149 @@ class EntityResolver {
 		}
 
 		return new WP_Error( 'campaign_not_found', sprintf( $not_found_message, $title ) );
+	}
+
+	/**
+	 * Resolve the peer-to-peer campaign a fundraiser or team row belongs to.
+	 *
+	 * @param array<string, string> $row Mapped row.
+	 * @return Campaign|WP_Error
+	 */
+	public function resolve_p2p_campaign( array $row ): Campaign|WP_Error {
+		$campaign_id = $this->resolve_campaign_id( $row );
+
+		if ( is_wp_error( $campaign_id ) ) {
+			return $campaign_id;
+		}
+
+		$campaign = $campaign_id ? Campaign::find( $campaign_id ) : null;
+
+		if ( ! $campaign ) {
+			return new WP_Error( 'campaign_missing', __( 'Row has no campaign_title or campaign_id.', 'mission-donation-platform' ) );
+		}
+
+		if ( ! $campaign->is_p2p() ) {
+			return new WP_Error(
+				'campaign_not_p2p',
+				sprintf(
+					/* translators: %s: campaign title */
+					__( '"%s" is not a peer-to-peer campaign.', 'mission-donation-platform' ),
+					$campaign->title
+				)
+			);
+		}
+
+		return $campaign;
+	}
+
+	/**
+	 * Resolve a row's team reference to a team ID, or null if it names none.
+	 *
+	 * Team names are only looked up inside the campaign. As with campaigns, an
+	 * ID only counts when it agrees with the name.
+	 *
+	 * @param array<string, string> $row         Mapped row.
+	 * @param int|null              $campaign_id The row's campaign.
+	 * @return int|null|WP_Error
+	 */
+	public function resolve_team_id( array $row, ?int $campaign_id ): int|null|WP_Error {
+		$name = trim( (string) ( $row['team_name'] ?? '' ) );
+		$id   = (int) trim( (string) ( $row['team_id'] ?? '' ) );
+
+		if ( '' === $name && $id <= 0 ) {
+			return null;
+		}
+
+		if ( ! $campaign_id ) {
+			return new WP_Error( 'team_without_campaign', __( 'Row names a team but no campaign.', 'mission-donation-platform' ) );
+		}
+
+		$this->team_lookup_cache[ "{$campaign_id}:{$id}:{$name}" ] ??= $this->find_team_id( $campaign_id, $id, $name );
+
+		return $this->team_lookup_cache[ "{$campaign_id}:{$id}:{$name}" ] ?: new WP_Error(
+			'team_not_found',
+			sprintf(
+				/* translators: %s: team name or ID */
+				__( 'No team "%s" in this campaign. Import teams first.', 'mission-donation-platform' ),
+				$name ?: $id
+			)
+		);
+	}
+
+	/**
+	 * Resolve a row's fundraiser reference to a fundraiser ID, or null if it names none.
+	 *
+	 * A fundraiser is one person in one campaign, so they're found by email
+	 * within the campaign. The email wins over the ID, as it does for donors.
+	 *
+	 * @param array<string, string> $row         Mapped row.
+	 * @param int|null              $campaign_id The row's campaign.
+	 * @return int|null|WP_Error
+	 */
+	public function resolve_fundraiser_id( array $row, ?int $campaign_id ): int|null|WP_Error {
+		$email = strtolower( trim( (string) ( $row['fundraiser_email'] ?? '' ) ) );
+		$id    = (int) trim( (string) ( $row['fundraiser_id'] ?? '' ) );
+
+		if ( '' === $email && $id <= 0 ) {
+			return null;
+		}
+
+		if ( ! $campaign_id ) {
+			return new WP_Error( 'fundraiser_without_campaign', __( 'Row names a fundraiser but no campaign.', 'mission-donation-platform' ) );
+		}
+
+		$this->fundraiser_lookup_cache[ "{$campaign_id}:{$id}:{$email}" ] ??= $this->find_fundraiser_id( $campaign_id, $id, $email );
+
+		return $this->fundraiser_lookup_cache[ "{$campaign_id}:{$id}:{$email}" ] ?: new WP_Error(
+			'fundraiser_not_found',
+			sprintf(
+				/* translators: %s: fundraiser email or ID */
+				__( 'No fundraiser "%s" in this campaign. Import fundraisers first.', 'mission-donation-platform' ),
+				$email ?: $id
+			)
+		);
+	}
+
+	/**
+	 * Look up a team in a campaign.
+	 *
+	 * @param int    $campaign_id Campaign ID.
+	 * @param int    $id          Team ID from the row, or 0.
+	 * @param string $name        Team name from the row, or an empty string.
+	 * @return int Team ID, or 0 when there is none.
+	 */
+	private function find_team_id( int $campaign_id, int $id, string $name ): int {
+		$team = $id > 0 ? Team::find( $id ) : null;
+
+		if (
+			$team
+			&& $team->campaign_id === $campaign_id
+			&& ( '' === $name || strtolower( $team->name ) === strtolower( $name ) )
+		) {
+			return (int) $team->id;
+		}
+
+		return (int) Team::find_by_name( $campaign_id, $name )?->id;
+	}
+
+	/**
+	 * Look up a fundraiser in a campaign.
+	 *
+	 * @param int    $campaign_id Campaign ID.
+	 * @param int    $id          Fundraiser ID from the row, or 0.
+	 * @param string $email       Fundraiser's email from the row, or an empty string.
+	 * @return int Fundraiser ID, or 0 when there is none.
+	 */
+	private function find_fundraiser_id( int $campaign_id, int $id, string $email ): int {
+		if ( '' === $email ) {
+			$fundraiser = Fundraiser::find( $id );
+
+			return $fundraiser && $fundraiser->campaign_id === $campaign_id ? (int) $fundraiser->id : 0;
+		}
+
+		$donor = Donor::find_by_email( $email );
+
+		return $donor ? (int) Fundraiser::find_by_campaign_donor( $campaign_id, $donor->id )?->id : 0;
 	}
 
 	/**

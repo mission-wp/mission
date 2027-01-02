@@ -102,7 +102,22 @@ class FundraiserDataStore implements DataStoreInterface {
 	}
 
 	/**
-	 * Raw insert path for create().
+	 * Create a fundraiser without firing mission_fundraiser_created.
+	 *
+	 * Internal — consumer code should use Fundraiser::save_silent().
+	 *
+	 * @param Fundraiser $model Fundraiser model.
+	 *
+	 * @return int New fundraiser ID, 0 when the insert failed.
+	 */
+	public function create_silent( Fundraiser $model ): int {
+		$this->insert_row( $model );
+
+		return $model->id;
+	}
+
+	/**
+	 * Raw insert path shared by create() and create_silent().
 	 *
 	 * @param object $model Fundraiser model.
 	 */

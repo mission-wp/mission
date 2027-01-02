@@ -21,12 +21,11 @@ defined( 'ABSPATH' ) || exit;
 	if ( $is_recurring ) {
 		printf(
 			wp_kses(
-				/* translators: 1: donor name (bold), 2: frequency (e.g. "monthly"), 3: formatted amount (bold) */
-				__( '<strong>%1$s</strong> started a %2$s recurring donation of <strong>%3$s</strong>.', 'mission-donation-platform' ),
+				/* translators: 1: donor name (bold), 2: formatted amount (bold) */
+				__( '<strong>%1$s</strong> started a recurring donation of <strong>%2$s</strong>.', 'mission-donation-platform' ),
 				[ 'strong' => [] ]
 			),
 			esc_html( $data['donor_name'] ),
-			esc_html( strtolower( $data['frequency_label'] ?? '' ) ),
 			esc_html( $data['amount_formatted'] )
 		);
 	} else {

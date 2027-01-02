@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.7.0 (2027-01-02)
+
+* Security: Updated the library that creates PDF receipts, with its latest security fixes
+* Feature: Email every donor their year-end giving statement as a PDF, or send and download them for any year from a donor's page
+* Feature: Import everything at once by uploading the ZIP from Export All Data
+* Feature: Export and import fundraisers and teams, with their campaigns, captains, and donation credit
+* Enhancement: Campaign, fundraiser, and team images are now copied to your site when you import them
+* Enhancement: Recurring donations moved from GiveWP now keep their real schedule, like every 2 weeks or every 6 months, including ones you already moved
+* Enhancement: Donations moved from GiveWP now show their fund, and migrating again adds it to donations you already moved
+* Enhancement: After moving from GiveWP, see which recurring donations to cancel yourself, and get an email when one takes its last payment
+* Enhancement: After moving from GiveWP, Mission now looks up your recurring donations in Stripe, adds payments it missed, and lists any it can't find
+* Enhancement: The GiveWP scan now lists what stays behind, and after moving you can compare totals and see what was not moved and why
+* Enhancement: If an earlier move from GiveWP missed something, Mission now tells you, and running it again adds only what's missing
+* Fix: Campaigns now keep their milestones and peer-to-peer setting when you export and import them
+* Fix: The "campaign ended" message now appears on ended campaign pages, with links to your active campaigns
+* Fix: When a campaign ends and is set to stop accepting donations, its forms now close everywhere on your site
+* Fix: Donations now show the currency they were made in, and donor totals and yearly statements show each currency separately
+* Fix: Fees that donors covered now show separately from the gift on donations moved from GiveWP, including ones you already moved
+* Fix: Moving from GiveWP now includes donations from deleted donors and donations that share a payment ID
+* Fix: Campaigns moved from GiveWP now stay separate when they share a name, and keep their goals, drafts, and closed status
+* Fix: Custom form answers and PDF receipts now show accents, quotation marks, and Polish, Greek, and Cyrillic letters correctly
+* Fix: Buttons in customized emails now open the right page, including in emails you already customized
+* Fix: Donors can now turn off donation receipt emails from their dashboard, and the unused "Campaign Updates" option is gone
+* Fix: Emails about yearly donations now read naturally, like "your annual gift"
+* Fix: Exports, import templates, and receipts now download with every permalink setting
+* Fix: Donations moved from GiveWP now keep the date they were given, including ones you already moved
+* Fix: Recurring payments now show up once when you run the GiveWP migration again, even if both plugins recorded them
+* Fix: Refunds made in Stripe or GiveWP now reach donations you moved, and the Refund button says where to refund them
+* Fix: Donors now see who to contact about a recurring donation that was set up in GiveWP
+* Fix: Imports now show progress from the start, can be canceled right away, and remove unused uploads within a day
+* Fix: Importing or moving past donations no longer sends campaign milestone emails
+* Fix: Tools pages now fit on phone screens
+* Tweak: Donations above $1,000 now start with a smaller suggested tip
+
 ## 1.6.5 (2026-12-27)
 
 * Security: Stripe accounts can now only be connected by the admin who started the connection

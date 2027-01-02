@@ -13,8 +13,10 @@ use MissionDP\Export\Formatters\FormatterInterface;
 use MissionDP\Export\Formatters\JsonFormatter;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
+use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Model;
 use MissionDP\Models\Subscription;
+use MissionDP\Models\Team;
 use MissionDP\Models\Transaction;
 use MissionDP\Models\Tribute;
 use MissionDP\Settings\SettingsService;
@@ -29,7 +31,13 @@ class ExportService {
 	/**
 	 * Valid export types.
 	 */
-	private const TYPES = [ 'donors', 'transactions', 'campaigns', 'subscriptions', 'tributes' ];
+	private const TYPES = [ 'donors', 'campaigns', 'teams', 'fundraisers', 'transactions', 'subscriptions', 'tributes' ];
+
+	/**
+	 * Types that hold live and test totals on one record, so exports list every
+	 * record whichever mode the site is in.
+	 */
+	private const MODELESS_TYPES = [ 'campaigns', 'fundraisers', 'teams' ];
 
 	/**
 	 * Constructor.
@@ -50,6 +58,15 @@ class ExportService {
 	}
 
 	/**
+	 * Get the export types, in the order their files should be imported.
+	 *
+	 * @return string[]
+	 */
+	public function get_types(): array {
+		return self::TYPES;
+	}
+
+	/**
 	 * Get the full column definitions for an export type.
 	 *
 	 * Each column has: key (data key), label (human header), type (string|int|bool|amount|date).
@@ -65,6 +82,8 @@ class ExportService {
 			'donors'        => $this->donor_columns( $is_test ),
 			'transactions'  => $this->transaction_columns(),
 			'campaigns'     => $this->campaign_columns( $is_test ),
+			'fundraisers'   => P2PColumns::fundraisers( $is_test ),
+			'teams'         => P2PColumns::teams(),
 			'subscriptions' => $this->subscription_columns(),
 			'tributes'      => $this->tribute_columns(),
 			default         => [],
@@ -241,6 +260,8 @@ class ExportService {
 					'type'  => 'date',
 				],
 			],
+			'fundraisers' => P2PColumns::fundraisers_preview( $is_test ),
+			'teams' => P2PColumns::teams_preview(),
 			default => [],
 		};
 
@@ -291,11 +312,12 @@ class ExportService {
 		$rows    = [];
 
 		foreach ( $models as $model ) {
-			$row = [];
+			$row    = [];
+			$linked = $this->linked_values( $type, $model, $related );
 
 			foreach ( $preview_columns as $col ) {
-				$raw   = $this->get_preview_value( $col['key'], $model, $type, $related );
-				$row[] = $this->format_preview_value( $raw, $col['type'], $model->currency ?? $currency );
+				$raw   = $linked[ $col['key'] ] ?? $this->get_preview_value( $col['key'], $model, $type, $related );
+				$row[] = $this->format_preview_value( $raw, $col['type'], $this->row_currency( $model, $related ) ?? $currency );
 			}
 
 			$rows[] = $row;
@@ -346,9 +368,7 @@ class ExportService {
 			);
 		}
 
-		// IDs differ between sites, so donors and campaigns are also named.
-		$names_relations = in_array( $type, [ 'transactions', 'subscriptions' ], true );
-		$related         = $names_relations ? $this->resolve_relationships( $type, $models ) : [];
+		$related = $this->resolve_relationships( $type, $models );
 
 		$rows = [];
 		foreach ( $models as $model ) {
@@ -358,17 +378,14 @@ class ExportService {
 				$row[ $col['key'] ] = $model->{$col['key']} ?? null;
 			}
 
-			if ( $names_relations ) {
-				$row['donor_email']    = $related['donors'][ (int) $model->donor_id ]->email ?? '';
-				$row['campaign_title'] = $related['campaigns'][ (int) $model->campaign_id ]->title ?? '';
-			}
+			$row = array_merge( $row, $this->linked_values( $type, $model, $related ) );
 
 			if ( 'tributes' === $type ) {
 				$row['gateway_transaction_id'] = $tribute_charge_ids[ (int) $model->transaction_id ] ?? '';
 			}
 
 			// Add currency hint for CSV formatter.
-			$row['_currency'] = $model->currency ?? $currency;
+			$row['_currency'] = $this->row_currency( $model, $related ) ?? $currency;
 
 			if ( ! empty( $meta_keys ) ) {
 				$meta = $model->get_all_meta();
@@ -434,8 +451,13 @@ class ExportService {
 			$query_args['id__in'] = [ (int) $params['id'] ];
 		}
 
-		if ( empty( $params['id'] ) && 'campaigns' !== $type ) {
+		if ( empty( $params['id'] ) && ! in_array( $type, self::MODELESS_TYPES, true ) ) {
 			$query_args['is_test'] = $is_test;
+		}
+
+		// These two return the first 100 records unless told otherwise.
+		if ( in_array( $type, [ 'fundraisers', 'teams' ], true ) ) {
+			$query_args['per_page'] = -1;
 		}
 
 		if ( ! empty( $params['date_from'] ) ) {
@@ -476,6 +498,8 @@ class ExportService {
 			'donors'        => Donor::class,
 			'transactions'  => Transaction::class,
 			'campaigns'     => Campaign::class,
+			'fundraisers'   => Fundraiser::class,
+			'teams'         => Team::class,
 			'subscriptions' => Subscription::class,
 			'tributes'      => Tribute::class,
 		};
@@ -688,6 +712,7 @@ class ExportService {
 				'label' => __( 'Campaign Title', 'mission-donation-platform' ),
 				'type'  => 'string',
 			],
+			...P2PColumns::credit(),
 			[
 				'key'   => 'amount',
 				'label' => __( 'Amount', 'mission-donation-platform' ),
@@ -803,6 +828,16 @@ class ExportService {
 			[
 				'key'   => 'description',
 				'label' => __( 'Description', 'mission-donation-platform' ),
+				'type'  => 'string',
+			],
+			[
+				'key'   => 'image',
+				'label' => __( 'Image', 'mission-donation-platform' ),
+				'type'  => 'string',
+			],
+			[
+				'key'   => 'type',
+				'label' => __( 'Type', 'mission-donation-platform' ),
 				'type'  => 'string',
 			],
 			[
@@ -932,6 +967,7 @@ class ExportService {
 				'label' => __( 'Campaign Title', 'mission-donation-platform' ),
 				'type'  => 'string',
 			],
+			...P2PColumns::credit(),
 			[
 				'key'   => 'initial_transaction_id',
 				'label' => __( 'Initial Transaction ID', 'mission-donation-platform' ),
@@ -1117,7 +1153,7 @@ class ExportService {
 	/**
 	 * Get a raw value for a preview column from a model.
 	 *
-	 * Handles virtual keys like 'name', 'donor_name', 'campaign_title'.
+	 * Handles virtual keys like 'name' and 'donor_name'.
 	 *
 	 * @param string              $key     Column key.
 	 * @param Model               $model   The source model.
@@ -1140,11 +1176,6 @@ class ExportService {
 		if ( 'donor_name' === $key ) {
 			$donor = $related['donors'][ $model->donor_id ] ?? null;
 			return $donor ? trim( $donor->first_name . ' ' . $donor->last_name ) : '';
-		}
-
-		if ( 'campaign_title' === $key ) {
-			$campaign = $related['campaigns'][ $model->campaign_id ] ?? null;
-			return $campaign?->title ?? '';
 		}
 
 		return $model->{$key} ?? null;
@@ -1174,30 +1205,114 @@ class ExportService {
 	}
 
 	/**
-	 * Batch-load related models (donors, campaigns) to avoid N+1 queries in preview.
+	 * Values taken from linked records.
+	 *
+	 * IDs differ between sites, so files also name the campaign, people and team
+	 * a record belongs to. Imports use those to find the right ones.
+	 *
+	 * @param string                           $type    Data type.
+	 * @param Model                            $model   The source model.
+	 * @param array<string, array<int, Model>> $related Batch-loaded related models.
+	 *
+	 * @return array<string, mixed> Values keyed by column key.
+	 */
+	private function linked_values( string $type, Model $model, array $related ): array {
+		if ( 'campaigns' === $type ) {
+			return [ 'image' => $this->image_url( (string) $model->get_image_id() ) ];
+		}
+
+		if ( ! in_array( $type, [ 'transactions', 'subscriptions', 'fundraisers', 'teams' ], true ) ) {
+			return [];
+		}
+
+		$campaign_title = $related['campaigns'][ (int) $model->campaign_id ]->title ?? '';
+
+		if ( 'teams' === $type ) {
+			$captain = $related['fundraisers'][ (int) $model->captain_id ] ?? null;
+
+			return [
+				'campaign_title' => $campaign_title,
+				'captain_email'  => $related['donors'][ (int) $captain?->donor_id ]->email ?? '',
+				'cover_image'    => $this->image_url( $model->cover_image ),
+				'total_raised'   => $model->amount_raised( $this->is_test_mode() ),
+				'member_count'   => $model->member_count(),
+			];
+		}
+
+		$donor = $related['donors'][ (int) $model->donor_id ] ?? null;
+		$team  = $related['teams'][ (int) $model->team_id ] ?? null;
+
+		$values = [
+			'campaign_title' => $campaign_title,
+			'donor_email'    => $donor->email ?? '',
+			'team_name'      => $team->name ?? '',
+		];
+
+		if ( 'fundraisers' === $type ) {
+			return $values + [
+				'donor_name'    => $donor ? trim( $donor->first_name . ' ' . $donor->last_name ) : '',
+				'is_captain'    => $team && (int) $team->captain_id === (int) $model->id,
+				'cover_image'   => $this->image_url( $model->cover_image ),
+				'profile_image' => $this->image_url( $model->profile_image ),
+			];
+		}
+
+		$fundraiser = $related['fundraisers'][ (int) $model->fundraiser_id ] ?? null;
+
+		return $values + [
+			'fundraiser_email' => $related['donors'][ (int) $fundraiser?->donor_id ]->email ?? '',
+		];
+	}
+
+	/**
+	 * The currency a record's amounts are in, when it isn't the site's.
+	 *
+	 * Fundraiser and team goals are in their campaign's currency.
+	 *
+	 * @param Model                            $model   The source model.
+	 * @param array<string, array<int, Model>> $related Batch-loaded related models.
+	 *
+	 * @return string|null
+	 */
+	private function row_currency( Model $model, array $related ): ?string {
+		return $model->currency ?? $related['campaigns'][ (int) ( $model->campaign_id ?? 0 ) ]->currency ?? null;
+	}
+
+	/**
+	 * Turn a stored image (attachment ID or address) into its address.
+	 *
+	 * @param string $image Stored value.
+	 *
+	 * @return string
+	 */
+	private function image_url( string $image ): string {
+		return ctype_digit( $image ) ? (string) wp_get_attachment_url( (int) $image ) : $image;
+	}
+
+	/**
+	 * Batch-load related models to avoid N+1 queries.
 	 *
 	 * @param string  $type   Data type.
-	 * @param Model[] $models The records being previewed.
+	 * @param Model[] $models The records being exported.
 	 *
 	 * @return array<string, array<int, Model>>
 	 */
 	private function resolve_relationships( string $type, array $models ): array {
 		$related = [];
 
-		if ( in_array( $type, [ 'transactions', 'subscriptions' ], true ) ) {
-			$donor_ids = array_filter( array_unique( array_map( fn( $m ) => $m->donor_id ?? 0, $models ) ) );
+		if ( in_array( $type, [ 'transactions', 'subscriptions', 'fundraisers', 'teams' ], true ) ) {
+			$ids = static fn( array $records, string $field ): array => array_filter(
+				array_unique( array_map( static fn( $m ) => (int) ( $m->{$field} ?? 0 ), $records ) )
+			);
 
-			if ( ! empty( $donor_ids ) ) {
-				$related['donors'] = Donor::find_many( $donor_ids );
-			}
-		}
+			$fundraisers = Fundraiser::find_many( $ids( $models, 'teams' === $type ? 'captain_id' : 'fundraiser_id' ) );
 
-		if ( in_array( $type, [ 'transactions', 'subscriptions' ], true ) ) {
-			$campaign_ids = array_filter( array_unique( array_map( fn( $m ) => $m->campaign_id ?? 0, $models ) ) );
-
-			if ( ! empty( $campaign_ids ) ) {
-				$related['campaigns'] = Campaign::find_many( $campaign_ids );
-			}
+			$related = [
+				'campaigns'   => Campaign::find_many( $ids( $models, 'campaign_id' ) ),
+				'teams'       => Team::find_many( $ids( $models, 'team_id' ) ),
+				'fundraisers' => $fundraisers,
+				'donors'      => Donor::find_many( array_merge( $ids( $models, 'donor_id' ), $ids( $fundraisers, 'donor_id' ) ) ),
+			];
 		}
 
 		if ( 'tributes' === $type ) {
@@ -1239,6 +1354,11 @@ class ExportService {
 			foreach ( array_keys( $model->get_all_meta() ) as $key ) {
 				$keys[ $key ] = true;
 			}
+		}
+
+		// The image has its own column, since its ID means nothing on another site.
+		if ( 'campaigns' === $type ) {
+			unset( $keys['image_id'] );
 		}
 
 		$meta_keys = array_keys( $keys );

@@ -231,6 +231,22 @@ class DonationEmailListenerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test a donor who turned receipts off gets none until they turn them back on.
+	 */
+	public function test_no_receipt_when_donor_turned_receipts_off(): void {
+		$donor       = $this->create_donor();
+		$transaction = $this->create_transaction( [ 'donor_id' => $donor->id ] );
+
+		$donor->update_meta( 'email_receipts', '0' );
+		$this->listener->on_donation_completed( $transaction );
+		$this->assertCount( 0, $this->sent_emails() );
+
+		$donor->update_meta( 'email_receipts', '1' );
+		$this->listener->on_donation_completed( $transaction );
+		$this->assertCount( 1, $this->sent_emails() );
+	}
+
+	/**
 	 * Test the skip_receipt transaction meta suppresses the receipt.
 	 */
 	public function test_no_receipt_when_skip_receipt_meta_set(): void {

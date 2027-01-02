@@ -412,6 +412,26 @@ class DonorsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'Jane', $data[2]['first_name'] );
 	}
 
+	/**
+	 * Test the list keeps currencies apart and sorts by the site's own.
+	 */
+	public function test_get_list_with_several_currencies(): void {
+		$mixed = $this->create_donor( [ 'first_name' => 'Mixed' ] );
+		$this->create_transaction( [ 'donor_id' => $mixed->id, 'amount' => 1000 ] );
+		$this->create_transaction( [ 'donor_id' => $mixed->id, 'amount' => 90000, 'currency' => 'eur' ] );
+		$this->create_transaction( [ 'amount' => 2000 ] );
+
+		$data = $this->dispatch_get( '/mission-donation-platform/v1/donors', [
+			'orderby' => 'total_donated',
+			'order'   => 'DESC',
+			'search'  => 'example.com',
+		] )->get_data();
+
+		$this->assertSame( [ 'Jane', 'Mixed' ], array_column( $data, 'first_name' ) );
+		$this->assertSame( [ 'USD' => 2000 ], $data[0]['totals'] );
+		$this->assertSame( [ 'USD' => 1000, 'EUR' => 90000 ], $data[1]['totals'] );
+	}
+
 	// =========================================================================
 	// GET /donors/{id} (single)
 	// =========================================================================

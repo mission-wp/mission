@@ -7,6 +7,10 @@
 
 namespace MissionDP\Import\Importers;
 
+use MissionDP\Import\EntityResolver;
+use MissionDP\Import\RowValueParser;
+use MissionDP\Import\TransactionIdMap;
+use MissionDP\Import\Validators\RowValidator;
 use MissionDP\Models\ImportJob;
 use MissionDP\Models\Tribute;
 use WP_Error;
@@ -26,12 +30,29 @@ defined( 'ABSPATH' ) || exit;
 class TributeImporter extends RowImporter {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param RowValidator     $validator Row validator.
+	 * @param RowValueParser   $values    Value coercion for raw cell values.
+	 * @param EntityResolver   $resolver  ID resolution with per-batch lookup caches.
+	 * @param TransactionIdMap $id_map    New IDs of the transactions in a ZIP.
+	 */
+	public function __construct(
+		RowValidator $validator,
+		RowValueParser $values,
+		EntityResolver $resolver,
+		private TransactionIdMap $id_map,
+	) {
+		parent::__construct( $validator, $values, $resolver );
+	}
+
+	/**
 	 * Process a batch of mapped dedication rows.
 	 *
 	 * @param array<int, array<string, string>> $rows      Mapped rows.
 	 * @param string                            $strategy  Duplicate strategy (skip/update).
 	 * @param int                               $start_row 1-based row number of the first row.
-	 * @param ImportJob                         $job       The job being processed (unused).
+	 * @param ImportJob                         $job       The job being processed.
 	 *
 	 * @return array{imported: int, skipped: int, updated: int, errors: int, error_details: array<int, array{row: int, message: string}>}
 	 */
@@ -43,6 +64,8 @@ class TributeImporter extends RowImporter {
 		$error_details = [];
 
 		$this->resolver->reset();
+
+		$id_map = '' !== $job->bundle_id ? $this->id_map->all( $job->bundle_id ) : null;
 
 		foreach ( $rows as $i => $row ) {
 			$row_number = $start_row + $i;
@@ -56,7 +79,7 @@ class TributeImporter extends RowImporter {
 				}
 			}
 
-			$prepared = $this->prepare( $row );
+			$prepared = $this->prepare( $row, $id_map );
 
 			if ( is_wp_error( $prepared ) ) {
 				++$errors;
@@ -119,11 +142,15 @@ class TributeImporter extends RowImporter {
 	/**
 	 * Convert a mapped row into the data array expected by the Tribute constructor.
 	 *
-	 * @param array<string, string> $row Mapped row keyed by canonical field.
+	 * @param array<string, string> $row    Mapped row keyed by canonical field.
+	 * @param array<int, int>|null  $id_map New transaction IDs keyed by the ID in the file, when importing a ZIP.
 	 * @return array<string, mixed>|WP_Error
 	 */
-	private function prepare( array $row ): array|WP_Error {
-		$transaction_id = $this->resolver->resolve_transaction_id( $row );
+	private function prepare( array $row, ?array $id_map ): array|WP_Error {
+		$transaction_id = null !== $id_map && ! $this->row_provides( $row, [ 'gateway_transaction_id' ] )
+			? $id_map[ (int) ( $row['transaction_id'] ?? 0 ) ] ?? new WP_Error( 'transaction_not_imported', __( 'The donation for this dedication was not imported.', 'mission-donation-platform' ) )
+			: $this->resolver->resolve_transaction_id( $row );
+
 		if ( is_wp_error( $transaction_id ) ) {
 			return $transaction_id;
 		}

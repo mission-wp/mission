@@ -4,7 +4,7 @@ Tags: crowdfunding, donate, donation, fundraising, recurring donations
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable Tag: 1.6.5
+Stable Tag: 1.7.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,7 +60,7 @@ Drop the Donor Dashboard block on any page and your supporters get a self-servic
 
 * See a complete donation history
 * Manage recurring donations: pause, resume, or cancel without contacting you
-* Download a receipt for any donation
+* Download a receipt for any donation, and a statement for any year
 * Update their profile and email address
 * Sign in with a magic-link email, so there's no password to forget
 
@@ -93,11 +93,17 @@ Let your supporters fundraise for you. Mark a campaign as peer-to-peer and anyon
 
 Peer-to-peer crowdfunding is the feature other donation platforms charge hundreds of dollars a year for. In Mission it's free, like everything else.
 
+=== 🧾 Year-end giving statements ===
+
+When tax season comes around, email every donor a PDF statement of what they gave that year. Mission sends them in the background, skips anyone who opted out, and shows you if any didn't go through.
+
+Prefer to send them yourself? Download every statement in one ZIP, or open a donor's page to email or download just theirs.
+
 === 📊 Reports and exports you can actually use ===
 
 The admin dashboard surfaces what fundraisers care about: total revenue, donation count, average donation, repeat donor count, top donor, and month-over-month growth, in test and live modes side by side.
 
-Need the data outside WordPress? Export donors, transactions, campaigns, and subscriptions to CSV or JSON in a single click.
+Need the data outside WordPress? Export donors, transactions, campaigns, subscriptions, fundraisers, and teams to CSV or JSON, one at a time or all together in a single ZIP.
 
 A built-in activity log records every donation, refund, subscription event, webhook, email, and admin action with a 90-day retention window so you can audit anything that happened on your site.
 
@@ -215,6 +221,39 @@ This plugin connects to the following third-party services:
 
 == Changelog ==
 
+= 1.7.0 =
+* Security: Updated the library that creates PDF receipts, with its latest security fixes
+* Feature: Email every donor their year-end giving statement as a PDF, or send and download them for any year from a donor's page
+* Feature: Import everything at once by uploading the ZIP from Export All Data
+* Feature: Export and import fundraisers and teams, with their campaigns, captains, and donation credit
+* Enhancement: Campaign, fundraiser, and team images are now copied to your site when you import them
+* Enhancement: Recurring donations moved from GiveWP now keep their real schedule, like every 2 weeks or every 6 months, including ones you already moved
+* Enhancement: Donations moved from GiveWP now show their fund, and migrating again adds it to donations you already moved
+* Enhancement: After moving from GiveWP, see which recurring donations to cancel yourself, and get an email when one takes its last payment
+* Enhancement: After moving from GiveWP, Mission now looks up your recurring donations in Stripe, adds payments it missed, and lists any it can't find
+* Enhancement: The GiveWP scan now lists what stays behind, and after moving you can compare totals and see what was not moved and why
+* Enhancement: If an earlier move from GiveWP missed something, Mission now tells you, and running it again adds only what's missing
+* Fix: Campaigns now keep their milestones and peer-to-peer setting when you export and import them
+* Fix: The "campaign ended" message now appears on ended campaign pages, with links to your active campaigns
+* Fix: When a campaign ends and is set to stop accepting donations, its forms now close everywhere on your site
+* Fix: Donations now show the currency they were made in, and donor totals and yearly statements show each currency separately
+* Fix: Fees that donors covered now show separately from the gift on donations moved from GiveWP, including ones you already moved
+* Fix: Moving from GiveWP now includes donations from deleted donors and donations that share a payment ID
+* Fix: Campaigns moved from GiveWP now stay separate when they share a name, and keep their goals, drafts, and closed status
+* Fix: Custom form answers and PDF receipts now show accents, quotation marks, and Polish, Greek, and Cyrillic letters correctly
+* Fix: Buttons in customized emails now open the right page, including in emails you already customized
+* Fix: Donors can now turn off donation receipt emails from their dashboard, and the unused "Campaign Updates" option is gone
+* Fix: Emails about yearly donations now read naturally, like "your annual gift"
+* Fix: Exports, import templates, and receipts now download with every permalink setting
+* Fix: Donations moved from GiveWP now keep the date they were given, including ones you already moved
+* Fix: Recurring payments now show up once when you run the GiveWP migration again, even if both plugins recorded them
+* Fix: Refunds made in Stripe or GiveWP now reach donations you moved, and the Refund button says where to refund them
+* Fix: Donors now see who to contact about a recurring donation that was set up in GiveWP
+* Fix: Imports now show progress from the start, can be canceled right away, and remove unused uploads within a day
+* Fix: Importing or moving past donations no longer sends campaign milestone emails
+* Fix: Tools pages now fit on phone screens
+* Tweak: Donations above $1,000 now start with a smaller suggested tip
+
 = 1.6.5 =
 * Security: Stripe accounts can now only be connected by the admin who started the connection
 * Enhancement: The Stripe disconnect message now explains what happens to new and recurring donations
@@ -264,15 +303,5 @@ This plugin connects to the following third-party services:
 
 = 1.6.2 =
 * Fix: Donors now pay exactly the amount they chose on donation forms set to "Organization absorbs fees"
-
-= 1.6.1 =
-* New: Mission is now available in French, including Canadian and Belgian French
-* Enhancement: Button labels on the Campaign Progress, Fundraiser Progress, Team Progress, Recent Donors, Top Donors, Top Fundraisers and Top Teams blocks can now be edited in the block settings
-* Fix: Campaigns with no end date are now labeled correctly on campaign cards in Spanish and Finnish
-* Fix: The Donor Wall and the donor dashboard's donation history now stay in the site's language after loading more donations or changing pages
-* Fix: Messages, button labels and confirmations in the donation form and donor dashboard now appear in the site's language instead of English
-* Fix: Donation and donor counts above one now appear in Spanish and Finnish instead of English
-* Tweak: Counts and summaries in the admin now read naturally in every language
-* Tweak: Developers can adjust the donor dashboard's script text with the mission_donor_dashboard_strings filter
 
 The full changelog for earlier releases is available [on GitHub](https://github.com/mission-wp/mission/blob/main/CHANGELOG.md).

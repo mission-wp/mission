@@ -1,41 +1,25 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 
-import { CheckIcon, InfoIcon, WarningIcon } from './icons';
-
-const ENTITY_LABELS = {
-  campaigns: __( 'Campaigns', 'mission-donation-platform' ),
-  donors: __( 'Donors', 'mission-donation-platform' ),
-  subscriptions: __( 'Subscriptions', 'mission-donation-platform' ),
-  transactions: __( 'Transactions', 'mission-donation-platform' ),
-};
-
-const RECEIPT_ORDER = [
-  'donors',
-  'transactions',
-  'campaigns',
-  'subscriptions',
-];
+import MigrationReceipt from './MigrationReceipt';
+import MovedSubscriptions from './MovedSubscriptions';
+import TestModeNotice from './TestModeNotice';
+import TotalsComparison from './TotalsComparison';
+import { InfoIcon, WarningIcon } from './icons';
 
 export default function MigrationReport( {
   job,
   sourceName,
+  moved,
   onRollback,
   onMigrateAnother,
 } ) {
-  const phases = job?.phases || [];
-  const entityPhases = RECEIPT_ORDER.map( ( entity ) =>
-    phases.find( ( phase ) => phase.entity === entity )
-  ).filter( Boolean );
-
-  const totalErrors = job?.totals?.errors || 0;
-  const isCompleted = 'completed' === job?.status;
-  const failedPhase = phases.find( ( phase ) => 'failed' === phase.status );
-  const allNotes = phases.flatMap( ( phase ) =>
-    ( phase.error_details || [] ).map( ( detail ) => ( {
-      entity: phase.entity,
-      ...detail,
-    } ) )
-  );
+  const notMoved = job.totals?.errors || 0;
+  const isCompleted = 'completed' === job.status;
+  const failedPhase = job.phases?.find( ( { status } ) => 'failed' === status );
+  const needsAttention =
+    moved?.not_found.length > 0 ||
+    moved?.to_cancel.length > 0 ||
+    moved?.unseen.length > 0;
 
   return (
     <>
@@ -66,123 +50,77 @@ export default function MigrationReport( {
           <div className="mission-import-success__title">
             { isCompleted &&
               __( 'Migration complete', 'mission-donation-platform' ) }
-            { 'failed' === job?.status &&
+            { 'failed' === job.status &&
               __( 'Migration failed', 'mission-donation-platform' ) }
-            { 'cancelled' === job?.status &&
+            { 'cancelled' === job.status &&
               __( 'Migration cancelled', 'mission-donation-platform' ) }
           </div>
           <div className="mission-import-success__text">
-            { isCompleted
-              ? sprintf(
-                  /* translators: %s: source plugin name. */
-                  __(
-                    'All your %s data has been moved to Mission. Review the migration receipt below.',
-                    'mission-donation-platform'
-                  ),
-                  sourceName
-                )
-              : failedPhase?.last_error ||
+            { isCompleted &&
+              0 === notMoved &&
+              sprintf(
+                /* translators: %s: source plugin name. */
+                __(
+                  'Every donor, transaction, campaign, and subscription from %s is in Mission now. Review the receipt below.',
+                  'mission-donation-platform'
+                ),
+                sourceName
+              ) }
+            { isCompleted &&
+              notMoved > 0 &&
+              sprintf(
+                /* translators: 1: number of records, 2: source plugin name. */
+                _n(
+                  '%1$s record from %2$s was not moved. The receipt below says why.',
+                  '%1$s records from %2$s were not moved. The receipt below says why.',
+                  notMoved,
+                  'mission-donation-platform'
+                ),
+                notMoved.toLocaleString(),
+                sourceName
+              ) }
+            { ! isCompleted &&
+              ( failedPhase?.last_error ||
                 __(
                   'The migration stopped before finishing. Anything already migrated is listed below, and you can remove it with Reset migration.',
+                  'mission-donation-platform'
+                ) ) }
+          </div>
+        </div>
+      </div>
+
+      { isCompleted && <TestModeNotice /> }
+
+      <MovedSubscriptions moved={ moved } />
+
+      <MigrationReceipt job={ job } />
+
+      <TotalsComparison rows={ job.comparison } sourceName={ sourceName } />
+
+      { isCompleted && (
+        <div className="mission-import-callout">
+          <div className="mission-import-callout__icon">
+            <InfoIcon />
+          </div>
+          <div className="mission-import-callout__text">
+            { needsAttention
+              ? __(
+                  "Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see.",
+                  'mission-donation-platform'
+                )
+              : __(
+                  "Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it.",
+                  'mission-donation-platform'
+                ) }
+            { moved?.running > 0 &&
+              ' ' +
+                __(
+                  'While both plugins are active, donors can get a receipt from each for the same recurring payment.',
                   'mission-donation-platform'
                 ) }
           </div>
         </div>
-      </div>
-
-      <div className="mission-settings-card">
-        <div className="mission-settings-card__header">
-          <h2 className="mission-settings-card__title">
-            { __( 'Migration receipt', 'mission-donation-platform' ) }
-          </h2>
-          <p className="mission-settings-card__desc">
-            { __(
-              'How many records were migrated, out of everything found in the scan.',
-              'mission-donation-platform'
-            ) }
-          </p>
-        </div>
-
-        <div className="mission-migration-receipt">
-          { entityPhases.map( ( phase ) => (
-            <div
-              key={ phase.entity }
-              className="mission-migration-receipt__row"
-            >
-              <span className="mission-migration-receipt__name">
-                { ENTITY_LABELS[ phase.entity ] ?? phase.entity }
-              </span>
-              <span className="mission-migration-receipt__dots" />
-              <span className="mission-migration-receipt__count">
-                <span>
-                  { ( phase.imported + phase.skipped ).toLocaleString() }{ ' ' }
-                  <span className="mission-migration-receipt__of">
-                    / { ( phase.total_items || 0 ).toLocaleString() }
-                  </span>
-                </span>
-                { 'completed' === phase.status && 0 === phase.errors && (
-                  <span className="mission-migration-receipt__check">
-                    <CheckIcon size={ 9 } />
-                  </span>
-                ) }
-              </span>
-            </div>
-          ) ) }
-          <div className="mission-migration-receipt__row">
-            <span className="mission-migration-receipt__name">
-              { __( 'Errors', 'mission-donation-platform' ) }
-            </span>
-            <span className="mission-migration-receipt__dots" />
-            <span
-              className={ `mission-migration-receipt__count${
-                totalErrors === 0 ? ' is-zero' : ' is-errors'
-              }` }
-            >
-              { totalErrors.toLocaleString() }
-            </span>
-          </div>
-        </div>
-
-        { allNotes.length > 0 && (
-          <details className="mission-import-success__errors mission-migration-receipt__notes">
-            <summary>
-              { __( 'Show details', 'mission-donation-platform' ) }
-            </summary>
-            <ul>
-              { allNotes.map( ( note, index ) => (
-                <li key={ index }>
-                  <strong>
-                    { sprintf(
-                      /* translators: 1: record type, 2: source record ID. */
-                      __( '%1$s #%2$d:', 'mission-donation-platform' ),
-                      ENTITY_LABELS[ note.entity ] ?? note.entity,
-                      note.source_id
-                    ) }
-                  </strong>{ ' ' }
-                  { note.message }
-                </li>
-              ) ) }
-            </ul>
-          </details>
-        ) }
-
-        { isCompleted && (
-          <div
-            className="mission-import-callout"
-            style={ { marginTop: '16px' } }
-          >
-            <div className="mission-import-callout__icon">
-              <InfoIcon />
-            </div>
-            <div className="mission-import-callout__text">
-              { __(
-                "Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it.",
-                'mission-donation-platform'
-              ) }
-            </div>
-          </div>
-        ) }
-      </div>
+      ) }
 
       <div className="mission-migration-report-actions">
         <button

@@ -7,12 +7,11 @@
 
 namespace MissionDP\Models;
 
-use DateTime;
-use DateTimeZone;
 use MissionDP\Constants\Frequency;
 use MissionDP\Database\DataStore\DataStoreInterface;
 use MissionDP\Database\DataStore\SubscriptionDataStore;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\Schedule;
 use MissionDP\Tip\TipCalculator;
 use WP_Error;
 
@@ -292,6 +291,87 @@ class Subscription extends Model {
 	}
 
 	/**
+	 * Whether another plugin set up the subscription where it is charged.
+	 *
+	 * Payment companies only let the platform that created a subscription change
+	 * it, so Mission can record its payments but not cancel or edit it.
+	 *
+	 * @return bool
+	 */
+	public function is_managed_elsewhere(): bool {
+		$managed_elsewhere = $this->id && ! $this->is_entered_by_hand() && $this->get_meta( '_givewp_subscription_id' );
+
+		/**
+		 * Filters whether a subscription is managed outside Mission.
+		 *
+		 * @param bool         $managed_elsewhere Whether Mission can't change the subscription.
+		 * @param Subscription $subscription      The subscription.
+		 */
+		return (bool) apply_filters( 'mission_subscription_is_managed_elsewhere', $managed_elsewhere, $this );
+	}
+
+	/**
+	 * Whether staff record the payments, with nobody charging the donor.
+	 *
+	 * @return bool
+	 */
+	public function is_entered_by_hand(): bool {
+		return 'manual' === $this->payment_gateway;
+	}
+
+	/**
+	 * Where to find the subscription in Stripe.
+	 *
+	 * @return string Empty when it is not on Stripe.
+	 */
+	public function stripe_url(): string {
+		if ( ! str_starts_with( (string) $this->gateway_subscription_id, 'sub_' ) ) {
+			return '';
+		}
+
+		return 'https://dashboard.stripe.com/' . ( $this->is_test ? 'test/' : '' ) . 'subscriptions/' . $this->gateway_subscription_id;
+	}
+
+	/**
+	 * How many payments the donor still agreed to make.
+	 *
+	 * @return int|null Null when the subscription has no end. Below zero when it ran over.
+	 */
+	public function payments_left(): ?int {
+		$agreed = (int) $this->get_meta( '_givewp_bill_times' );
+
+		if ( $agreed <= 0 ) {
+			return null;
+		}
+
+		// A refunded payment was still one of the agreed ones.
+		$made = 0;
+		foreach ( [ Transaction::STATUS_COMPLETED, Transaction::STATUS_REFUNDED ] as $status ) {
+			$made += Transaction::count(
+				[
+					'subscription_id' => $this->id,
+					'status'          => $status,
+				]
+			);
+		}
+
+		return $agreed - $made;
+	}
+
+	/**
+	 * When the last agreed payment is due.
+	 *
+	 * @return string|null MySQL datetime (UTC). Null when there is no end or it was already made.
+	 */
+	public function last_payment_date(): ?string {
+		$left = $this->payments_left();
+
+		return null === $left
+			? null
+			: Schedule::last_date( $this->frequency, $this->date_next_renewal, (string) $this->date_created, $left );
+	}
+
+	/**
 	 * Activate the subscription after the initial payment succeeds.
 	 *
 	 * Sets status to active, links the initial transaction, calculates the
@@ -319,15 +399,17 @@ class Subscription extends Model {
 			return true;
 		}
 
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
+		}
+
 		$result = $this->call_mission_api( 'cancel-subscription' );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 
-		$this->status         = self::STATUS_CANCELLED;
-		$this->date_cancelled = current_time( 'mysql', true );
-		$this->save();
+		$this->record_status( self::STATUS_CANCELLED );
 
 		return true;
 	}
@@ -346,6 +428,10 @@ class Subscription extends Model {
 
 		if ( self::STATUS_ACTIVE !== $this->status ) {
 			return $this->state_error( 'subscription_not_pausable' );
+		}
+
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
 		}
 
 		$result = $this->call_mission_api( 'pause-subscription' );
@@ -376,6 +462,10 @@ class Subscription extends Model {
 			return $this->state_error( 'subscription_not_resumable' );
 		}
 
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
+		}
+
 		$result = $this->call_mission_api( 'resume-subscription' );
 
 		if ( is_wp_error( $result ) ) {
@@ -392,8 +482,8 @@ class Subscription extends Model {
 	/**
 	 * Move the subscription to a status picked by an administrator.
 	 *
-	 * Changes that affect billing go through Stripe. Subscriptions with no
-	 * Stripe side can take any status.
+	 * Changes that affect billing go through Stripe. Subscriptions Mission has
+	 * no control over can take any status, which only changes our records.
 	 *
 	 * @param string $status Target status.
 	 * @return true|WP_Error True on success, WP_Error on invalid state or API failure.
@@ -403,11 +493,17 @@ class Subscription extends Model {
 			return true;
 		}
 
+		if ( $this->is_managed_elsewhere() ) {
+			$this->record_status( $status );
+
+			return true;
+		}
+
 		if ( self::STATUS_CANCELLED === $status ) {
 			return $this->cancel();
 		}
 
-		if ( $this->gateway_subscription_id ) {
+		if ( $this->gateway_subscription_id && ! $this->is_entered_by_hand() ) {
 			if ( self::STATUS_CANCELLED === $this->status ) {
 				return $this->state_error( 'subscription_cancelled' );
 			}
@@ -423,10 +519,21 @@ class Subscription extends Model {
 			}
 		}
 
-		$this->status = $status;
-		$this->save();
+		$this->record_status( $status );
 
 		return true;
+	}
+
+	/**
+	 * Save a new status without telling the payment company.
+	 *
+	 * @param string $status New status.
+	 * @return void
+	 */
+	private function record_status( string $status ): void {
+		$this->status         = $status;
+		$this->date_cancelled = self::STATUS_CANCELLED === $status ? current_time( 'mysql', true ) : null;
+		$this->save();
 	}
 
 	/**
@@ -442,6 +549,10 @@ class Subscription extends Model {
 	public function update_amount( int $donation_amount, int $tip_amount, int $fee_amount = 0 ): bool|WP_Error {
 		if ( ! in_array( $this->status, [ self::STATUS_ACTIVE, self::STATUS_PAUSED ], true ) ) {
 			return $this->state_error( 'subscription_not_updatable' );
+		}
+
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
 		}
 
 		$old_amount = $this->amount;
@@ -496,7 +607,11 @@ class Subscription extends Model {
 			return $this->state_error( 'subscription_not_updatable' );
 		}
 
-		if ( ! $this->gateway_customer_id ) {
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
+		}
+
+		if ( ! $this->gateway_customer_id || $this->is_entered_by_hand() ) {
 			return $this->state_error( 'subscription_missing_gateway_data' );
 		}
 
@@ -520,7 +635,11 @@ class Subscription extends Model {
 			return $this->state_error( 'subscription_not_updatable' );
 		}
 
-		if ( ! $this->gateway_subscription_id ) {
+		if ( $this->is_managed_elsewhere() ) {
+			return $this->state_error( 'subscription_managed_elsewhere' );
+		}
+
+		if ( ! $this->gateway_subscription_id || $this->is_entered_by_hand() ) {
 			return $this->state_error( 'subscription_missing_gateway_data' );
 		}
 
@@ -626,7 +745,7 @@ class Subscription extends Model {
 	 * @return true|WP_Error True if the call succeeded or there is no Stripe subscription, WP_Error on failure.
 	 */
 	private function call_mission_api( string $endpoint, array $extra_data = [] ): bool|WP_Error {
-		if ( ! $this->gateway_subscription_id ) {
+		if ( ! $this->gateway_subscription_id || $this->is_entered_by_hand() ) {
 			return true;
 		}
 
@@ -697,6 +816,7 @@ class Subscription extends Model {
 			'subscription_missing_gateway_data'  => __( 'This subscription has no saved payment method to update.', 'mission-donation-platform' ),
 			'subscription_cancelled'             => __( 'This subscription was cancelled and cannot be restarted.', 'mission-donation-platform' ),
 			'subscription_paused'                => __( 'Resume this subscription before changing its status.', 'mission-donation-platform' ),
+			'subscription_managed_elsewhere'     => __( 'This recurring donation was set up in another plugin, so it can only be changed where it is charged.', 'mission-donation-platform' ),
 			'subscription_account_not_connected' => __( 'This subscription could not be changed because its Stripe account is not connected.', 'mission-donation-platform' ),
 		];
 
@@ -802,7 +922,7 @@ class Subscription extends Model {
 
 		$this->renewal_count    += 1;
 		$this->total_renewed    += $transaction->total_amount;
-		$this->date_next_renewal = $this->calculate_next_renewal_date();
+		$this->date_next_renewal = $this->calculate_next_renewal_date( $this->date_next_renewal ?? $transaction->date_completed );
 
 		if ( self::STATUS_PAST_DUE === $this->status ) {
 			$this->status = self::STATUS_ACTIVE;
@@ -818,7 +938,31 @@ class Subscription extends Model {
 		 */
 		do_action( 'mission_subscription_renewed', $this, $transaction );
 
+		$this->announce_payment_limit();
+
 		return $transaction;
+	}
+
+	/**
+	 * Say so, once, when the donor has made every payment they agreed to.
+	 *
+	 * The payment company was never told about the limit and keeps charging.
+	 *
+	 * @return void
+	 */
+	private function announce_payment_limit(): void {
+		if ( ( $this->payments_left() ?? 1 ) > 0 || $this->get_meta( 'payment_limit_announced' ) ) {
+			return;
+		}
+
+		$this->update_meta( 'payment_limit_announced', '1' );
+
+		/**
+		 * Fires when a subscription with a fixed number of payments took the last one.
+		 *
+		 * @param Subscription $subscription The subscription, which still has to be cancelled where it is charged.
+		 */
+		do_action( 'mission_subscription_payment_limit_reached', $this );
 	}
 
 	/**
@@ -830,27 +974,7 @@ class Subscription extends Model {
 	 */
 	public function calculate_next_renewal_date( ?string $from = null ): string {
 		$base = $from ?? $this->date_next_renewal ?? current_time( 'mysql', true );
-		$date = new DateTime( $base, new DateTimeZone( 'UTC' ) );
 
-		if ( Frequency::WEEKLY === $this->frequency ) {
-			return $date->modify( '+1 week' )->format( 'Y-m-d H:i:s' );
-		}
-
-		$months = match ( $this->frequency ) {
-			Frequency::QUARTERLY => 3,
-			Frequency::ANNUALLY  => 12,
-			default              => 1,
-		};
-
-		// Like Stripe, bill on the last day of a shorter month, then go back to the original day.
-		$day = (int) $date->format( 'j' );
-		if ( $date->format( 'j' ) === $date->format( 't' ) ) {
-			$day = max( $day, (int) gmdate( 'j', strtotime( $this->date_created . ' UTC' ) ) );
-		}
-
-		$date->modify( "first day of +{$months} months" );
-		$date->setDate( (int) $date->format( 'Y' ), (int) $date->format( 'n' ), min( $day, (int) $date->format( 't' ) ) );
-
-		return $date->format( 'Y-m-d H:i:s' );
+		return Schedule::next_date( $this->frequency, $base, (string) $this->date_created );
 	}
 }

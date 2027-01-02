@@ -8,6 +8,7 @@
  */
 
 const interactivity = require( '@wordpress/interactivity' );
+const tipGuard = require( '@shared/tip-guard' );
 
 // Import the view module — this calls store() and populates _mockStores.
 require( '../view' );
@@ -50,7 +51,7 @@ function resetContext() {
     customAmountValue: '',
     feeRecoveryChecked: false,
     showFeeDetails: false,
-    selectedTipPercent: 15,
+    selectedTipPercent: null,
     tributeChecked: false,
     honoreeName: '',
     honoreeEmail: '',
@@ -212,7 +213,7 @@ describe( 'tip dropdown', () => {
 
   it( 'selectTipPercent sets percentage and closes menu', () => {
     ctx.tipMenuOpen = true;
-    ctx.tipPercent = 20;
+    ctx.tipOption = 0;
     storeDef.actions.selectTipPercent( fakeEvent );
     expect( ctx.selectedTipPercent ).toBe( 20 );
     expect( ctx.isCustomTip ).toBe( false );
@@ -225,6 +226,32 @@ describe( 'tip dropdown', () => {
     expect( ctx.isCustomTip ).toBe( true );
     expect( ctx.customTipAmount ).toBe( 1500 ); // 15% of 10000
     expect( ctx.selectedTipPercent ).toBe( 0 );
+  } );
+
+  it( 'preselects 5% above $1,000 and offers it in the menu', () => {
+    ctx.selectedAmount = 100000;
+    expect( storeDef.callbacks.tipTriggerLabel() ).toBe( '15%' );
+
+    ctx.selectedAmount = 140000;
+    ctx.tipOption = 1;
+    expect( storeDef.callbacks.tipTriggerLabel() ).toBe( '5%' );
+    expect( storeDef.callbacks.tipOptionLabel() ).toBe( '5%' );
+    expect( storeDef.callbacks.isTipOptionActive() ).toBe( true );
+    expect( storeDef.callbacks.formattedTotalAmount() ).toBe( '$1,470.00' );
+
+    storeDef.actions.selectCustomTip( fakeEvent );
+    expect( ctx.customTipAmount ).toBe( 7000 );
+  } );
+
+  it( 'keeps a percentage the donor picked when the amount changes', () => {
+    ctx.selectedAmount = 200000;
+    ctx.tipOption = 2;
+    storeDef.actions.selectTipPercent( fakeEvent );
+    expect( storeDef.callbacks.tipTriggerLabel() ).toBe( '3%' );
+
+    ctx.selectedAmount = 50000;
+    expect( storeDef.callbacks.tipTriggerLabel() ).toBe( '3%' );
+    expect( storeDef.callbacks.formattedTotalAmount() ).toBe( '$515.00' );
   } );
 
   it( 'tipCustomUp increments by $1', () => {
@@ -258,14 +285,14 @@ describe( 'tip dropdown', () => {
 
   it( 'ignores synthetic events on every tip control', () => {
     const untrusted = { isTrusted: false, stopPropagation: jest.fn() };
-    ctx.tipPercent = 20;
+    ctx.tipOption = 0;
     ctx.customTipAmount = 500;
 
     storeDef.actions.toggleTipMenu( untrusted );
     expect( ctx.tipMenuOpen ).toBe( false );
 
     storeDef.actions.selectTipPercent( untrusted );
-    expect( ctx.selectedTipPercent ).toBe( 15 );
+    expect( ctx.selectedTipPercent ).toBeNull();
 
     storeDef.actions.selectCustomTip( untrusted );
     expect( ctx.isCustomTip ).toBe( false );
@@ -651,6 +678,27 @@ describe( 'Stripe Elements', () => {
       stripe.submit.mockReturnValue( new Promise( () => {} ) );
       run( storeDef.actions.submit() );
       expect( ctx.paymentError ).toBe( '' );
+    } );
+
+    it( "sends exactly the chosen amount to the form's account", async () => {
+      // The tip section is showing, so no tip means the donor chose 0%.
+      jest.spyOn( tipGuard, 'isTipSuppressed' ).mockReturnValue( false );
+      Object.assign( ctx, {
+        selectedAmount: 5000,
+        selectedTipPercent: 0,
+        stripeAccountId: 'acct_second',
+      } );
+      global.fetch.mockClear();
+      await run( storeDef.actions.submit() );
+
+      const [ , options ] = global.fetch.mock.calls[ 0 ];
+      expect( JSON.parse( options.body ) ).toMatchObject( {
+        donation_amount: 5000,
+        fee_amount: 0,
+        tip_amount: 0,
+        tip_hidden: false,
+        stripe_account_id: 'acct_second',
+      } );
     } );
 
     it( 'does not depend on a login token that can expire', async () => {

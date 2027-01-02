@@ -10,6 +10,7 @@ namespace MissionDP\Import\Importers;
 use MissionDP\Constants\Frequency;
 use MissionDP\Models\ImportJob;
 use MissionDP\Models\Subscription;
+use MissionDP\Subscriptions\Schedule;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -90,14 +91,21 @@ class SubscriptionImporter extends RowImporter {
 					}
 
 					if ( 'update' === $strategy ) {
+						// Credit in the old campaign doesn't carry over to a new one.
+						if ( $this->row_provides( $row, [ 'campaign_id', 'campaign_title' ] ) ) {
+							$existing->set_campaign( $prepared['campaign_id'] );
+						}
+
 						$this->apply_update(
 							$existing,
 							$prepared,
 							$unfiltered,
 							$row,
 							[
-								'donor_id'    => [ 'donor_id', 'donor_email' ],
-								'campaign_id' => [ 'campaign_id', 'campaign_title' ],
+								'donor_id'      => [ 'donor_id', 'donor_email' ],
+								'campaign_id'   => [ 'campaign_id', 'campaign_title' ],
+								'fundraiser_id' => [ 'fundraiser_id', 'fundraiser_email' ],
+								'team_id'       => [ 'team_id', 'team_name' ],
 							]
 						);
 
@@ -164,6 +172,16 @@ class SubscriptionImporter extends RowImporter {
 			return $campaign_id;
 		}
 
+		$fundraiser_id = $this->resolver->resolve_fundraiser_id( $row, $campaign_id );
+		if ( is_wp_error( $fundraiser_id ) ) {
+			return $fundraiser_id;
+		}
+
+		$team_id = $this->resolver->resolve_team_id( $row, $campaign_id );
+		if ( is_wp_error( $team_id ) ) {
+			return $team_id;
+		}
+
 		$currency = strtolower( trim( (string) ( $row['currency'] ?? '' ) ) );
 		if ( '' === $currency ) {
 			$currency = strtolower( $this->values->site_currency() );
@@ -179,10 +197,7 @@ class SubscriptionImporter extends RowImporter {
 
 		$status = strtolower( trim( (string) ( $row['status'] ?? '' ) ) );
 
-		$frequency = strtolower( trim( (string) ( $row['frequency'] ?? '' ) ) );
-		if ( ! in_array( $frequency, Frequency::RECURRING, true ) ) {
-			$frequency = Frequency::MONTHLY;
-		}
+		$frequency = Schedule::normalize( (string) ( $row['frequency'] ?? '' ) ) ?? Frequency::MONTHLY;
 
 		$date_created      = $this->values->parse_date( (string) ( $row['date_created'] ?? '' ) );
 		$date_next_renewal = $this->values->parse_date( (string) ( $row['date_next_renewal'] ?? '' ) );
@@ -197,6 +212,8 @@ class SubscriptionImporter extends RowImporter {
 			'status'                  => $status,
 			'donor_id'                => $donor_id,
 			'campaign_id'             => $campaign_id,
+			'fundraiser_id'           => $fundraiser_id,
+			'team_id'                 => $team_id,
 			'amount'                  => $amount,
 			'fee_amount'              => $fee_amount,
 			'tip_amount'              => $tip_amount,

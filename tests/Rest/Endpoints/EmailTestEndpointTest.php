@@ -130,6 +130,19 @@ class EmailTestEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The statement test email carries a sample PDF, and its temporary file is removed.
+	 */
+	public function test_statement_email_attaches_a_sample_pdf(): void {
+		$this->send_test( 'annual_statement' );
+
+		$year = (int) current_time( 'Y' ) - 1;
+		$this->assertStringContainsString( (string) $year, $this->sent_mail['subject'] );
+		$this->assertStringEndsWith( "-receipt-{$year}.pdf", array_key_first( $this->sent_mail['attachments'] ) );
+		$this->assertStringEndsWith( '.pdf', reset( $this->sent_mail['attachments'] ) );
+		$this->assertFileDoesNotExist( reset( $this->sent_mail['attachments'] ) );
+	}
+
+	/**
 	 * The test email goes to the current user when no recipient is given.
 	 */
 	public function test_defaults_to_current_user_email(): void {

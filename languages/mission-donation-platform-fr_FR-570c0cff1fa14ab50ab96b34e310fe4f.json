@@ -10,6 +10,9 @@
                 "lang": "fr_FR",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
+            "Weekly": [
+                "Hebdomadaire"
+            ],
             "Monthly": [
                 "Mensuel"
             ],
@@ -18,6 +21,21 @@
             ],
             "Annually": [
                 "Annuel"
+            ],
+            "\/wk": [
+                "\/sem."
+            ],
+            "\/mo": [
+                "\/mois"
+            ],
+            "\/qtr": [
+                "\/trim."
+            ],
+            "\/yr": [
+                "\/an"
+            ],
+            "Recurring": [
+                "R\u00e9current"
             ],
             "Campaign": [
                 "Campagne"
@@ -96,6 +114,36 @@
             ],
             "Preview uses sample data.": [
                 "L\u2019aper\u00e7u utilise des donn\u00e9es d\u2019exemple."
+            ],
+            "Daily": [
+                "Quotidien"
+            ],
+            "Every %d days": [
+                "Tous les %d jours"
+            ],
+            "Every %d weeks": [
+                "Toutes les %d semaines"
+            ],
+            "Every %d months": [
+                "Tous les %d mois"
+            ],
+            "Every %d years": [
+                "Tous les %d ans"
+            ],
+            "\/day": [
+                "\/jour"
+            ],
+            "\/%d days": [
+                "\/%d jours"
+            ],
+            "\/%d wk": [
+                "\/%d sem."
+            ],
+            "\/%d mo": [
+                "\/%d mois"
+            ],
+            "\/%d yr": [
+                "\/%d ans"
             ]
         }
     }

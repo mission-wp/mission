@@ -15,8 +15,8 @@ use WP_UnitTestCase;
 /**
  * Receipt PDF generator test class.
  *
- * PDF binaries are not inspected beyond the %PDF signature; all content
- * assertions run against the intermediate HTML captured (and swapped for a
+ * PDF binaries are not inspected beyond the %PDF signature and embedded
+ * fonts; all content assertions run against the intermediate HTML captured (and swapped for a
  * minimal document, to keep Dompdf fast) via the mission_receipt_html filter.
  */
 class ReceiptPdfGeneratorTest extends WP_UnitTestCase {
@@ -120,14 +120,14 @@ class ReceiptPdfGeneratorTest extends WP_UnitTestCase {
 	 */
 	private function annual_receipt_data(): array {
 		return [
-			'currency'     => 'USD',
-			'total'        => 7500,
+			'totals'       => [ 'USD' => 7500 ],
 			'count'        => 2,
 			'transactions' => [
 				[
 					'id'              => 11,
 					'date_completed'  => '2025-03-01 10:00:00',
 					'amount'          => 5000,
+					'currency'        => 'usd',
 					'campaign_name'   => 'Clean Water',
 					'payment_gateway' => 'stripe',
 				],
@@ -135,6 +135,7 @@ class ReceiptPdfGeneratorTest extends WP_UnitTestCase {
 					'id'              => 12,
 					'date_completed'  => '2025-09-15 10:00:00',
 					'amount'          => 2500,
+					'currency'        => 'usd',
 					'campaign_name'   => 'School Fund',
 					'payment_gateway' => 'stripe',
 				],
@@ -172,6 +173,17 @@ class ReceiptPdfGeneratorTest extends WP_UnitTestCase {
 		);
 
 		$this->assertStringStartsWith( '%PDF', $pdf );
+	}
+
+	/**
+	 * Test a name Helvetica can't print brings in a font that can.
+	 */
+	public function test_names_outside_latin1_get_a_fallback_font(): void {
+		$plain  = $this->generator->generate_annual( $this->make_donor(), 2025, $this->annual_receipt_data() );
+		$polish = $this->generator->generate_annual( $this->make_donor( [ 'first_name' => 'Łukasz' ] ), 2025, $this->annual_receipt_data() );
+
+		$this->assertStringNotContainsString( 'DejaVuSans', $plain );
+		$this->assertStringContainsString( 'DejaVuSans', $polish );
 	}
 
 	// -------------------------------------------------------------------------
@@ -216,6 +228,26 @@ class ReceiptPdfGeneratorTest extends WP_UnitTestCase {
 
 		// Year total.
 		$this->assertStringContainsString( '$75.00', $html );
+	}
+
+	/**
+	 * Test gifts in two currencies keep their own symbol and total.
+	 */
+	public function test_annual_receipt_totals_each_currency(): void {
+		$html = null;
+		$this->capture_html( $html );
+
+		$data = $this->annual_receipt_data();
+		$data['transactions'][1]['currency'] = 'eur';
+		$data['totals']                      = [
+			'USD' => 5000,
+			'EUR' => 2500,
+		];
+		$this->generator->generate_annual( $this->make_donor(), 2025, $data );
+
+		$this->assertMatchesRegularExpression( '/School Fund.*Total \(USD\).*\$50\.00.*2 donations.*Total \(EUR\).*€25\.00/s', $html );
+		$this->assertStringNotContainsString( '$75.00', $html );
+		$this->assertStringNotContainsString( '$25.00', $html );
 	}
 
 	/**

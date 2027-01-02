@@ -129,15 +129,6 @@ class DashboardEndpoint {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function get_activity(): array {
-		$entries = ActivityLog::query(
-			[
-				'per_page' => 30,
-				'orderby'  => 'date_created',
-				'order'    => 'DESC',
-				'is_test'  => (int) (bool) $this->settings->get( 'test_mode' ),
-			]
-		);
-
 		/**
 		 * Filters the object types excluded from the dashboard activity feed.
 		 *
@@ -147,6 +138,17 @@ class DashboardEndpoint {
 		 * @param string[] $excluded Object types to hide (e.g. 'settings', 'donor').
 		 */
 		$excluded_types = apply_filters( 'mission_dashboard_activity_excluded_types', [ 'settings' ] );
+
+		$entries = ActivityLog::query(
+			[
+				'per_page'      => 30,
+				'orderby'       => 'date_created',
+				'order'         => 'DESC',
+				'is_test'       => (int) (bool) $this->settings->get( 'test_mode' ),
+				// A bulk send logs an email per donor, which would push everything else off the page.
+				'exclude_event' => in_array( 'settings', $excluded_types, true ) ? 'email_sent' : '',
+			]
+		);
 
 		/**
 		 * Filters the event names excluded from the dashboard activity feed.

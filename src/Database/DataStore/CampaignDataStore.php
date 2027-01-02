@@ -323,11 +323,36 @@ class CampaignDataStore implements DataStoreInterface {
 	public function delete( int $id ): bool {
 		global $wpdb;
 
+		$wpdb->query(
+			$wpdb->prepare(
+				'DELETE FROM %i WHERE missiondp_campaign_id = %d',
+				$this->get_meta_table_name(),
+				$id
+			)
+		);
+
 		$result = $wpdb->delete( $this->get_table_name(), [ 'id' => $id ], [ '%d' ] );
 
 		$this->forget_cached_row( $id );
 
 		return false !== $result;
+	}
+
+	/**
+	 * Remove metadata of campaigns that were deleted when it was still left behind.
+	 *
+	 * @return void
+	 */
+	public function delete_orphaned_meta(): void {
+		global $wpdb;
+
+		$wpdb->query(
+			$wpdb->prepare(
+				'DELETE FROM %i WHERE missiondp_campaign_id NOT IN ( SELECT id FROM %i )',
+				$this->get_meta_table_name(),
+				$this->get_table_name()
+			)
+		);
 	}
 
 	/**

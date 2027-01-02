@@ -9,6 +9,7 @@ namespace MissionDP\Rest\Endpoints;
 
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
+use MissionDP\Reporting\MovedSubscriptionsReport;
 use MissionDP\Reporting\ReportingService;
 use MissionDP\Rest\Args;
 use MissionDP\Rest\CollectionParams;
@@ -16,6 +17,7 @@ use MissionDP\Rest\RestErrors;
 use MissionDP\Rest\RestModule;
 use MissionDP\Rest\Traits\AdminPermissionTrait;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\SubscriptionSync;
 use MissionDP\Tip\TipCalculator;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -318,7 +320,12 @@ class SubscriptionsEndpoint {
 	 * @return WP_REST_Response
 	 */
 	public function get_summary(): WP_REST_Response {
-		return new WP_REST_Response( $this->reporting->subscription_summary(), 200 );
+		$summary = $this->reporting->subscription_summary();
+
+		// Live donations that go on charging the donor, so also shown in test mode.
+		$summary['to_cancel_now'] = ( new MovedSubscriptionsReport() )->count_finished();
+
+		return new WP_REST_Response( $summary, 200 );
 	}
 
 	/**
@@ -378,6 +385,11 @@ class SubscriptionsEndpoint {
 			'payment_method_last4'    => $subscription->get_meta( 'payment_method_last4' ) ?: '',
 			'gateway_subscription_id' => $subscription->gateway_subscription_id,
 			'gateway_customer_id'     => $subscription->gateway_customer_id,
+			'managed_elsewhere'       => $subscription->is_managed_elsewhere(),
+			'not_found_in_stripe'     => (bool) $subscription->get_meta( SubscriptionSync::NOT_FOUND_META ),
+			'stripe_url'              => $subscription->stripe_url(),
+			'payments_left'           => $subscription->payments_left(),
+			'last_payment_date'       => $subscription->last_payment_date(),
 			'renewal_count'           => $subscription->renewal_count,
 			'total_renewed'           => $subscription->total_renewed,
 			'is_test'                 => $subscription->is_test,
@@ -392,6 +404,7 @@ class SubscriptionsEndpoint {
 				'last_name'         => $donor->last_name,
 				'gravatar_hash'     => md5( strtolower( trim( $donor->email ) ) ),
 				'total_donated'     => $is_test ? $donor->test_total_donated : $donor->total_donated,
+				'totals'            => $this->reporting->donor_giving( $donor, $is_test )['totals'],
 				'transaction_count' => $is_test ? $donor->test_transaction_count : $donor->transaction_count,
 				'address_1'         => $donor->address_1,
 				'address_2'         => $donor->address_2,

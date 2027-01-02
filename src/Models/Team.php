@@ -113,6 +113,33 @@ class Team extends Model {
 	}
 
 	/**
+	 * Find a campaign's team by name.
+	 *
+	 * Names aren't unique, so the oldest team with the name wins.
+	 *
+	 * @param int    $campaign_id Campaign ID.
+	 * @param string $name        Team name.
+	 * @return self|null
+	 */
+	public static function find_by_name( int $campaign_id, string $name ): ?self {
+		if ( $campaign_id <= 0 || '' === $name ) {
+			return null;
+		}
+
+		$rows = self::query(
+			[
+				'campaign_id' => $campaign_id,
+				'name'        => $name,
+				'orderby'     => 'id',
+				'order'       => 'ASC',
+				'per_page'    => 1,
+			]
+		);
+
+		return $rows[0] ?? null;
+	}
+
+	/**
 	 * Warm the row memo for a set of shell post IDs in one query.
 	 *
 	 * Call before a loop of find_by_post_id() lookups (e.g. leaderboard

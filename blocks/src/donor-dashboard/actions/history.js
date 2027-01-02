@@ -6,6 +6,7 @@
 import { getContext } from '@wordpress/interactivity';
 import { t } from '@shared/context-i18n';
 import { formatAmount } from '@shared/currency';
+import { buildRestUrl } from '@shared/rest-url';
 
 /**
  * Format a date string from the REST API into a short display format.
@@ -29,16 +30,15 @@ function formatTxnDate( txn ) {
 /**
  * Map a REST transaction object to the shape used by the template context.
  *
- * @param {Object} txn      Raw transaction from REST.
- * @param {string} currency Currency code.
- * @param {Object} ctx      Dashboard context, for translated labels.
+ * @param {Object} txn Raw transaction from REST.
+ * @param {Object} ctx Dashboard context, for translated labels.
  * @return {Object} Prepared transaction for context.
  */
-function prepareTxn( txn, currency, ctx ) {
+function prepareTxn( txn, ctx ) {
   const isRecurring = txn.type !== 'one_time';
   return {
     id: txn.id,
-    formattedAmount: formatAmount( txn.amount, currency ),
+    formattedAmount: formatAmount( txn.amount, txn.currency ),
     formattedDate: formatTxnDate( txn ),
     campaignName: txn.campaign_name,
     status: txn.status,
@@ -61,24 +61,15 @@ async function fetchHistory( ctx ) {
   const { history } = ctx;
   history.loading = true;
 
-  const params = new URLSearchParams( {
-    page: history.page,
-    per_page: history.perPage,
-  } );
-
-  if ( history.filterYear ) {
-    params.set( 'year', history.filterYear );
-  }
-  if ( history.filterCampaign ) {
-    params.set( 'campaign_id', history.filterCampaign );
-  }
-  if ( history.filterType ) {
-    params.set( 'type', history.filterType );
-  }
-
   try {
     const response = await fetch(
-      `${ ctx.restUrl }donor-dashboard/transactions?${ params }`,
+      buildRestUrl( ctx.restUrl, 'donor-dashboard/transactions', {
+        page: history.page,
+        per_page: history.perPage,
+        year: history.filterYear,
+        campaign_id: history.filterCampaign,
+        type: history.filterType,
+      } ),
       {
         credentials: 'same-origin',
         headers: { 'X-WP-Nonce': ctx.nonce },
@@ -87,14 +78,8 @@ async function fetchHistory( ctx ) {
 
     if ( response.ok ) {
       const data = await response.json();
-      const currency =
-        data[ 0 ]?.currency?.toUpperCase() ||
-        history.transactions[ 0 ]?.currency ||
-        'USD';
 
-      history.transactions = data.map( ( txn ) =>
-        prepareTxn( txn, currency, ctx )
-      );
+      history.transactions = data.map( ( txn ) => prepareTxn( txn, ctx ) );
       history.total = parseInt( response.headers.get( 'X-WP-Total' ) ) || 0;
       history.totalPages =
         parseInt( response.headers.get( 'X-WP-TotalPages' ) ) || 0;

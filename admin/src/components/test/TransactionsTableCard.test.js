@@ -26,6 +26,22 @@ describe( 'TransactionsTableCard', () => {
     expect( screen.getByText( 'No donations yet.' ) ).toBeTruthy();
   } );
 
+  it( 'shows each amount in the currency it was given in', () => {
+    const [ usd, eur ] = makeTxns( 2 );
+    render(
+      <TransactionsTableCard
+        title="Donations"
+        transactions={ [
+          { ...usd, currency: 'usd' },
+          { ...eur, currency: 'eur' },
+        ] }
+        columns={ [ 'amount' ] }
+      />
+    );
+    expect( screen.getByText( '$50.00' ) ).toBeTruthy();
+    expect( screen.getByText( '€50.00' ) ).toBeTruthy();
+  } );
+
   it( 'collapses to collapsedCount rows with a Show all button', () => {
     render(
       <TransactionsTableCard

@@ -650,68 +650,168 @@
   padding: 36px 32px 10px;
 }
 
-.mission-migration-receipt {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+// --------------------------------
+// Receipt tables
+// --------------------------------
 
-.mission-migration-receipt__row {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 13px;
-}
+.mission-migration-table {
 
-.mission-migration-receipt__name {
-  font-weight: 600;
-  color: #1e1e1e;
-  flex-shrink: 0;
-}
-
-.mission-migration-receipt__dots {
-  flex: 1;
-  border-bottom: 2px dotted #dcdcde;
-  transform: translateY(-3px);
-}
-
-.mission-migration-receipt__count {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 12.3px;
-  color: #1e1e1e;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-
-  &.is-zero {
-    color: #9b9ba8;
+  th,
+  td {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
-  &.is-errors {
-    color: #b32d2e;
+  th {
+    white-space: normal;
+  }
+
+  // The rows already have a line of their own.
+  tbody th,
+  tfoot th {
+    border-bottom: 0;
+  }
+
+  th:first-child {
+    padding-left: 0;
+  }
+
+  th[scope="row"] {
+    color: #1e1e1e;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  tfoot tr:first-child > * {
+    border-top: 2px solid #e8e6e1;
+  }
+
+  .is-different {
+    color: #b3261e;
     font-weight: 600;
   }
+
+  .is-same {
+    color: #2fa36b;
+  }
+
+  .is-different > span,
+  .is-same > span {
+    align-items: center;
+    display: inline-flex;
+    gap: 5px;
+  }
 }
 
-.mission-migration-receipt__of {
-  color: #9b9ba8;
+@media (max-width: 600px) {
+
+  .mission-migration-table__result {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
 }
 
-.mission-migration-receipt__check {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: rgba(47, 163, 107, 0.12);
-  color: #2fa36b;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.mission-migration-receipt__notes {
+.mission-migration-not-moved,
+.mission-migration-remarks {
+  border-top: 1px solid #e8e6e1;
+  font-size: 13px;
   margin-top: 16px;
+  padding-top: 16px;
+}
+
+.mission-migration-remarks summary {
+  cursor: pointer;
+}
+
+.mission-migration-reasons {
+  margin: 8px 0 0;
+
+  li {
+    line-height: 1.5;
+    margin: 0 0 8px;
+  }
+}
+
+.mission-migration-reasons__ids {
+  color: #6b6b7b;
+}
+
+.mission-migration-test-mode {
+  flex-wrap: wrap;
+
+  .mission-import-callout__text {
+    flex: 1 1 260px;
+  }
+}
+
+.mission-migration-test-mode__error {
+  color: #b3261e;
+  margin: 6px 0 0;
+}
+
+// --------------------------------
+// Moved recurring donations
+// --------------------------------
+
+.mission-moved-subscriptions__header {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+
+  > div {
+    flex: 1 1 280px;
+  }
+
+  > a {
+    text-decoration: none;
+  }
+}
+
+.mission-moved-subscriptions__group {
+  border-top: 1px solid #e8e6e1;
+  padding: 20px 0 4px;
+
+  .mission-detail-table__overflow {
+    margin-top: 12px;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+}
+
+.mission-moved-subscriptions__title {
+  font-size: 13.5px;
+  margin: 0 0 4px;
+}
+
+.mission-settings-card__desc.mission-moved-subscriptions__check {
+  margin-top: 8px;
+}
+
+.mission-moved-subscriptions__due {
+  align-items: center;
+  color: #b3261e;
+  display: inline-flex;
+  font-weight: 600;
+  gap: 5px;
+}
+
+.mission-moved-subscriptions__id {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
 }
 
 .mission-migration-report-actions {

@@ -71,17 +71,7 @@ class TeamDataStore implements DataStoreInterface {
 	 * @return int New team ID, 0 when the insert failed.
 	 */
 	public function create( object $model ): int {
-		global $wpdb;
-
-		$now  = current_time( 'mysql', true );
-		$data = $this->model_to_row( $model );
-
-		$data['date_created']  = $data['date_created'] ?: $now;
-		$data['date_modified'] = $now;
-		unset( $data['id'] );
-
-		$result    = $wpdb->insert( $this->get_table_name(), $data );
-		$model->id = false === $result ? 0 : (int) $wpdb->insert_id;
+		$this->insert_row( $model );
 
 		if ( $model->id ) {
 			/**
@@ -93,6 +83,40 @@ class TeamDataStore implements DataStoreInterface {
 		}
 
 		return $model->id;
+	}
+
+	/**
+	 * Create a team without firing mission_team_created.
+	 *
+	 * Internal — consumer code should use Team::save_silent().
+	 *
+	 * @param Team $model Team model.
+	 *
+	 * @return int New team ID, 0 when the insert failed.
+	 */
+	public function create_silent( Team $model ): int {
+		$this->insert_row( $model );
+
+		return $model->id;
+	}
+
+	/**
+	 * Raw insert path shared by create() and create_silent().
+	 *
+	 * @param object $model Team model.
+	 */
+	private function insert_row( object $model ): void {
+		global $wpdb;
+
+		$now  = current_time( 'mysql', true );
+		$data = $this->model_to_row( $model );
+
+		$data['date_created']  = $data['date_created'] ?: $now;
+		$data['date_modified'] = $now;
+		unset( $data['id'] );
+
+		$result    = $wpdb->insert( $this->get_table_name(), $data );
+		$model->id = false === $result ? 0 : (int) $wpdb->insert_id;
 	}
 
 	/**
@@ -339,6 +363,11 @@ class TeamDataStore implements DataStoreInterface {
 		if ( ! empty( $args['search'] ) ) {
 			$clauses[] = 'name LIKE %s';
 			$values[]  = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
+		}
+
+		if ( ! empty( $args['name'] ) ) {
+			$clauses[] = 'name = %s';
+			$values[]  = (string) $args['name'];
 		}
 
 		if ( ! empty( $args['campaign_id'] ) ) {

@@ -364,15 +364,6 @@ export const profileActions = {
       ! ctx.profile.preferences.emailReceipts
     );
   },
-  toggleEmailCampaignUpdates() {
-    const ctx = getContext();
-    togglePreference(
-      ctx,
-      'email_campaign_updates',
-      'emailCampaignUpdates',
-      ! ctx.profile.preferences.emailCampaignUpdates
-    );
-  },
   toggleEmailAnnualReminder() {
     const ctx = getContext();
     togglePreference(

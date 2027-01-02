@@ -7,10 +7,10 @@
 
 namespace MissionDP\Rest\Endpoints;
 
-use MissionDP\Models\Transaction;
 use MissionDP\Rest\RestModule;
 use MissionDP\Settings\SettingsService;
 use MissionDP\Webhooks\AccountUpdatedHandler;
+use MissionDP\Webhooks\ChargeRefundedHandler;
 use MissionDP\Webhooks\InvoicePaymentFailedHandler;
 use MissionDP\Webhooks\InvoicePaymentSucceededHandler;
 use MissionDP\Webhooks\PaymentIntentSucceededHandler;
@@ -227,7 +227,7 @@ class StripeWebhookEndpoint {
 
 		match ( $event_type ) {
 			'account.updated'                => ( new AccountUpdatedHandler() )->handle( $data, $account_id ),
-			'charge.refunded'                => $this->handle_charge_refunded( $data ),
+			'charge.refunded'                => ( new ChargeRefundedHandler() )->handle( $data ),
 			'payment_intent.succeeded'       => ( new PaymentIntentSucceededHandler() )->handle( $data ),
 			'invoice.paid',
 			'invoice.payment_succeeded'      => ( new InvoicePaymentSucceededHandler() )->handle( $data ),
@@ -247,55 +247,6 @@ class StripeWebhookEndpoint {
 		 * @param array<string, mixed> $payload    Full event payload.
 		 */
 		do_action( 'mission_webhook_event_processed', $event_type, $data, $payload );
-	}
-
-	/**
-	 * Handle a charge.refunded event.
-	 *
-	 * @param array<string, mixed> $data Event data.
-	 * @return void
-	 */
-	private function handle_charge_refunded( array $data ): void {
-		$payment_intent_id = $data['payment_intent_id'] ?? '';
-
-		if ( ! $payment_intent_id ) {
-			return;
-		}
-
-		$transactions = Transaction::query(
-			[
-				'gateway_transaction_id' => $payment_intent_id,
-				'per_page'               => 1,
-			]
-		);
-
-		if ( empty( $transactions ) ) {
-			return;
-		}
-
-		$transaction = $transactions[0];
-
-		if ( Transaction::STATUS_REFUNDED === $transaction->status ) {
-			return;
-		}
-
-		$stripe_refunded = (int) ( $data['amount_refunded'] ?? 0 );
-
-		$new_refunded = min( $stripe_refunded, $transaction->total_amount );
-		$refund_delta = $new_refunded - $transaction->amount_refunded;
-
-		if ( $refund_delta <= 0 ) {
-			return;
-		}
-
-		$transaction->amount_refunded = $new_refunded;
-
-		if ( $new_refunded >= $transaction->total_amount ) {
-			$transaction->status        = Transaction::STATUS_REFUNDED;
-			$transaction->date_refunded = current_time( 'mysql', true );
-		}
-
-		$transaction->save();
 	}
 
 	/**

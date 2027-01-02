@@ -1,6 +1,11 @@
 /* eslint-env jest */
 
-import { formatAmount, getCurrencySymbol, getCurrencyCode } from '../currency';
+import {
+  formatAmount,
+  formatTotals,
+  getCurrencySymbol,
+  getCurrencyCode,
+} from '../currency';
 
 describe( 'formatAmount', () => {
   beforeEach( () => {
@@ -42,6 +47,28 @@ describe( 'formatAmount', () => {
 
   it( 'formats a zero amount', () => {
     expect( formatAmount( 0, 'USD' ) ).toBe( '$0.00' );
+  } );
+} );
+
+describe( 'formatTotals', () => {
+  beforeEach( () => {
+    window.missiondpAdmin = { currency: 'EUR' };
+  } );
+
+  afterEach( () => {
+    delete window.missiondpAdmin;
+  } );
+
+  it( 'keeps currencies apart, in the order given', () => {
+    const totals = { EUR: 5000, USD: 2500 };
+
+    expect( formatTotals( totals ) ).toBe( '€50.00 + $25.00' );
+    expect( formatTotals( totals, ' · ' ) ).toBe( '€50.00 · $25.00' );
+  } );
+
+  it( 'shows zero in the site currency when there are no totals', () => {
+    // PHP sends an empty map as an array.
+    expect( formatTotals( [] ) ).toBe( '€0.00' );
   } );
 } );
 

@@ -335,4 +335,46 @@ class SubscriptionDataStoreTest extends WP_UnitTestCase {
 		$this->assertSame( 12, $reloaded->fundraiser_id );
 		$this->assertSame( 34, $reloaded->team_id );
 	}
+
+	/**
+	 * Test renewals keep the subscription's fee and tip, and stay in its mode.
+	 *
+	 * @dataProvider payment_modes
+	 *
+	 * @param bool $is_test Whether the subscription is a test one.
+	 */
+	public function test_renewal_keeps_split_and_mode( bool $is_test ): void {
+		$sub = $this->make_subscription(
+			array(
+				'donor_id'     => $this->create_donor(),
+				'status'       => 'active',
+				'amount'       => 2500,
+				'fee_amount'   => 106,
+				'tip_amount'   => 375,
+				'total_amount' => 2981,
+				'is_test'      => $is_test,
+			)
+		);
+		$this->store->create( $sub );
+
+		$renewal = \MissionDP\Models\Transaction::find( $sub->record_renewal()->id );
+
+		$this->assertSame( 2500, $renewal->amount );
+		$this->assertSame( 106, $renewal->fee_amount );
+		$this->assertSame( 375, $renewal->tip_amount );
+		$this->assertSame( 2981, $renewal->total_amount );
+		$this->assertSame( $is_test, $renewal->is_test );
+	}
+
+	/**
+	 * Live and test mode.
+	 *
+	 * @return array<string, array{bool}>
+	 */
+	public function payment_modes(): array {
+		return array(
+			'live' => array( false ),
+			'test' => array( true ),
+		);
+	}
 }

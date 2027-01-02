@@ -55,6 +55,16 @@ export function formatDayText( dateStr ) {
 }
 
 /**
+ * Write out the day of a timestamp as plain text, for use inside a sentence.
+ *
+ * @param {string} dateStr Date string.
+ * @return {string} Short date in the reader's format and time zone.
+ */
+export function formatDateText( dateStr ) {
+  return parseDate( dateStr ).toLocaleDateString();
+}
+
+/**
  * Format a date string as a short date with a full-timestamp title.
  *
  * @param {string} dateStr Date string.

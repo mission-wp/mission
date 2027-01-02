@@ -26,6 +26,16 @@ class Donor extends Model {
 	 */
 	public const ADDRESS_FIELDS = [ 'address_1', 'address_2', 'city', 'state', 'zip', 'country' ];
 
+	/**
+	 * Emails a donor can turn off, keyed by meta key, with their defaults.
+	 *
+	 * @var array<string, bool>
+	 */
+	public const EMAIL_PREFERENCES = [
+		'email_receipts'        => true,
+		'email_annual_reminder' => true,
+	];
+
 	public ?int $user_id;
 	public string $email;
 	public string $first_name;
@@ -295,6 +305,29 @@ class Donor extends Model {
 	}
 
 	/**
+	 * Whether the donor wants an email they can turn off.
+	 *
+	 * @param string $preference Key from EMAIL_PREFERENCES.
+	 * @return bool
+	 */
+	public function wants_email( string $preference ): bool {
+		$value = $this->get_meta( $preference );
+
+		return ( '' === $value || false === $value ) ? self::EMAIL_PREFERENCES[ $preference ] : '1' === $value;
+	}
+
+	/**
+	 * Get every email preference, with defaults for those the donor never set.
+	 *
+	 * @return array<string, bool>
+	 */
+	public function email_preferences(): array {
+		$keys = array_keys( self::EMAIL_PREFERENCES );
+
+		return array_combine( $keys, array_map( [ $this, 'wants_email' ], $keys ) );
+	}
+
+	/**
 	 * Get the donor's full name.
 	 *
 	 * @return string
@@ -373,6 +406,8 @@ class Donor extends Model {
 		foreach ( $this->fundraisers( [ 'per_page' => -1 ] ) as $fundraiser ) {
 			$fundraiser->delete();
 		}
+
+		Statement::delete_for_donor( $this->id );
 
 		return parent::delete();
 	}

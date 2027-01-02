@@ -58,6 +58,16 @@ class Campaign extends Model {
 	];
 
 	/**
+	 * Campaign types that can be created today, by hand or by import.
+	 *
+	 * @var string[]
+	 */
+	public const CREATABLE_TYPES = [
+		self::TYPE_STANDARD,
+		self::TYPE_P2P,
+	];
+
+	/**
 	 * Default peer-to-peer settings, applied as meta when a P2P campaign is
 	 * created. Booleans seed the moderation toggles; the two goals are minor
 	 * units; the placeholders suggest copy for the fundraiser/team story fields.
@@ -355,8 +365,14 @@ class Campaign extends Model {
 	 */
 	public function milestones( bool $is_test ): array {
 		$milestones = $is_test ? $this->get_meta( 'test_milestones' ) : null;
+		$milestones = $milestones ?: $this->get_meta( 'milestones' );
 
-		return ( $milestones ?: $this->get_meta( 'milestones' ) ) ?: [];
+		// Imports before 1.7.0 saved the list as JSON text.
+		if ( is_string( $milestones ) ) {
+			$milestones = json_decode( $milestones, true );
+		}
+
+		return is_array( $milestones ) ? $milestones : [];
 	}
 
 	/**
@@ -641,6 +657,50 @@ class Campaign extends Model {
 					'post_status' => $enabled ? 'publish' : 'draft',
 				]
 			);
+		}
+	}
+
+	/**
+	 * Whether this campaign takes donations right now.
+	 *
+	 * An ended campaign stops unless its "Stop accepting donations" setting is off.
+	 *
+	 * @return bool
+	 */
+	public function accepts_donations(): bool {
+		// stop_donations_on_end defaults to enabled when the meta is missing.
+		$stop_on_end = $this->get_meta( 'stop_donations_on_end' );
+		$accepts     = ! $this->has_ended() || ( '' !== $stop_on_end && ! $stop_on_end );
+
+		/**
+		 * Filters whether a campaign takes donations right now.
+		 *
+		 * @param bool     $accepts  Whether donations are accepted.
+		 * @param Campaign $campaign The campaign.
+		 */
+		return (bool) apply_filters( 'mission_campaign_accepts_donations', $accepts, $this );
+	}
+
+	/**
+	 * Whether visitors see the "campaign ended" message instead of the campaign page.
+	 *
+	 * @return bool
+	 */
+	public function shows_ended_message(): bool {
+		return $this->has_ended()
+			&& $this->has_campaign_page()
+			&& (bool) $this->get_meta( 'show_ended_message' );
+	}
+
+	/**
+	 * Take down an ended campaign's page if it should stop taking donations.
+	 *
+	 * The page stays up while it shows the "campaign ended" message, which
+	 * replaces the donation form.
+	 */
+	public function close_page_if_ended(): void {
+		if ( $this->has_ended() && ! $this->accepts_donations() && ! $this->shows_ended_message() ) {
+			$this->set_campaign_page_enabled( false );
 		}
 	}
 

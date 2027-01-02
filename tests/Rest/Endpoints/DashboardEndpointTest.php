@@ -258,6 +258,30 @@ class DashboardEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A bulk send logs an email per donor, which must not empty the feed.
+	 */
+	public function test_activity_survives_a_bulk_email(): void {
+		$log = static fn( string $event, string $type ) => ( new ActivityLog(
+			[
+				'event'       => $event,
+				'object_type' => $type,
+				'object_id'   => 1,
+				'is_test'     => false,
+			]
+		) )->save();
+
+		$log( 'donation_completed', 'transaction' );
+		foreach ( range( 1, 31 ) as $i ) {
+			$log( 'email_sent', 'settings' );
+		}
+
+		$request  = new WP_REST_Request( 'GET', '/mission-donation-platform/v1/dashboard' );
+		$activity = $this->server->dispatch( $request )->get_data()['activity'];
+
+		$this->assertSame( [ 'donation_completed' ], array_column( $activity, 'event' ) );
+	}
+
+	/**
 	 * Test GET test mode filtering excludes live activity in test mode.
 	 */
 	public function test_get_test_mode_filtering(): void {

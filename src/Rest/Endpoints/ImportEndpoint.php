@@ -273,7 +273,7 @@ class ImportEndpoint {
 	}
 
 	/**
-	 * Return the user's currently active job for the given type (if any).
+	 * Return the user's currently active job for the given type, or for any type (if any).
 	 *
 	 * Used by the import panel on mount to resume after a navigate-away.
 	 *
@@ -282,7 +282,7 @@ class ImportEndpoint {
 	public function get_active( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$type = $request->get_param( 'type' );
 
-		if ( ! $this->import->is_valid_type( $type ) ) {
+		if ( ImportService::ALL_TYPES !== $type && ! $this->import->is_valid_type( $type ) ) {
 			return new WP_Error( 'invalid_type', __( 'Unsupported import type.', 'mission-donation-platform' ), [ 'status' => 400 ] );
 		}
 

@@ -79,27 +79,22 @@ class ImportJobDataStore implements DataStoreInterface {
 	}
 
 	/**
-	 * Find the current queued/processing job for a user and type.
+	 * Find the current queued/processing job for a user.
 	 *
-	 * @param int    $user_id WP user ID.
-	 * @param string $type    Data type.
+	 * @param int         $user_id WP user ID.
+	 * @param string|null $type    Data type, or null for any.
 	 */
-	public function find_active_for_user( int $user_id, string $type ): ?ImportJob {
-		global $wpdb;
-
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				'SELECT * FROM %i WHERE user_id = %d AND type = %s AND status IN ( %s, %s ) ORDER BY id DESC LIMIT 1',
-				$this->get_table_name(),
-				$user_id,
-				$type,
-				ImportJob::STATUS_QUEUED,
-				ImportJob::STATUS_PROCESSING
-			),
-			ARRAY_A
+	public function find_active_for_user( int $user_id, ?string $type ): ?ImportJob {
+		$jobs = $this->query(
+			[
+				'user_id'  => $user_id,
+				'type'     => $type,
+				'status'   => [ ImportJob::STATUS_QUEUED, ImportJob::STATUS_PROCESSING ],
+				'per_page' => 1,
+			]
 		);
 
-		return $row ? $this->row_to_model( $row ) : null;
+		return $jobs[0] ?? null;
 	}
 
 	/**
@@ -208,8 +203,9 @@ class ImportJobDataStore implements DataStoreInterface {
 	/**
 	 * Query import jobs.
 	 *
-	 * Supported args: user_id, type, status (string|array), per_page, page,
-	 * orderby (id|date_created), order (ASC|DESC), older_than (datetime string).
+	 * Supported args: user_id, type, bundle_id, in_bundle (true for jobs from a ZIP),
+	 * status (string|array), per_page, page, orderby (id|date_created),
+	 * order (ASC|DESC), older_than (datetime string).
 	 *
 	 * @param array<string, mixed> $args Query arguments.
 	 *
@@ -279,6 +275,15 @@ class ImportJobDataStore implements DataStoreInterface {
 			$params[] = (string) $args['type'];
 		}
 
+		if ( ! empty( $args['bundle_id'] ) ) {
+			$conds[]  = 'bundle_id = %s';
+			$params[] = (string) $args['bundle_id'];
+		}
+
+		if ( ! empty( $args['in_bundle'] ) ) {
+			$conds[] = "bundle_id <> ''";
+		}
+
 		if ( ! empty( $args['status'] ) ) {
 			$statuses     = (array) $args['status'];
 			$placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
@@ -318,6 +323,7 @@ class ImportJobDataStore implements DataStoreInterface {
 		return [
 			'id'                 => $model->id,
 			'job_id'             => $model->job_id,
+			'bundle_id'          => $model->bundle_id,
 			'user_id'            => $model->user_id,
 			'type'               => $model->type,
 			'duplicate_strategy' => $model->duplicate_strategy,

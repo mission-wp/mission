@@ -428,6 +428,78 @@ class CampaignLifecycleModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test the page stays up to show the "campaign ended" message, in place of the donation form.
+	 */
+	public function test_ended_message_replaces_the_campaign_page(): void {
+		$other    = $this->create_campaign( [ 'title' => 'Still Raising' ] );
+		$campaign = $this->create_campaign();
+		$campaign->update_meta( 'show_ended_message', true );
+
+		$this->assertStringContainsString( 'mission-donation-form', $this->render_page( $campaign ) );
+
+		$this->lifecycle->transition_status( $campaign, 'ended', 'test' );
+		$this->assertSame( 'publish', get_post_status( $campaign->post_id ) );
+
+		$page = $this->render_page( $campaign );
+		$this->assertStringContainsString( 'This campaign has ended.', $page );
+		$this->assertStringContainsString( (string) get_permalink( $other->post_id ), $page );
+		$this->assertStringNotContainsString( 'mission-donation-form', $page );
+
+		// With nothing else to support, the page is only the message.
+		$other->delete();
+		$page = $this->render_page( $campaign );
+		$this->assertStringContainsString( 'This campaign has ended.', $page );
+		$this->assertStringNotContainsString( '<h2', $page );
+	}
+
+	/**
+	 * Test an ended campaign that still takes donations keeps its page unless the message is on.
+	 */
+	public function test_ended_campaign_page_is_unchanged_without_the_message(): void {
+		$campaign = $this->create_campaign();
+		$campaign->update_meta( 'stop_donations_on_end', false );
+
+		$this->lifecycle->transition_status( $campaign, 'ended', 'test' );
+
+		$page = $this->render_page( $campaign );
+		$this->assertStringContainsString( 'mission-donation-form', $page );
+		$this->assertStringNotContainsString( 'This campaign has ended.', $page );
+	}
+
+	/**
+	 * Test the campaign's forms on other pages close when it ends, and reopen with it.
+	 */
+	public function test_ending_a_campaign_closes_its_forms_everywhere(): void {
+		$campaign = $this->create_campaign();
+		$form     = sprintf( '<!-- wp:mission-donation-platform/donation-form {"campaignId":%d} /-->', $campaign->id );
+		$notice   = 'This campaign is no longer accepting donations.';
+
+		$this->lifecycle->transition_status( $campaign, 'ended', 'test' );
+		$closed = do_blocks( $form );
+		$this->assertStringContainsString( $notice, $closed );
+		$this->assertStringNotContainsString( '<button', $closed );
+
+		$this->lifecycle->transition_status( $campaign, 'active', 'test' );
+		$open = do_blocks( $form );
+		$this->assertStringNotContainsString( $notice, $open );
+		$this->assertStringContainsString( '<button', $open );
+	}
+
+	/**
+	 * Render a campaign's page content the way a visitor gets it.
+	 *
+	 * @param Campaign $campaign The campaign.
+	 * @return string
+	 */
+	private function render_page( Campaign $campaign ): string {
+		$this->go_to( get_permalink( $campaign->post_id ) );
+		$this->assertTrue( have_posts(), 'The campaign page should be public.' );
+		the_post();
+
+		return apply_filters( 'the_content', get_the_content() );
+	}
+
+	/**
 	 * Test ending a campaign removes from listings when configured.
 	 */
 	public function test_end_actions_removes_from_listings(): void {
@@ -487,6 +559,27 @@ class CampaignLifecycleModuleTest extends WP_UnitTestCase {
 			'per_page'    => $count + 10,
 		] );
 		$this->assertCount( $count, $cancelled );
+	}
+
+	/**
+	 * Test a full batch of subscriptions Mission can't cancel doesn't keep the rest active.
+	 */
+	public function test_end_actions_passes_over_subscriptions_managed_elsewhere(): void {
+		$campaign = $this->create_campaign();
+		$campaign->update_meta( 'recurring_end_behavior', 'cancel' );
+
+		$ours = $this->create_campaign_subscription( $campaign->id );
+		for ( $i = 0; $i < 50; $i++ ) {
+			$this->create_campaign_subscription( $campaign->id )->update_meta( '_givewp_subscription_id', (string) ( $i + 1 ) );
+		}
+
+		$this->lifecycle->transition_status( $campaign, 'ended', 'test' );
+
+		$this->assertSame( Subscription::STATUS_CANCELLED, $ours->fresh()->status );
+		$this->assertSame(
+			50,
+			Subscription::count( [ 'campaign_id' => $campaign->id, 'status' => Subscription::STATUS_ACTIVE ] )
+		);
 	}
 
 	/**

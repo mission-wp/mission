@@ -3,7 +3,7 @@
  * Admin notification: recurring donation renewed.
  *
  * @var array $data Template data: donor, donor_name, amount_formatted, date_formatted,
- *                   campaign_name, frequency_label, subscription, transaction, admin_url.
+ *                   campaign_name, frequency_label, frequency_qualifier, subscription, transaction, admin_url.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 			[ 'strong' => [] ]
 		),
 		esc_html( $data['donor_name'] ),
-		esc_html( strtolower( $data['frequency_label'] ?? '' ) ),
+		esc_html( $data['frequency_qualifier'] ?? '' ),
 		esc_html( $data['amount_formatted'] )
 	);
 	?>

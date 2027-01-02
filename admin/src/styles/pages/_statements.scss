@@ -1,0 +1,140 @@
+// Year-end statements: Tools tab and donor page card.
+
+select.mission-statements-year {
+  max-width: 160px;
+}
+
+.mission-statements-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+
+  &__item {
+    padding: 12px 14px;
+    background: #f4f4f5;
+    border-radius: 8px;
+  }
+
+  dt {
+    font-size: 12px;
+    color: #6b6b7b;
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #1e1e1e;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.mission-statements-notice {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: #edf4f8;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1e1e1e;
+
+  &.is-error {
+    background: #fbeaea;
+    overflow-wrap: anywhere;
+  }
+}
+
+.mission-statements-progress {
+  height: 6px;
+  margin-bottom: 14px;
+  border-radius: 3px;
+  background: #f0f0f2;
+  overflow: hidden;
+
+  &__fill {
+    height: 100%;
+    border-radius: 3px;
+    background: #2fa36b;
+    transition: width 0.4s ease;
+  }
+}
+
+.mission-statements-problems {
+  margin: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid #f0f0f2;
+  }
+
+  a {
+    display: block;
+    font-weight: 600;
+    color: #1e1e1e;
+  }
+
+  span {
+    font-size: 12.3px;
+    color: #6b6b7b;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    flex-shrink: 0;
+  }
+}
+
+.mission-statements-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+
+  a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #2fa36b;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.mission-statements-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+
+  &__status {
+    margin-right: auto;
+    font-size: 13px;
+    color: #6b6b7b;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

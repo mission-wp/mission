@@ -139,6 +139,8 @@ class Plugin {
 		$this->campaign_post_type = new Campaigns\CampaignPostType();
 		$this->campaign_post_type->init();
 
+		( new Campaigns\EndedCampaignRenderer() )->init();
+
 		$this->p2p_module = new P2P\P2PModule();
 		$this->p2p_module->init();
 
@@ -194,6 +196,13 @@ class Plugin {
 		$subscription_reconciler = new Subscriptions\SubscriptionReconciler();
 		$subscription_reconciler->init();
 
+		$stripe_settings = new Settings\SettingsService();
+		( new Subscriptions\MovedSubscriptionCheck(
+			new Reporting\MovedSubscriptionsReport(),
+			new Subscriptions\SubscriptionSync( new Subscriptions\StripeSubscriptionLookup( $stripe_settings ) ),
+			$stripe_settings
+		) )->register();
+
 		$pending_donation_reconciler = new Payments\PendingDonationReconciler(
 			new Payments\PaymentIntentVerifier( new Settings\SettingsService() ),
 			new Webhooks\PaymentIntentSucceededHandler()
@@ -219,7 +228,15 @@ class Plugin {
 		( new Migration\MigrationJobHandler( $migration_service ) )->register();
 		( new Migration\MigrationCleanup() )->register();
 
+		$settings   = new Settings\SettingsService();
+		$reporting  = new Reporting\ReportingService( $settings );
+		$statements = new Receipts\AnnualStatement( $reporting, $settings );
+		$sender     = new Statements\StatementSender( $statements, $this->email_module, $settings );
+		( new Statements\StatementRun( $sender, $this->email_module ) )->register();
+		( new Statements\StatementArchive( $statements, $reporting, $settings ) )->register();
+
 		add_action( 'missiondp_daily_cleanup', [ Helpers\AttemptCounter::class, 'purge_expired' ] );
+		add_action( 'missiondp_daily_cleanup', [ $this->email_module, 'delete_old_attachments' ] );
 	}
 
 	/**

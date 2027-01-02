@@ -10,6 +10,7 @@ namespace MissionDP\ActivityFeed;
 use MissionDP\Models\ActivityLog;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Transaction;
+use MissionDP\Settings\SettingsService;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -89,6 +90,8 @@ class ActivityFeedModule {
 
 		add_action( 'mission_subscription_amount_changed', [ $this, 'on_subscription_amount_changed' ], 10, 3 );
 
+		add_action( 'mission_subscription_payment_limit_reached', [ $this, 'on_subscription_payment_limit_reached' ] );
+
 		add_action( 'mission_campaign_created', [ $this, 'on_campaign_created' ] );
 
 		add_action( 'mission_fundraiser_created', [ $this, 'on_fundraiser_registered' ] );
@@ -136,6 +139,7 @@ class ActivityFeedModule {
 
 		add_action( 'mission_import_completed', [ $this, 'on_import_completed' ] );
 		add_action( 'mission_data_exported', [ $this, 'on_data_exported' ], 10, 3 );
+		add_action( 'mission_statements_sent', [ $this, 'on_statements_sent' ], 10, 2 );
 
 		add_action( 'mission_cleanup_performed', [ $this, 'on_cleanup_performed' ], 10, 2 );
 
@@ -402,6 +406,7 @@ class ActivityFeedModule {
 
 		$data = [
 			'amount'         => $transaction->amount,
+			'currency'       => $transaction->currency,
 			'donor_id'       => $transaction->donor_id,
 			'donor_name'     => $donor?->full_name() ?: '',
 			'campaign_id'    => $transaction->campaign_id,
@@ -449,6 +454,7 @@ class ActivityFeedModule {
 			$transaction->id,
 			[
 				'amount'         => $transaction->amount,
+				'currency'       => $transaction->currency,
 				'donor_id'       => $transaction->donor_id,
 				'donor_name'     => $donor?->full_name() ?: '',
 				'campaign_id'    => $transaction->campaign_id,
@@ -476,6 +482,7 @@ class ActivityFeedModule {
 			$subscription->id,
 			[
 				'amount'         => $subscription->amount,
+				'currency'       => $subscription->currency,
 				'frequency'      => $subscription->frequency,
 				'donor_id'       => $subscription->donor_id,
 				'donor_name'     => $donor?->full_name() ?: '',
@@ -503,6 +510,7 @@ class ActivityFeedModule {
 			$subscription->id,
 			[
 				'amount'     => $subscription->amount,
+				'currency'   => $subscription->currency,
 				'frequency'  => $subscription->frequency,
 				'donor_id'   => $subscription->donor_id,
 				'donor_name' => $donor?->full_name() ?: '',
@@ -529,6 +537,7 @@ class ActivityFeedModule {
 			$subscription->id,
 			[
 				'amount'     => $subscription->amount,
+				'currency'   => $subscription->currency,
 				'frequency'  => $subscription->frequency,
 				'donor_id'   => $subscription->donor_id,
 				'donor_name' => $donor?->full_name() ?: '',
@@ -563,11 +572,39 @@ class ActivityFeedModule {
 			[
 				'old_amount' => $old_amount,
 				'new_amount' => $new_amount,
+				'currency'   => $subscription->currency,
 				'frequency'  => $subscription->frequency,
 				'donor_id'   => $subscription->donor_id,
 				'donor_name' => $donor?->full_name() ?: '',
 			],
 			(bool) $subscription->is_test,
+			category: 'subscription',
+		);
+	}
+
+	/**
+	 * Handle a subscription taking the last payment the donor agreed to.
+	 *
+	 * @param object $subscription Subscription model.
+	 *
+	 * @return void
+	 */
+	public function on_subscription_payment_limit_reached( object $subscription ): void {
+		$donor = $subscription->donor();
+
+		$this->log(
+			'subscription_payment_limit_reached',
+			'subscription',
+			$subscription->id,
+			[
+				'amount'     => $subscription->amount,
+				'currency'   => $subscription->currency,
+				'frequency'  => $subscription->frequency,
+				'donor_id'   => $subscription->donor_id,
+				'donor_name' => $donor?->full_name() ?: '',
+			],
+			(bool) $subscription->is_test,
+			level: 'warning',
 			category: 'subscription',
 		);
 	}
@@ -832,6 +869,7 @@ class ActivityFeedModule {
 				'campaign_id' => $campaign->id,
 				'goal_amount' => $campaign->goal_amount,
 				'goal_type'   => $campaign->goal_type ?? 'amount',
+				'currency'    => ( new SettingsService() )->get( 'currency', 'USD' ),
 				'percentage'  => $pct_milestones[ $milestone_id ],
 			],
 			$is_test
@@ -963,6 +1001,7 @@ class ActivityFeedModule {
 			$transaction->id,
 			[
 				'amount'         => $transaction->amount,
+				'currency'       => $transaction->currency,
 				'donor_id'       => $transaction->donor_id,
 				'donor_name'     => $donor?->full_name() ?: '',
 				'campaign_id'    => $transaction->campaign_id,
@@ -1216,6 +1255,27 @@ class ActivityFeedModule {
 				'format' => $format,
 				'count'  => $count,
 			]
+		);
+	}
+
+	/**
+	 * Log the end of a bulk send of year-end statements.
+	 *
+	 * @param int $year Calendar year the statements cover.
+	 * @param int $sent Statements emailed.
+	 *
+	 * @return void
+	 */
+	public function on_statements_sent( int $year, int $sent ): void {
+		$this->log(
+			'statements_sent',
+			'settings',
+			0,
+			[
+				'year'  => $year,
+				'count' => $sent,
+			],
+			category: 'email',
 		);
 	}
 

@@ -212,6 +212,83 @@ class SubscriptionEmailListenerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test a yearly donation is called annual, also where an admin wrote the text.
+	 */
+	public function test_yearly_donation_reads_naturally(): void {
+		update_option(
+			SettingsService::OPTION_NAME,
+			[ 'emails' => [ 'subscription_cancelled' => [ 'body' => '<p>Your {frequency} gift has ended.</p>' ] ] ]
+		);
+		$donor        = $this->create_donor();
+		$subscription = $this->create_subscription( [
+			'donor_id'  => $donor->id,
+			'frequency' => 'annually',
+		] );
+		$transaction  = $this->create_renewal_transaction( [
+			'donor_id'        => $donor->id,
+			'subscription_id' => $subscription->id,
+		] );
+
+		$this->listener->on_subscription_renewed( $subscription, $transaction );
+		$this->listener->on_payment_failed( $subscription );
+		$this->listener->on_subscription_cancelled( $subscription );
+
+		[ $renewal, $failed, $cancelled ] = $this->sent_emails();
+		$this->assertSame( 'Thank you for your annual gift of $25.00', $renewal['subject'] );
+		$this->assertStringContainsString( 'your $25.00 annual donation', $failed['body'] );
+		$this->assertStringContainsString( 'Your Annual gift has ended.', $cancelled['body'] );
+	}
+
+	/**
+	 * Test schedules that can't sit in front of a noun are only named in the details.
+	 */
+	public function test_custom_schedule_reads_naturally(): void {
+		$donor        = $this->create_donor();
+		$subscription = $this->create_subscription( [
+			'donor_id'  => $donor->id,
+			'frequency' => 'every_2_weeks',
+		] );
+		$transaction  = $this->create_renewal_transaction( [
+			'donor_id'        => $donor->id,
+			'subscription_id' => $subscription->id,
+		] );
+
+		$this->listener->on_subscription_renewed( $subscription, $transaction );
+		$this->listener->on_subscription_cancelled( $subscription );
+
+		[ $renewal, $cancelled ] = $this->sent_emails();
+		$this->assertSame( 'Thank you for your recurring gift of $25.00', $renewal['subject'] );
+		$this->assertStringContainsString( 'Every 2 weeks', $renewal['body'] );
+		$this->assertMatchesRegularExpression( '/Your \$25\.00\s+recurring donation has been cancelled/', $cancelled['body'] );
+	}
+
+	/**
+	 * Test turning receipts off stops renewal receipts but not the emails about the gift itself.
+	 */
+	public function test_donor_can_turn_renewal_receipts_off(): void {
+		$donor        = $this->create_donor();
+		$subscription = $this->create_subscription( [ 'donor_id' => $donor->id ] );
+		$transaction  = $this->create_renewal_transaction( [
+			'donor_id'        => $donor->id,
+			'subscription_id' => $subscription->id,
+		] );
+		$promise      = 'You will receive a receipt each time';
+
+		$this->listener->on_subscription_activated( $subscription );
+		$this->assertStringContainsString( $promise, $this->sent_emails()[0]['body'] );
+
+		$donor->update_meta( 'email_receipts', '0' );
+
+		$this->listener->on_subscription_renewed( $subscription, $transaction );
+		$this->assertCount( 1, $this->sent_emails() );
+
+		$this->listener->on_subscription_activated( $subscription );
+		$this->listener->on_payment_failed( $subscription );
+		$this->assertCount( 3, $this->sent_emails() );
+		$this->assertStringNotContainsString( $promise, $this->sent_emails()[1]['body'] );
+	}
+
+	/**
 	 * Test the payment failure notice is sent.
 	 */
 	public function test_payment_failed_email_sent(): void {
@@ -227,6 +304,26 @@ class SubscriptionEmailListenerTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $sent );
 		$this->assertSame( $donor->email, $sent[0]['to'][0][0] );
 		$this->assertStringContainsString( 'Action needed', $sent[0]['subject'] );
+	}
+
+	/**
+	 * Test donors aren't sent to the dashboard for a donation it can't change.
+	 */
+	public function test_payment_failed_email_names_a_contact_when_managed_elsewhere(): void {
+		update_option( SettingsService::OPTION_NAME, [ 'email_reply_to' => 'office@example.org' ] );
+
+		$subscription = $this->create_subscription( [
+			'donor_id'        => $this->create_donor()->id,
+			'payment_gateway' => 'stripe',
+		] );
+		$this->listener->on_payment_failed( $subscription );
+		$subscription->update_meta( '_givewp_subscription_id', '7' );
+		$this->listener->on_payment_failed( $subscription );
+
+		[ $ours, $elsewhere ] = $this->sent_emails();
+		$this->assertStringContainsString( '#recurring', $ours['body'] );
+		$this->assertStringNotContainsString( '#recurring', $elsewhere['body'] );
+		$this->assertStringContainsString( 'mailto:office@example.org', $elsewhere['body'] );
 	}
 
 	/**

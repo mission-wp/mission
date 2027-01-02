@@ -390,11 +390,29 @@ class Schema {
 ) {$charset_collate};",
 
 			// ----------------------------------------------------------------
+			// Year-End Statements
+			// ----------------------------------------------------------------
+			"{$prefix}statements"          => "CREATE TABLE {$prefix}statements (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  donor_id bigint(20) unsigned NOT NULL,
+  tax_year smallint(5) unsigned NOT NULL,
+  status varchar(20) NOT NULL DEFAULT 'queued',
+  error varchar(500) NOT NULL DEFAULT '',
+  date_sent datetime DEFAULT NULL,
+  date_created datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  date_modified datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  PRIMARY KEY  (id),
+  UNIQUE KEY donor_year (donor_id, tax_year),
+  KEY year_status (tax_year, status)
+) {$charset_collate};",
+
+			// ----------------------------------------------------------------
 			// Import Jobs
 			// ----------------------------------------------------------------
 			"{$prefix}import_jobs"         => "CREATE TABLE {$prefix}import_jobs (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   job_id varchar(64) NOT NULL DEFAULT '',
+  bundle_id varchar(64) NOT NULL DEFAULT '',
   user_id bigint(20) unsigned NOT NULL DEFAULT 0,
   type varchar(20) NOT NULL DEFAULT 'donors',
   duplicate_strategy varchar(20) NOT NULL DEFAULT 'skip',
@@ -414,6 +432,7 @@ class Schema {
   date_created datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
   PRIMARY KEY  (id),
   UNIQUE KEY job_id (job_id),
+  KEY bundle_id (bundle_id),
   KEY user_status (user_id, status),
   KEY status (status),
   KEY date_created (date_created)
@@ -438,6 +457,7 @@ class Schema {
   skipped int(10) unsigned NOT NULL DEFAULT 0,
   errors int(10) unsigned NOT NULL DEFAULT 0,
   error_details longtext,
+  report longtext,
   last_error text,
   last_source_id bigint(20) unsigned NOT NULL DEFAULT 0,
   started_at datetime DEFAULT NULL,

@@ -271,6 +271,14 @@ export const recurringState = {
   get subIsPastDue() {
     return getContext().sub?.status === 'past_due';
   },
+  get subNeedsCardCheck() {
+    const { sub } = getContext();
+    return sub?.status === 'past_due' && ! sub.managedElsewhere;
+  },
+  get subNeedsContact() {
+    const { sub } = getContext();
+    return sub?.status === 'past_due' && sub.managedElsewhere;
+  },
   get subChangeAmountOpen() {
     return getContext().sub?.changeAmountOpen === true;
   },

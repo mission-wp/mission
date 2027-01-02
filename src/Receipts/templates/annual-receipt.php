@@ -13,7 +13,7 @@
  *   string $data['year_label']   — heading text
  *   array  $data['transactions'] — [ { id, date, amount, campaign_name, payment_gateway } ]
  *   string $data['refunded']     — formatted refund taken off the total, or null
- *   string $data['total']        — formatted total
+ *   array  $data['totals']       — [ { label, amount } ], one per currency
  *   int    $data['count']        — transaction count
  *   string $data['disclaimer']   — tax-deductibility text
  *   string $data['generated_on'] — generation date
@@ -121,20 +121,24 @@ defined( 'ABSPATH' ) || exit;
 				</tr>
 			<?php endif; ?>
 
-			<!-- Total row -->
-			<tr class="total-row">
-				<td><?php esc_html_e( 'Total', 'mission-donation-platform' ); ?></td>
-				<td class="amount-cell"><?php echo esc_html( $data['total'] ); ?></td>
-				<td colspan="2">
-					<?php
-					printf(
-						/* translators: %d: number of donations */
-						esc_html( _n( '%d donation', '%d donations', $data['count'], 'mission-donation-platform' ) ),
-						(int) $data['count']
-					);
-					?>
-				</td>
-			</tr>
+			<!-- One total row per currency -->
+			<?php foreach ( $data['totals'] as $index => $total ) : ?>
+				<tr class="total-row">
+					<td><?php echo esc_html( $total['label'] ); ?></td>
+					<td class="amount-cell"><?php echo esc_html( $total['amount'] ); ?></td>
+					<td colspan="2">
+						<?php
+						if ( 0 === $index ) {
+							printf(
+								/* translators: %d: number of donations */
+								esc_html( _n( '%d donation', '%d donations', $data['count'], 'mission-donation-platform' ) ),
+								(int) $data['count']
+							);
+						}
+						?>
+					</td>
+				</tr>
+			<?php endforeach; ?>
 		</tbody>
 	</table>
 

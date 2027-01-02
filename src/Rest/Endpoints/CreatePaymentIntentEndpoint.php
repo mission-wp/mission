@@ -315,6 +315,18 @@ class CreatePaymentIntentEndpoint {
 			);
 		}
 
+		$attribution = DonationAttribution::resolve(
+			(int) $request->get_param( 'campaign_id' ),
+			(int) $request->get_param( 'fundraiser_id' ),
+			(int) $request->get_param( 'team_id' )
+		);
+
+		$closed_error = DonationAttribution::closed_campaign_error( $attribution['campaign_id'] );
+
+		if ( $closed_error ) {
+			return $closed_error;
+		}
+
 		$tip_hidden = $this->apply_tip_hidden_override( $request );
 		$page_url   = $this->resolve_page_url( $request );
 
@@ -443,12 +455,6 @@ class CreatePaymentIntentEndpoint {
 
 		// Extract the PaymentIntent ID from the client secret.
 		$payment_intent_id = explode( '_secret_', $body['client_secret'] )[0];
-
-		$attribution = DonationAttribution::resolve(
-			(int) $request->get_param( 'campaign_id' ),
-			(int) $request->get_param( 'fundraiser_id' ),
-			(int) $request->get_param( 'team_id' )
-		);
 
 		// Use the original request amounts for the transaction record (before fee absorption math).
 		$req_donation_amount = $request->get_param( 'donation_amount' );

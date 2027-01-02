@@ -23,6 +23,11 @@ defined( 'ABSPATH' ) || exit;
 abstract class RowImporter {
 
 	/**
+	 * Meta stored as a list. Files carry these as JSON text.
+	 */
+	private const LIST_META_KEYS = [ 'milestones', 'test_milestones', 'milestones_reached', 'test_milestones_reached' ];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RowValidator   $validator Row validator.
@@ -74,13 +79,21 @@ abstract class RowImporter {
 	}
 
 	/**
-	 * Apply meta:* pairs to any model that uses HasMeta (Donor, Transaction).
+	 * Apply meta:* pairs to any model that uses HasMeta.
 	 *
 	 * @param object                $model Model with HasMeta trait.
 	 * @param array<string, string> $pairs Meta key => value pairs.
 	 */
 	protected function apply_meta( object $model, array $pairs ): void {
 		foreach ( $pairs as $key => $value ) {
+			if ( in_array( $key, self::LIST_META_KEYS, true ) ) {
+				$value = json_decode( $value, true );
+
+				if ( ! is_array( $value ) ) {
+					continue;
+				}
+			}
+
 			$model->update_meta( $key, $value );
 		}
 	}

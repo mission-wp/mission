@@ -1,5 +1,7 @@
 import { SlotFillProvider } from '@wordpress/components';
+import MigrationRerunBanner from './components/MigrationRerunBanner';
 import TestModeBanner from './components/TestModeBanner';
+import UnrecordedSubscriptionsBanner from './components/UnrecordedSubscriptionsBanner';
 import Campaigns from './pages/Campaigns';
 import Dashboard from './pages/Dashboard';
 import Donors from './pages/Donors';
@@ -29,6 +31,8 @@ export default function App( { container } ) {
   return (
     <SlotFillProvider>
       <TestModeBanner />
+      <MigrationRerunBanner />
+      <UnrecordedSubscriptionsBanner />
       <PageComponent />
     </SlotFillProvider>
   );

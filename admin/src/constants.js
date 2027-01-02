@@ -45,13 +45,6 @@ export const FREQUENCY = {
   ANNUALLY: 'annually',
 };
 
-export const RECURRING_FREQUENCIES = serverConstants.recurringFrequencies || [
-  FREQUENCY.WEEKLY,
-  FREQUENCY.MONTHLY,
-  FREQUENCY.QUARTERLY,
-  FREQUENCY.ANNUALLY,
-];
-
 export const IMPORT_TERMINAL_STATUSES =
   serverConstants.importTerminalStatuses || [
     IMPORT_JOB_STATUS.COMPLETED,
@@ -69,22 +62,8 @@ export const IMPORT_MAX_BYTES =
  * @return {boolean} True for recurring types.
  */
 export function isRecurringType( type ) {
-  return RECURRING_FREQUENCIES.includes( type );
+  return !! type && type !== FREQUENCY.ONE_TIME;
 }
-
-export const FREQUENCY_LABELS = {
-  [ FREQUENCY.WEEKLY ]: __( 'Weekly', 'mission-donation-platform' ),
-  [ FREQUENCY.MONTHLY ]: __( 'Monthly', 'mission-donation-platform' ),
-  [ FREQUENCY.QUARTERLY ]: __( 'Quarterly', 'mission-donation-platform' ),
-  [ FREQUENCY.ANNUALLY ]: __( 'Annually', 'mission-donation-platform' ),
-};
-
-export const FREQUENCY_SUFFIXES = {
-  [ FREQUENCY.WEEKLY ]: __( '/wk', 'mission-donation-platform' ),
-  [ FREQUENCY.MONTHLY ]: __( '/mo', 'mission-donation-platform' ),
-  [ FREQUENCY.QUARTERLY ]: __( '/qtr', 'mission-donation-platform' ),
-  [ FREQUENCY.ANNUALLY ]: __( '/yr', 'mission-donation-platform' ),
-};
 
 export const TRANSACTION_STATUS_OPTIONS = [
   {

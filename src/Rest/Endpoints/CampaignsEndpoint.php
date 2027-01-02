@@ -578,6 +578,8 @@ class CampaignsEndpoint {
 			);
 		}
 
+		$showed_ended_message = $campaign->shows_ended_message();
+
 		foreach ( self::UPDATABLE_META as $key ) {
 			$value = $request->get_param( $key );
 			if ( null !== $value ) {
@@ -615,6 +617,11 @@ class CampaignsEndpoint {
 		 */
 		do_action( 'mission_campaign_updated', $campaign->id, $campaign );
 
+		// Turning the message off must not bring the donation form back.
+		if ( $showed_ended_message ) {
+			$campaign->close_page_if_ended();
+		}
+
 		return new WP_REST_Response( $this->prepare_single_campaign( $campaign ), 200 );
 	}
 
@@ -634,7 +641,7 @@ class CampaignsEndpoint {
 			'goal_amount' => Args::integer(),
 			'goal_type'   => Args::enum( [ 'amount', 'donations', 'donors' ], [ 'default' => 'amount' ] ),
 			// Type is immutable after creation; 'event' is reserved for a future release and not yet creatable.
-			'type'        => Args::enum( [ Campaign::TYPE_STANDARD, Campaign::TYPE_P2P ], [ 'default' => Campaign::TYPE_STANDARD ] ),
+			'type'        => Args::enum( Campaign::CREATABLE_TYPES, [ 'default' => Campaign::TYPE_STANDARD ] ),
 			'date_start'  => [
 				'type' => [ 'string', 'null' ],
 			],

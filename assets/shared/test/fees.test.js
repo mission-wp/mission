@@ -7,6 +7,7 @@ import {
   calculateFee,
   calculateTip,
   defaultFixedFee,
+  getTipTier,
   maxFixedFee,
   PLATFORM_FEE_RATE,
 } from '../fees';
@@ -89,6 +90,21 @@ describe( 'calculateFee', () => {
     expect( calculateFee( 50000, 0.029, 30, PLATFORM_FEE_RATE, 'UGX' ) ).toBe(
       3200
     );
+  } );
+} );
+
+// ── getTipTier ──
+
+describe( 'getTipTier', () => {
+  it( 'drops the default from 15% to 5% above 1,000 units', () => {
+    expect( getTipTier( 100000, 'USD' ).defaultPercent ).toBe( 15 );
+    expect( getTipTier( 100001, 'USD' ).defaultPercent ).toBe( 5 );
+    expect( getTipTier( 100001, 'EUR' ).defaultPercent ).toBe( 5 );
+  } );
+
+  it( 'stays at 15% where 1,000 units is not comparable to $1,000', () => {
+    expect( getTipTier( 500000, 'JPY' ).defaultPercent ).toBe( 15 );
+    expect( getTipTier( 500000, 'MXN' ).defaultPercent ).toBe( 15 );
   } );
 } );
 

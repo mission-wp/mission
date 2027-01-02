@@ -106,10 +106,6 @@ class RollbackWriter extends AbstractWriter {
 				}
 
 				if ( $model instanceof Campaign ) {
-					// CampaignDataStore::delete() does not cascade meta; remove our stamps first.
-					$model->delete_meta( self::CREATED_META_KEY );
-					$model->delete_meta( $this->source_key( 'campaign_id' ) );
-					$model->delete_meta( $this->source_key( 'form_id' ) );
 					$model->trash();
 				} else {
 					$model->delete();
@@ -156,6 +152,10 @@ class RollbackWriter extends AbstractWriter {
 		( new TouchedEntities( 'rollback_' . $this->job_id ) )->recompute_and_clear();
 		// The migration run's own touched transient is now stale too.
 		( new TouchedEntities( $this->job_id ) )->clear();
+
+		if ( ! Transaction::get_meta_for_all( self::CREATED_META_KEY ) ) {
+			delete_option( MergedRecords::RERUN_OPTION );
+		}
 	}
 
 	/**

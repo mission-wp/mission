@@ -92,6 +92,12 @@
   }
 }
 
+// Shown in place of the form when its campaign has stopped taking donations.
+.mission-df-closed {
+  margin: 0;
+  text-align: center;
+}
+
 // Test mode banner.
 .mission-df-test-mode-banner {
   display: flex;

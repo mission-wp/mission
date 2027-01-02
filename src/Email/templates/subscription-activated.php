@@ -56,8 +56,10 @@ defined( 'ABSPATH' ) || exit;
 	</tr>
 </table>
 
+	<?php if ( $donor->wants_email( 'email_receipts' ) ) : ?>
 <p style="margin: 16px 0 0; color: #6b7280; font-size: 14px;">
-	<?php esc_html_e( 'You will receive a receipt each time your donation is processed.', 'mission-donation-platform' ); ?>
+		<?php esc_html_e( 'You will receive a receipt each time your donation is processed.', 'mission-donation-platform' ); ?>
 </p>
+	<?php endif; ?>
 	<?php
 } )( $data );

@@ -1,7 +1,11 @@
 /**
  * Fee and tip calculation utilities shared across blocks.
  */
-import { getCurrencyDecimals, roundToCurrency } from '@shared/currencies';
+import {
+  getCurrencyDecimals,
+  majorToMinor,
+  roundToCurrency,
+} from '@shared/currencies';
 
 /**
  * Platform fee rate charged to nonprofits when tips are disabled.
@@ -80,6 +84,44 @@ export function calculateFee(
     Math.round( ( donationAmount + estimate ) * combinedRate + fixed ),
     currencyCode
   );
+}
+
+/**
+ * Largest donation, in major units, that still gets the standard tip tier.
+ */
+const LARGE_DONATION_THRESHOLD_MAJOR = 1000;
+
+/**
+ * Currencies where 1,000 units is roughly comparable to $1,000. In others the
+ * threshold would be far too low (JPY) or too high (KWD), so they always use
+ * the standard tier.
+ */
+const LARGE_DONATION_CURRENCIES = new Set( [
+  'AUD',
+  'CAD',
+  'CHF',
+  'EUR',
+  'GBP',
+  'NZD',
+  'SGD',
+  'USD',
+] );
+
+const STANDARD_TIP_TIER = { defaultPercent: 15, options: [ 20, 15, 10 ] };
+const LARGE_DONATION_TIP_TIER = { defaultPercent: 5, options: [ 10, 5, 3 ] };
+
+/**
+ * Get the preselected tip percentage and menu options for a donation amount.
+ *
+ * @param {number} amount       Donation amount in minor units.
+ * @param {string} currencyCode ISO 4217 currency code.
+ * @return {{ defaultPercent: number, options: number[] }} Tip tier.
+ */
+export function getTipTier( amount, currencyCode = 'USD' ) {
+  const isLarge =
+    LARGE_DONATION_CURRENCIES.has( currencyCode ) &&
+    amount > majorToMinor( LARGE_DONATION_THRESHOLD_MAJOR, currencyCode );
+  return isLarge ? LARGE_DONATION_TIP_TIER : STANDARD_TIP_TIER;
 }
 
 /**

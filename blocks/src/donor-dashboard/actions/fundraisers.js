@@ -6,6 +6,7 @@
  */
 import { getContext } from '@wordpress/interactivity';
 import { t } from '@shared/context-i18n';
+import { buildRestUrl } from '@shared/rest-url';
 import { showToast } from '../utils/toast';
 import { createPhotoFlow } from '../utils/photo-flow';
 
@@ -82,7 +83,10 @@ function loadSupportersPage( ctx, id, page ) {
   supporters.loading = true;
 
   fetch(
-    `${ ctx.restUrl }donor-dashboard/fundraisers/${ id }/donors?per_page=${ supporters.perPage }&page=${ page }`,
+    buildRestUrl( ctx.restUrl, `donor-dashboard/fundraisers/${ id }/donors`, {
+      per_page: supporters.perPage,
+      page,
+    } ),
     {
       credentials: 'same-origin',
       headers: { 'X-WP-Nonce': ctx.nonce },

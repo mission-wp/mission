@@ -53,6 +53,7 @@ class DonorWallEndpointTest extends WP_UnitTestCase {
 		( new Transaction(
 			[
 				'status'         => 'completed',
+				'type'           => 'every_2_weeks',
 				'donor_id'       => $donor->id,
 				'campaign_id'    => $campaign->id,
 				'amount'         => 5000,
@@ -69,6 +70,8 @@ class DonorWallEndpointTest extends WP_UnitTestCase {
 		$items = $response->get_data()['items'];
 		$this->assertCount( 1, $items );
 		$this->assertSame( '2 hours ago', $items[0]['formatted_date'] );
+		$this->assertSame( 'Every 2 weeks', $items[0]['frequency_label'] );
+		$this->assertSame( '/2 wk', $items[0]['frequency_suffix'] );
 		$this->assertSame( 'Wanda W.', $items[0]['name'] );
 		$this->assertStringNotContainsString( 'wall@example.com', wp_json_encode( $items ) );
 	}

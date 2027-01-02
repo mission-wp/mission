@@ -169,6 +169,20 @@ class ColumnMapper {
 				'Title' => 'title',
 				'Goal'  => 'goal_amount',
 			],
+			'fundraisers'   => [
+				'Email'         => 'donor_email',
+				'Email Address' => 'donor_email',
+				'E-mail'        => 'donor_email',
+				'Name'          => 'donor_name',
+				'Campaign'      => 'campaign_title',
+				'Team'          => 'team_name',
+				'Captain'       => 'is_captain',
+			],
+			'teams'         => [
+				'Name'      => 'name',
+				'Team Name' => 'name',
+				'Campaign'  => 'campaign_title',
+			],
 			'subscriptions' => [
 				'Donor Email'     => 'donor_email',
 				'Campaign Title'  => 'campaign_title',

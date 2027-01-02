@@ -24,6 +24,7 @@ use MissionDP\Rest\Endpoints\DonationFormSettingsEndpoint;
 use MissionDP\Rest\Endpoints\NotesEndpoint;
 use MissionDP\Export\ExportService;
 use MissionDP\Rest\Endpoints\DonorsEndpoint;
+use MissionDP\Rest\Endpoints\DonorStatementsEndpoint;
 use MissionDP\Rest\Endpoints\FundraisersEndpoint;
 use MissionDP\Rest\Endpoints\RegisterFundraiserEndpoint;
 use MissionDP\Rest\Endpoints\TeamMembersEndpoint;
@@ -51,6 +52,8 @@ use MissionDP\Rest\Endpoints\DonorDashboard\ProfileEndpoint as DashboardProfileE
 use MissionDP\Rest\Endpoints\DonorDashboard\FundraiserEndpoint as DashboardFundraiserEndpoint;
 use MissionDP\Rest\Endpoints\DonorDashboard\TeamEndpoint as DashboardTeamEndpoint;
 use MissionDP\Rest\Endpoints\StripeWebhookEndpoint;
+use MissionDP\Rest\Endpoints\StatementsEndpoint;
+use MissionDP\Rest\Endpoints\MovedSubscriptionsEndpoint;
 use MissionDP\Rest\Endpoints\SubscriptionsEndpoint;
 use MissionDP\Rest\Endpoints\SystemStatusEndpoint;
 use MissionDP\Rest\Endpoints\TransactionsEndpoint;
@@ -63,7 +66,12 @@ use MissionDP\P2P\FundraiserRegistrationService;
 use MissionDP\P2P\FundraiserImageUploader;
 use MissionDP\Email\EmailModule;
 use MissionDP\Payments\PaymentIntentVerifier;
+use MissionDP\Receipts\AnnualStatement;
+use MissionDP\Reporting\MovedSubscriptionsReport;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Statements\StatementArchive;
+use MissionDP\Statements\StatementRun;
+use MissionDP\Statements\StatementSender;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -103,9 +111,10 @@ class RestModule {
 	 * @return void
 	 */
 	public function register_rest_routes(): void {
-		$settings  = new SettingsService();
-		$reporting = new ReportingService( $settings );
-		$verifier  = new PaymentIntentVerifier( $settings );
+		$settings   = new SettingsService();
+		$reporting  = new ReportingService( $settings );
+		$verifier   = new PaymentIntentVerifier( $settings );
+		$statements = new AnnualStatement( $reporting, $settings );
 
 		( new CampaignsEndpoint( $reporting, $settings ) )->register();
 		( new SettingsEndpoint( $settings ) )->register();
@@ -124,6 +133,7 @@ class RestModule {
 		( new NotesEndpoint() )->register();
 		( new TransactionsEndpoint( $reporting, $settings, $this->email ) )->register();
 		( new SubscriptionsEndpoint( $reporting, $settings ) )->register();
+		( new MovedSubscriptionsEndpoint( new MovedSubscriptionsReport() ) )->register();
 		( new TransactionHistoryEndpoint() )->register();
 		( new TributeEndpoint() )->register();
 		( new ActivityFeedEndpoint( $settings ) )->register();
@@ -135,14 +145,17 @@ class RestModule {
 		( new StripeWebhookEndpoint( $settings ) )->register();
 		( new DonorAuthEndpoint( new DonorAuthService( $this->email ) ) )->register();
 		( new DashboardOverviewEndpoint( $reporting, $settings ) )->register();
-		( new DashboardTransactionsEndpoint( $reporting, $settings ) )->register();
+		( new DashboardTransactionsEndpoint( $reporting, $settings, $statements ) )->register();
 		( new DashboardSubscriptionsEndpoint( $settings ) )->register();
 		( new DashboardProfileEndpoint() )->register();
 		( new DashboardFundraiserEndpoint( $reporting, $settings, new FundraiserImageUploader() ) )->register();
 		( new DashboardTeamEndpoint( $reporting, $settings, new FundraiserImageUploader() ) )->register();
 		( new DashboardEmailChangeEndpoint( $this->email ) )->register();
-		( new EmailTestEndpoint( $settings, $this->email ) )->register();
+		( new EmailTestEndpoint( $settings, $this->email, $statements ) )->register();
 		( new EmailTemplateEndpoint( $this->email ) )->register();
+		$statement_sender = new StatementSender( $statements, $this->email, $settings );
+		( new StatementsEndpoint( new StatementRun( $statement_sender, $this->email ), $statement_sender, new StatementArchive( $statements, $reporting, $settings ), $reporting, $settings, $this->email ) )->register();
+		( new DonorStatementsEndpoint( $statement_sender, $statements, $reporting, $settings ) )->register();
 		$export_service = new ExportService( $settings );
 		( new ExportEndpoint( $export_service ) )->register();
 		( new ImportEndpoint( new ImportService( $export_service, new ColumnMapper( $export_service ), new RowValidator() ) ) )->register();

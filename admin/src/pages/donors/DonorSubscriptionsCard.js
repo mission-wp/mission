@@ -1,8 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import { formatAmount } from '@shared/currency';
+import { frequencyLabel } from '@shared/frequency';
 import { formatDate } from '@shared/date';
 import ClickableRows from '@shared/components/ClickableRows';
-import { SUBSCRIPTION_STATUS_LABELS, FREQUENCY_LABELS } from '../../constants';
+import { SUBSCRIPTION_STATUS_LABELS } from '../../constants';
 
 export default function DonorSubscriptionsCard( { subscriptions } ) {
   const adminUrl = window.missiondpAdmin?.adminUrl || '';
@@ -40,9 +41,7 @@ export default function DonorSubscriptionsCard( { subscriptions } ) {
                       { formatAmount( sub.amount, sub.currency ) }
                     </span>
                   </td>
-                  <td>
-                    { FREQUENCY_LABELS[ sub.frequency ] || sub.frequency }
-                  </td>
+                  <td>{ frequencyLabel( sub.frequency ) }</td>
                   <td>
                     <span
                       className={ `mission-status-badge is-${ sub.status }` }

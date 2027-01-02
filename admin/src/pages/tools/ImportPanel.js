@@ -1,131 +1,33 @@
 import { useState, useRef, useEffect, useCallback } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _x, sprintf } from '@wordpress/i18n';
+import { buildRestUrl } from '@shared/rest-url';
 import {
   IMPORT_JOB_STATUS,
   IMPORT_MAX_BYTES as MAX_BYTES,
   IMPORT_TERMINAL_STATUSES as TERMINAL_STATUSES,
 } from '../../constants';
 import {
+  CheckIcon,
+  DownloadIcon,
+  DuplicateOptions,
+  ImageNote,
+  ImportActions,
+  ImportFileInfo,
+  InfoIcon,
+  WarningIcon,
+} from './import-components';
+import { ALL_TYPES, DATA_TYPES, getTypeLabel } from './import-types';
+import {
   POLL_INTERVAL_MS,
   computeMinDuration,
-  formatBytes,
   scaleCounter,
 } from './import-utils';
-
-const DATA_TYPES = [
-  { value: 'donors', label: __( 'Donors', 'mission-donation-platform' ) },
-  {
-    value: 'transactions',
-    label: __( 'Transactions', 'mission-donation-platform' ),
-  },
-  {
-    value: 'campaigns',
-    label: __( 'Campaigns', 'mission-donation-platform' ),
-  },
-  {
-    value: 'subscriptions',
-    label: __( 'Subscriptions', 'mission-donation-platform' ),
-  },
-  {
-    value: 'tributes',
-    label: __( 'Dedications', 'mission-donation-platform' ),
-  },
-];
-
-const DUPLICATE_STRATEGIES = [
-  {
-    value: 'skip',
-    label: __( 'Skip duplicates', 'mission-donation-platform' ),
-    desc: __(
-      'If a matching record already exists, skip the imported row.',
-      'mission-donation-platform'
-    ),
-  },
-  {
-    value: 'update',
-    label: __( 'Update existing', 'mission-donation-platform' ),
-    desc: __(
-      'If a match is found, update the existing record with the imported data.',
-      'mission-donation-platform'
-    ),
-  },
-];
-
-function InfoIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="8" cy="8" r="6.5" />
-      <path d="M8 10.5V8M8 5.5h.005" />
-    </svg>
-  );
-}
-
-function WarningIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M7 1.2L1 12.5h12L7 1.2z" />
-      <path d="M7 5.5v3M7 10.5h.005" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <polyline points="3,7 6,10 11,4" />
-    </svg>
-  );
-}
-
-function DownloadIcon() {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M14 10v3.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5V10" />
-      <polyline points="5 7 8 10 11 7" />
-      <line x1="8" y1="10" x2="8" y2="2" />
-    </svg>
-  );
-}
+import ImportZipResults from './ImportZipResults';
+import ImportZipReview from './ImportZipReview';
 
 export default function ImportPanel() {
-  const [ dataType, setDataType ] = useState( 'donors' );
+  const [ dataType, setDataType ] = useState( ALL_TYPES );
   const [ expectedColumns, setExpectedColumns ] = useState( [] );
   const [ requiredColumns, setRequiredColumns ] = useState( [] );
   const [ uploadState, setUploadState ] = useState( 'upload' ); // 'upload' | 'validation' | 'progress' | 'success' | 'failed'
@@ -144,10 +46,17 @@ export default function ImportPanel() {
   const animationFrame = useRef( null );
   const pollTimer = useRef( null );
 
-  const typeLabel =
-    DATA_TYPES.find( ( t ) => t.value === dataType )?.label ?? '';
+  const isZipImport = ALL_TYPES === dataType;
+  // A resumed import can be of a different type than the one selected.
+  const importType = jobStatus?.type ?? dataType;
+  const typeLabel = getTypeLabel( importType );
+  // Only a ZIP import has parts: one job per data type.
+  const zipParts = jobStatus?.parts;
 
   useEffect( () => {
+    if ( ALL_TYPES === dataType ) {
+      return;
+    }
     apiFetch( {
       path: `/mission-donation-platform/v1/import/columns?type=${ dataType }`,
     } )
@@ -238,20 +147,36 @@ export default function ImportPanel() {
       stopPolling();
       return undefined;
     }
+    // On some servers a poll runs part of the import before it answers, so
+    // its numbers can be older than those of a later poll.
+    let sent = 0;
+    let shown = 0;
+    let stopped = false;
     const tick = () => {
+      const current = ++sent;
       apiFetch( {
         path: `/mission-donation-platform/v1/import/status?job_id=${ encodeURIComponent(
           jobId
         ) }`,
+        // Browsers hold back a second request for a cacheable URL until the first ends.
+        cache: 'no-store',
       } )
-        .then( ( data ) => setJobStatus( data ) )
+        .then( ( data ) => {
+          if ( ! stopped && current > shown ) {
+            shown = current;
+            setJobStatus( data );
+          }
+        } )
         .catch( () => {
           // Network blip — keep polling.
         } );
     };
     tick();
     pollTimer.current = setInterval( tick, POLL_INTERVAL_MS );
-    return () => stopPolling();
+    return () => {
+      stopped = true;
+      stopPolling();
+    };
   }, [ jobId, jobStatusStatus, stopPolling ] );
 
   // Animate displayedPercent toward the real backend percent on a time-shaped
@@ -390,12 +315,18 @@ export default function ImportPanel() {
       }
 
       const extension = file.name.split( '.' ).pop().toLowerCase();
-      if ( ! [ 'csv', 'json' ].includes( extension ) ) {
+      const supported = isZipImport ? [ 'zip' ] : [ 'csv', 'json' ];
+      if ( ! supported.includes( extension ) ) {
         setUploadError(
-          __(
-            'Only .csv and .json files are supported.',
-            'mission-donation-platform'
-          )
+          isZipImport
+            ? __(
+                'Only .zip files are supported. To import a CSV or JSON file, choose its data type first.',
+                'mission-donation-platform'
+              )
+            : __(
+                'Only .csv and .json files are supported. To import a ZIP, choose "All" as the data type.',
+                'mission-donation-platform'
+              )
         );
         return;
       }
@@ -430,7 +361,7 @@ export default function ImportPanel() {
         } )
         .finally( () => setIsUploading( false ) );
     },
-    [ dataType ]
+    [ dataType, isZipImport ]
   );
 
   const handleFileChange = ( event ) => {
@@ -450,12 +381,12 @@ export default function ImportPanel() {
   };
 
   const handleDownloadTemplate = ( templateType ) => {
-    const qs = new URLSearchParams( {
-      type: templateType,
-      _wpnonce: window.missiondpAdmin?.restNonce,
-    } );
+    const { restUrl, restNonce } = window.missiondpAdmin ?? {};
     window.open(
-      `${ window.missiondpAdmin?.restUrl }import/template?${ qs.toString() }`,
+      buildRestUrl( restUrl, 'import/template', {
+        type: templateType,
+        _wpnonce: restNonce,
+      } ),
       '_blank'
     );
   };
@@ -464,6 +395,19 @@ export default function ImportPanel() {
   // Upload State
   // -----------------
   if ( 'upload' === uploadState ) {
+    let dropZoneText = isZipImport
+      ? __(
+          'Drag and drop your export ZIP file here',
+          'mission-donation-platform'
+        )
+      : __(
+          'Drag and drop your CSV or JSON file here',
+          'mission-donation-platform'
+        );
+    if ( isUploading ) {
+      dropZoneText = __( 'Reading file…', 'mission-donation-platform' );
+    }
+
     return (
       <div className="mission-settings-panel">
         <div className="mission-settings-card">
@@ -473,7 +417,7 @@ export default function ImportPanel() {
             </h2>
             <p className="mission-settings-card__desc">
               { __(
-                'Upload a CSV or JSON file to import data into Mission.',
+                'Upload the ZIP from Export All Data, or choose a data type to import a CSV or JSON file.',
                 'mission-donation-platform'
               ) }
             </p>
@@ -502,6 +446,9 @@ export default function ImportPanel() {
               value={ dataType }
               onChange={ ( e ) => handleTypeChange( e.target.value ) }
             >
+              <option value={ ALL_TYPES }>
+                { _x( 'All', 'import data type', 'mission-donation-platform' ) }
+              </option>
               { DATA_TYPES.map( ( type ) => (
                 <option key={ type.value } value={ type.value }>
                   { type.label }
@@ -510,51 +457,53 @@ export default function ImportPanel() {
             </select>
           </div>
 
-          <div className="mission-import-callout">
-            <div className="mission-import-callout__icon">
-              <InfoIcon />
-            </div>
-            <div className="mission-import-callout__text">
-              <div>
-                { __( 'Supported columns:', 'mission-donation-platform' ) }{ ' ' }
-                { expectedColumns.map( ( col, idx ) => (
-                  <span key={ col }>
-                    <code>{ col }</code>
-                    { idx < expectedColumns.length - 1 ? ', ' : '' }
-                  </span>
-                ) ) }
+          { ! isZipImport && (
+            <div className="mission-import-callout">
+              <div className="mission-import-callout__icon">
+                <InfoIcon />
               </div>
-              { requiredColumns.length > 0 && (
-                <div className="mission-import-callout__required">
-                  { __( 'Required:', 'mission-donation-platform' ) }{ ' ' }
-                  { requiredColumns.map( ( col, idx ) => (
+              <div className="mission-import-callout__text">
+                <div>
+                  { __( 'Supported columns:', 'mission-donation-platform' ) }{ ' ' }
+                  { expectedColumns.map( ( col, idx ) => (
                     <span key={ col }>
                       <code>{ col }</code>
-                      { idx < requiredColumns.length - 1 ? ', ' : '' }
+                      { idx < expectedColumns.length - 1 ? ', ' : '' }
                     </span>
                   ) ) }
-                  { requiredColumns.includes( 'donor_email' ) && (
-                    <>
-                      { ' ' }
-                      { __(
-                        '(donor_id may be used instead of donor_email)',
-                        'mission-donation-platform'
-                      ) }
-                    </>
-                  ) }
-                  { requiredColumns.includes( 'transaction_id' ) && (
-                    <>
-                      { ' ' }
-                      { __(
-                        '(gateway_transaction_id / Charge ID may be used instead of transaction_id)',
-                        'mission-donation-platform'
-                      ) }
-                    </>
-                  ) }
                 </div>
-              ) }
+                { requiredColumns.length > 0 && (
+                  <div className="mission-import-callout__required">
+                    { __( 'Required:', 'mission-donation-platform' ) }{ ' ' }
+                    { requiredColumns.map( ( col, idx ) => (
+                      <span key={ col }>
+                        <code>{ col }</code>
+                        { idx < requiredColumns.length - 1 ? ', ' : '' }
+                      </span>
+                    ) ) }
+                    { requiredColumns.includes( 'donor_email' ) && (
+                      <>
+                        { ' ' }
+                        { __(
+                          '(donor_id may be used instead of donor_email)',
+                          'mission-donation-platform'
+                        ) }
+                      </>
+                    ) }
+                    { requiredColumns.includes( 'transaction_id' ) && (
+                      <>
+                        { ' ' }
+                        { __(
+                          '(gateway_transaction_id / Charge ID may be used instead of transaction_id)',
+                          'mission-donation-platform'
+                        ) }
+                      </>
+                    ) }
+                  </div>
+                ) }
+              </div>
             </div>
-          </div>
+          ) }
 
           <div
             className={ `mission-import-drop-zone${
@@ -593,12 +542,7 @@ export default function ImportPanel() {
               </svg>
             </div>
             <div className="mission-import-drop-zone__text">
-              { isUploading
-                ? __( 'Reading file…', 'mission-donation-platform' )
-                : __(
-                    'Drag and drop your file here',
-                    'mission-donation-platform'
-                  ) }
+              { dropZoneText }
             </div>
             { ! isUploading && (
               <>
@@ -618,15 +562,20 @@ export default function ImportPanel() {
               </>
             ) }
             <div className="mission-import-drop-zone__hint">
-              { __(
-                'Supports .csv and .json files up to 10MB',
-                'mission-donation-platform'
-              ) }
+              { isZipImport
+                ? __(
+                    'Supports the .zip file from Export All Data, up to 10 MB',
+                    'mission-donation-platform'
+                  )
+                : __(
+                    'Supports .csv and .json files up to 10 MB',
+                    'mission-donation-platform'
+                  ) }
             </div>
             <input
               ref={ fileInputRef }
               type="file"
-              accept=".csv,.json"
+              accept={ isZipImport ? '.zip' : '.csv,.json' }
               style={ { display: 'none' } }
               onChange={ handleFileChange }
             />
@@ -666,6 +615,26 @@ export default function ImportPanel() {
   // -----------------
   // Validation State
   // -----------------
+  if ( 'validation' === uploadState && validation?.parts ) {
+    return (
+      <div className="mission-settings-panel">
+        { importError && (
+          <div className="mission-import-error" role="alert">
+            <WarningIcon />
+            <span>{ importError }</span>
+          </div>
+        ) }
+        <ImportZipReview
+          validation={ validation }
+          strategy={ duplicateStrategy }
+          onStrategy={ setDuplicateStrategy }
+          onCancel={ resetToUpload }
+          onImport={ executeImport }
+        />
+      </div>
+    );
+  }
+
   if ( 'validation' === uploadState && validation ) {
     const warningRows = new Set( validation.warning_rows || [] );
     const skippedRows = new Set( validation.skipped_row_numbers || [] );
@@ -754,38 +723,11 @@ export default function ImportPanel() {
             </p>
           </div>
 
-          <div className="mission-import-file-info">
-            <div className="mission-import-file-info__icon">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 18 18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M10 1.5H4.5A1.5 1.5 0 0 0 3 3v12a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 15 15V6.5L10 1.5z" />
-                <polyline points="10 1.5 10 6.5 15 6.5" />
-              </svg>
-            </div>
-            <div className="mission-import-file-info__details">
-              <div className="mission-import-file-info__name">
-                { validation.filename }{ ' ' }
-                <span className="mission-import-file-info__size">
-                  { formatBytes( validation.filesize ) }
-                </span>
-              </div>
-            </div>
-            <button
-              className="mission-import-file-info__remove"
-              type="button"
-              onClick={ resetToUpload }
-            >
-              { __( 'Remove', 'mission-donation-platform' ) }
-            </button>
-          </div>
+          <ImportFileInfo
+            filename={ validation.filename }
+            filesize={ validation.filesize }
+            onRemove={ resetToUpload }
+          />
 
           <div className="mission-import-stats">
             <div className="mission-import-stat">
@@ -933,6 +875,16 @@ export default function ImportPanel() {
                         'already exist in your database (matched by title)',
                         'mission-donation-platform'
                       ) }
+                    { 'teams' === dataType &&
+                      __(
+                        'already exist in your database (matched by campaign and name)',
+                        'mission-donation-platform'
+                      ) }
+                    { 'fundraisers' === dataType &&
+                      __(
+                        'already exist in your database (matched by campaign and donor email)',
+                        'mission-donation-platform'
+                      ) }
                     { 'subscriptions' === dataType &&
                       __(
                         'already exist in your database (matched by Subscription ID)',
@@ -1007,6 +959,37 @@ export default function ImportPanel() {
                 'Each campaign creates its own campaign page. Raised totals, donor counts, and transaction counts start at zero and update automatically as you import or record transactions.',
                 'mission-donation-platform'
               ) }
+              <ImageNote />
+            </div>
+          </div>
+        ) }
+
+        { 'teams' === dataType && (
+          <div className="mission-import-callout">
+            <div className="mission-import-callout__icon">
+              <InfoIcon />
+            </div>
+            <div className="mission-import-callout__text">
+              { __(
+                'Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent.',
+                'mission-donation-platform'
+              ) }
+              <ImageNote />
+            </div>
+          </div>
+        ) }
+
+        { 'fundraisers' === dataType && (
+          <div className="mission-import-callout">
+            <div className="mission-import-callout__icon">
+              <InfoIcon />
+            </div>
+            <div className="mission-import-callout__text">
+              { __(
+                'Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent.',
+                'mission-donation-platform'
+              ) }
+              <ImageNote />
             </div>
           </div>
         ) }
@@ -1040,41 +1023,10 @@ export default function ImportPanel() {
         ) }
 
         { duplicates > 0 && (
-          <div className="mission-settings-card">
-            <div className="mission-settings-card__header">
-              <h2 className="mission-settings-card__title">
-                { __( 'Import Options', 'mission-donation-platform' ) }
-              </h2>
-              <p className="mission-settings-card__desc">
-                { __(
-                  'Choose how to handle records that already exist.',
-                  'mission-donation-platform'
-                ) }
-              </p>
-            </div>
-            <div className="mission-import-radio-group">
-              { DUPLICATE_STRATEGIES.map( ( option ) => (
-                <button
-                  key={ option.value }
-                  type="button"
-                  className={ `mission-import-radio${
-                    duplicateStrategy === option.value ? ' is-active' : ''
-                  }` }
-                  onClick={ () => setDuplicateStrategy( option.value ) }
-                >
-                  <span className="mission-import-radio__dot" />
-                  <span>
-                    <span className="mission-import-radio__label">
-                      { option.label }
-                    </span>
-                    <span className="mission-import-radio__desc">
-                      { option.desc }
-                    </span>
-                  </span>
-                </button>
-              ) ) }
-            </div>
-          </div>
+          <DuplicateOptions
+            strategy={ duplicateStrategy }
+            onChange={ setDuplicateStrategy }
+          />
         ) }
 
         <div className="mission-settings-card">
@@ -1129,55 +1081,26 @@ export default function ImportPanel() {
           </div>
         </div>
 
-        <div className="mission-import-actions">
-          <div className="mission-import-actions__warning">
-            <WarningIcon />
-            <span>{ summaryText }</span>
-          </div>
-          <div className="mission-import-actions__buttons">
-            <button
-              className="mission-settings-secondary-btn"
-              type="button"
-              onClick={ resetToUpload }
-            >
-              { __( 'Cancel', 'mission-donation-platform' ) }
-            </button>
-            <button
-              className="mission-settings-save-bar__btn"
-              type="button"
-              onClick={ executeImport }
-              disabled={ actionCount === 0 }
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M14 10v3a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13v-3" />
-                <polyline points="11 5 8 2 5 5" />
-                <line x1="8" y1="2" x2="8" y2="10" />
-              </svg>
-              { 'update' === duplicateStrategy && 0 === newRows
-                ? sprintf(
-                    /* translators: 1: number, 2: type label */
-                    __( 'Update %1$d %2$s', 'mission-donation-platform' ),
-                    actionCount,
-                    typeLabel
-                  )
-                : sprintf(
-                    /* translators: 1: number, 2: type label */
-                    __( 'Import %1$d %2$s', 'mission-donation-platform' ),
-                    actionCount,
-                    typeLabel
-                  ) }
-            </button>
-          </div>
-        </div>
+        <ImportActions
+          summary={ summaryText }
+          disabled={ actionCount === 0 }
+          onCancel={ resetToUpload }
+          onImport={ executeImport }
+        >
+          { 'update' === duplicateStrategy && 0 === newRows
+            ? sprintf(
+                /* translators: 1: number, 2: type label */
+                __( 'Update %1$d %2$s', 'mission-donation-platform' ),
+                actionCount,
+                typeLabel
+              )
+            : sprintf(
+                /* translators: 1: number, 2: type label */
+                __( 'Import %1$d %2$s', 'mission-donation-platform' ),
+                actionCount,
+                typeLabel
+              ) }
+        </ImportActions>
       </div>
     );
   }
@@ -1193,6 +1116,12 @@ export default function ImportPanel() {
     const realUpdated = jobStatus?.updated ?? 0;
     const realErrors = jobStatus?.errors ?? 0;
     const percentInt = Math.round( displayedPercent );
+    const currentPart = zipParts?.find(
+      ( { status } ) => ! TERMINAL_STATUSES.includes( status )
+    );
+    const progressLabel = currentPart
+      ? getTypeLabel( currentPart.type )
+      : typeLabel;
 
     // Scale counters by the displayed ramp so they count up alongside the bar
     // instead of jumping to final values on the first poll.
@@ -1211,6 +1140,17 @@ export default function ImportPanel() {
         ? 'finalizing'
         : 'determinate';
     const circumference = 2 * Math.PI * 52;
+
+    let progressTitle = sprintf(
+      /* translators: %s: data type label */
+      __( 'Importing your %s', 'mission-donation-platform' ),
+      progressLabel.toLowerCase()
+    );
+    if ( IMPORT_JOB_STATUS.CANCELLED === jobStatus?.status ) {
+      progressTitle = __( 'Cancelling…', 'mission-donation-platform' );
+    } else if ( ! currentPart && ( zipParts || validation?.parts ) ) {
+      progressTitle = __( 'Importing your data', 'mission-donation-platform' );
+    }
     const dashOffset = circumference * ( 1 - displayedPercent / 100 );
 
     return (
@@ -1243,13 +1183,7 @@ export default function ImportPanel() {
               </div>
             </div>
             <div className="mission-import-progress__title">
-              { IMPORT_JOB_STATUS.CANCELLED === jobStatus?.status
-                ? __( 'Cancelling…', 'mission-donation-platform' )
-                : sprintf(
-                    /* translators: %s: data type label */
-                    __( 'Importing your %s', 'mission-donation-platform' ),
-                    typeLabel.toLowerCase()
-                  ) }
+              { progressTitle }
             </div>
             <div className="mission-import-progress__sub">
               { total > 0
@@ -1332,6 +1266,13 @@ export default function ImportPanel() {
   // Failed State
   // -----------------
   if ( 'failed' === uploadState ) {
+    const failedPart = zipParts?.find(
+      ( { status } ) => IMPORT_JOB_STATUS.FAILED === status
+    );
+    const failureReason = failedPart
+      ? `${ getTypeLabel( failedPart.type ) }: ${ failedPart.last_error }`
+      : jobStatus?.last_error;
+
     return (
       <div className="mission-settings-panel">
         <div className="mission-settings-card">
@@ -1343,28 +1284,30 @@ export default function ImportPanel() {
               { __( 'Import failed', 'mission-donation-platform' ) }
             </div>
             <div className="mission-import-success__text">
-              { jobStatus?.last_error ||
+              { failureReason ||
                 __(
                   'Something went wrong while running the import.',
                   'mission-donation-platform'
                 ) }
             </div>
-            { ( jobStatus?.imported > 0 ||
-              jobStatus?.updated > 0 ||
-              jobStatus?.skipped > 0 ) && (
-              <div className="mission-import-success__text">
-                { sprintf(
-                  /* translators: 1: imported, 2: updated, 3: skipped */
-                  __(
-                    '%1$d imported, %2$d updated, %3$d skipped before the failure.',
-                    'mission-donation-platform'
-                  ),
-                  jobStatus?.imported ?? 0,
-                  jobStatus?.updated ?? 0,
-                  jobStatus?.skipped ?? 0
-                ) }
-              </div>
-            ) }
+            { zipParts && <ImportZipResults parts={ zipParts } /> }
+            { ! zipParts &&
+              ( jobStatus?.imported > 0 ||
+                jobStatus?.updated > 0 ||
+                jobStatus?.skipped > 0 ) && (
+                <div className="mission-import-success__text">
+                  { sprintf(
+                    /* translators: 1: imported, 2: updated, 3: skipped */
+                    __(
+                      '%1$d imported, %2$d updated, %3$d skipped before the failure.',
+                      'mission-donation-platform'
+                    ),
+                    jobStatus?.imported ?? 0,
+                    jobStatus?.updated ?? 0,
+                    jobStatus?.skipped ?? 0
+                  ) }
+                </div>
+              ) }
             <div className="mission-import-success__buttons">
               <button
                 className="mission-settings-save-bar__btn"
@@ -1384,8 +1327,13 @@ export default function ImportPanel() {
   // Success State
   // -----------------
   if ( 'success' === uploadState && jobStatus ) {
-    const importResult = jobStatus;
     const { imported = 0, updated = 0, skipped = 0, errors = 0 } = jobStatus;
+    const errorDetails = ( zipParts || [ jobStatus ] ).flatMap( ( job ) =>
+      ( job.error_details || [] ).map( ( detail ) => ( {
+        ...detail,
+        type: job.type,
+      } ) )
+    );
 
     const lines = [];
     if ( imported > 0 ) {
@@ -1432,12 +1380,19 @@ export default function ImportPanel() {
       );
     }
 
-    const viewPageSlug = {
-      donors: 'mission-donation-platform-donors',
-      transactions: 'mission-donation-platform-transactions',
-      campaigns: 'mission-donation-platform-campaigns',
-      subscriptions: 'mission-donation-platform-subscriptions',
-    }[ dataType ];
+    const viewPageSlug =
+      ! zipParts &&
+      {
+        donors: 'mission-donation-platform-donors',
+        transactions: 'mission-donation-platform-transactions',
+        campaigns: 'mission-donation-platform-campaigns',
+        teams: 'mission-donation-platform-teams',
+        fundraisers: 'mission-donation-platform-fundraisers',
+        subscriptions: 'mission-donation-platform-subscriptions',
+      }[ importType ];
+    const dashboardUrl = `${
+      window.missiondpAdmin?.adminUrl ?? ''
+    }admin.php?page=mission-donation-platform`;
 
     const viewUrl = viewPageSlug
       ? `${
@@ -1466,23 +1421,42 @@ export default function ImportPanel() {
             <div className="mission-import-success__title">
               { __( 'Import complete', 'mission-donation-platform' ) }
             </div>
-            <div className="mission-import-success__text">
-              { lines.join( ' ' ) }
-            </div>
-            { errors > 0 && importResult.error_details?.length > 0 && (
+            { zipParts ? (
+              <ImportZipResults parts={ zipParts } />
+            ) : (
+              <div className="mission-import-success__text">
+                { lines.join( ' ' ) }
+              </div>
+            ) }
+            { errorDetails.length > 0 && (
               <details className="mission-import-success__errors">
                 <summary>
-                  { __( 'Show error details', 'mission-donation-platform' ) }
+                  { errors > 0
+                    ? __( 'Show error details', 'mission-donation-platform' )
+                    : __(
+                        'Some images could not be copied. Show details',
+                        'mission-donation-platform'
+                      ) }
                 </summary>
                 <ul>
-                  { importResult.error_details.map( ( e, idx ) => (
+                  { errorDetails.map( ( e, idx ) => (
                     <li key={ idx }>
                       <strong>
-                        { sprintf(
-                          /* translators: %d: row number */
-                          __( 'Row %d:', 'mission-donation-platform' ),
-                          e.row
-                        ) }
+                        { zipParts
+                          ? sprintf(
+                              /* translators: 1: data type, 2: row number */
+                              __(
+                                '%1$s, row %2$d:',
+                                'mission-donation-platform'
+                              ),
+                              getTypeLabel( e.type ),
+                              e.row
+                            )
+                          : sprintf(
+                              /* translators: %d: row number */
+                              __( 'Row %d:', 'mission-donation-platform' ),
+                              e.row
+                            ) }
                       </strong>{ ' ' }
                       { e.message }
                     </li>
@@ -1491,6 +1465,14 @@ export default function ImportPanel() {
               </details>
             ) }
             <div className="mission-import-success__buttons">
+              { zipParts && (
+                <a
+                  className="mission-settings-save-bar__btn"
+                  href={ dashboardUrl }
+                >
+                  { __( 'Go to Dashboard', 'mission-donation-platform' ) }
+                </a>
+              ) }
               { viewUrl && (
                 <a className="mission-settings-save-bar__btn" href={ viewUrl }>
                   { sprintf(

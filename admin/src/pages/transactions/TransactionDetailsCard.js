@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { formatAmount } from '@shared/currency';
+import { gatewayName } from '@shared/gateway';
 import { formatDateTime } from '@shared/date';
 import {
   DetailRow,
@@ -10,6 +11,7 @@ import {
   formatAddress,
 } from '../shared/DetailComponents';
 import DedicationSection from './DedicationSection';
+import { parseChoices, parseQuestions } from './custom-questions';
 import {
   isRecurringType,
   TRANSACTION_STATUS_OPTIONS as STATUS_OPTIONS,
@@ -234,8 +236,7 @@ export default function TransactionDetailsCard( {
     }
 
     return transaction.payment_gateway
-      ? transaction.payment_gateway.charAt( 0 ).toUpperCase() +
-          transaction.payment_gateway.slice( 1 )
+      ? gatewayName( transaction.payment_gateway )
       : '\u2014';
   } )();
 
@@ -473,12 +474,7 @@ export default function TransactionDetailsCard( {
         <div className="mission-detail-list">
           { ( () => {
             const meta = transaction.meta || {};
-            let config = [];
-            try {
-              config = JSON.parse( meta.custom_fields_config || '[]' );
-            } catch {
-              // Invalid JSON — fall through to empty state.
-            }
+            const config = parseQuestions( meta.custom_fields_config );
 
             if ( ! config.length ) {
               return (
@@ -506,11 +502,7 @@ export default function TransactionDetailsCard( {
                     ? __( 'Yes', 'mission-donation-platform' )
                     : __( 'No', 'mission-donation-platform' );
               } else if ( field.type === 'multiselect' && raw ) {
-                try {
-                  display = JSON.parse( raw ).join( ', ' );
-                } catch {
-                  display = raw;
-                }
+                display = parseChoices( raw ).join( ', ' );
               }
 
               return (

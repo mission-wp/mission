@@ -39,6 +39,7 @@ class ImportCleanup {
 	 * Daily cleanup pass.
 	 */
 	public function run(): void {
+		( new ImportFileStorage() )->delete_abandoned_uploads();
 		$this->delete_old_files();
 		$this->delete_old_rows();
 	}

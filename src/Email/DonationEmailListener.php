@@ -90,7 +90,7 @@ class DonationEmailListener {
 			return;
 		}
 
-		if ( ! $this->email->is_email_enabled( 'donation_receipt' ) ) {
+		if ( ! $this->email->is_email_enabled( 'donation_receipt' ) || ! $donor->wants_email( 'email_receipts' ) ) {
 			return;
 		}
 

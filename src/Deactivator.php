@@ -41,8 +41,8 @@ class Deactivator {
 	/**
 	 * Cancel any pending Action Scheduler actions owned by the plugin.
 	 *
-	 * Prevents queued import ticks and webhook deliveries from sitting around
-	 * in the AS table after the plugin is deactivated.
+	 * Prevents queued import ticks, webhook deliveries, statement emails and Stripe checks from
+	 * sitting around in the AS table after the plugin is deactivated.
 	 *
 	 * @return void
 	 */
@@ -51,6 +51,8 @@ class Deactivator {
 			as_unschedule_all_actions( 'missiondp_import_tick' );
 			as_unschedule_all_actions( 'missiondp_migration_tick' );
 			as_unschedule_all_actions( 'missiondp_deliver_webhook' );
+			as_unschedule_all_actions( Statements\StatementRun::HOOK );
+			as_unschedule_all_actions( Subscriptions\MovedSubscriptionCheck::HOOK );
 		}
 	}
 

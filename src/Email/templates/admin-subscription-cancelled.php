@@ -3,7 +3,7 @@
  * Admin notification: subscription cancelled.
  *
  * @var array $data Template data: subscription, donor, donor_name, amount_formatted,
- *                   date_formatted, campaign_name, frequency_label, renewal_count,
+ *                   date_formatted, campaign_name, frequency_label, frequency_qualifier, renewal_count,
  *                   total_renewed_fmt, admin_url.
  */
 
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 		),
 		esc_html( $data['donor_name'] ),
 		esc_html( $data['amount_formatted'] ),
-		esc_html( strtolower( $data['frequency_label'] ?? '' ) )
+		esc_html( $data['frequency_qualifier'] ?? '' )
 	);
 	?>
 </p>

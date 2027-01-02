@@ -10,6 +10,8 @@ namespace MissionDP\Migration\Migrators\GiveWP\Readers;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Reads a foreign plugin's tables; no higher-level API exists.
 
 use MissionDP\Migration\AmountConverter;
+use MissionDP\Migration\CoveredFee;
+use MissionDP\Migration\DateConverter;
 use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Migration\Migrators\GiveWP\Maps\FrequencyMap;
 use MissionDP\Migration\Migrators\GiveWP\Maps\GatewayMap;
@@ -30,23 +32,23 @@ class SubscriptionReader {
 		'_give_payment_gateway',
 		'_give_payment_mode',
 		'_give_stripe_customer_id',
+		'_give_stripe_account_slug',
+		'_give_campaign_id',
+		'_give_payment_form_title',
+		...FeeReader::META_KEYS,
+		...DonorReader::DONATION_META_KEYS,
 	];
-
-	/**
-	 * Cached column presence for the subscriptions table.
-	 *
-	 * @var array<string, bool>|null
-	 */
-	private ?array $columns = null;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param GiveWPSource $source   Source DB access.
-	 * @param string       $currency Site currency fallback.
+	 * @param GiveWPSource   $source    Source DB access.
+	 * @param CampaignLookup $campaigns Form and campaign links.
+	 * @param string         $currency  Site currency fallback.
 	 */
 	public function __construct(
 		private GiveWPSource $source,
+		private CampaignLookup $campaigns,
 		private string $currency,
 	) {}
 
@@ -71,21 +73,71 @@ class SubscriptionReader {
 	}
 
 	/**
-	 * Count test-mode subscriptions, regardless of options.
+	 * Find the subscriptions made in test mode.
+	 *
+	 * @return int[] GiveWP subscription IDs.
 	 */
-	public function count_test_mode(): int {
+	public function test_mode_ids(): array {
 		global $wpdb;
 
 		if ( ! $this->source->table_exists( 'subscriptions' ) ) {
-			return 0;
+			return [];
 		}
 
-		$sql = 'SELECT COUNT(*) FROM %i s WHERE ' . $this->test_mode_condition();
+		$sql = 'SELECT s.id FROM %i s WHERE ' . $this->test_mode_condition();
 
 		$prepare_args = array_merge( [ $this->source->table( 'subscriptions' ) ], $this->test_mode_params() );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- condition is static SQL with placeholders only.
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $prepare_args ) );
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( $sql, $prepare_args ) ) );
+	}
+
+	/**
+	 * Count the live subscriptions the admin has to do something about.
+	 *
+	 * @return array{limited: int, unseen: int} Ones on Stripe with a fixed number of payments, and ones that are not on Stripe.
+	 */
+	public function count_needing_attention(): array {
+		global $wpdb;
+
+		$counts = [
+			'limited' => 0,
+			'unseen'  => 0,
+		];
+
+		if ( ! $this->source->table_exists( 'subscriptions' ) ) {
+			return $counts;
+		}
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT s.*, g.meta_value AS first_gateway, m.meta_value AS first_mode
+				FROM %i s
+				LEFT JOIN %i g ON g.donation_id = s.parent_payment_id AND g.meta_key = '_give_payment_gateway'
+				LEFT JOIN %i m ON m.donation_id = s.parent_payment_id AND m.meta_key = '_give_payment_mode'
+				WHERE s.status IN ( 'active', 'failing', 'paused', 'suspended' )",
+				$this->source->table( 'subscriptions' ),
+				$this->source->table( 'donationmeta' ),
+				$this->source->table( 'donationmeta' )
+			),
+			ARRAY_A
+		);
+
+		foreach ( $rows as $row ) {
+			[ $gateway ] = GatewayMap::for_subscription( (string) $row['first_gateway'], (string) $row['profile_id'] );
+
+			if ( 'manual' === $gateway || 'test' === $this->payment_mode( $row, (string) $row['first_mode'] ) ) {
+				continue;
+			}
+
+			if ( 'stripe' !== $gateway ) {
+				++$counts['unseen'];
+			} elseif ( (int) $row['bill_times'] > 0 ) {
+				++$counts['limited'];
+			}
+		}
+
+		return $counts;
 	}
 
 	/**
@@ -120,8 +172,9 @@ class SubscriptionReader {
 		$parent_ids  = array_map( static fn( array $row ): int => (int) $row['parent_payment_id'], $rows );
 		$parent_meta = $this->source->donation_meta( $parent_ids, self::PARENT_META_KEYS );
 
-		$form_campaign_map = $this->source->form_campaign_map();
-		$records           = [];
+		$fees       = new FeeReader( $this->source );
+		$next_dates = ( new RenewalDateReader() )->for_subscriptions( $rows );
+		$records    = [];
 
 		foreach ( $rows as $row ) {
 			$parent_id = (int) $row['parent_payment_id'];
@@ -130,39 +183,40 @@ class SubscriptionReader {
 			$give_status = (string) $row['status'];
 			$status      = StatusMap::subscription_status( $give_status );
 			$currency    = strtolower( (string) ( $m['_give_payment_currency'] ?? '' ) ) ?: strtolower( $this->currency );
-			$amount      = AmountConverter::to_minor_units( (string) $row['recurring_amount'], $currency );
+			$amounts     = CoveredFee::split(
+				AmountConverter::to_minor_units( (string) $row['recurring_amount'], $currency ),
+				AmountConverter::to_minor_units( $fees->for_subscription( $row, $m ), $currency )
+			);
+
+			$created = DateConverter::to_utc( $row['created'] );
 
 			$mapping = FrequencyMap::map( (string) $row['period'], (int) $row['frequency'] );
 
-			$is_test = isset( $row['payment_mode'] )
-				? 'test' === $row['payment_mode']
-				: 'test' === ( $m['_give_payment_mode'] ?? '' );
+			$campaign = $this->campaigns->for_subscription( $row, $m );
 
-			$form_id            = (int) $row['product_id'];
-			$source_campaign_id = (int) ( $row['campaign_id'] ?? 0 );
-			if ( 0 === $source_campaign_id && $form_id > 0 ) {
-				$source_campaign_id = $form_campaign_map[ $form_id ] ?? 0;
-			}
+			$profile_id               = (string) $row['profile_id'];
+			[ $gateway, $gateway_id ] = GatewayMap::for_subscription( (string) ( $m['_give_payment_gateway'] ?? '' ), $profile_id );
 
 			$record = [
 				'source_id'               => (int) $row['id'],
 				'status'                  => $status,
-				'amount'                  => $amount,
-				'total_amount'            => $amount,
+				'amount'                  => $amounts['amount'],
+				'fee_amount'              => $amounts['fee_amount'],
+				'total_amount'            => $amounts['total_amount'],
 				'currency'                => $currency,
 				'frequency'               => $mapping['frequency'],
-				'payment_gateway'         => GatewayMap::map( (string) ( $m['_give_payment_gateway'] ?? '' ) ),
-				'gateway_subscription_id' => (string) $row['profile_id'] ?: null,
+				'payment_gateway'         => $gateway,
+				'gateway_subscription_id' => $gateway_id,
 				'gateway_customer_id'     => (string) ( $m['_give_stripe_customer_id'] ?? '' ) ?: null,
-				'is_test'                 => $is_test,
-				'date_created'            => (string) $row['created'],
+				'is_test'                 => 'test' === $this->payment_mode( $row, $m['_give_payment_mode'] ?? '' ),
+				'date_created'            => $created,
 				'date_next_renewal'       => in_array( $status, [ Subscription::STATUS_ACTIVE, Subscription::STATUS_PAST_DUE ], true )
-					? $this->normalize_date( $row['expiration'] ?? null )
+					? $next_dates[ (int) $row['id'] ]
 					: null,
 				'source_donor_id'         => (int) $row['customer_id'],
-				'source_campaign_id'      => $source_campaign_id,
-				'source_form_id'          => $form_id,
-				'campaign_title'          => '',
+				'donor'                   => DonorReader::from_donation( $m, $created ),
+				'source_campaign_id'      => $campaign['source_campaign_id'],
+				'source_form_id'          => $campaign['source_form_id'],
 				'meta'                    => [
 					'_givewp_parent_payment_id' => $parent_id,
 				],
@@ -173,9 +227,18 @@ class SubscriptionReader {
 				$record['meta']['_givewp_original_status'] = $give_status;
 			}
 
+			if ( null === $gateway_id && '' !== $profile_id ) {
+				$record['meta']['_givewp_profile_id'] = $profile_id;
+			}
+
 			$bill_times = (int) $row['bill_times'];
 			if ( $bill_times > 0 ) {
 				$record['meta']['_givewp_bill_times'] = $bill_times;
+			}
+
+			$stripe_account = 'stripe' === $gateway ? $this->source->stripe_account_name( $m['_give_stripe_account_slug'] ?? '' ) : '';
+			if ( '' !== $stripe_account ) {
+				$record['meta']['_givewp_stripe_account'] = $stripe_account;
 			}
 
 			if ( $mapping['lossy'] ) {
@@ -214,17 +277,26 @@ class SubscriptionReader {
 	}
 
 	/**
-	 * SQL condition matching test-mode subscriptions.
+	 * Get a subscription's mode. GiveWP before 4 has no column for it, and
+	 * later versions can leave it empty; the first donation always knows.
 	 *
-	 * Uses the payment_mode column when present (GiveWP 4.x), otherwise falls
-	 * back to the parent payment's mode meta.
+	 * @param array<string, mixed> $row        Subscription row.
+	 * @param string               $first_mode Mode of the first donation.
+	 * @return string 'live', 'test' or an empty string.
+	 */
+	private function payment_mode( array $row, string $first_mode ): string {
+		return (string) ( $row['payment_mode'] ?? '' ) ?: $first_mode;
+	}
+
+	/**
+	 * SQL condition matching test-mode subscriptions, like payment_mode().
 	 */
 	private function test_mode_condition(): string {
-		if ( $this->has_column( 'payment_mode' ) ) {
-			return 's.payment_mode = %s';
-		}
+		$first_is_test = 'EXISTS ( SELECT 1 FROM %i dm WHERE dm.donation_id = s.parent_payment_id AND dm.meta_key = %s AND dm.meta_value = %s )';
 
-		return 'EXISTS ( SELECT 1 FROM %i dm WHERE dm.donation_id = s.parent_payment_id AND dm.meta_key = %s AND dm.meta_value = %s )';
+		return $this->source->has_column( 'subscriptions', 'payment_mode' )
+			? "( s.payment_mode = 'test' OR ( COALESCE( s.payment_mode, '' ) = '' AND {$first_is_test} ) )"
+			: $first_is_test;
 	}
 
 	/**
@@ -233,46 +305,6 @@ class SubscriptionReader {
 	 * @return array<int, mixed>
 	 */
 	private function test_mode_params(): array {
-		if ( $this->has_column( 'payment_mode' ) ) {
-			return [ 'test' ];
-		}
-
 		return [ $this->source->table( 'donationmeta' ), '_give_payment_mode', 'test' ];
-	}
-
-	/**
-	 * Whether the subscriptions table has a column. Inspects one row instead
-	 * of SHOW COLUMNS so it also works on SQLite-based WordPress.
-	 *
-	 * @param string $column Column name.
-	 */
-	private function has_column( string $column ): bool {
-		global $wpdb;
-
-		if ( null === $this->columns ) {
-			$row = $wpdb->get_row(
-				$wpdb->prepare( 'SELECT * FROM %i LIMIT 1', $this->source->table( 'subscriptions' ) ),
-				ARRAY_A
-			);
-
-			$this->columns = array_fill_keys( array_keys( $row ?: [] ), true );
-		}
-
-		return isset( $this->columns[ $column ] );
-	}
-
-	/**
-	 * Normalize a source datetime, treating zeroed/empty dates as null.
-	 *
-	 * @param mixed $value Raw column value.
-	 */
-	private function normalize_date( mixed $value ): ?string {
-		$value = (string) ( $value ?? '' );
-
-		if ( '' === $value || str_starts_with( $value, '0000-00-00' ) ) {
-			return null;
-		}
-
-		return $value;
 	}
 }

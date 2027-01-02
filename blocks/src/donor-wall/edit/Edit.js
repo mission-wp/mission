@@ -16,6 +16,7 @@ import { useState, useEffect, useCallback, useMemo } from '@wordpress/element';
 import { computePrimaryColorVars } from '@shared/color';
 import apiFetch from '@wordpress/api-fetch';
 import { formatAmount } from '@shared/currency';
+import { frequencyLabel, frequencySuffix } from '@shared/frequency';
 
 const SORT_OPTIONS = [
   {
@@ -231,18 +232,6 @@ function formatHoursAgo( hoursAgo ) {
   return `${ weeks } week${ weeks !== 1 ? 's' : '' } ago`;
 }
 
-const FREQUENCY_LABELS = {
-  monthly: __( 'Monthly', 'mission-donation-platform' ),
-  quarterly: __( 'Quarterly', 'mission-donation-platform' ),
-  annually: __( 'Annually', 'mission-donation-platform' ),
-};
-
-const FREQUENCY_SUFFIX = {
-  monthly: '/mo',
-  quarterly: '/qtr',
-  annually: '/yr',
-};
-
 const ANONYMOUS_ICON = (
   <svg
     width="20"
@@ -381,12 +370,11 @@ export default function Edit( { attributes, setAttributes } ) {
             { showAmount && (
               <span className="mission-dw-amount">
                 { formatAmount( donor.amount ) }
-                { donor.type !== 'one_time' &&
-                  FREQUENCY_SUFFIX[ donor.type ] && (
-                    <span className="mission-dw-freq">
-                      { FREQUENCY_SUFFIX[ donor.type ] }
-                    </span>
-                  ) }
+                { donor.type !== 'one_time' && (
+                  <span className="mission-dw-freq">
+                    { frequencySuffix( donor.type ) }
+                  </span>
+                ) }
               </span>
             ) }
           </div>
@@ -396,9 +384,9 @@ export default function Edit( { attributes, setAttributes } ) {
                 { formatHoursAgo( donor.hoursAgo ) }
               </span>
             ) }
-            { donor.type !== 'one_time' && FREQUENCY_LABELS[ donor.type ] && (
+            { donor.type !== 'one_time' && (
               <span className="mission-dw-recurring">
-                { FREQUENCY_LABELS[ donor.type ] }
+                { frequencyLabel( donor.type ) }
               </span>
             ) }
           </div>

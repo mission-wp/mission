@@ -158,6 +158,9 @@
 			"Status": [
 				"État"
 			],
+			"Download": [
+				"Télécharger"
+			],
 			"View page": [
 				"Voir la page"
 			],
@@ -193,6 +196,9 @@
 			],
 			"Started": [
 				"Début"
+			],
+			"Resume": [
+				"Reprendre"
 			],
 			"Cancelled": [
 				"Annulé"
@@ -354,6 +360,9 @@
 			"Date Created": [
 				"Date de création"
 			],
+			"Subscription ID": [
+				"ID de l’abonnement"
+			],
 			"Currency": [
 				"Devise"
 			],
@@ -377,9 +386,6 @@
 			],
 			"No": [
 				"Non"
-			],
-			"Only .csv and .json files are supported.": [
-				"Seuls les fichiers .csv et .json sont pris en charge."
 			],
 			"File exceeds the 10 MB limit.": [
 				"Le fichier dépasse la limite de 10 Mo."
@@ -416,6 +422,9 @@
 			],
 			"Organization": [
 				"Organisation"
+			],
+			"Total": [
+				"Total"
 			],
 			"%d donation": [
 				"%d don",
@@ -2734,9 +2743,6 @@
 			"Export All Data": [
 				"Exporter toutes les données"
 			],
-			"Download all donors, transactions, campaigns, and subscriptions as a single ZIP file.": [
-				"Téléchargez l’ensemble des donateurs, transactions, campagnes et abonnements dans un seul fichier ZIP."
-			],
 			"Download ZIP": [
 				"Télécharger le ZIP"
 			],
@@ -2761,9 +2767,6 @@
 			"Import Data": [
 				"Importer des données"
 			],
-			"Upload a CSV or JSON file to import data into Mission.": [
-				"Téléversez un fichier CSV ou JSON pour importer des données dans Mission."
-			],
 			"Supported columns:": [
 				"Colonnes prises en charge :"
 			],
@@ -2779,17 +2782,11 @@
 			"Reading file…": [
 				"Lecture du fichier…"
 			],
-			"Drag and drop your file here": [
-				"Glissez-déposez votre fichier ici"
-			],
 			"or": [
 				"ou"
 			],
 			"Browse files": [
 				"Parcourir les fichiers"
-			],
-			"Supports .csv and .json files up to 10MB": [
-				"Fichiers .csv et .json acceptés, jusqu’à 10 Mo"
 			],
 			"Download Templates": [
 				"Télécharger les modèles"
@@ -3116,23 +3113,11 @@
 			"Migration cancelled": [
 				"Migration annulée"
 			],
-			"All your %s data has been moved to Mission. Review the migration receipt below.": [
-				"Toutes vos données %s ont été transférées vers Mission. Consultez le récapitulatif de la migration ci-dessous."
-			],
 			"The migration stopped before finishing. Anything already migrated is listed below, and you can remove it with Reset migration.": [
 				"La migration s’est arrêtée avant la fin. Ce qui a déjà été migré est listé ci-dessous, et vous pouvez le supprimer avec « Réinitialiser la migration »."
 			],
 			"Migration receipt": [
 				"Récapitulatif de la migration"
-			],
-			"How many records were migrated, out of everything found in the scan.": [
-				"Nombre d’enregistrements migrés, par rapport à tout ce que l’analyse a trouvé."
-			],
-			"Show details": [
-				"Afficher les détails"
-			],
-			"%1$s #%2$d:": [
-				"%1$s n° %2$d :"
 			],
 			"Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it.": [
 				"Une fois vos données vérifiées dans Mission, vous pouvez désactiver votre ancienne extension de dons en toute sécurité. Vos données d’origine restent intactes au cas où vous en auriez besoin."
@@ -3735,6 +3720,470 @@
 			],
 			"Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time.": [
 				"Les dons récurrents se poursuivront dans Stripe, où vous pouvez les gérer, mais les nouveaux paiements ne seront pas enregistrés ici tant que vous n’aurez pas reconnecté le compte. Vous pouvez le reconnecter à tout moment."
+			],
+			"Download all donors, campaigns, teams, fundraisers, transactions, subscriptions, and dedications as a single ZIP file.": [
+				"Téléchargez tous les donateurs, campagnes, équipes, collecteurs, transactions, abonnements et dédicaces dans un seul fichier ZIP."
+			],
+			"already exist in your database (matched by campaign and name)": [
+				"existent déjà dans votre base de données (correspondance par campagne et par nom)"
+			],
+			"already exist in your database (matched by campaign and donor email)": [
+				"existent déjà dans votre base de données (correspondance par campagne et par e-mail du donateur)"
+			],
+			"Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent.": [
+				"Importez d’abord les campagnes. Chaque équipe rejoint la campagne de pair à pair indiquée sur sa ligne. Les capitaines sont définis lors de l’importation des collecteurs et les totaux collectés proviennent des transactions. Aucun e-mail n’est envoyé."
+			],
+			"Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent.": [
+				"Importez d’abord les donateurs, les campagnes et les équipes. Chaque collecteur rejoint la campagne de pair à pair indiquée sur sa ligne et obtient sa propre page. Les totaux collectés partent de zéro et se mettent à jour lorsque vous importez les transactions. Aucun e-mail n’est envoyé."
+			],
+			"Imported": [
+				"Importés"
+			],
+			"Updated": [
+				"Mis à jour"
+			],
+			"Skipped": [
+				"Ignorés"
+			],
+			"This will import %1$d new records and update %2$d existing ones. This action cannot be undone.": [
+				"Cette opération importera %1$d nouveaux enregistrements et mettra à jour %2$d enregistrements existants. Cette action est irréversible."
+			],
+			"This will import %1$d new records and skip %2$d duplicates. This action cannot be undone.": [
+				"Cette opération importera %1$d nouveaux enregistrements et ignorera %2$d doublons. Cette action est irréversible."
+			],
+			"Review what is in your export before importing it.": [
+				"Vérifiez le contenu de votre exportation avant de l’importer."
+			],
+			"New": [
+				"Nouveaux"
+			],
+			"Already exist": [
+				"Existent déjà"
+			],
+			"With errors": [
+				"Avec erreurs"
+			],
+			"%d rows have no Charge ID, so they are added as new every time you import this file.": [
+				"%d lignes n’ont pas d’ID de paiement et sont donc ajoutées comme nouvelles à chaque importation de ce fichier."
+			],
+			"%d rows have no Subscription ID, so they are added as new every time you import this file.": [
+				"%d lignes n’ont pas d’ID d’abonnement et sont donc ajoutées comme nouvelles à chaque importation de ce fichier."
+			],
+			"These files will be ignored: %s": [
+				"Ces fichiers seront ignorés : %s"
+			],
+			"%1$s, row %2$d:": [
+				"%1$s, ligne %2$d :"
+			],
+			"Show all %d issues": [
+				"Afficher les %d problèmes"
+			],
+			"Everything is imported in the right order, so donations, fundraisers, and teams stay linked to their campaigns. Raised totals update once the donations are in. Donors and fundraisers are not emailed.": [
+				"Tout est importé dans le bon ordre : les dons, les collecteurs et les équipes restent liés à leurs campagnes. Les totaux collectés sont mis à jour une fois les dons importés. Aucun e-mail n’est envoyé aux donateurs ni aux collecteurs."
+			],
+			"Import %d records": [
+				"Importer %d enregistrements"
+			],
+			"Importing your data": [
+				"Importation de vos données"
+			],
+			"Only .zip files are supported. To import a CSV or JSON file, choose its data type first.": [
+				"Seuls les fichiers .zip sont pris en charge. Pour importer un fichier CSV ou JSON, choisissez d’abord son type de données."
+			],
+			"Only .csv and .json files are supported. To import a ZIP, choose \"All\" as the data type.": [
+				"Seuls les fichiers .csv et .json sont pris en charge. Pour importer un ZIP, choisissez « Tous » comme type de données."
+			],
+			"Drag and drop your export ZIP file here": [
+				"Glissez-déposez ici votre ZIP d’exportation"
+			],
+			"Drag and drop your CSV or JSON file here": [
+				"Glissez-déposez ici votre fichier CSV ou JSON"
+			],
+			"Upload the ZIP from Export All Data, or choose a data type to import a CSV or JSON file.": [
+				"Téléversez le ZIP obtenu avec « Exporter toutes les données », ou choisissez un type de données pour importer un fichier CSV ou JSON."
+			],
+			"import data type\u0004All": [
+				"Tous"
+			],
+			"Supports the .zip file from Export All Data, up to 10 MB": [
+				"Fichier .zip de « Exporter toutes les données » accepté, jusqu’à 10 Mo"
+			],
+			"Supports .csv and .json files up to 10 MB": [
+				"Fichiers .csv et .json acceptés, jusqu’à 10 Mo"
+			],
+			"Images are copied to your media library from the site they are on now, so keep that site online until the import is done.": [
+				"Les images sont copiées dans votre médiathèque depuis le site où elles se trouvent actuellement. Gardez donc ce site en ligne jusqu’à la fin de l’importation."
+			],
+			"Some images could not be copied. Show details": [
+				"Certaines images n’ont pas pu être copiées. Afficher les détails"
+			],
+			"Year-End Statements": [
+				"Relevés annuels"
+			],
+			"Giving Statements": [
+				"Relevés de dons"
+			],
+			"Year": [
+				"Année"
+			],
+			"Emailed": [
+				"Envoyés"
+			],
+			"Not yet": [
+				"Pas encore"
+			],
+			"Statement sent to %s.": [
+				"Relevé envoyé à %s."
+			],
+			"The statement could not be sent.": [
+				"Le relevé n’a pas pu être envoyé."
+			],
+			"Year-end statement": [
+				"Relevé annuel"
+			],
+			"Sent with a PDF of the year’s donations when you email statements from Tools": [
+				"Envoyé avec un PDF des dons de l’année lorsque vous envoyez les relevés depuis Outils"
+			],
+			"Total given": [
+				"Total donné"
+			],
+			"Emailing %d statements is paused": [
+				"L’envoi des relevés %d est en pause"
+			],
+			"Emailing %d statements": [
+				"Envoi des relevés %d en cours"
+			],
+			"Resume to email the donors who are still waiting, or cancel to stop here.": [
+				"Reprenez l’envoi pour les donateurs restants, ou annulez pour vous arrêter là."
+			],
+			"You can leave this page. Emails keep going out in the background, a few at a time so your host doesn’t block them.": [
+				"Vous pouvez quitter cette page. Les e-mails continuent de partir en arrière-plan, quelques-uns à la fois pour que votre hébergeur ne les bloque pas."
+			],
+			"Statements emailed": [
+				"Relevés envoyés"
+			],
+			"%1$s emailed, %2$s waiting": [
+				"%1$s envoyés, %2$s en attente"
+			],
+			"about %s minute left": [
+				"environ %s minute restante",
+				"environ %s minutes restantes"
+			],
+			"The year-end statement email is turned off.": [
+				"L’e-mail du relevé annuel est désactivé."
+			],
+			"Open email settings": [
+				"Ouvrir les réglages des e-mails"
+			],
+			"Ready to email": [
+				"Prêts à envoyer"
+			],
+			"Opted out": [
+				"Désinscrits"
+			],
+			"Email each donor a PDF of everything they gave in a year. Donors who already got theirs, or who turned these emails off, are skipped.": [
+				"Envoyez à chaque donateur un PDF de tous ses dons de l’année. Ceux qui l’ont déjà reçu ou qui ont désactivé ces e-mails sont ignorés."
+			],
+			"Statements appear here once you have completed donations.": [
+				"Les relevés apparaîtront ici dès que vous aurez des dons finalisés."
+			],
+			"Send me a sample": [
+				"M’envoyer un exemple"
+			],
+			"Email %s donor": [
+				"Envoyer à %s donateur",
+				"Envoyer à %s donateurs"
+			],
+			"Email donors": [
+				"Envoyer aux donateurs"
+			],
+			"Not Delivered": [
+				"Non distribués"
+			],
+			"These donors may not have their statement yet.": [
+				"Ces donateurs n’ont peut-être pas encore reçu leur relevé."
+			],
+			"Send again": [
+				"Renvoyer"
+			],
+			"Download All Statements": [
+				"Télécharger tous les relevés"
+			],
+			"Preparing %1$d statements: %2$s of %3$s. Keep this page open.": [
+				"Préparation des relevés %1$d : %2$s sur %3$s. Gardez cette page ouverte."
+			],
+			"One PDF per donor in a ZIP file, for printing or mailing. Includes donors who turned these emails off.": [
+				"Un PDF par donateur dans un fichier ZIP, à imprimer ou à envoyer par courrier. Inclut les donateurs qui ont désactivé ces e-mails."
+			],
+			"Preparing…": [
+				"Préparation…"
+			],
+			"Finished emailing %d statements.": [
+				"L’envoi des relevés %d est terminé."
+			],
+			"Sample sent to your email.": [
+				"Exemple envoyé à votre adresse e-mail."
+			],
+			"Email %d statements": [
+				"Envoyer les relevés %d"
+			],
+			"This emails %s donor their statement as a PDF.": [
+				"%s donateur recevra son relevé au format PDF.",
+				"%s donateurs recevront leur relevé au format PDF."
+			],
+			"It takes about %s minute, and you can leave this page while it runs.": [
+				"Cela prend environ %s minute, et vous pouvez quitter cette page entre-temps.",
+				"Cela prend environ %s minutes, et vous pouvez quitter cette page entre-temps."
+			],
+			"Send emails": [
+				"Envoyer les e-mails"
+			],
+			"Statements": [
+				"Relevés"
+			],
+			"Open in Stripe": [
+				"Ouvrir dans Stripe"
+			],
+			"Cancel in Stripe after the last payment": [
+				"À annuler dans Stripe après le dernier paiement"
+			],
+			"Mission can't see these payments": [
+				"Mission ne peut pas voir ces paiements"
+			],
+			"Last payment": [
+				"Dernier paiement"
+			],
+			"Daily": [
+				"Quotidien"
+			],
+			"Every %d days": [
+				"Tous les %d jours"
+			],
+			"Every %d weeks": [
+				"Toutes les %d semaines"
+			],
+			"Every %d months": [
+				"Tous les %d mois"
+			],
+			"Every %d years": [
+				"Tous les %d ans"
+			],
+			"/day": [
+				"/jour"
+			],
+			"/%d days": [
+				"/%d jours"
+			],
+			"/%d wk": [
+				"/%d sem."
+			],
+			"/%d mo": [
+				"/%d mois"
+			],
+			"/%d yr": [
+				"/%d ans"
+			],
+			"<donor /> made the last payment of a recurring donation. Cancel it in Stripe.": [
+				"<donor /> a effectué le dernier paiement d’un don récurrent. Annulez-le dans Stripe."
+			],
+			"A recurring donation took its last payment. Cancel it in Stripe.": [
+				"Le dernier paiement d’un don récurrent a été effectué. Annulez-le dans Stripe."
+			],
+			"Last agreed payment": [
+				"Dernier paiement convenu"
+			],
+			"Sent when a recurring donation from GiveWP takes its last payment and needs to be cancelled in Stripe": [
+				"Envoyé lorsqu’un don récurrent provenant de GiveWP effectue son dernier paiement et doit être annulé dans Stripe"
+			],
+			"%s recurring donation from your old donation plugin has taken its last agreed payment. Cancel it in Stripe so the donor is not charged again.": [
+				"%s don récurrent de votre ancienne extension de dons a effectué son dernier paiement convenu. Annulez-le dans Stripe pour que le donateur ne soit plus débité.",
+				"%s dons récurrents de votre ancienne extension de dons ont effectué leur dernier paiement convenu. Annulez-les dans Stripe pour que les donateurs ne soient plus débités."
+			],
+			"Show the list": [
+				"Afficher la liste"
+			],
+			"The donor has made every payment they agreed to. Cancel this donation in Stripe, or they will be charged again on %s.": [
+				"Le donateur a effectué tous les paiements convenus. Annulez ce don dans Stripe, sinon il sera de nouveau débité le %s."
+			],
+			"This donation was set up before you moved to Mission. Stripe charges it and Mission records each payment, but it can only be changed or cancelled in Stripe. Cancel it there after the last payment on %s.": [
+				"Ce don a été créé avant votre passage à Mission. Stripe le débite et Mission enregistre chaque paiement, mais il ne peut être modifié ou annulé que dans Stripe. Annulez-le là-bas après le dernier paiement, le %s."
+			],
+			"This donation was set up before you moved to Mission. Stripe charges it and Mission records each payment, but it can only be changed or cancelled in Stripe.": [
+				"Ce don a été créé avant votre passage à Mission. Stripe le débite et Mission enregistre chaque paiement, mais il ne peut être modifié ou annulé que dans Stripe."
+			],
+			"This donation was set up before you moved to Mission and isn't charged through Stripe, so Mission can't see new payments. Change or cancel it where it is charged.": [
+				"Ce don a été créé avant votre passage à Mission et n’est pas débité via Stripe, Mission ne peut donc pas voir les nouveaux paiements. Modifiez-le ou annulez-le là où il est débité."
+			],
+			"Payments left": [
+				"Paiements restants"
+			],
+			"Last agreed payment received": [
+				"Dernier paiement convenu reçu"
+			],
+			"Admin notification sent": [
+				"Notification à l’administrateur envoyée"
+			],
+			"Mark as Cancelled": [
+				"Marquer comme annulé"
+			],
+			"This only updates Mission's records and sends the donor the usual cancellation email. It doesn't stop the payments, so cancel the donation where it is charged first.": [
+				"Cette action met seulement à jour les données de Mission et envoie au donateur l’e-mail d’annulation habituel. Elle n’arrête pas les paiements : annulez d’abord le don là où il est débité."
+			],
+			"Moved recurring donations": [
+				"Dons récurrents migrés"
+			],
+			"Donors keep giving without doing anything. Mission didn't create these donations though, so it can't change or cancel them.": [
+				"Les donateurs continuent à donner sans rien avoir à faire. Mais Mission n’a pas créé ces dons et ne peut donc ni les modifier ni les annuler."
+			],
+			"Download list": [
+				"Télécharger la liste"
+			],
+			"These donors agreed to a set number of payments. Stripe doesn't know that and will keep charging them until you cancel. Mission emails you when a donation takes its last payment.": [
+				"Ces donateurs se sont engagés sur un nombre fixe de paiements. Stripe ne le sait pas et continuera à les débiter jusqu’à ce que vous annuliez. Mission vous envoie un e-mail lorsqu’un don effectue son dernier paiement."
+			],
+			"%1$d of %2$d": [
+				"%1$d sur %2$d"
+			],
+			"Cancel now": [
+				"À annuler maintenant"
+			],
+			"These aren't charged through Stripe. To bring a donor over, cancel the donation where it is charged and ask them to start a new one. You can also leave it running and enter the payments in Mission yourself.": [
+				"Ces dons ne sont pas débités via Stripe. Pour faire venir un donateur, annulez le don là où il est débité et demandez-lui d’en commencer un nouveau. Vous pouvez aussi le laisser actif et saisir vous-même les paiements dans Mission."
+			],
+			"Charged by": [
+				"Débité par"
+			],
+			"Leave these running": [
+				"À laisser actifs"
+			],
+			"%s donation has no end date. Mission records its payments while it is connected to the Stripe account your old plugin used. To change or cancel it, use Stripe.": [
+				"%s don n’a pas de date de fin. Mission enregistre ses paiements tant qu’il est connecté au compte Stripe utilisé par votre ancienne extension. Pour le modifier ou l’annuler, utilisez Stripe.",
+				"%s dons n’ont pas de date de fin. Mission enregistre leurs paiements tant qu’il est connecté au compte Stripe utilisé par votre ancienne extension. Pour en modifier ou en annuler un, utilisez Stripe."
+			],
+			"Connect Mission to the Stripe account your old plugin used, so it can record their payments.": [
+				"Connectez Mission au compte Stripe utilisé par votre ancienne extension pour qu’il puisse enregistrer leurs paiements."
+			],
+			"Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see.": [
+				"Avant de désactiver votre ancienne extension de dons, passez en revue les dons récurrents ci-dessus. Tant qu’elle est active, elle arrête les dons à nombre fixe de paiements et enregistre les paiements que Mission ne peut pas voir."
+			],
+			"Finish your GiveWP migration": [
+				"Terminez votre migration depuis GiveWP"
+			],
+			"An earlier version of Mission left out some donations or combined campaigns that share a name. Run the migration again to add what's missing. This also brings back migrated donations you deleted in Mission.": [
+				"Une version précédente de Mission a omis certains dons ou regroupé des campagnes portant le même nom. Relancez la migration pour ajouter ce qui manque. Les dons migrés que vous avez supprimés dans Mission seront également rétablis."
+			],
+			"Go to Migration": [
+				"Aller à Migration"
+			],
+			"%1$s (%2$s):": [
+				"%1$s (%2$s) :"
+			],
+			"ID %1$s and %2$s more": [
+				"ID %1$s et %2$s autre",
+				"ID %1$s et %2$s autres"
+			],
+			"ID %s": [
+				"ID %s"
+			],
+			"What this migration did with every record it found.": [
+				"Ce que cette migration a fait de chaque enregistrement trouvé."
+			],
+			"Added": [
+				"Ajoutés"
+			],
+			"Already in Mission": [
+				"Déjà dans Mission"
+			],
+			"Not moved": [
+				"Non migrés"
+			],
+			"Why some were not moved": [
+				"Pourquoi certains n’ont pas été migrés"
+			],
+			"Moved with changes": [
+				"Migrés avec des modifications"
+			],
+			"Test mode is off. Your dashboard now shows the donations you moved.": [
+				"Le mode test est désactivé. Votre tableau de bord affiche désormais les dons que vous avez migrés."
+			],
+			"Test mode is on, so your dashboard only counts test donations, not the ones you moved. When you turn it off, your donation forms take real payments.": [
+				"Le mode test est activé, votre tableau de bord ne compte donc que les dons de test, pas ceux que vous avez migrés. Lorsque vous le désactiverez, vos formulaires de don accepteront de vrais paiements."
+			],
+			"Test mode couldn't be turned off. Try again.": [
+				"Impossible de désactiver le mode test. Veuillez réessayer."
+			],
+			"Turn off test mode": [
+				"Désactiver le mode test"
+			],
+			"Different": [
+				"Différent"
+			],
+			"Same": [
+				"Identique"
+			],
+			"Compare the totals": [
+				"Comparer les totaux"
+			],
+			"Completed donations, including fees that donors covered. A campaign can differ because donations were not moved, or because you changed them in Mission.": [
+				"Dons terminés, y compris les frais couverts par les donateurs. Une campagne peut différer parce que des dons n’ont pas été migrés ou parce que vous les avez modifiés dans Mission."
+			],
+			"Completed donations, including fees that donors covered. Everything matches.": [
+				"Dons terminés, y compris les frais couverts par les donateurs. Tout correspond."
+			],
+			"Result": [
+				"Résultat"
+			],
+			"Total %s": [
+				"Total %s"
+			],
+			"Every donor, transaction, campaign, and subscription from %s is in Mission now. Review the receipt below.": [
+				"Tous les donateurs, transactions, campagnes et abonnements de %s sont maintenant dans Mission. Consultez le récapitulatif ci-dessous."
+			],
+			"%1$s record from %2$s was not moved. The receipt below says why.": [
+				"%1$s enregistrement de %2$s n’a pas été migré. Le récapitulatif ci-dessous explique pourquoi.",
+				"%1$s enregistrements de %2$s n’ont pas été migrés. Le récapitulatif ci-dessous explique pourquoi."
+			],
+			"Check your recurring donations": [
+				"Vérifiez vos dons récurrents"
+			],
+			"Mission may be missing payments for %s recurring donation you moved from GiveWP. Connect the Stripe account that charges it.": [
+				"Il manque peut-être à Mission des paiements pour %s don récurrent transféré depuis GiveWP. Connectez le compte Stripe qui le débite.",
+				"Il manque peut-être à Mission des paiements pour %s dons récurrents transférés depuis GiveWP. Connectez le compte Stripe qui les débite."
+			],
+			"See which ones": [
+				"Voir lesquels"
+			],
+			"This donation was set up before you moved to Mission. It isn't in your connected Stripe account, so Mission may be missing its payments. Connect the Stripe account that charges it under Settings.": [
+				"Ce don a été créé avant votre passage à Mission. Il ne se trouve pas dans votre compte Stripe connecté, il manque donc peut-être des paiements à Mission. Connectez dans les Réglages le compte Stripe qui le débite."
+			],
+			"Mission still has to look up %s donation in Stripe. It does this in the background, so you can leave this page.": [
+				"Mission doit encore rechercher %s don dans Stripe. Cela se fait en arrière-plan, vous pouvez donc quitter cette page.",
+				"Mission doit encore rechercher %s dons dans Stripe. Cela se fait en arrière-plan, vous pouvez donc quitter cette page."
+			],
+			"Mission looked them up in Stripe and added %s payment it had missed.": [
+				"Mission les a recherchés dans Stripe et a ajouté %s paiement qui lui manquait.",
+				"Mission les a recherchés dans Stripe et a ajouté %s paiements qui lui manquaient."
+			],
+			"Not found in your Stripe account": [
+				"Introuvables dans votre compte Stripe"
+			],
+			"Mission may be missing these payments, because another Stripe account charges them. Connect that account and Mission adds what it missed. A donation also leaves this list when one of its payments arrives.": [
+				"Il manque peut-être ces paiements à Mission, car un autre compte Stripe les débite. Connectez ce compte et Mission ajoutera ce qui manque. Un don quitte aussi cette liste dès qu’un de ses paiements arrive."
+			],
+			"Go to Settings": [
+				"Aller aux Réglages"
+			],
+			"Stripe account in GiveWP": [
+				"Compte Stripe dans GiveWP"
+			],
+			"While both plugins are active, donors can get a receipt from each for the same recurring payment.": [
+				"Tant que les deux extensions sont actives, les donateurs peuvent recevoir un reçu de chacune pour le même paiement récurrent."
+			],
+			"Mission didn't charge this donation, so refund it in Stripe. Mission updates it here if that Stripe account is connected.": [
+				"Mission n’a pas débité ce don, remboursez-le donc dans Stripe. Mission le met à jour ici si ce compte Stripe est connecté."
+			],
+			"Mission didn't charge this donation, so it can't refund it. Refund it where it was paid, then change its status here to Refunded.": [
+				"Mission n’a pas débité ce don et ne peut donc pas le rembourser. Remboursez-le là où il a été payé, puis changez ici son statut en Remboursé."
 			]
 		}
 	}

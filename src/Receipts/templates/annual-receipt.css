@@ -6,7 +6,8 @@
 }
 
 body {
-	font-family: Helvetica, Arial, sans-serif;
+	/* DejaVu Sans prints the letters and currency signs Helvetica lacks. */
+	font-family: Helvetica, "DejaVu Sans", sans-serif;
 	font-size: 11px;
 	color: #1a1a1a;
 	line-height: 1.5;

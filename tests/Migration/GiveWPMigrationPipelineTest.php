@@ -2,268 +2,37 @@
 /**
  * End-to-end tests for the GiveWP migration pipeline.
  *
- * These drive the real job lifecycle: scan() -> start() -> manual
- * missiondp_migration_tick firing (Action Scheduler actions are queued but
- * never auto-run inside PHPUnit), asserting against the resulting database
- * state. Fixture GiveWP tables are created with just the columns the readers
- * use.
+ * These drive the real job lifecycle, asserting against the resulting database
+ * state. See GiveWPTestCase for the fixtures.
  *
  * @package MissionDP
  */
 
 namespace MissionDP\Tests\Migration;
 
-use MissionDP\Database\DatabaseModule;
+use MissionDP\Database\MigratedDateRepair;
+use MissionDP\Database\MigratedScheduleRepair;
 use MissionDP\Migration\MigrationJobHandler;
 use MissionDP\Migration\MigrationService;
-use MissionDP\Migration\MigratorRegistry;
+use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
+use MissionDP\Migration\Writers\MergedRecords;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\Donor;
 use MissionDP\Models\MigrationPhase;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
-use WP_UnitTestCase;
+use MissionDP\Reporting\MovedSubscriptionsReport;
+
+require_once __DIR__ . '/GiveWPTestCase.php';
 
 /**
  * GiveWP migration pipeline test class.
  */
-class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
-
-	/**
-	 * Small batch size so multi-batch paths are exercised by small fixtures.
-	 */
-	private const BATCH_SIZE = 2;
-
-	/**
-	 * Service under test.
-	 *
-	 * @var MigrationService
-	 */
-	private MigrationService $service;
-
-	/**
-	 * Admin user running the migration.
-	 *
-	 * @var int
-	 */
-	private int $user_id;
-
-	/**
-	 * Create Mission and fixture GiveWP tables once for the class.
-	 */
-	public static function set_up_before_class(): void {
-		parent::set_up_before_class();
-
-		global $wpdb;
-
-		DatabaseModule::create_tables();
-
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}give_donors (
-				id bigint(20) NOT NULL AUTO_INCREMENT,
-				user_id bigint(20) NOT NULL DEFAULT 0,
-				name mediumtext,
-				email varchar(255) NOT NULL DEFAULT '',
-				purchase_value mediumtext,
-				purchase_count bigint(20) NOT NULL DEFAULT 0,
-				date_created datetime NOT NULL DEFAULT '2024-01-01 00:00:00',
-				PRIMARY KEY (id)
-			)"
-		);
-
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}give_donormeta (
-				meta_id bigint(20) NOT NULL AUTO_INCREMENT,
-				donor_id bigint(20) NOT NULL DEFAULT 0,
-				meta_key varchar(255) DEFAULT NULL,
-				meta_value longtext,
-				PRIMARY KEY (meta_id)
-			)"
-		);
-
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}give_donationmeta (
-				meta_id bigint(20) NOT NULL AUTO_INCREMENT,
-				donation_id bigint(20) NOT NULL DEFAULT 0,
-				meta_key varchar(255) DEFAULT NULL,
-				meta_value longtext,
-				PRIMARY KEY (meta_id)
-			)"
-		);
-
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}give_subscriptions (
-				id bigint(20) NOT NULL AUTO_INCREMENT,
-				customer_id bigint(20) NOT NULL DEFAULT 0,
-				period varchar(20) NOT NULL DEFAULT 'month',
-				frequency bigint(20) NOT NULL DEFAULT 1,
-				initial_amount decimal(18,10) NOT NULL DEFAULT 0,
-				recurring_amount decimal(18,10) NOT NULL DEFAULT 0,
-				bill_times bigint(20) NOT NULL DEFAULT 0,
-				parent_payment_id bigint(20) NOT NULL DEFAULT 0,
-				payment_mode varchar(20) NOT NULL DEFAULT 'live',
-				product_id bigint(20) NOT NULL DEFAULT 0,
-				created datetime NOT NULL DEFAULT '2024-01-01 00:00:00',
-				expiration datetime NOT NULL DEFAULT '2030-01-01 00:00:00',
-				status varchar(20) NOT NULL DEFAULT 'active',
-				profile_id varchar(60) NOT NULL DEFAULT '',
-				campaign_id int(10) DEFAULT NULL,
-				PRIMARY KEY (id)
-			)"
-		);
-
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}give_campaigns (
-				id int(10) NOT NULL AUTO_INCREMENT,
-				form_id int(10) NOT NULL DEFAULT 0,
-				campaign_type varchar(12) NOT NULL DEFAULT 'core',
-				campaign_title text,
-				short_desc text,
-				long_desc text,
-				campaign_goal int(10) NOT NULL DEFAULT 0,
-				goal_type varchar(24) NOT NULL DEFAULT 'amount',
-				status varchar(12) NOT NULL DEFAULT 'active',
-				start_date datetime DEFAULT NULL,
-				end_date datetime DEFAULT NULL,
-				date_created datetime NOT NULL DEFAULT '2024-01-01 00:00:00',
-				PRIMARY KEY (id)
-			)"
-		);
-
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}give_campaign_forms (
-				campaign_id int(10) NOT NULL,
-				form_id int(10) NOT NULL
-			)"
-		);
-	}
-
-	/**
-	 * Drop the fixture GiveWP tables when the class finishes.
-	 */
-	public static function tear_down_after_class(): void {
-		global $wpdb;
-
-		foreach ( [ 'give_donors', 'give_donormeta', 'give_donationmeta', 'give_subscriptions', 'give_campaigns', 'give_campaign_forms' ] as $table ) {
-			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$table}" );
-		}
-
-		parent::tear_down_after_class();
-	}
-
-	/**
-	 * Set up each test.
-	 */
-	public function set_up(): void {
-		parent::set_up();
-
-		$this->user_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
-		$this->service = new MigrationService( new MigratorRegistry() );
-
-		add_filter( 'mission_migration_batch_size', [ $this, 'filter_batch_size' ] );
-	}
-
-	/**
-	 * Clean up after each test.
-	 */
-	public function tear_down(): void {
-		remove_filter( 'mission_migration_batch_size', [ $this, 'filter_batch_size' ] );
-
-		global $wpdb;
-
-		foreach ( [ 'give_donors', 'give_donormeta', 'give_donationmeta', 'give_subscriptions', 'give_campaigns', 'give_campaign_forms' ] as $table ) {
-			$wpdb->query( "DELETE FROM {$wpdb->prefix}{$table}" );
-		}
-
-		foreach ( [ 'migration_phases', 'activity_log', 'transaction_history', 'notes', 'tributes', 'transactionmeta', 'transactions', 'subscriptionmeta', 'subscriptions', 'donormeta', 'donors', 'campaignmeta', 'campaigns' ] as $table ) {
-			$wpdb->query( "DELETE FROM {$wpdb->prefix}missiondp_{$table}" );
-		}
-
-		delete_option( MigrationService::LOCK_OPTION );
-
-		parent::tear_down();
-	}
-
-	/**
-	 * Filter callback pinning the batch size.
-	 *
-	 * @return int
-	 */
-	public function filter_batch_size(): int {
-		return self::BATCH_SIZE;
-	}
+class GiveWPMigrationPipelineTest extends GiveWPTestCase {
 
 	// -------------------------------------------------------------------------
 	// Helpers
 	// -------------------------------------------------------------------------
-
-	/**
-	 * Insert a GiveWP donor row (+ optional donormeta).
-	 *
-	 * @param string               $email Donor email.
-	 * @param string               $name  Full name.
-	 * @param array<string, string> $meta  Donor meta rows.
-	 * @return int Donor ID.
-	 */
-	private function give_donor( string $email, string $name, array $meta = [] ): int {
-		global $wpdb;
-
-		$wpdb->insert(
-			"{$wpdb->prefix}give_donors",
-			[
-				'email'        => $email,
-				'name'         => $name,
-				'date_created' => '2024-02-01 10:00:00',
-			]
-		);
-		$donor_id = (int) $wpdb->insert_id;
-
-		foreach ( $meta as $key => $value ) {
-			$wpdb->insert(
-				"{$wpdb->prefix}give_donormeta",
-				[
-					'donor_id'   => $donor_id,
-					'meta_key'   => $key,
-					'meta_value' => $value,
-				]
-			);
-		}
-
-		return $donor_id;
-	}
-
-	/**
-	 * Insert a GiveWP donation (give_payment post + donationmeta).
-	 *
-	 * @param string               $status GiveWP post status.
-	 * @param array<string, string> $meta   Donation meta rows.
-	 * @param int                  $parent Parent payment post ID (renewals).
-	 * @return int Payment post ID.
-	 */
-	private function give_payment( string $status, array $meta, int $parent = 0 ): int {
-		global $wpdb;
-
-		$payment_id = self::factory()->post->create(
-			[
-				'post_type'   => 'give_payment',
-				'post_status' => $status,
-				'post_parent' => $parent,
-			]
-		);
-
-		foreach ( $meta as $key => $value ) {
-			$wpdb->insert(
-				"{$wpdb->prefix}give_donationmeta",
-				[
-					'donation_id' => $payment_id,
-					'meta_key'    => $key,
-					'meta_value'  => $value,
-				]
-			);
-		}
-
-		return $payment_id;
-	}
 
 	/**
 	 * Build the standard fixture data set.
@@ -402,7 +171,7 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		);
 		$s1 = (int) $wpdb->insert_id;
 
-		// S2: finished daily subscription (lossy cadence, terminal status).
+		// S2: finished daily subscription (custom cadence, terminal status).
 		$wpdb->insert(
 			"{$wpdb->prefix}give_subscriptions",
 			[
@@ -472,47 +241,6 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		];
 	}
 
-	/**
-	 * Fire migration ticks until the job reaches a terminal state.
-	 *
-	 * @param string $job_id Job token.
-	 */
-	private function run_until_terminal( string $job_id ): void {
-		for ( $i = 0; $i < 200; $i++ ) {
-			do_action( MigrationJobHandler::HOOK, $job_id );
-
-			$phases = MigrationPhase::find_for_job( $job_id );
-			if ( empty( $phases ) ) {
-				return;
-			}
-
-			$status = $this->service->job_status( $phases );
-			if ( in_array( $status, [ 'completed', 'failed', 'cancelled' ], true ) ) {
-				return;
-			}
-		}
-
-		$this->fail( 'Migration did not reach a terminal state within 200 ticks.' );
-	}
-
-	/**
-	 * Start a migration and run it to completion, asserting it completed.
-	 *
-	 * @param bool $include_test Include test-mode data.
-	 * @return string Job token.
-	 */
-	private function migrate( bool $include_test = false ): string {
-		$status = $this->service->start( 'givewp', [ 'include_test' => $include_test ], $this->user_id );
-		$this->assertIsArray( $status );
-
-		$this->run_until_terminal( $status['job_id'] );
-
-		$final = $this->service->get_status( $status['job_id'] );
-		$this->assertSame( 'completed', $final['status'], wp_json_encode( $final ) );
-
-		return $status['job_id'];
-	}
-
 	// -------------------------------------------------------------------------
 	// Tests
 	// -------------------------------------------------------------------------
@@ -562,7 +290,9 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		);
 		$existing_bob->save();
 
+		reset_phpmailer_instance();
 		$job_id = $this->migrate();
+		$this->assertEmpty( tests_retrieve_phpmailer_instance()->mock_sent, 'Old donations are not news.' );
 
 		// Campaigns: goal in cents for amount goals, raw count for donor goals.
 		$water = Campaign::find_by_title( 'Clean Water Fund' );
@@ -612,7 +342,7 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( 'pending', $p2->status );
 		$this->assertSame( $drive->id, $p2->campaign_id, 'Campaign should resolve via the form junction.' );
 
-		// Subscriptions: statuses, frequencies, and lossy cadence metadata.
+		// Subscriptions: statuses and frequencies.
 		$this->assertSame( 2, Subscription::count() );
 
 		$s1_map = Subscription::find_ids_by_meta( '_givewp_subscription_id', [ $ids['s1'] ] );
@@ -626,9 +356,8 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$s2_map = Subscription::find_ids_by_meta( '_givewp_subscription_id', [ $ids['s2'] ] );
 		$s2     = Subscription::find( $s2_map[ (string) $ids['s2'] ] );
 		$this->assertSame( 'cancelled', $s2->status );
-		$this->assertSame( 'monthly', $s2->frequency, 'Daily cadence has no Mission equivalent.' );
+		$this->assertSame( 'daily', $s2->frequency );
 		$this->assertSame( 'completed', $s2->get_meta( '_givewp_original_status' ) );
-		$this->assertSame( 'day:1', $s2->get_meta( '_givewp_billing_period' ) );
 
 		// Renewal linkage: P5 is a child of P4 within subscription S1.
 		$p4_map = Transaction::find_ids_by_meta( '_givewp_payment_id', [ $ids['p4'] ] );
@@ -636,7 +365,8 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$p4     = Transaction::find( $p4_map[ (string) $ids['p4'] ] );
 		$p5     = Transaction::find( $p5_map[ (string) $ids['p5'] ] );
 
-		$this->assertSame( 'recurring', $p4->type );
+		$this->assertSame( 'monthly', $p4->type );
+		$this->assertSame( 'daily', $p2->type, 'A plan\'s first donation counts as recurring even without a link to the plan.' );
 		$this->assertSame( $s1->id, $p4->subscription_id );
 		$this->assertSame( $s1->id, $p5->subscription_id );
 		$this->assertSame( $p4->id, $p5->parent_id );
@@ -806,6 +536,7 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$existing_bob->save();
 
 		$job_id = $this->migrate();
+		update_option( MergedRecords::RERUN_OPTION, '1' );
 
 		$rollback = $this->service->start_rollback( $job_id, $this->user_id );
 		$this->assertIsArray( $rollback );
@@ -832,6 +563,7 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( 'rollback', $status['job_type'] );
 
 		$this->assertFalse( get_option( MigrationService::LOCK_OPTION ) );
+		$this->assertFalse( get_option( MergedRecords::RERUN_OPTION ), 'With nothing left, there is nothing to run again.' );
 	}
 
 	/**
@@ -905,5 +637,426 @@ class GiveWPMigrationPipelineTest extends WP_UnitTestCase {
 
 		$this->assertGreaterThan( 0, $expected );
 		$this->assertSame( $expected, $actual );
+	}
+
+	/**
+	 * Seed a Chicago site whose dates show each way GiveWP stores them.
+	 *
+	 * @return array<string, int> Source IDs keyed by handle.
+	 */
+	private function seed_dated_site(): array {
+		global $wpdb;
+
+		update_option( 'timezone_string', 'America/Chicago' );
+
+		$dana = $this->give_donor( 'dana@example.com', 'Dana Reed' );
+		$meta = [
+			'_give_payment_total'    => '25.00',
+			'_give_payment_currency' => 'USD',
+			'_give_payment_gateway'  => 'manual',
+			'_give_payment_mode'     => 'live',
+			'_give_payment_donor_id' => (string) $dana,
+		];
+
+		$ids = [
+			'dana'     => $dana,
+			'new_year' => $this->give_payment( 'publish', $meta + [ '_give_completed_date' => '2026-01-01 00:20:00' ], 0, '2026-01-01 00:20:00' ),
+			// A check from March that staff typed in on June 20.
+			'typed_in' => $this->give_payment( 'publish', $meta + [ '_give_completed_date' => '2026-06-20 09:15:00' ], 0, '2026-03-15 12:00:00' ),
+			// WordPress stores no UTC date for pending posts.
+			'pending'  => $this->give_payment( 'pending', $meta, 0, '2026-05-05 10:00:00' ),
+		];
+
+		$wpdb->insert(
+			"{$wpdb->prefix}give_subscriptions",
+			[
+				'customer_id'       => $dana,
+				'recurring_amount'  => '25.00',
+				'parent_payment_id' => $ids['new_year'],
+				'created'           => '2026-01-01 00:20:00',
+				'expiration'        => '2026-08-01 00:20:00',
+				'profile_id'        => 'sub_dated',
+			]
+		);
+		$ids['subscription'] = (int) $wpdb->insert_id;
+
+		return $ids;
+	}
+
+	/**
+	 * Assert every date of the seed_dated_site() data, in UTC.
+	 *
+	 * @param array<string, int> $ids Source IDs keyed by handle.
+	 */
+	private function assert_dates_are_right( array $ids ): void {
+		$new_year = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['new_year'] );
+		$this->assertSame( '2026-01-01 06:20:00', $new_year->date_created );
+		$this->assertSame( '2026-01-01 06:20:00', $new_year->date_completed );
+
+		$typed_in = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['typed_in'] );
+		$this->assertSame( '2026-03-15 17:00:00', $typed_in->date_created );
+		$this->assertSame( '2026-03-15 17:00:00', $typed_in->date_completed );
+
+		$pending = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['pending'] );
+		$this->assertSame( '2026-05-05 15:00:00', $pending->date_created );
+		$this->assertNull( $pending->date_completed );
+
+		$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $ids['subscription'] );
+		$this->assertSame( '2026-01-01 06:20:00', $subscription->date_created );
+		$this->assertSame( '2026-08-01 05:20:00', $subscription->date_next_renewal );
+
+		$dana = $this->migrated( Donor::class, '_givewp_donor_id', $ids['dana'] );
+		$this->assertSame( '2024-02-01 16:00:00', $dana->date_created );
+		$this->assertSame( '2026-01-01 06:20:00', $dana->first_transaction );
+		$this->assertSame( '2026-03-15 17:00:00', $dana->last_transaction );
+	}
+
+	/**
+	 * Put the dates of the seed_dated_site() data back to what releases before
+	 * 1.7.0 saved: GiveWP's local times, unconverted.
+	 *
+	 * @param array<string, int> $ids Source IDs keyed by handle.
+	 */
+	private function restore_unconverted_dates( array $ids ): void {
+		global $wpdb;
+
+		$transactions  = "{$wpdb->prefix}missiondp_transactions";
+		$new_year      = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['new_year'] );
+		$typed_in      = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['typed_in'] );
+		$pending       = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['pending'] );
+		$subscription  = $this->migrated( Subscription::class, '_givewp_subscription_id', $ids['subscription'] );
+		$dana          = $this->migrated( Donor::class, '_givewp_donor_id', $ids['dana'] );
+
+		$wpdb->update( $transactions, [ 'date_completed' => '2026-01-01 00:20:00' ], [ 'id' => $new_year->id ] );
+		$wpdb->update( $transactions, [ 'date_completed' => '2026-06-20 09:15:00' ], [ 'id' => $typed_in->id ] );
+		$wpdb->update( $transactions, [ 'date_created' => '0000-00-00 00:00:00' ], [ 'id' => $pending->id ] );
+		$wpdb->update(
+			"{$wpdb->prefix}missiondp_subscriptions",
+			[
+				'date_created'      => '2026-01-01 00:20:00',
+				'date_next_renewal' => '2026-08-01 00:20:00',
+			],
+			[ 'id' => $subscription->id ]
+		);
+		$wpdb->update(
+			"{$wpdb->prefix}missiondp_donors",
+			[
+				'date_created'      => '2024-02-01 10:00:00',
+				'first_transaction' => '2026-01-01 00:20:00',
+				'last_transaction'  => '2026-06-20 09:15:00',
+			],
+			[ 'id' => $dana->id ]
+		);
+	}
+
+	// -------------------------------------------------------------------------
+	// Dates
+	// -------------------------------------------------------------------------
+
+	/**
+	 * GiveWP's local times become UTC, and a donation keeps the day it was
+	 * given rather than the day it was entered.
+	 */
+	public function test_dates_are_converted_from_the_site_time_zone(): void {
+		$ids = $this->seed_dated_site();
+		$this->migrate();
+
+		$this->assert_dates_are_right( $ids );
+	}
+
+	/**
+	 * Campaign start and end dates are calendar days in Mission, so they keep
+	 * their day, and a campaign runs through the whole of its last day.
+	 */
+	public function test_campaign_days_are_kept(): void {
+		global $wpdb;
+
+		update_option( 'timezone_string', 'America/Chicago' );
+		$today = wp_date( 'Y-m-d' );
+
+		$rows = [
+			'last_day'  => [ 'end_date' => "$today 00:00:00" ],
+			'first_day' => [ 'start_date' => "$today 23:59:59" ],
+			'over'      => [ 'end_date' => '2024-12-31 23:59:59' ],
+		];
+		foreach ( $rows as $title => $dates ) {
+			$wpdb->insert( "{$wpdb->prefix}give_campaigns", [ 'campaign_title' => $title ] + $dates );
+		}
+		$this->migrate();
+
+		$this->assertSame( Campaign::STATUS_ACTIVE, Campaign::find_by_title( 'last_day' )->status );
+		$this->assertSame( Campaign::STATUS_ACTIVE, Campaign::find_by_title( 'first_day' )->status );
+
+		$over = Campaign::find_by_title( 'over' );
+		$this->assertSame( Campaign::STATUS_ENDED, $over->status );
+		$this->assertSame( '2024-12-31 23:59:59', $over->date_end );
+		$this->assertSame( '2024-01-01 06:00:00', $over->date_created );
+	}
+
+	/**
+	 * The upgrade corrects dates on sites that migrated with an older release,
+	 * and running it again changes nothing.
+	 */
+	public function test_upgrade_repairs_dates_from_earlier_migrations(): void {
+		$ids = $this->seed_dated_site();
+		$this->migrate();
+		$this->restore_unconverted_dates( $ids );
+
+		$repair = new MigratedDateRepair( new GiveWPSource() );
+		$repair->run();
+		$this->assert_dates_are_right( $ids );
+
+		$repair->run();
+		$this->assert_dates_are_right( $ids );
+	}
+
+	/**
+	 * The repair only touches dates the migration wrote: records that were in
+	 * Mission already, and dates that changed afterward, stay as they are.
+	 */
+	public function test_repair_leaves_other_dates_alone(): void {
+		global $wpdb;
+
+		$existing = new Donor(
+			[
+				'email'        => 'dana@example.com',
+				'date_created' => '2024-02-01 10:00:00',
+			]
+		);
+		$existing->save();
+
+		$ids = $this->seed_dated_site();
+		$this->migrate();
+
+		$own = new Transaction(
+			[
+				'donor_id'       => $existing->id,
+				'status'         => Transaction::STATUS_COMPLETED,
+				'amount'         => 1000,
+				'total_amount'   => 1000,
+				'currency'       => 'usd',
+				'date_created'   => '2026-09-01 10:00:00',
+				'date_completed' => '2026-09-02 10:00:00',
+			]
+		);
+		$own->save();
+
+		$pending                 = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['pending'] );
+		$pending->status         = Transaction::STATUS_COMPLETED;
+		$pending->date_completed = '2026-05-09 08:00:00';
+		$pending->save();
+
+		$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $ids['subscription'] );
+		$wpdb->update( "{$wpdb->prefix}missiondp_subscriptions", [ 'date_next_renewal' => '2026-09-01 05:20:00' ], [ 'id' => $subscription->id ] );
+
+		( new MigratedDateRepair( new GiveWPSource() ) )->run();
+
+		$this->assertSame( '2024-02-01 10:00:00', $existing->fresh()->date_created );
+		$this->assertSame( '2026-09-02 10:00:00', $own->fresh()->date_completed );
+		$this->assertSame( '2026-09-02 10:00:00', $existing->fresh()->last_transaction );
+		$this->assertSame( '2026-05-09 08:00:00', $pending->fresh()->date_completed );
+		$this->assertSame( '2026-09-01 05:20:00', $subscription->fresh()->date_next_renewal );
+	}
+
+	/**
+	 * Donation dates, which decide the tax year, are repaired even after
+	 * GiveWP and its tables are gone.
+	 */
+	public function test_repair_corrects_donation_dates_without_givewp(): void {
+		$ids = $this->seed_dated_site();
+		$this->migrate();
+		$this->restore_unconverted_dates( $ids );
+
+		( new MigratedDateRepair( $this->gone() ) )->run();
+
+		$new_year = $this->migrated( Transaction::class, '_givewp_payment_id', $ids['new_year'] );
+		$this->assertSame( '2026-01-01 06:20:00', $new_year->date_completed );
+		$dana = $this->migrated( Donor::class, '_givewp_donor_id', $ids['dana'] );
+		$this->assertSame( '2026-01-01 06:20:00', $dana->first_transaction );
+	}
+
+	// -------------------------------------------------------------------------
+	// Recurring donations
+	// -------------------------------------------------------------------------
+
+	/**
+	 * A gift every two weeks stays that way, and its next payment is counted
+	 * from the last one because GiveWP's own date is a week early.
+	 */
+	public function test_custom_schedule_is_kept(): void {
+		update_option( 'timezone_string', 'America/Chicago' );
+
+		$give = $this->give_subscription(
+			[
+				'period'     => 'week',
+				'frequency'  => 2,
+				'expiration' => '2026-10-09 23:59:59',
+			],
+			[ '2026-09-04 09:00:00', '2026-09-18 09:00:00', '2026-10-02 09:00:00' ]
+		);
+		$this->migrate();
+
+		$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $give['id'] );
+		$this->assertSame( 'every_2_weeks', $subscription->frequency );
+		$this->assertSame( '2026-10-16 14:00:00', $subscription->date_next_renewal );
+		$this->assertSame( 2, $subscription->renewal_count );
+
+		foreach ( $give['payments'] as $payment_id ) {
+			$transaction = $this->migrated( Transaction::class, '_givewp_payment_id', $payment_id );
+			$this->assertSame( 'every_2_weeks', $transaction->type );
+			$this->assertSame( $subscription->id, $transaction->subscription_id );
+		}
+	}
+
+	/**
+	 * Who charges a subscription follows from its ID, since staff can enter one
+	 * by hand under any gateway and the first donation can be gone.
+	 */
+	public function test_subscription_gateway_follows_the_real_id(): void {
+		$date    = [ '2026-09-04 09:00:00' ];
+		$typed   = $this->give_subscription( [ 'profile_id' => '2436f23b98933a71' ], $date );
+		$offline = $this->give_subscription( [ 'profile_id' => 'manual_1' ], $date, 'offline' );
+		$paypal  = $this->give_subscription( [ 'profile_id' => 'I-ABC123' ], $date, 'paypal-commerce' );
+		$orphan  = $this->give_subscription( [ 'profile_id' => 'sub_orphan' ], [] );
+		$this->migrate();
+
+		$expected = [
+			$typed['id']   => [ 'manual', null ],
+			$offline['id'] => [ 'manual', null ],
+			$paypal['id']  => [ 'paypal', 'I-ABC123' ],
+			$orphan['id']  => [ 'stripe', 'sub_orphan' ],
+		];
+		foreach ( $expected as $source_id => $gateway ) {
+			$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $source_id );
+			$this->assertSame( $gateway, [ $subscription->payment_gateway, $subscription->gateway_subscription_id ] );
+		}
+		$this->assertSame(
+			'2436f23b98933a71',
+			$this->migrated( Subscription::class, '_givewp_subscription_id', $typed['id'] )->get_meta( '_givewp_profile_id' )
+		);
+	}
+
+	/**
+	 * Only live subscriptions with an end, or that Mission never hears about,
+	 * are listed. The scan announces the same numbers.
+	 */
+	public function test_subscriptions_needing_attention_are_listed(): void {
+		$dates    = [ '2026-09-04 09:00:00', '2026-10-04 09:00:00' ];
+		$next     = [ 'expiration' => '2026-11-04 09:00:00' ];
+		$finished = $this->give_subscription( $next + [ 'bill_times' => 2 ], $dates );
+		$limited  = $this->give_subscription( $next + [ 'bill_times' => 4 ], $dates );
+		$paypal   = $this->give_subscription( $next + [ 'profile_id' => 'I-ABC123' ], $dates, 'paypal-commerce' );
+
+		// None of these need anything.
+		$this->give_subscription( $next, $dates );
+		$this->give_subscription( [ 'profile_id' => 'manual_1' ], $dates, 'offline' );
+		$this->give_subscription( [ 'bill_times' => 2, 'status' => 'completed' ], $dates );
+		$this->give_subscription( [ 'bill_times' => 9, 'payment_mode' => 'test' ], [] );
+
+		$warnings = implode( ' ', $this->service->scan( 'givewp' )['warnings'] );
+		$this->assertStringContainsString( '2 recurring donations end after', $warnings );
+		$this->assertStringContainsString( '1 recurring donation is not charged through Stripe', $warnings );
+
+		$this->migrate( true );
+		$report = ( new MovedSubscriptionsReport() )->get();
+		$id_of  = fn( array $give ): int => $this->migrated( Subscription::class, '_givewp_subscription_id', $give['id'] )->id;
+
+		$this->assertSame( [ $id_of( $finished ), $id_of( $limited ) ], array_column( $report['to_cancel'], 'id' ) );
+		$this->assertSame( [ null, '2026-12-04 09:00:00' ], array_column( $report['to_cancel'], 'last_payment_date' ) );
+		$this->assertSame( [ $id_of( $paypal ) ], array_column( $report['unseen'], 'id' ) );
+		$this->assertSame( 1, $report['running'] );
+
+		// Stripe reporting a cancellation takes it off the list.
+		Subscription::find( $id_of( $finished ) )->change_status( 'cancelled' );
+		$this->assertCount( 1, ( new MovedSubscriptionsReport() )->get()['to_cancel'] );
+	}
+
+	/**
+	 * The upgrade gives sites that migrated with an older release the same
+	 * recurring donations as a new migration, and leaves later choices alone.
+	 */
+	public function test_upgrade_repairs_schedules_from_earlier_migrations(): void {
+		$dates = [ '2026-09-04 09:00:00', '2026-09-18 09:00:00' ];
+		$row   = [
+			'period'     => 'week',
+			'frequency'  => 2,
+			'profile_id' => 'typed-by-hand',
+		];
+		$give    = $this->give_subscription( $row, $dates );
+		$changed = $this->give_subscription( $row, $dates );
+		$this->migrate();
+
+		// What releases before 1.7.0 saved.
+		$migrated = [];
+		foreach ( [ $give, $changed ] as $source ) {
+			$subscription = $this->migrated( Subscription::class, '_givewp_subscription_id', $source['id'] );
+
+			$subscription->frequency               = 'monthly';
+			$subscription->date_next_renewal       = '2026-09-25 23:59:59';
+			$subscription->payment_gateway         = 'stripe';
+			$subscription->gateway_subscription_id = 'typed-by-hand';
+			$subscription->save_silent();
+			$subscription->update_meta( '_givewp_billing_period', 'week:2' );
+
+			foreach ( $subscription->transactions() as $transaction ) {
+				$transaction->type = 'recurring';
+				$transaction->save_silent();
+			}
+			$migrated[] = $subscription;
+		}
+		$migrated[1]->frequency = 'quarterly';
+		$migrated[1]->save_silent();
+
+		( new MigratedScheduleRepair() )->run();
+
+		$repaired = $migrated[0]->fresh();
+		$this->assertSame( 'every_2_weeks', $repaired->frequency );
+		$this->assertSame( '2026-10-02 09:00:00', $repaired->date_next_renewal );
+		$this->assertSame( 'manual', $repaired->payment_gateway );
+		$this->assertNull( $repaired->gateway_subscription_id );
+		$this->assertSame( [ 'every_2_weeks', 'every_2_weeks' ], array_column( $repaired->transactions(), 'type' ) );
+
+		$this->assertSame( 'quarterly', $migrated[1]->fresh()->frequency );
+	}
+
+	// -------------------------------------------------------------------------
+	// Funds
+	// -------------------------------------------------------------------------
+
+	/**
+	 * A donation's fund becomes an answer on the donation. Renewals without one
+	 * use the fund of their subscription, and other donations the default fund.
+	 */
+	public function test_funds_become_answers(): void {
+		global $wpdb;
+
+		$give = $this->give_subscription( [], [ '2026-09-04 09:00:00', '2026-10-04 09:00:00' ] );
+		$once = $this->give_subscription( [], [ '2026-09-05 09:00:00' ] );
+
+		// Without a second fund in use there is nothing to tell apart.
+		$wpdb->insert( "{$wpdb->prefix}give_funds", [ 'title' => 'General', 'is_default' => 1 ] );
+		$this->migrate();
+
+		$first = $this->migrated( Transaction::class, '_givewp_payment_id', $give['payments'][0] );
+		$this->assertSame( '', $first->get_meta( 'custom_fields_config' ) );
+
+		// Running it again adds what the first run left out.
+		$wpdb->insert( "{$wpdb->prefix}give_funds", [ 'title' => 'Becas "Año nuevo" &amp; más' ] );
+		$wpdb->insert( "{$wpdb->prefix}give_revenue", [ 'donation_id' => $give['payments'][0], 'fund_id' => (int) $wpdb->insert_id ] );
+		$this->migrate();
+
+		foreach ( $give['payments'] as $payment_id ) {
+			$transaction = $this->migrated( Transaction::class, '_givewp_payment_id', $payment_id );
+			$this->assertSame( 'Becas "Año nuevo" & más', $transaction->get_meta( 'custom_field_givewp_fund' ) );
+			$this->assertSame( 'Fund', json_decode( $transaction->get_meta( 'custom_fields_config' ), true )[0]['label'] );
+		}
+
+		$other = $this->migrated( Transaction::class, '_givewp_payment_id', $once['payments'][0] );
+		$this->assertSame( 'General', $other->get_meta( 'custom_field_givewp_fund' ) );
+
+		// An answer changed in Mission stays.
+		$other->update_meta( 'custom_field_givewp_fund', 'Corrected' );
+		$this->migrate();
+		$this->assertSame( 'Corrected', $other->get_meta( 'custom_field_givewp_fund' ) );
 	}
 }

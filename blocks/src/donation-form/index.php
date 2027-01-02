@@ -11,6 +11,7 @@
 use MissionDP\Blocks\DonationFormSettings;
 use MissionDP\Currency\Currency;
 use MissionDP\DonorDashboard\PrimaryColorResolver;
+use MissionDP\Models\Campaign;
 use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Team;
 use MissionDP\Settings\SettingsService;
@@ -58,6 +59,28 @@ if ( $fundraiser_id ) {
 $block_classes = [ 'mission-donation-form' ];
 if ( ! empty( $attributes['align'] ) ) {
 	$block_classes[] = 'align' . $attributes['align'];
+}
+
+$form_campaign = ! empty( $settings['campaignId'] ) ? Campaign::find( (int) $settings['campaignId'] ) : null;
+
+if ( $form_campaign && ! $form_campaign->accepts_donations() ) {
+	/**
+	 * Filters the notice shown in place of a closed campaign's donation form.
+	 *
+	 * @param string   $message  The notice.
+	 * @param Campaign $campaign The closed campaign.
+	 */
+	$closed_message = apply_filters(
+		'mission_donation_form_closed_message',
+		__( 'This campaign is no longer accepting donations.', 'mission-donation-platform' ),
+		$form_campaign
+	);
+	?>
+	<section <?php echo get_block_wrapper_attributes( [ 'class' => implode( ' ', $block_classes ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core function, self-escaping. ?>>
+		<p class="mission-df-closed"><?php echo esc_html( $closed_message ); ?></p>
+	</section>
+	<?php
+	return;
 }
 
 // Recurring frequency options.
@@ -123,8 +146,6 @@ $initial_has_descs    = (bool) array_filter( array_map( 'trim', array_map( 'strv
 // Unique prefix for field IDs (multi-form support).
 $uid = wp_unique_id( 'mission-df-' );
 
-$default_tip_percent = 15;
-
 // Primary color: per-form override wins, then global setting, then fallback.
 $mission_settings = ( new SettingsService() )->get_all();
 $global_primary   = $mission_settings['primary_color'] ?? '#2fa36b';
@@ -150,7 +171,8 @@ $context = [
 	'stripeFeePercent'     => (float) ( $mission_settings['stripe_fee_percent'] ?? 2.9 ),
 	'stripeFeeFixed'       => (int) ( $mission_settings['stripe_fee_fixed'] ?? 30 ),
 	'showFeeDetails'       => false,
-	'selectedTipPercent'   => ! empty( $settings['tipEnabled'] ) ? $default_tip_percent : 0,
+	// Null until the donor picks one; the default depends on the amount.
+	'selectedTipPercent'   => ! empty( $settings['tipEnabled'] ) ? null : 0,
 	'tipMenuOpen'          => false,
 	'isCustomTip'          => false,
 	'customTipAmount'      => 0,
@@ -960,9 +982,9 @@ $context = [
 								</span>
 							</button>
 							<div class="mission-df-tip-menu" data-wp-bind--hidden="!state.tipMenuOpen" data-wp-class--visible="state.tipMenuOpen">
-								<button type="button" class="mission-df-tip-option" data-wp-context='{"tipPercent":20}' data-wp-on--click="actions.selectTipPercent" data-wp-class--active="callbacks.isTipOptionActive">20%</button>
-								<button type="button" class="mission-df-tip-option" data-wp-context='{"tipPercent":15}' data-wp-on--click="actions.selectTipPercent" data-wp-class--active="callbacks.isTipOptionActive">15%</button>
-								<button type="button" class="mission-df-tip-option" data-wp-context='{"tipPercent":10}' data-wp-on--click="actions.selectTipPercent" data-wp-class--active="callbacks.isTipOptionActive">10%</button>
+								<button type="button" class="mission-df-tip-option" data-wp-context='{"tipOption":0}' data-wp-on--click="actions.selectTipPercent" data-wp-class--active="callbacks.isTipOptionActive" data-wp-text="callbacks.tipOptionLabel">20%</button>
+								<button type="button" class="mission-df-tip-option" data-wp-context='{"tipOption":1}' data-wp-on--click="actions.selectTipPercent" data-wp-class--active="callbacks.isTipOptionActive" data-wp-text="callbacks.tipOptionLabel">15%</button>
+								<button type="button" class="mission-df-tip-option" data-wp-context='{"tipOption":2}' data-wp-on--click="actions.selectTipPercent" data-wp-class--active="callbacks.isTipOptionActive" data-wp-text="callbacks.tipOptionLabel">10%</button>
 								<button type="button" class="mission-df-tip-option mission-df-tip-option--other" data-wp-on--click="actions.selectCustomTip" data-wp-class--active="state.isCustomTip">
 									<?php esc_html_e( 'Other', 'mission-donation-platform' ); ?>
 								</button>

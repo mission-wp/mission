@@ -70,6 +70,14 @@
   padding-top: 20px;
 }
 
+:where(.mission-dd-subscription-contact) {
+  border-top: 1px solid var(--mission-border, #eee);
+  color: var(--mission-text-secondary, #6b7280);
+  font-size: 14px;
+  margin: 0;
+  padding-top: 20px;
+}
+
 .mission-donor-dashboard.mission-donor-dashboard .mission-dd-btn {
   align-items: center;
   background: var(--mission-bg, #fff);

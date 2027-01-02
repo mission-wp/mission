@@ -42,8 +42,11 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		'missiondp_dashboard_page_id',
 		'missiondp_installed_at',
 		'missiondp_migration_lock',
+		'missiondp_migration_rerun_needed',
 		'missiondp_db_migrating',
 		'missiondp_flush_rewrite_rules',
+		'missiondp_statement_run',
+		'missiondp_subscriptions_not_found',
 	];
 
 	foreach ( $options as $option ) {
@@ -71,8 +74,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->posts} WHERE post_type = %s", $post_type ) );
 	}
 
-	// P2P upload markers live on attachment posts, not plugin CPTs.
-	$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key = '_missiondp_p2p_upload'" );
+	// P2P upload markers and import sources live on attachment posts, not plugin CPTs.
+	$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ( '_missiondp_p2p_upload', '_missiondp_import_source' )" );
 
 	// -------------------------------------------------------------------------
 	// Custom tables
@@ -126,6 +129,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		as_unschedule_all_actions( 'missiondp_import_tick' );
 		as_unschedule_all_actions( 'missiondp_migration_tick' );
 		as_unschedule_all_actions( 'missiondp_deliver_webhook' );
+		as_unschedule_all_actions( 'missiondp_statement_tick' );
+		as_unschedule_all_actions( 'missiondp_moved_subscriptions_tick' );
 	}
 
 	wp_cache_flush();

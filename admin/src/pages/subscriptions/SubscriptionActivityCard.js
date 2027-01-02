@@ -1,8 +1,9 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { formatDateTime } from '@shared/date';
+import { frequencySuffix } from '@shared/frequency';
 import { formatAmount } from '@shared/currency';
 import ActivityTimelineCard from '../../components/ActivityTimelineCard';
-import { FREQUENCY_SUFFIXES, TRANSACTION_STATUS } from '../../constants';
+import { TRANSACTION_STATUS } from '../../constants';
 
 const EVENT_LABELS = {
   subscription_created: __(
@@ -23,6 +24,15 @@ const EVENT_LABELS = {
     'Payment method updated',
     'mission-donation-platform'
   ),
+  subscription_failed: __( 'Payment failed', 'mission-donation-platform' ),
+  subscription_payment_limit_reached: __(
+    'Last agreed payment received',
+    'mission-donation-platform'
+  ),
+  admin_notification_sent: __(
+    'Admin notification sent',
+    'mission-donation-platform'
+  ),
   payment_completed: __( 'Payment completed', 'mission-donation-platform' ),
   payment_failed: __( 'Payment failed', 'mission-donation-platform' ),
   status_changed: __( 'Status changed', 'mission-donation-platform' ),
@@ -37,12 +47,14 @@ const DOT_CLASSES = {
   subscription_amount_increased: 'is-success',
   subscription_amount_decreased: 'is-pending',
   subscription_payment_method_updated: 'is-success',
+  subscription_failed: 'is-negative',
+  subscription_payment_limit_reached: 'is-pending',
   payment_completed: 'is-success',
   payment_failed: 'is-negative',
   status_changed: 'is-pending',
 };
 
-function getEventLabel( entry ) {
+function getEventLabel( entry, currency ) {
   if (
     entry.event === 'status_changed' &&
     entry.data?.old_status &&
@@ -58,9 +70,9 @@ function getEventLabel( entry ) {
   }
 
   if ( entry.event === 'subscription_amount_increased' && entry.data ) {
-    const suffix = FREQUENCY_SUFFIXES[ entry.data.frequency ] || '';
-    const from = formatAmount( entry.data.old_amount ) + suffix;
-    const to = formatAmount( entry.data.new_amount ) + suffix;
+    const suffix = frequencySuffix( entry.data.frequency );
+    const from = formatAmount( entry.data.old_amount, currency ) + suffix;
+    const to = formatAmount( entry.data.new_amount, currency ) + suffix;
     return sprintf(
       /* translators: 1: old amount with frequency, 2: new amount with frequency */
       __( 'Amount increased from %1$s to %2$s', 'mission-donation-platform' ),
@@ -70,9 +82,9 @@ function getEventLabel( entry ) {
   }
 
   if ( entry.event === 'subscription_amount_decreased' && entry.data ) {
-    const suffix = FREQUENCY_SUFFIXES[ entry.data.frequency ] || '';
-    const from = formatAmount( entry.data.old_amount ) + suffix;
-    const to = formatAmount( entry.data.new_amount ) + suffix;
+    const suffix = frequencySuffix( entry.data.frequency );
+    const from = formatAmount( entry.data.old_amount, currency ) + suffix;
+    const to = formatAmount( entry.data.new_amount, currency ) + suffix;
     return sprintf(
       /* translators: 1: old amount with frequency, 2: new amount with frequency */
       __( 'Amount decreased from %1$s to %2$s', 'mission-donation-platform' ),
@@ -126,7 +138,7 @@ export default function SubscriptionActivityCard( { subscription } ) {
           : null
       }
       mapEntry={ ( entry ) => ( {
-        title: getEventLabel( entry ),
+        title: getEventLabel( entry, subscription?.currency ),
         date: formatDateTime( entry.date_created ),
         dotClass: DOT_CLASSES[ entry.event ] || '',
       } ) }

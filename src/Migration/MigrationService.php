@@ -7,6 +7,7 @@
 
 namespace MissionDP\Migration;
 
+use MissionDP\Helpers\BackgroundQueue;
 use MissionDP\Migration\Writers\CampaignWriter;
 use MissionDP\Migration\Writers\DonorWriter;
 use MissionDP\Migration\Writers\FinalizeWriter;
@@ -14,6 +15,7 @@ use MissionDP\Migration\Writers\RollbackWriter;
 use MissionDP\Migration\Writers\SubscriptionWriter;
 use MissionDP\Migration\Writers\TransactionWriter;
 use MissionDP\Models\MigrationPhase;
+use MissionDP\Reporting\MigrationTotalsReport;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -210,6 +212,7 @@ class MigrationService {
 		}
 
 		$first = $phases[0];
+		$last  = end( $phases );
 
 		return [
 			'job_id'       => $job_id,
@@ -219,9 +222,34 @@ class MigrationService {
 			'options'      => $first->get_options(),
 			'phases'       => array_map( static fn( MigrationPhase $phase ): array => $phase->to_array(), $phases ),
 			'totals'       => $totals,
+			'comparison'   => $last->report ? json_decode( $last->report, true ) : [],
 			'started_at'   => $first->started_at,
-			'completed_at' => end( $phases )->completed_at,
+			'completed_at' => $last->completed_at,
 		];
+	}
+
+	/**
+	 * List the records a run could not move.
+	 *
+	 * @param string $job_id Job token.
+	 * @return array<int, array{entity: string, source_id: int, reason: string}>
+	 */
+	public function get_not_moved( string $job_id ): array {
+		$rows = [];
+
+		foreach ( MigrationPhase::find_for_job( $job_id ) as $phase ) {
+			foreach ( $phase->decode_error_details() as $group ) {
+				foreach ( $group['is_error'] ? $group['source_ids'] : [] as $source_id ) {
+					$rows[] = [
+						'entity'    => $phase->entity,
+						'source_id' => $source_id,
+						'reason'    => $group['message'],
+					];
+				}
+			}
+		}
+
+		return $rows;
 	}
 
 	/**
@@ -357,6 +385,11 @@ class MigrationService {
 		if ( self::FINALIZE_PHASE === $phase->entity ) {
 			$writer = new FinalizeWriter( $this->key_prefix( $phase->source ), $phase->job_id );
 			$result = $writer->process_batch( $phase->last_source_id, $batch_size );
+
+			if ( $result['done'] ) {
+				$totals = $this->registry->get( $phase->source )?->get_totals() ?? [];
+				$phase->save_report( ( new MigrationTotalsReport( $this->key_prefix( $phase->source ) ) )->compare( $totals ) );
+			}
 
 			return [
 				'processed'     => $result['processed'],
@@ -567,37 +600,8 @@ class MigrationService {
 	/**
 	 * Flush the response and run the Action Scheduler queue synchronously on
 	 * shutdown, so migrations progress immediately on low-traffic sites.
-	 * Same approach as ImportService::kick_queue_runner().
 	 */
 	public function kick_queue_runner(): void {
-		static $registered = false;
-
-		if ( $registered ) {
-			return;
-		}
-
-		$registered = true;
-
-		add_action(
-			'shutdown',
-			static function () {
-				if ( function_exists( 'fastcgi_finish_request' ) ) {
-					// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- best-effort; not all SAPIs support this.
-					@fastcgi_finish_request();
-				}
-
-				if ( ! class_exists( '\ActionScheduler' ) ) {
-					return;
-				}
-
-				try {
-					\ActionScheduler::runner()->run( 'Mission Migration' );
-				} catch ( \Throwable $e ) {
-					// Don't let runner failures surface — AS records them itself.
-					unset( $e );
-				}
-			},
-			PHP_INT_MAX
-		);
+		BackgroundQueue::kick( 'Mission Migration' );
 	}
 }

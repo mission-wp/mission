@@ -7,13 +7,16 @@
 
 namespace MissionDP\Rest\Endpoints;
 
+use MissionDP\Constants\Frequency;
 use MissionDP\Currency\Currency;
 use MissionDP\Email\EmailModule;
 use MissionDP\Models\Donor;
+use MissionDP\Receipts\AnnualStatement;
 use MissionDP\Rest\Args;
 use MissionDP\Rest\RestModule;
 use MissionDP\Rest\Traits\AdminPermissionTrait;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\ScheduleLabels;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
@@ -32,10 +35,12 @@ class EmailTestEndpoint {
 	 *
 	 * @param SettingsService $settings Settings service.
 	 * @param EmailModule     $email    Email module.
+	 * @param AnnualStatement $statements Statement builder, for the sample PDF.
 	 */
 	public function __construct(
 		private SettingsService $settings,
 		private EmailModule $email,
+		private AnnualStatement $statements,
 	) {}
 
 	/**
@@ -112,7 +117,14 @@ class EmailTestEndpoint {
 			);
 		}
 
-		$sent = $email_module->send( $to, $subject, $html );
+		$attachments = [];
+
+		if ( 'annual_statement' === $email_type ) {
+			$statement   = $this->statements->sample( $data['donor'], $data['year'] );
+			$attachments = [ $statement['filename'] => $statement['pdf'] ];
+		}
+
+		$sent = $email_module->send( $to, $subject, $html, attachments: $attachments );
 
 		if ( ! $sent ) {
 			return new WP_Error(
@@ -144,12 +156,11 @@ class EmailTestEndpoint {
 			]
 		);
 
-		$base = [
+		$base = ScheduleLabels::for_email( Frequency::MONTHLY ) + [
 			'donor'                  => $donor,
 			'amount_formatted'       => Currency::format_amount( 5000, $currency ),
 			'date_formatted'         => wp_date( get_option( 'date_format' ) ),
 			'campaign_name'          => __( 'General Fund', 'mission-donation-platform' ),
-			'frequency_label'        => __( 'Monthly', 'mission-donation-platform' ),
 			'next_renewal_formatted' => wp_date( get_option( 'date_format' ), strtotime( '+1 month' ) ),
 		];
 
@@ -181,6 +192,13 @@ class EmailTestEndpoint {
 				$base['tribute_type_label'] = __( 'in memory of', 'mission-donation-platform' );
 				$base['honoree_name']       = 'Robert Johnson';
 				$base['message']            = __( 'Forever in our hearts.', 'mission-donation-platform' );
+				break;
+
+			case 'annual_statement':
+				$base['year']             = (int) current_time( 'Y' ) - 1;
+				$base['amount_formatted'] = Currency::format_amount( Currency::major_to_minor( 150, $currency ), $currency );
+				$base['organization']     = $this->settings->get( 'org_name', get_bloginfo( 'name' ) );
+				$base['statements_url']   = $this->email->get_statements_url();
 				break;
 
 			case 'p2p_fundraiser_approved':

@@ -10,8 +10,11 @@ namespace MissionDP\Reporting;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Custom-table layer; direct $wpdb is required. Identifiers use %i and values use %s/%d throughout.
 // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Reporting queries assemble SQL from literal fragments + the SearchClauseBuilder helper (whose placeholders are matched in $where_args) and whitelisted ASC/DESC direction strings.
 
+use MissionDP\Database\DataStore\DonorDataStore;
 use MissionDP\Database\SearchClauseBuilder;
+use MissionDP\Models\Donor;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\Schedule;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -58,6 +61,27 @@ class ReportingService {
 	 */
 	private function is_test_mode(): bool {
 		return (bool) $this->settings->get( 'test_mode' );
+	}
+
+	/**
+	 * Get the site's currency code, in lowercase like stored donations.
+	 *
+	 * @return string
+	 */
+	public function site_currency(): string {
+		return strtolower( (string) $this->settings->get( 'currency', 'USD' ) );
+	}
+
+	/**
+	 * Get the prepare() args for DonorDataStore::OTHER_CURRENCIES_JOIN.
+	 *
+	 * @param bool $is_test Whether to look at test donations.
+	 * @return array{0: string, 1: int, 2: string}
+	 */
+	private function other_currencies_args( bool $is_test ): array {
+		global $wpdb;
+
+		return [ $wpdb->prefix . 'missiondp_transactions', (int) $is_test, $this->site_currency() ];
 	}
 
 	/**
@@ -131,7 +155,92 @@ class ReportingService {
 	}
 
 	/**
-	 * Get donor summary stats.
+	 * Get what a donor has given in each currency.
+	 *
+	 * @param Donor     $donor   The donor.
+	 * @param bool|null $is_test Override test mode (null = use settings).
+	 * @return array{totals: array<string, int>, averages: array<string, int>} Keyed by currency code, the site's own first.
+	 */
+	public function donor_giving( Donor $donor, ?bool $is_test = null ): array {
+		return $this->donors_giving( [ $donor ], $is_test )[ $donor->id ];
+	}
+
+	/**
+	 * Get what each donor has given in each currency.
+	 *
+	 * Donors can be imported with a total but no donations behind it. The part of
+	 * a stored total that donations don't explain counts as the site's currency.
+	 *
+	 * @param Donor[]   $donors  Donors.
+	 * @param bool|null $is_test Override test mode (null = use settings).
+	 * @return array<int, array{totals: array<string, int>, averages: array<string, int>}> Keyed by donor ID.
+	 */
+	public function donors_giving( array $donors, ?bool $is_test = null ): array {
+		global $wpdb;
+
+		if ( ! $donors ) {
+			return [];
+		}
+
+		$is_test   ??= $this->is_test_mode();
+		$site        = strtoupper( $this->site_currency() );
+		$ids         = array_map( static fn( Donor $donor ): int => (int) $donor->id, $donors );
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		$net         = self::TX_NET_AMOUNT_SQL;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT donor_id, currency, SUM({$net}) AS total, COUNT(*) AS donations
+				FROM %i
+				WHERE donor_id IN ( {$placeholder} ) AND status = 'completed' AND is_test = %d
+				GROUP BY donor_id, currency
+				ORDER BY currency ASC",
+				$wpdb->prefix . 'missiondp_transactions',
+				...[ ...$ids, (int) $is_test ]
+			),
+			ARRAY_A
+		);
+
+		$given = [];
+		foreach ( $rows ?: [] as $row ) {
+			$given[ (int) $row['donor_id'] ][ strtoupper( $row['currency'] ) ] = [
+				'total' => (int) $row['total'],
+				'count' => (int) $row['donations'],
+			];
+		}
+
+		$giving = [];
+		foreach ( $donors as $donor ) {
+			$by_currency = $given[ $donor->id ] ?? [];
+			$total       = $is_test ? $donor->test_total_donated : $donor->total_donated;
+			$count       = $is_test ? $donor->test_transaction_count : $donor->transaction_count;
+
+			$site_total = ( $by_currency[ $site ]['total'] ?? 0 ) + max( 0, $total - array_sum( array_column( $by_currency, 'total' ) ) );
+			$site_count = ( $by_currency[ $site ]['count'] ?? 0 ) + max( 0, $count - array_sum( array_column( $by_currency, 'count' ) ) );
+
+			// Added first so the site's currency leads.
+			$by_currency = [
+				$site => [
+					'total' => $site_total,
+					'count' => $site_count,
+				],
+			] + $by_currency;
+			$by_currency = array_filter( $by_currency, static fn( array $row ): bool => $row['total'] > 0 );
+
+			$giving[ $donor->id ] = [
+				'totals'   => array_map( static fn( array $row ): int => $row['total'], $by_currency ),
+				'averages' => array_map(
+					static fn( array $row ): int => (int) round( $row['total'] / $row['count'] ),
+					array_filter( $by_currency, static fn( array $row ): bool => $row['count'] > 0 )
+				),
+			];
+		}
+
+		return $giving;
+	}
+
+	/**
+	 * Get donor summary stats. Amounts cover the site's currency only.
 	 *
 	 * @return array{total_donors: int, top_donor_name: string, top_donor_total: int, average_donated: int, repeat_donors: int}
 	 */
@@ -146,23 +255,30 @@ class ReportingService {
 			$wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE %i > 0', $table, $count_col )
 		);
 
+		$other_currencies = $this->other_currencies_args( $this->is_test_mode() );
+
 		$top_donor = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT first_name, last_name, %i AS top_donated FROM %i WHERE %i > 0 ORDER BY %i DESC LIMIT 1',
+				'SELECT d.first_name, d.last_name, d.%i - COALESCE(oc.total, 0) AS top_donated
+				FROM %i AS d' . DonorDataStore::OTHER_CURRENCIES_JOIN . '
+				WHERE d.%i > 0 AND d.%i > COALESCE(oc.total, 0)
+				ORDER BY top_donated DESC LIMIT 1',
 				$donated_col,
 				$table,
-				$count_col,
-				$donated_col
+				...[ ...$other_currencies, $count_col, $donated_col ]
 			),
 			ARRAY_A
 		);
 
+		// Donors who only gave in another currency would drag the average down.
 		$average_donated = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				'SELECT COALESCE(AVG(%i), 0) FROM %i WHERE %i > 0',
+				'SELECT COALESCE(AVG(d.%i - COALESCE(oc.total, 0)), 0)
+				FROM %i AS d' . DonorDataStore::OTHER_CURRENCIES_JOIN . '
+				WHERE d.%i > 0 AND ( oc.donor_id IS NULL OR d.%i > oc.total )',
 				$donated_col,
 				$table,
-				$count_col
+				...[ ...$other_currencies, $count_col, $donated_col ]
 			)
 		);
 
@@ -190,11 +306,13 @@ class ReportingService {
 	/**
 	 * Get detail stats for a single donor (is_recurring, is_top_donor).
 	 *
-	 * @param \MissionDP\Models\Donor $donor   The donor.
-	 * @param bool|null             $is_test Override test mode (null = use settings).
+	 * Top donors are ranked by what they gave in the site's currency.
+	 *
+	 * @param Donor     $donor   The donor.
+	 * @param bool|null $is_test Override test mode (null = use settings).
 	 * @return array{is_recurring: bool, is_top_donor: bool}
 	 */
-	public function donor_detail_stats( \MissionDP\Models\Donor $donor, ?bool $is_test = null ): array {
+	public function donor_detail_stats( Donor $donor, ?bool $is_test = null ): array {
 		global $wpdb;
 
 		$test_mode   = $is_test ?? $this->is_test_mode();
@@ -203,8 +321,7 @@ class ReportingService {
 		$donated_col = $test_mode ? 'test_total_donated' : 'total_donated';
 		$count_col   = $test_mode ? 'test_transaction_count' : 'transaction_count';
 
-		$donor_donated = $test_mode ? $donor->test_total_donated : $donor->total_donated;
-		$donor_count   = $test_mode ? $donor->test_transaction_count : $donor->transaction_count;
+		$donor_donated = $this->donor_giving( $donor, $test_mode )['totals'][ strtoupper( $this->site_currency() ) ] ?? 0;
 
 		$has_sub = (bool) $wpdb->get_var(
 			$wpdb->prepare( 'SELECT 1 FROM %i WHERE donor_id = %d AND status = \'active\' AND is_test = %d LIMIT 1', $sub_table, $donor->id, (int) $test_mode )
@@ -215,14 +332,13 @@ class ReportingService {
 		);
 		$is_top       = false;
 
-		if ( $total_donors > 0 && $donor_count > 0 ) {
+		if ( $total_donors > 0 && $donor_donated > 0 ) {
 			$rank   = (int) $wpdb->get_var(
 				$wpdb->prepare(
-					'SELECT COUNT(*) FROM %i WHERE %i > %d AND %i > 0',
+					'SELECT COUNT(*) FROM %i AS d' . DonorDataStore::OTHER_CURRENCIES_JOIN . '
+					WHERE d.%i - COALESCE(oc.total, 0) > %d AND d.%i > 0',
 					$donor_table,
-					$donated_col,
-					$donor_donated,
-					$count_col
+					...[ ...$this->other_currencies_args( $test_mode ), $donated_col, $donor_donated, $count_col ]
 				)
 			);
 			$is_top = $rank < max( 1, (int) ceil( $total_donors * 0.1 ) );
@@ -808,39 +924,33 @@ class ReportingService {
 		$is_test     = (int) $this->is_test_mode();
 		$month_start = $this->month_start( 'this' );
 
-		$mrr = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COALESCE(SUM(CASE frequency
-					WHEN \'weekly\' THEN amount * 52 / 12
-					WHEN \'monthly\' THEN amount
-					WHEN \'quarterly\' THEN amount / 3
-					WHEN \'annually\' THEN amount / 12
-					ELSE amount
-				END), 0)
-				FROM %i
-				WHERE status = \'active\' AND is_test = %d',
-				$table,
-				$is_test
+		$mrr = $this->monthly_total(
+			$wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT frequency, SUM( amount ) AS amount
+					FROM %i
+					WHERE status = \'active\' AND is_test = %d
+					GROUP BY frequency',
+					$table,
+					$is_test
+				)
 			)
 		);
 
-		$prev_mrr = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COALESCE(SUM(CASE frequency
-					WHEN \'weekly\' THEN amount * 52 / 12
-					WHEN \'monthly\' THEN amount
-					WHEN \'quarterly\' THEN amount / 3
-					WHEN \'annually\' THEN amount / 12
-					ELSE amount
-				END), 0)
-				FROM %i
-				WHERE is_test = %d
-					AND date_created < %s
-					AND (status = \'active\' OR (status = \'cancelled\' AND date_cancelled >= %s))',
-				$table,
-				$is_test,
-				$month_start,
-				$month_start
+		$prev_mrr = $this->monthly_total(
+			$wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT frequency, SUM( amount ) AS amount
+					FROM %i
+					WHERE is_test = %d
+						AND date_created < %s
+						AND (status = \'active\' OR (status = \'cancelled\' AND date_cancelled >= %s))
+					GROUP BY frequency',
+					$table,
+					$is_test,
+					$month_start,
+					$month_start
+				)
 			)
 		);
 
@@ -872,20 +982,17 @@ class ReportingService {
 			)
 		);
 
-		$churned_mrr = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COALESCE(SUM(CASE frequency
-					WHEN \'weekly\' THEN amount * 52 / 12
-					WHEN \'monthly\' THEN amount
-					WHEN \'quarterly\' THEN amount / 3
-					WHEN \'annually\' THEN amount / 12
-					ELSE amount
-				END), 0)
-				FROM %i
-				WHERE status = \'cancelled\' AND is_test = %d AND date_cancelled >= %s',
-				$table,
-				$is_test,
-				$month_start
+		$churned_mrr = $this->monthly_total(
+			$wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT frequency, SUM( amount ) AS amount
+					FROM %i
+					WHERE status = \'cancelled\' AND is_test = %d AND date_cancelled >= %s
+					GROUP BY frequency',
+					$table,
+					$is_test,
+					$month_start
+				)
 			)
 		);
 
@@ -900,6 +1007,22 @@ class ReportingService {
 			'churned'         => $churned,
 			'churned_mrr'     => $churned_mrr,
 		];
+	}
+
+	/**
+	 * Add up what subscriptions bring in per month.
+	 *
+	 * @param object[]|null $rows Rows with a `frequency` and the `amount` it adds up to.
+	 * @return int Amount per month, in minor units.
+	 */
+	private function monthly_total( ?array $rows ): int {
+		$total = 0.0;
+
+		foreach ( $rows ?? [] as $row ) {
+			$total += Schedule::per_month( (int) $row->amount, $row->frequency );
+		}
+
+		return (int) round( $total );
 	}
 
 	/**
@@ -1346,14 +1469,14 @@ class ReportingService {
 	 * Groups completed donations by calendar year in the site's timezone, less refunds.
 	 *
 	 * @param int $donor_id Donor ID.
-	 * @return array<int, array{year: int, total: int, count: int}>
+	 * @return array<int, array{year: int, totals: array<string, int>, count: int}> Totals are keyed by currency code.
 	 */
 	public function donor_annual_summary( int $donor_id, bool $is_test = false ): array {
 		global $wpdb;
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT date_completed, amount - LEAST(amount_refunded, amount) AS net_amount
+				'SELECT date_completed, currency, amount - LEAST(amount_refunded, amount) AS net_amount
 				FROM %i
 				WHERE donor_id = %d AND status = \'completed\' AND is_test = %d AND date_completed IS NOT NULL
 					AND amount > amount_refunded
@@ -1369,14 +1492,16 @@ class ReportingService {
 
 		foreach ( $rows ?: [] as $row ) {
 			$year             = (int) get_date_from_gmt( $row['date_completed'], 'Y' );
+			$currency         = strtoupper( $row['currency'] );
 			$years[ $year ] ??= [
-				'year'  => $year,
-				'total' => 0,
-				'count' => 0,
+				'year'   => $year,
+				'totals' => [],
+				'count'  => 0,
 			];
 
-			$years[ $year ]['total'] += (int) $row['net_amount'];
+			$years[ $year ]['totals'][ $currency ] = ( $years[ $year ]['totals'][ $currency ] ?? 0 ) + (int) $row['net_amount'];
 			++$years[ $year ]['count'];
+			ksort( $years[ $year ]['totals'] );
 		}
 
 		return array_values( $years );
@@ -1399,10 +1524,9 @@ class ReportingService {
 	 *         payment_gateway: string,
 	 *         date_completed: string
 	 *     }>,
-	 *     total: int,
-	 *     count: int,
-	 *     currency: string
-	 * }
+	 *     totals: array<string, int>,
+	 *     count: int
+	 * } Totals are keyed by currency code.
 	 */
 	public function donor_annual_receipt_data( int $donor_id, int $year, bool $is_test = false ): array {
 		global $wpdb;
@@ -1434,44 +1558,169 @@ class ReportingService {
 				$cam_table,
 				$donor_id,
 				$test_flag,
-				get_gmt_from_date( "{$year}-01-01 00:00:00" ),
-				get_gmt_from_date( ( $year + 1 ) . '-01-01 00:00:00' )
+				...self::year_bounds( $year )
 			),
 			ARRAY_A
 		);
 
-		if ( ! $rows ) {
-			return [
-				'transactions' => [],
-				'total'        => 0,
-				'count'        => 0,
-				'currency'     => '',
-			];
-		}
-
-		$total        = 0;
+		$totals       = [];
 		$transactions = [];
 
-		foreach ( $rows as $row ) {
-			$amount = (int) $row['amount'];
-			$total += $amount;
+		foreach ( $rows ?: [] as $row ) {
+			$amount   = (int) $row['amount'];
+			$currency = strtoupper( $row['currency'] );
+
+			$totals[ $currency ] = ( $totals[ $currency ] ?? 0 ) + $amount;
 
 			$transactions[] = [
 				'id'              => (int) $row['id'],
 				'amount'          => $amount,
-				'currency'        => $row['currency'],
+				'currency'        => $currency,
 				'campaign_name'   => $row['campaign_name'],
 				'payment_gateway' => $row['payment_gateway'],
 				'date_completed'  => $row['date_completed'],
 			];
 		}
 
+		ksort( $totals );
+
 		return [
 			'transactions' => $transactions,
-			'total'        => $total,
+			'totals'       => $totals,
 			'count'        => count( $transactions ),
-			'currency'     => $transactions[0]['currency'] ?? '',
 		];
+	}
+
+	/**
+	 * Get the GMT start of a calendar year and of the next one, in the site's timezone.
+	 *
+	 * @param int $year Calendar year.
+	 * @return array{0: string, 1: string}
+	 */
+	public static function year_bounds( int $year ): array {
+		return [
+			get_gmt_from_date( "{$year}-01-01 00:00:00" ),
+			get_gmt_from_date( ( $year + 1 ) . '-01-01 00:00:00' ),
+		];
+	}
+
+	/**
+	 * Get the calendar years with donations, newest first.
+	 *
+	 * @param bool $is_test Whether to look at test donations.
+	 * @return int[] Every year from the first donation to the last.
+	 */
+	public function donation_years( bool $is_test = false ): array {
+		global $wpdb;
+
+		$range = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT MIN(date_completed) AS first_date, MAX(date_completed) AS last_date
+				FROM %i
+				WHERE status = 'completed' AND is_test = %d AND amount > amount_refunded",
+				$wpdb->prefix . 'missiondp_transactions',
+				$is_test ? 1 : 0
+			),
+			ARRAY_A
+		);
+
+		if ( empty( $range['first_date'] ) ) {
+			return [];
+		}
+
+		return range(
+			(int) get_date_from_gmt( $range['last_date'], 'Y' ),
+			(int) get_date_from_gmt( $range['first_date'], 'Y' )
+		);
+	}
+
+	/**
+	 * Count who gave in a year and where their year-end statements stand.
+	 *
+	 * "Ready" donors are the ones Statement::queue_year() would queue.
+	 *
+	 * @param int  $year    Calendar year.
+	 * @param bool $is_test Whether to count test donations.
+	 * @return array{donors: int, ready: int, sent: int, opted_out: int}
+	 */
+	public function annual_statement_counts( int $year, bool $is_test = false ): array {
+		global $wpdb;
+
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT
+					COUNT(DISTINCT d.id) AS donors,
+					COUNT(DISTINCT CASE WHEN s.status = 'sent' THEN d.id END) AS sent,
+					COUNT(DISTINCT CASE WHEN ( s.id IS NULL OR s.status = 'failed' ) AND m.meta_value = '0' THEN d.id END) AS opted_out,
+					COUNT(DISTINCT CASE WHEN ( s.id IS NULL OR s.status = 'failed' )
+						AND d.email <> ''
+						AND ( m.meta_value IS NULL OR m.meta_value <> '0' ) THEN d.id END) AS ready
+				FROM %i t
+				INNER JOIN %i d ON d.id = t.donor_id
+				LEFT JOIN %i m ON m.missiondp_donor_id = d.id AND m.meta_key = 'email_annual_reminder'
+				LEFT JOIN %i s ON s.donor_id = d.id AND s.tax_year = %d
+				WHERE t.status = 'completed'
+					AND t.is_test = %d
+					AND t.amount > t.amount_refunded
+					AND t.date_completed >= %s
+					AND t.date_completed < %s",
+				$wpdb->prefix . 'missiondp_transactions',
+				$wpdb->prefix . 'missiondp_donors',
+				$wpdb->prefix . 'missiondp_donormeta',
+				$wpdb->prefix . 'missiondp_statements',
+				$year,
+				$is_test ? 1 : 0,
+				...self::year_bounds( $year )
+			),
+			ARRAY_A
+		);
+
+		return [
+			'donors'    => (int) ( $row['donors'] ?? 0 ),
+			'ready'     => (int) ( $row['ready'] ?? 0 ),
+			'sent'      => (int) ( $row['sent'] ?? 0 ),
+			'opted_out' => (int) ( $row['opted_out'] ?? 0 ),
+		];
+	}
+
+	/**
+	 * Page through the donors who gave in a year, by ID.
+	 *
+	 * @param int  $year     Calendar year.
+	 * @param bool $is_test  Whether to look at test donations.
+	 * @param int  $after_id Only return IDs above this one.
+	 * @param int  $limit    Maximum number to return.
+	 * @return int[]
+	 */
+	public function annual_donor_ids( int $year, bool $is_test, int $after_id, int $limit ): array {
+		global $wpdb;
+
+		[ $start, $end ] = self::year_bounds( $year );
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT d.id
+				FROM %i t
+				INNER JOIN %i d ON d.id = t.donor_id
+				WHERE t.status = 'completed'
+					AND t.is_test = %d
+					AND t.amount > t.amount_refunded
+					AND t.date_completed >= %s
+					AND t.date_completed < %s
+					AND d.id > %d
+				ORDER BY d.id ASC
+				LIMIT %d",
+				$wpdb->prefix . 'missiondp_transactions',
+				$wpdb->prefix . 'missiondp_donors',
+				$is_test ? 1 : 0,
+				$start,
+				$end,
+				$after_id,
+				$limit
+			)
+		);
+
+		return array_map( 'intval', $ids );
 	}
 
 	/**

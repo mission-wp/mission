@@ -29,13 +29,13 @@ class TouchedEntities {
 	/**
 	 * Accumulate distinct touched IDs for a bucket.
 	 *
-	 * @param string $bucket 'donors' or 'campaigns'.
+	 * @param string $bucket 'donors', 'campaigns' or 'subscriptions'.
 	 * @param int[]  $ids    Touched IDs.
 	 */
 	public function track_many( string $bucket, array $ids ): void {
 		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
 
-		if ( empty( $ids ) || ! in_array( $bucket, [ 'donors', 'campaigns' ], true ) ) {
+		if ( empty( $ids ) || ! in_array( $bucket, [ 'donors', 'campaigns', 'subscriptions' ], true ) ) {
 			return;
 		}
 
@@ -43,10 +43,7 @@ class TouchedEntities {
 		$existing = get_transient( $key );
 
 		if ( ! is_array( $existing ) ) {
-			$existing = [
-				'donors'    => [],
-				'campaigns' => [],
-			];
+			$existing = [];
 		}
 
 		$existing[ $bucket ] = array_values( array_unique( array_merge( $existing[ $bucket ] ?? [], $ids ) ) );
@@ -55,7 +52,20 @@ class TouchedEntities {
 	}
 
 	/**
+	 * Get the touched IDs of a bucket.
+	 *
+	 * @param string $bucket 'donors', 'campaigns' or 'subscriptions'.
+	 * @return int[]
+	 */
+	public function get( string $bucket ): array {
+		$touched = get_transient( $this->transient_key() );
+
+		return is_array( $touched ) ? $touched[ $bucket ] ?? [] : [];
+	}
+
+	/**
 	 * Rebuild aggregates for every touched donor and campaign, then clear.
+	 * Nobody is congratulated on old donations.
 	 *
 	 * Idempotent — running it twice produces the same result.
 	 */
@@ -70,8 +80,15 @@ class TouchedEntities {
 			Donor::recompute_aggregates( (int) $donor_id );
 		}
 
-		foreach ( $touched['campaigns'] ?? [] as $campaign_id ) {
-			Campaign::recompute_aggregates( (int) $campaign_id );
+		$stay_quiet = static fn(): bool => false;
+		add_filter( 'mission_announce_campaign_milestones', $stay_quiet );
+
+		try {
+			foreach ( $touched['campaigns'] ?? [] as $campaign_id ) {
+				Campaign::recompute_aggregates( (int) $campaign_id );
+			}
+		} finally {
+			remove_filter( 'mission_announce_campaign_milestones', $stay_quiet );
 		}
 
 		$this->clear();

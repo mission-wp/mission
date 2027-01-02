@@ -14,6 +14,7 @@ use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
 use MissionDP\Models\Tribute;
+use MissionDP\Subscriptions\ScheduleLabels;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,18 +22,6 @@ defined( 'ABSPATH' ) || exit;
  * Admin notification listener class.
  */
 class AdminNotificationListener {
-
-	/**
-	 * Frequency labels for email content.
-	 *
-	 * @var array<string, string>
-	 */
-	private const FREQUENCY_LABELS = [
-		Frequency::WEEKLY    => 'Weekly',
-		Frequency::MONTHLY   => 'Monthly',
-		Frequency::QUARTERLY => 'Quarterly',
-		Frequency::ANNUALLY  => 'Annually',
-	];
 
 	/**
 	 * Admin notifier service.
@@ -74,6 +63,8 @@ class AdminNotificationListener {
 		add_action( 'mission_subscription_status_pending_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
 		add_action( 'mission_subscription_status_paused_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
 		add_action( 'mission_subscription_status_past_due_to_cancelled', [ $this, 'on_subscription_cancelled' ] );
+
+		add_action( 'mission_subscription_payment_limit_reached', [ $this, 'on_payment_limit_reached' ] );
 
 		add_action( 'mission_campaign_milestone_reached', [ $this, 'on_campaign_milestone' ], 10, 3 );
 
@@ -179,9 +170,9 @@ class AdminNotificationListener {
 		$campaign         = $subscription->campaign();
 		$amount_formatted = $this->email->format_amount( $subscription->total_amount, $subscription->currency );
 		$donor_name       = trim( $donor->first_name . ' ' . $donor->last_name ) ?: $donor->email;
-		$frequency_label  = self::FREQUENCY_LABELS[ $subscription->frequency ] ?? $subscription->frequency;
+		$schedule         = ScheduleLabels::for_email( $subscription->frequency );
 
-		$data = [
+		$data = $schedule + [
 			'subscription'     => $subscription,
 			'donor'            => $donor,
 			'donor_name'       => $donor_name,
@@ -189,7 +180,6 @@ class AdminNotificationListener {
 			'date_formatted'   => wp_date( get_option( 'date_format' ) ),
 			'campaign_name'    => $campaign?->title,
 			'donation_type'    => 'recurring',
-			'frequency_label'  => $frequency_label,
 			'admin_url'        => admin_url( 'admin.php?page=mission-donation-platform-transactions&subscription=' . $subscription->id ),
 		];
 
@@ -197,7 +187,7 @@ class AdminNotificationListener {
 			/* translators: 1: formatted amount, 2: frequency (e.g. "Monthly"), 3: donor name */
 			__( 'New recurring donation: %1$s/%2$s from %3$s', 'mission-donation-platform' ),
 			$amount_formatted,
-			strtolower( $frequency_label ),
+			strtolower( $schedule['frequency_label'] ),
 			$donor_name,
 		);
 
@@ -213,16 +203,16 @@ class AdminNotificationListener {
 	 */
 	public function on_subscription_renewed( Subscription $subscription, Transaction $transaction ): void {
 		$donor = $subscription->donor();
-		if ( ! $donor ) {
+		if ( ! $donor || $transaction->is_catching_up() ) {
 			return;
 		}
 
 		$campaign         = $subscription->campaign();
 		$amount_formatted = $this->email->format_amount( $transaction->amount, $transaction->currency );
 		$donor_name       = trim( $donor->first_name . ' ' . $donor->last_name ) ?: $donor->email;
-		$frequency_label  = self::FREQUENCY_LABELS[ $subscription->frequency ] ?? $subscription->frequency;
+		$schedule         = ScheduleLabels::for_email( $subscription->frequency );
 
-		$data = [
+		$data = $schedule + [
 			'subscription'     => $subscription,
 			'transaction'      => $transaction,
 			'donor'            => $donor,
@@ -230,7 +220,6 @@ class AdminNotificationListener {
 			'amount_formatted' => $amount_formatted,
 			'date_formatted'   => wp_date( get_option( 'date_format' ), strtotime( $transaction->date_completed ?: $transaction->date_created ) ),
 			'campaign_name'    => $campaign?->title,
-			'frequency_label'  => $frequency_label,
 			'admin_url'        => admin_url( 'admin.php?page=mission-donation-platform-transactions&transaction=' . $transaction->id ),
 		];
 
@@ -307,16 +296,15 @@ class AdminNotificationListener {
 		$campaign         = $subscription->campaign();
 		$amount_formatted = $this->email->format_amount( $subscription->total_amount, $subscription->currency );
 		$donor_name       = trim( $donor->first_name . ' ' . $donor->last_name ) ?: $donor->email;
-		$frequency_label  = self::FREQUENCY_LABELS[ $subscription->frequency ] ?? $subscription->frequency;
+		$schedule         = ScheduleLabels::for_email( $subscription->frequency );
 
-		$data = [
+		$data = $schedule + [
 			'subscription'     => $subscription,
 			'donor'            => $donor,
 			'donor_name'       => $donor_name,
 			'amount_formatted' => $amount_formatted,
 			'date_formatted'   => wp_date( get_option( 'date_format' ) ),
 			'campaign_name'    => $campaign?->title,
-			'frequency_label'  => $frequency_label,
 			'admin_url'        => admin_url( 'admin.php?page=mission-donation-platform-transactions&subscription=' . $subscription->id ),
 		];
 
@@ -345,16 +333,15 @@ class AdminNotificationListener {
 		$campaign         = $subscription->campaign();
 		$amount_formatted = $this->email->format_amount( $subscription->total_amount, $subscription->currency );
 		$donor_name       = trim( $donor->first_name . ' ' . $donor->last_name ) ?: $donor->email;
-		$frequency_label  = self::FREQUENCY_LABELS[ $subscription->frequency ] ?? $subscription->frequency;
+		$schedule         = ScheduleLabels::for_email( $subscription->frequency );
 
-		$data = [
+		$data = $schedule + [
 			'subscription'      => $subscription,
 			'donor'             => $donor,
 			'donor_name'        => $donor_name,
 			'amount_formatted'  => $amount_formatted,
 			'date_formatted'    => wp_date( get_option( 'date_format' ) ),
 			'campaign_name'     => $campaign?->title,
-			'frequency_label'   => $frequency_label,
 			'renewal_count'     => $subscription->renewal_count,
 			'total_renewed_fmt' => $this->email->format_amount( $subscription->total_renewed, $subscription->currency ),
 			'admin_url'         => admin_url( 'admin.php?page=mission-donation-platform-transactions&subscription=' . $subscription->id ),
@@ -364,11 +351,47 @@ class AdminNotificationListener {
 			/* translators: 1: formatted amount, 2: frequency (e.g. "monthly"), 3: donor name */
 			__( 'Subscription cancelled: %1$s/%2$s from %3$s', 'mission-donation-platform' ),
 			$amount_formatted,
-			strtolower( $frequency_label ),
+			strtolower( $schedule['frequency_label'] ),
 			$donor_name,
 		);
 
 		$this->notifier->notify( 'admin_subscription_cancelled', $subject, $data );
+	}
+
+	/**
+	 * Remind admins to cancel a subscription that took its last agreed payment.
+	 *
+	 * @param Subscription $subscription The subscription.
+	 * @return void
+	 */
+	public function on_payment_limit_reached( Subscription $subscription ): void {
+		$donor = $subscription->donor();
+		if ( ! $donor ) {
+			return;
+		}
+
+		$agreed     = (int) $subscription->get_meta( '_givewp_bill_times' );
+		$donor_name = $donor->full_name() ?: $donor->email;
+
+		$data = ScheduleLabels::for_email( $subscription->frequency ) + [
+			'subscription'     => $subscription,
+			'donor'            => $donor,
+			'donor_name'       => $donor_name,
+			'amount_formatted' => $this->email->format_amount( $subscription->total_amount, $subscription->currency ),
+			'payments_agreed'  => $agreed,
+			'payments_made'    => $agreed - $subscription->payments_left(),
+			'next_payment'     => wp_date( get_option( 'date_format' ), strtotime( $subscription->date_next_renewal ) ),
+			'stripe_url'       => $subscription->stripe_url(),
+			'admin_url'        => admin_url( 'admin.php?page=mission-donation-platform-subscriptions&subscription_id=' . $subscription->id ),
+		];
+
+		$subject = sprintf(
+			/* translators: %s: donor name */
+			__( 'Action needed: cancel the recurring donation from %s', 'mission-donation-platform' ),
+			$donor_name,
+		);
+
+		$this->notifier->notify( 'admin_payment_limit_reached', $subject, $data );
 	}
 
 	/**

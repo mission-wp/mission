@@ -46,6 +46,22 @@ test.describe( 'Donation Form: Tips', () => {
     );
   } );
 
+  test( 'donations above $1,000 start at a 5% tip', async ( { page } ) => {
+    const form = new DonationFormPage( page );
+    await form.goto( url );
+    await form.enterCustomAmount( '1400' );
+    await form.clickContinue();
+
+    const trigger = form.form.locator( '.mission-df-tip-trigger' );
+    const donate = form.form.locator( '.mission-df-donate-btn' );
+    await expect( trigger ).toContainText( '5%' );
+    await expect( donate ).toContainText( '$1,470.00' );
+
+    await form.selectTip( 3 );
+    await expect( trigger ).toContainText( '3%' );
+    await expect( donate ).toContainText( '$1,442.00' );
+  } );
+
   test( 'entering $0 custom tip removes the tip', async ( { page } ) => {
     const form = new DonationFormPage( page );
     await form.goto( url );

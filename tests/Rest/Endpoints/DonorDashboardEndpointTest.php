@@ -616,9 +616,9 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		$this->assertCount( 2, $data );
 		// Ordered DESC — 2026 first.
 		$this->assertSame( 2026, $data[0]['year'] );
-		$this->assertSame( 5000, $data[0]['total'] );
+		$this->assertSame( [ 'USD' => 5000 ], $data[0]['totals'] );
 		$this->assertSame( 2025, $data[1]['year'] );
-		$this->assertSame( 3000, $data[1]['total'] );
+		$this->assertSame( [ 'USD' => 3000 ], $data[1]['totals'] );
 	}
 
 	// -------------------------------------------------------------------------
@@ -640,7 +640,6 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 
 		// Check preference defaults.
 		$this->assertTrue( $data['preferences']['email_receipts'] );
-		$this->assertTrue( $data['preferences']['email_campaign_updates'] );
 		$this->assertTrue( $data['preferences']['email_annual_reminder'] );
 	}
 
@@ -1164,6 +1163,26 @@ class DonorDashboardEndpointTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame( '-$20.00', $data['refunded'] );
-		$this->assertSame( '$30.00', $data['total'] );
+		$this->assertSame( '$30.00', $data['totals'][0]['amount'] );
+	}
+
+	/**
+	 * A donor cannot download another donor's receipt.
+	 */
+	public function test_transaction_receipt_rejects_another_donor(): void {
+		$transaction = $this->create_transaction( [ 'donor_id' => $this->create_other_donor()->id ] );
+
+		// Sending a PDF ends the request, and the test run with it, so fail here instead.
+		$this->add_tracked_action(
+			'mission_receipt_html',
+			static function () {
+				throw new \RuntimeException( 'The receipt was rendered.' );
+			}
+		);
+
+		$response = $this->dispatch_get( "/mission-donation-platform/v1/donor-dashboard/transactions/{$transaction->id}/receipt" );
+
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'rest_forbidden', $response->as_error()->get_error_code() );
 	}
 }

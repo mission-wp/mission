@@ -180,4 +180,18 @@ class DashboardLabels {
 			$last4
 		);
 	}
+
+	/**
+	 * How a recurring donation is paid when no card details are known.
+	 *
+	 * @param string $gateway Payment gateway.
+	 * @return string
+	 */
+	public static function gateway_label( string $gateway ): string {
+		return match ( $gateway ) {
+			'', 'stripe' => __( 'Card on file', 'mission-donation-platform' ),
+			'paypal'     => 'PayPal',
+			default      => __( 'Arranged with us', 'mission-donation-platform' ),
+		};
+	}
 }

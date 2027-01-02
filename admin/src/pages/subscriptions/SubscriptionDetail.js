@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from '@wordpress/element';
 import { formatDateTime } from '@shared/date';
+import { frequencySuffix } from '@shared/frequency';
 import {
   Button,
   Modal,
@@ -16,14 +17,11 @@ import StatusBadge from '../../components/StatusBadge';
 import ActionsDropdown from '../../components/ActionsDropdown';
 import { MenuIcon } from '../shared/DetailComponents';
 import TransactionDonorCard from '../transactions/TransactionDonorCard';
+import ManagedElsewhereNotice from './ManagedElsewhereNotice';
 import SubscriptionDetailsCard from './SubscriptionDetailsCard';
 import SubscriptionActivityCard from './SubscriptionActivityCard';
 import NotesCard from '../../components/NotesCard';
-import {
-  FREQUENCY_SUFFIXES,
-  SUBSCRIPTION_STATUS,
-  TRANSACTION_STATUS,
-} from '../../constants';
+import { SUBSCRIPTION_STATUS, TRANSACTION_STATUS } from '../../constants';
 
 const ResumeIcon = () => (
   <MenuIcon>
@@ -87,10 +85,16 @@ export default function SubscriptionDetail( { id } ) {
   const handleCancel = async () => {
     setIsCancelling( true );
     try {
-      await apiFetch( {
-        path: `/mission-donation-platform/v1/subscriptions/${ id }/cancel`,
-        method: 'POST',
-      } );
+      const path = `/mission-donation-platform/v1/subscriptions/${ id }`;
+      await apiFetch(
+        subscription.managed_elsewhere
+          ? {
+              path,
+              method: 'PATCH',
+              data: { status: SUBSCRIPTION_STATUS.CANCELLED },
+            }
+          : { path: `${ path }/cancel`, method: 'POST' }
+      );
       setSubscription( ( prev ) => ( {
         ...prev,
         status: SUBSCRIPTION_STATUS.CANCELLED,
@@ -267,7 +271,22 @@ export default function SubscriptionDetail( { id } ) {
   const paymentCount = ( s.transactions || [] ).filter(
     ( t ) => t.status === TRANSACTION_STATUS.COMPLETED
   ).length;
-  const freqSuffix = FREQUENCY_SUFFIXES[ s.frequency ] || '';
+  const freqSuffix = frequencySuffix( s.frequency );
+  const cancelLabel = s.managed_elsewhere
+    ? __( 'Mark as Cancelled', 'mission-donation-platform' )
+    : __( 'Cancel Subscription', 'mission-donation-platform' );
+  const pauseItem =
+    s.status === SUBSCRIPTION_STATUS.PAUSED
+      ? {
+          label: __( 'Resume Subscription', 'mission-donation-platform' ),
+          icon: <ResumeIcon />,
+          onClick: handleResume,
+        }
+      : {
+          label: __( 'Pause Subscription', 'mission-donation-platform' ),
+          icon: <PauseIcon />,
+          onClick: () => setShowPauseModal( true ),
+        };
 
   return (
     <div className="mission-admin-page">
@@ -282,29 +301,11 @@ export default function SubscriptionDetail( { id } ) {
           { hasActions && (
             <ActionsDropdown
               items={ [
-                s.status === SUBSCRIPTION_STATUS.PAUSED
-                  ? {
-                      label: __(
-                        'Resume Subscription',
-                        'mission-donation-platform'
-                      ),
-                      icon: <ResumeIcon />,
-                      onClick: handleResume,
-                    }
-                  : {
-                      label: __(
-                        'Pause Subscription',
-                        'mission-donation-platform'
-                      ),
-                      icon: <PauseIcon />,
-                      onClick: () => setShowPauseModal( true ),
-                    },
-                { divider: true },
+                ...( s.managed_elsewhere
+                  ? []
+                  : [ pauseItem, { divider: true } ] ),
                 {
-                  label: __(
-                    'Cancel Subscription',
-                    'mission-donation-platform'
-                  ),
+                  label: cancelLabel,
                   icon: <CancelIcon />,
                   isDanger: true,
                   onClick: () => setShowCancelModal( true ),
@@ -313,6 +314,10 @@ export default function SubscriptionDetail( { id } ) {
             />
           ) }
         </HStack>
+
+        { s.managed_elsewhere && s.status !== SUBSCRIPTION_STATUS.CANCELLED && (
+          <ManagedElsewhereNotice subscription={ s } />
+        ) }
 
         { /* Two-column grid */ }
         <div className="mission-detail-grid">
@@ -409,16 +414,21 @@ export default function SubscriptionDetail( { id } ) {
 
       { showCancelModal && (
         <Modal
-          title={ __( 'Cancel Subscription', 'mission-donation-platform' ) }
+          title={ cancelLabel }
           onRequestClose={ () => setShowCancelModal( false ) }
           size="small"
         >
           <VStack spacing={ 4 }>
             <Text>
-              { __(
-                'Are you sure you want to cancel this subscription? This will also cancel the subscription on Stripe.',
-                'mission-donation-platform'
-              ) }
+              { s.managed_elsewhere
+                ? __(
+                    "This only updates Mission's records and sends the donor the usual cancellation email. It doesn't stop the payments, so cancel the donation where it is charged first.",
+                    'mission-donation-platform'
+                  )
+                : __(
+                    'Are you sure you want to cancel this subscription? This will also cancel the subscription on Stripe.',
+                    'mission-donation-platform'
+                  ) }
             </Text>
             <HStack justify="flex-end" spacing={ 3 }>
               <Button
@@ -436,7 +446,7 @@ export default function SubscriptionDetail( { id } ) {
                 onClick={ handleCancel }
                 __next40pxDefaultSize
               >
-                { __( 'Cancel Subscription', 'mission-donation-platform' ) }
+                { cancelLabel }
               </Button>
             </HStack>
           </VStack>

@@ -131,10 +131,11 @@ class DonorsEndpoint {
 		}
 
 		$query_args = [
-			'per_page' => $per_page,
-			'page'     => $page,
-			'orderby'  => $orderby,
-			'order'    => $order,
+			'per_page'       => $per_page,
+			'page'           => $page,
+			'orderby'        => $orderby,
+			'order'          => $order,
+			'total_currency' => $this->reporting->site_currency(),
 		];
 
 		if ( $search ) {
@@ -144,7 +145,8 @@ class DonorsEndpoint {
 		$donors = Donor::query( $query_args );
 		$total  = Donor::count( $query_args );
 
-		$items = array_map( [ $this, 'prepare_donor' ], $donors );
+		$giving = $this->reporting->donors_giving( $donors );
+		$items  = array_map( fn( Donor $donor ): array => $this->prepare_donor( $donor, $giving[ $donor->id ] ), $donors );
 
 		$total_pages = $per_page > 0 ? (int) ceil( $total / $per_page ) : 0;
 
@@ -330,10 +332,11 @@ class DonorsEndpoint {
 	/**
 	 * Prepare a donor model for REST response.
 	 *
-	 * @param Donor $donor Donor model.
+	 * @param Donor $donor  Donor model.
+	 * @param array $giving Totals and averages from ReportingService::donors_giving().
 	 * @return array<string, mixed>
 	 */
-	private function prepare_donor( Donor $donor ): array {
+	private function prepare_donor( Donor $donor, array $giving ): array {
 		$agg = $this->get_donor_aggregate( $donor );
 
 		return [
@@ -349,6 +352,8 @@ class DonorsEndpoint {
 			'zip'               => $donor->zip,
 			'country'           => $donor->country,
 			'total_donated'     => $agg['total_donated'],
+			'totals'            => $giving['totals'],
+			'averages'          => $giving['averages'],
 			'transaction_count' => $agg['transaction_count'],
 			'last_transaction'  => $agg['last_transaction'],
 			'date_created'      => $donor->date_created,
@@ -363,7 +368,7 @@ class DonorsEndpoint {
 	 * @return array<string, mixed>
 	 */
 	private function prepare_donor_detail( Donor $donor ): array {
-		$data = $this->prepare_donor( $donor );
+		$data = $this->prepare_donor( $donor, $this->reporting->donor_giving( $donor ) );
 		$agg  = $this->get_donor_aggregate( $donor );
 
 		$data['first_transaction'] = $agg['first_transaction'];

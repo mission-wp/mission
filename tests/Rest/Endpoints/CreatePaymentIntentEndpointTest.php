@@ -10,6 +10,7 @@ namespace MissionDP\Tests\Rest\Endpoints;
 use MissionDP\Database\DatabaseModule;
 use MissionDP\Models\ActivityLog;
 use MissionDP\Models\Campaign;
+use MissionDP\Models\Fundraiser;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Transaction;
 use MissionDP\Models\Tribute;
@@ -747,6 +748,38 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$this->assertNull( $txn->campaign_id );
 	}
 
+	/**
+	 * Test an ended campaign refuses donations, however they reach it, before anyone is charged.
+	 */
+	public function test_ended_campaign_refuses_donations(): void {
+		$campaign         = Campaign::find( $this->campaign_id );
+		$campaign->status = Campaign::STATUS_ENDED;
+		$campaign->save();
+
+		$fundraiser = new Fundraiser(
+			[
+				'campaign_id' => $campaign->id,
+				'donor_id'    => 1,
+				'status'      => Fundraiser::STATUS_ACTIVE,
+			]
+		);
+		$fundraiser->save();
+
+		foreach ( [ [], [ 'campaign_id' => 0, 'fundraiser_id' => $fundraiser->id ] ] as $params ) {
+			$response = $this->make_request( $params );
+
+			$this->assertSame( 400, $response->get_status() );
+			$this->assertSame( 'campaign_closed', $response->get_data()['code'] );
+		}
+
+		$this->assertNull( $this->last_api_body );
+		$this->assertSame( 0, Transaction::count() );
+
+		// Donations keep coming in when the campaign is set to allow them.
+		$campaign->update_meta( 'stop_donations_on_end', false );
+		$this->assertSame( 200, $this->make_request()->get_status() );
+	}
+
 	// =========================================================================
 	// Transaction Meta
 	// =========================================================================
@@ -779,10 +812,10 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 			'custom_fields'        => [
 				'company_name' => 'Acme Corp',
 				'opt_in'       => true,
-				'interests'    => [ 'education', 'healthcare' ],
+				'interests'    => [ 'éducation', 'healthcare' ],
 			],
 			'custom_fields_config' => [
-				[ 'id' => 'company_name', 'type' => 'text', 'label' => 'Company Name' ],
+				[ 'id' => 'company_name', 'type' => 'text', 'label' => 'Société "légale"' ],
 				[ 'id' => 'opt_in', 'type' => 'checkbox', 'label' => 'Opt In' ],
 				[ 'id' => 'interests', 'type' => 'multiselect', 'label' => 'Interests' ],
 			],
@@ -792,14 +825,15 @@ class CreatePaymentIntentEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'Acme Corp', $txn->get_meta( 'custom_field_company_name' ) );
 		$this->assertSame( '1', $txn->get_meta( 'custom_field_opt_in' ) );
 		$this->assertSame(
-			wp_json_encode( [ 'education', 'healthcare' ] ),
-			$txn->get_meta( 'custom_field_interests' )
+			[ 'éducation', 'healthcare' ],
+			json_decode( $txn->get_meta( 'custom_field_interests' ), true )
 		);
 
 		// Config stored as JSON.
 		$config = json_decode( $txn->get_meta( 'custom_fields_config' ), true );
 		$this->assertCount( 3, $config );
 		$this->assertSame( 'company_name', $config[0]['id'] );
+		$this->assertSame( 'Société "légale"', $config[0]['label'] );
 	}
 
 	/**

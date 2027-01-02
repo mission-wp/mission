@@ -2,16 +2,25 @@ import { useState, useEffect, useCallback } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
 import SkeletonBar from '@shared/components/SkeletonBar';
+import { buildRestUrl } from '@shared/rest-url';
 
 const DATA_TYPES = [
   { value: 'donors', label: __( 'Donors', 'mission-donation-platform' ) },
   {
-    value: 'transactions',
-    label: __( 'Transactions', 'mission-donation-platform' ),
-  },
-  {
     value: 'campaigns',
     label: __( 'Campaigns', 'mission-donation-platform' ),
+  },
+  {
+    value: 'teams',
+    label: __( 'Teams', 'mission-donation-platform' ),
+  },
+  {
+    value: 'fundraisers',
+    label: __( 'Fundraisers', 'mission-donation-platform' ),
+  },
+  {
+    value: 'transactions',
+    label: __( 'Transactions', 'mission-donation-platform' ),
   },
   {
     value: 'subscriptions',
@@ -87,28 +96,28 @@ export default function ExportPanel() {
   };
 
   const handleDownload = () => {
-    const qs = buildQueryString( {
-      type: dataType,
-      format,
-      date_from: dateFrom,
-      date_to: dateTo,
-      notify_method: notifyMethod,
-      notification_status: notificationStatus,
-      _wpnonce: window.missiondpAdmin?.restNonce,
-    } );
+    const { restUrl, restNonce } = window.missiondpAdmin ?? {};
     window.open(
-      `${ window.missiondpAdmin?.restUrl }export/download?${ qs }`,
+      buildRestUrl( restUrl, 'export/download', {
+        type: dataType,
+        format,
+        date_from: dateFrom,
+        date_to: dateTo,
+        notify_method: notifyMethod,
+        notification_status: notificationStatus,
+        _wpnonce: restNonce,
+      } ),
       '_blank'
     );
   };
 
   const handleDownloadAll = () => {
-    const qs = buildQueryString( {
-      format,
-      _wpnonce: window.missiondpAdmin?.restNonce,
-    } );
+    const { restUrl, restNonce } = window.missiondpAdmin ?? {};
     window.open(
-      `${ window.missiondpAdmin?.restUrl }export/download-all?${ qs }`,
+      buildRestUrl( restUrl, 'export/download-all', {
+        format,
+        _wpnonce: restNonce,
+      } ),
       '_blank'
     );
   };
@@ -411,7 +420,7 @@ export default function ExportPanel() {
             </div>
             <div className="mission-tools-export-all__desc">
               { __(
-                'Download all donors, transactions, campaigns, and subscriptions as a single ZIP file.',
+                'Download all donors, campaigns, teams, fundraisers, transactions, subscriptions, and dedications as a single ZIP file.',
                 'mission-donation-platform'
               ) }
             </div>

@@ -54,13 +54,15 @@ abstract class AbstractWriter {
 	 *
 	 * @param int    $source_id Source row ID.
 	 * @param string $message   Error message.
+	 * @param bool   $is_error  Whether the record was left out, rather than moved with a remark.
 	 *
-	 * @return array{source_id: int, message: string}
+	 * @return array{source_id: int, message: string, is_error: bool}
 	 */
-	protected function error_entry( int $source_id, string $message ): array {
+	protected function error_entry( int $source_id, string $message, bool $is_error = true ): array {
 		return [
 			'source_id' => $source_id,
 			'message'   => $message,
+			'is_error'  => $is_error,
 		];
 	}
 
@@ -93,6 +95,33 @@ abstract class AbstractWriter {
 	}
 
 	/**
+	 * Find a record's Mission donor, or add the donor back from the name and
+	 * email on the donation when the source deleted the donor record.
+	 *
+	 * @param array<string, mixed> $record    Normalized record.
+	 * @param array<string, int>   $donor_map Map from map_donors().
+	 * @return int Donor ID, or 0 when the record names no donor.
+	 */
+	protected function resolve_donor_id( array $record, array $donor_map ): int {
+		$donor_id = $donor_map[ (string) (int) $record['source_donor_id'] ] ?? 0;
+		$details  = (array) ( $record['donor'] ?? [] );
+
+		if ( $donor_id > 0 || '' === ( $details['email'] ?? '' ) ) {
+			return $donor_id;
+		}
+
+		$donor = Donor::find_by_email( $details['email'] );
+
+		if ( ! $donor ) {
+			$donor = new Donor( $details );
+			$donor->save();
+			$donor->update_meta( self::CREATED_META_KEY, $this->job_id );
+		}
+
+		return $donor->id;
+	}
+
+	/**
 	 * Pre-build campaign reference maps for a batch (campaign-ID stamps and
 	 * form-ID stamps, for sources whose forms became campaigns).
 	 *
@@ -114,8 +143,8 @@ abstract class AbstractWriter {
 	}
 
 	/**
-	 * Resolve a record's Mission campaign ID via the stamp maps, falling back
-	 * to a title match, or null when nothing matches.
+	 * Resolve a record's Mission campaign ID via the stamp maps, or null when
+	 * nothing matches.
 	 *
 	 * @param array<string, mixed>                                    $record        Normalized record.
 	 * @param array{campaigns: array<string, int>, forms: array<string, int>} $campaign_maps Maps from map_campaigns().
@@ -127,15 +156,7 @@ abstract class AbstractWriter {
 		}
 
 		$form_id = (string) (int) ( $record['source_form_id'] ?? 0 );
-		if ( isset( $campaign_maps['forms'][ $form_id ] ) ) {
-			return $campaign_maps['forms'][ $form_id ];
-		}
 
-		$title = trim( (string) ( $record['campaign_title'] ?? '' ) );
-		if ( '' !== $title ) {
-			return Campaign::find_by_title( $title )?->id;
-		}
-
-		return null;
+		return $campaign_maps['forms'][ $form_id ] ?? null;
 	}
 }

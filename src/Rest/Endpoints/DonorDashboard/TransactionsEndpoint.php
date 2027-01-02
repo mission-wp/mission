@@ -8,8 +8,8 @@
 namespace MissionDP\Rest\Endpoints\DonorDashboard;
 
 use MissionDP\Constants\Frequency;
-use MissionDP\Models\Donor;
 use MissionDP\Models\Transaction;
+use MissionDP\Receipts\AnnualStatement;
 use MissionDP\Receipts\ReceiptPdfGenerator;
 use MissionDP\Reporting\ReportingService;
 use MissionDP\Rest\Args;
@@ -38,10 +38,12 @@ class TransactionsEndpoint {
 	 *
 	 * @param ReportingService $reporting Reporting service.
 	 * @param SettingsService  $settings  Settings service.
+	 * @param AnnualStatement  $statements Statement builder.
 	 */
 	public function __construct(
 		private ReportingService $reporting,
 		private SettingsService $settings,
+		private AnnualStatement $statements,
 	) {}
 
 	/**
@@ -193,11 +195,11 @@ class TransactionsEndpoint {
 			return $donor;
 		}
 
-		$year         = (int) $request->get_param( 'year' );
-		$is_test      = $this->settings->get( 'test_mode', false );
-		$receipt_data = $this->reporting->donor_annual_receipt_data( $donor->id, $year, $is_test );
+		$year      = (int) $request->get_param( 'year' );
+		$is_test   = (bool) $this->settings->get( 'test_mode', false );
+		$statement = $this->statements->build( $donor, $year, $is_test );
 
-		if ( empty( $receipt_data['transactions'] ) ) {
+		if ( ! $statement ) {
 			return new WP_Error(
 				'no_transactions',
 				__( 'No completed transactions found for this year.', 'mission-donation-platform' ),
@@ -205,24 +207,7 @@ class TransactionsEndpoint {
 			);
 		}
 
-		$generator = new ReceiptPdfGenerator( $this->settings );
-		$pdf       = $generator->generate_annual( $donor, $year, $receipt_data );
-
-		$filename = sanitize_file_name(
-			sprintf( '%s-receipt-%d.pdf', ( new \MissionDP\Settings\SettingsService() )->get( 'org_name', get_bloginfo( 'name' ) ), $year )
-		);
-
-		/**
-		 * Filters the receipt PDF filename.
-		 *
-		 * @param string $filename     Default filename.
-		 * @param Donor  $donor        Donor model.
-		 * @param int    $year         Calendar year.
-		 * @param array  $receipt_data Receipt data.
-		 */
-		$filename = apply_filters( 'mission_receipt_filename', $filename, $donor, $year, $receipt_data );
-
-		$this->stream_pdf( $pdf, $filename );
+		$this->stream_pdf( $statement['pdf'], $statement['filename'] );
 
 		return null;
 	}
@@ -281,7 +266,7 @@ class TransactionsEndpoint {
 			sprintf( '%s-receipt-%d.pdf', ( new \MissionDP\Settings\SettingsService() )->get( 'org_name', get_bloginfo( 'name' ) ), $transaction->id )
 		);
 
-		/** This filter is documented in TransactionsEndpoint::get_receipt_pdf(). */
+		/** This filter is documented in AnnualStatement::render(). */
 		$filename = apply_filters( 'mission_receipt_filename', $filename, $donor, null, $transaction_data );
 
 		$this->stream_pdf( $pdf, $filename );

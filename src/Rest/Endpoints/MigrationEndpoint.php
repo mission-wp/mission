@@ -7,7 +7,9 @@
 
 namespace MissionDP\Rest\Endpoints;
 
+use MissionDP\Export\Formatters\CsvFormatter;
 use MissionDP\Migration\MigrationService;
+use MissionDP\Migration\Writers\MergedRecords;
 use MissionDP\Rest\Args;
 use MissionDP\Rest\RestModule;
 use MissionDP\Rest\Traits\AdminPermissionTrait;
@@ -110,6 +112,29 @@ class MigrationEndpoint {
 
 		register_rest_route(
 			RestModule::NAMESPACE,
+			'/migration/not-moved/csv',
+			[
+				'methods'             => 'GET',
+				'callback'            => [ $this, 'download_not_moved' ],
+				'permission_callback' => [ $this, 'check_admin_permission' ],
+				'args'                => [
+					'job_id' => Args::string( [ 'required' => true ] ),
+				],
+			]
+		);
+
+		register_rest_route(
+			RestModule::NAMESPACE,
+			'/migration/rerun-notice/dismiss',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ $this, 'dismiss_rerun_notice' ],
+				'permission_callback' => [ $this, 'check_admin_permission' ],
+			]
+		);
+
+		register_rest_route(
+			RestModule::NAMESPACE,
 			'/migration/rollback',
 			[
 				'methods'             => 'POST',
@@ -120,6 +145,62 @@ class MigrationEndpoint {
 				],
 			]
 		);
+	}
+
+	/**
+	 * GET /migration/not-moved/csv — list the records a run could not move.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return void
+	 */
+	public function download_not_moved( WP_REST_Request $request ): void {
+		$content = $this->build_not_moved_csv( (string) $request->get_param( 'job_id' ) );
+
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="mission-migration-not-moved.csv"' );
+		header( 'Content-Length: ' . strlen( $content ) );
+		header( 'Cache-Control: private, max-age=0' );
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV content.
+		echo $content;
+		exit;
+	}
+
+	/**
+	 * Build the CSV with the records a run could not move.
+	 *
+	 * @param string $job_id Job token.
+	 * @return string
+	 */
+	public function build_not_moved_csv( string $job_id ): string {
+		$columns = [
+			[
+				'key'   => 'entity',
+				'label' => __( 'Type', 'mission-donation-platform' ),
+				'type'  => 'string',
+			],
+			[
+				'key'   => 'source_id',
+				'label' => __( 'ID in the old plugin', 'mission-donation-platform' ),
+				'type'  => 'int',
+			],
+			[
+				'key'   => 'reason',
+				'label' => __( 'Reason', 'mission-donation-platform' ),
+				'type'  => 'string',
+			],
+		];
+
+		return ( new CsvFormatter() )->format( $columns, $this->service->get_not_moved( $job_id ), 'migration_not_moved' );
+	}
+
+	/**
+	 * POST /migration/rerun-notice/dismiss — hide the notice for all admins.
+	 */
+	public function dismiss_rerun_notice(): WP_REST_Response {
+		delete_option( MergedRecords::RERUN_OPTION );
+
+		return new WP_REST_Response( [ 'success' => true ] );
 	}
 
 	/**

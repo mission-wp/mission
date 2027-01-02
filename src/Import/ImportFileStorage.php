@@ -7,6 +7,7 @@
 
 namespace MissionDP\Import;
 
+use MissionDP\Helpers\TempFiles;
 use MissionDP\Models\ImportJob;
 use WP_Error;
 
@@ -25,6 +26,9 @@ class ImportFileStorage {
 
 	private const STORAGE_DIR = 'mission-imports';
 
+	/** Start of the name of every file waiting in the temp folder for its import to begin. */
+	public const TEMP_PREFIX = 'mission-import';
+
 	/**
 	 * Copy the validated upload file into a tempnam location keyed by a
 	 * short-lived transient. Used by validate_file().
@@ -38,7 +42,7 @@ class ImportFileStorage {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 
-		$dest = wp_tempnam( 'mission-import-' . $type );
+		$dest = wp_tempnam( self::TEMP_PREFIX . '-' . $type );
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.copy_copy,WordPress.PHP.NoSilencedErrors.Discouraged
 		@copy( $tmp_path, $dest );
@@ -54,6 +58,30 @@ class ImportFileStorage {
 			],
 			self::FILE_ID_TTL
 		);
+
+		return $file_id;
+	}
+
+	/**
+	 * Remember the files extracted from a ZIP under one short-lived token.
+	 *
+	 * @param array<string, array{tmp_name: string, name: string}> $files Temporary files keyed by data type.
+	 * @return string File ID for start_import().
+	 */
+	public function store_parts( array $files ): string {
+		$parts = [];
+
+		foreach ( $files as $type => $file ) {
+			$parts[] = [
+				'path'     => $file['tmp_name'],
+				'filename' => $file['name'],
+				'type'     => $type,
+			];
+		}
+
+		$file_id = 'mdp_imp_' . wp_generate_password( 16, false );
+
+		set_transient( $file_id, [ 'parts' => $parts ], self::FILE_ID_TTL );
 
 		return $file_id;
 	}
@@ -111,6 +139,13 @@ class ImportFileStorage {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.PHP.NoSilencedErrors.Discouraged -- WP_Filesystem unavailable in AS workers.
 			@unlink( $job->file_path );
 		}
+	}
+
+	/**
+	 * Delete uploads that were previewed but never imported.
+	 */
+	public function delete_abandoned_uploads(): void {
+		TempFiles::delete_old( self::TEMP_PREFIX, self::FILE_ID_TTL );
 	}
 
 	/**

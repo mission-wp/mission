@@ -84,7 +84,7 @@ const COLUMNS = {
     header: () => __( 'Amount', 'mission-donation-platform' ),
     render: ( txn ) => (
       <span className="mission-detail-table__amount">
-        { formatAmount( txn.amount ) }
+        { formatAmount( txn.amount, txn.currency ) }
       </span>
     ),
   },

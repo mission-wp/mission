@@ -64,7 +64,7 @@ const BASE_STATE = {
   giftPickerOpen: false,
   giftFeeCovered: true,
   showGiftFeeDetails: false,
-  giftTipPercent: 15,
+  giftTipPercent: null,
   giftTipMenuOpen: false,
   isCustomGiftTip: false,
   customGiftTipAmount: 0,
@@ -601,13 +601,13 @@ describe( 'payment flow', () => {
 describe( 'tip menu', () => {
   it( 'ignores synthetic events on every tip control', () => {
     const untrusted = { isTrusted: false };
-    interactivity._mockContext.tipPercent = 20;
+    interactivity._mockContext.tipOption = 0;
 
     storeDef.actions.toggleGiftTipMenu( untrusted );
     expect( storeDef.state.giftTipMenuOpen ).toBe( false );
 
     storeDef.actions.selectGiftTipPercent( untrusted );
-    expect( storeDef.state.giftTipPercent ).toBe( 15 );
+    expect( storeDef.state.giftTipPercent ).toBeNull();
 
     storeDef.actions.selectGiftCustomTip( untrusted );
     expect( storeDef.state.isCustomGiftTip ).toBe( false );
@@ -622,15 +622,28 @@ describe( 'tip menu', () => {
   } );
 
   it( 'marks the selected percentage active until a custom tip takes over', () => {
-    interactivity._mockContext.tipPercent = 15;
+    interactivity._mockContext.tipOption = 1;
     expect( storeDef.callbacks.isGiftTipOptionActive() ).toBe( true );
 
-    interactivity._mockContext.tipPercent = 20;
+    interactivity._mockContext.tipOption = 0;
     expect( storeDef.callbacks.isGiftTipOptionActive() ).toBe( false );
 
-    interactivity._mockContext.tipPercent = 15;
+    interactivity._mockContext.tipOption = 1;
     storeDef.actions.selectGiftCustomTip();
     expect( storeDef.callbacks.isGiftTipOptionActive() ).toBe( false );
+  } );
+
+  it( 'preselects 5% for gifts above $1,000 and keeps the donor pick', () => {
+    storeDef.state.giftAmount = 140000;
+    interactivity._mockContext.tipOption = 1;
+    expect( storeDef.state.giftTipTriggerLabel ).toBe( '5%' );
+    expect( storeDef.callbacks.giftTipOptionLabel() ).toBe( '5%' );
+    expect( storeDef.callbacks.isGiftTipOptionActive() ).toBe( true );
+
+    interactivity._mockContext.tipOption = 2;
+    storeDef.actions.selectGiftTipPercent( {} );
+    storeDef.state.giftAmount = 2500;
+    expect( storeDef.state.giftTipTriggerLabel ).toBe( '3%' );
   } );
 } );
 

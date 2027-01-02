@@ -130,6 +130,9 @@
 			"Status": [
 				"Tila"
 			],
+			"Download": [
+				"Lataa"
+			],
 			"Recent Donations": [
 				"Viimeaikaiset lahjoitukset"
 			],
@@ -159,6 +162,9 @@
 			],
 			"Started": [
 				"Aloitettu"
+			],
+			"Resume": [
+				"Jatka"
 			],
 			"Cancelled": [
 				"Peruutettu"
@@ -241,6 +247,9 @@
 			"Date Created": [
 				"Luontipäivä"
 			],
+			"Subscription ID": [
+				"Tilauksen tunnus"
+			],
 			"Currency": [
 				"Valuutta"
 			],
@@ -265,9 +274,6 @@
 			"No": [
 				"Ei"
 			],
-			"Only .csv and .json files are supported.": [
-				"Vain .csv- ja .json-tiedostoja tuetaan."
-			],
 			"File exceeds the 10 MB limit.": [
 				"Tiedosto ylittää 10 Mt:n rajan."
 			],
@@ -279,6 +285,9 @@
 			],
 			"Organization": [
 				"Organisaatio"
+			],
+			"Total": [
+				"Yhteensä"
 			],
 			"%d donation": [
 				"%d lahjoitus",
@@ -2108,9 +2117,6 @@
 			"Export All Data": [
 				"Vie kaikki tiedot"
 			],
-			"Download all donors, transactions, campaigns, and subscriptions as a single ZIP file.": [
-				"Lataa kaikki lahjoittajat, maksutapahtumat, kampanjat ja tilaukset yhtenä ZIP-tiedostona."
-			],
 			"Download ZIP": [
 				"Lataa ZIP"
 			],
@@ -2135,9 +2141,6 @@
 			"Import Data": [
 				"Tuo tiedot"
 			],
-			"Upload a CSV or JSON file to import data into Mission.": [
-				"Lataa CSV- tai JSON-tiedosto tuodaksesi tietoja Missioniin."
-			],
 			"Supported columns:": [
 				"Tuetut sarakkeet:"
 			],
@@ -2153,17 +2156,11 @@
 			"Reading file…": [
 				"Luetaan tiedostoa…"
 			],
-			"Drag and drop your file here": [
-				"Vedä ja pudota tiedostosi tähän"
-			],
 			"or": [
 				"tai"
 			],
 			"Browse files": [
 				"Selaa tiedostoja"
-			],
-			"Supports .csv and .json files up to 10MB": [
-				"Tukee .csv- ja .json-tiedostoja, joiden koko on enintään 10 Mt"
 			],
 			"Download Templates": [
 				"Lataa mallipohjat"
@@ -2489,23 +2486,11 @@
 			"Migration cancelled": [
 				"Siirto peruutettu"
 			],
-			"All your %s data has been moved to Mission. Review the migration receipt below.": [
-				"Kaikki palvelun %s tietosi on siirretty Missioniin. Tarkista siirtokuitti alta."
-			],
 			"The migration stopped before finishing. Anything already migrated is listed below, and you can remove it with Reset migration.": [
 				"Siirto pysähtyi ennen valmistumista. Kaikki jo siirretty on lueteltu alla, ja voit poistaa sen toiminnolla Nollaa siirto."
 			],
 			"Migration receipt": [
 				"Siirtokuitti"
-			],
-			"How many records were migrated, out of everything found in the scan.": [
-				"Kuinka monta tietuetta siirrettiin kaikesta skannauksessa löytyneestä."
-			],
-			"Show details": [
-				"Näytä tiedot"
-			],
-			"%1$s #%2$d:": [
-				"%1$s #%2$d:"
 			],
 			"Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it.": [
 				"Kun olet tarkistanut tietosi Missionissa, voit turvallisesti poistaa vanhan lahjoituslisäosasi käytöstä. Alkuperäiset tietosi säilyvät koskemattomina siltä varalta, että tarvitset niitä vielä."
@@ -3735,6 +3720,470 @@
 			],
 			"Recurring donations will continue in Stripe, where you can manage them, but new payments won’t be recorded here until you reconnect. You can reconnect at any time.": [
 				"Toistuvat lahjoitukset jatkuvat Stripessä, jossa voit hallita niitä, mutta uusia maksuja ei kirjata tänne ennen kuin yhdistät tilin uudelleen. Voit yhdistää sen uudelleen milloin tahansa."
+			],
+			"Download all donors, campaigns, teams, fundraisers, transactions, subscriptions, and dedications as a single ZIP file.": [
+				"Lataa kaikki lahjoittajat, kampanjat, tiimit, varainkerääjät, maksutapahtumat, tilaukset ja omistukset yhtenä ZIP-tiedostona."
+			],
+			"already exist in your database (matched by campaign and name)": [
+				"on jo tietokannassasi (täsmätty kampanjan ja nimen perusteella)"
+			],
+			"already exist in your database (matched by campaign and donor email)": [
+				"on jo tietokannassasi (täsmätty kampanjan ja lahjoittajan sähköpostin perusteella)"
+			],
+			"Import campaigns first. Each team joins the peer-to-peer campaign named in its row. Captains are set when you import fundraisers, and raised totals come from transactions. No emails are sent.": [
+				"Tuo kampanjat ensin. Jokainen tiimi liitetään rivillään nimettyyn vertaisvarainkeruukampanjaan. Kapteenit asetetaan, kun tuot varainkerääjät, ja kerätyt summat lasketaan maksutapahtumista. Sähköposteja ei lähetetä."
+			],
+			"Import donors, campaigns, and teams first. Each fundraiser joins the peer-to-peer campaign named in its row and gets its own page. Raised totals start at zero and update when you import transactions. No emails are sent.": [
+				"Tuo lahjoittajat, kampanjat ja tiimit ensin. Jokainen varainkerääjä liitetään rivillään nimettyyn vertaisvarainkeruukampanjaan ja saa oman sivun. Kerätyt summat alkavat nollasta ja päivittyvät, kun tuot maksutapahtumat. Sähköposteja ei lähetetä."
+			],
+			"Imported": [
+				"Tuotu"
+			],
+			"Updated": [
+				"Päivitetty"
+			],
+			"Skipped": [
+				"Ohitettu"
+			],
+			"This will import %1$d new records and update %2$d existing ones. This action cannot be undone.": [
+				"Tämä tuo %1$d uutta tietuetta ja päivittää %2$d olemassa olevaa. Tätä toimintoa ei voi kumota."
+			],
+			"This will import %1$d new records and skip %2$d duplicates. This action cannot be undone.": [
+				"Tämä tuo %1$d uutta tietuetta ja ohittaa %2$d kaksoiskappaletta. Tätä toimintoa ei voi kumota."
+			],
+			"Review what is in your export before importing it.": [
+				"Tarkista viennin sisältö ennen sen tuontia."
+			],
+			"New": [
+				"Uusia"
+			],
+			"Already exist": [
+				"Jo olemassa"
+			],
+			"With errors": [
+				"Virheellisiä"
+			],
+			"%d rows have no Charge ID, so they are added as new every time you import this file.": [
+				"%d rivillä ei ole Charge ID:tä, joten ne lisätään uusina aina, kun tuot tämän tiedoston."
+			],
+			"%d rows have no Subscription ID, so they are added as new every time you import this file.": [
+				"%d rivillä ei ole Subscription ID:tä, joten ne lisätään uusina aina, kun tuot tämän tiedoston."
+			],
+			"These files will be ignored: %s": [
+				"Nämä tiedostot ohitetaan: %s"
+			],
+			"%1$s, row %2$d:": [
+				"%1$s, rivi %2$d:"
+			],
+			"Show all %d issues": [
+				"Näytä kaikki %d ongelmaa"
+			],
+			"Everything is imported in the right order, so donations, fundraisers, and teams stay linked to their campaigns. Raised totals update once the donations are in. Donors and fundraisers are not emailed.": [
+				"Kaikki tuodaan oikeassa järjestyksessä, joten lahjoitukset, varainkerääjät ja tiimit pysyvät liitettyinä kampanjoihinsa. Kerätyt summat päivittyvät, kun lahjoitukset on tuotu. Lahjoittajille ja varainkerääjille ei lähetetä sähköpostia."
+			],
+			"Import %d records": [
+				"Tuo %d tietuetta"
+			],
+			"Importing your data": [
+				"Tuodaan tietojasi"
+			],
+			"Only .zip files are supported. To import a CSV or JSON file, choose its data type first.": [
+				"Vain .zip-tiedostoja tuetaan. Jos haluat tuoda CSV- tai JSON-tiedoston, valitse ensin sen tietotyyppi."
+			],
+			"Only .csv and .json files are supported. To import a ZIP, choose \"All\" as the data type.": [
+				"Vain .csv- ja .json-tiedostoja tuetaan. Jos haluat tuoda ZIP-tiedoston, valitse tietotyypiksi ”Kaikki”."
+			],
+			"Drag and drop your export ZIP file here": [
+				"Vedä ja pudota viennin ZIP-tiedosto tähän"
+			],
+			"Drag and drop your CSV or JSON file here": [
+				"Vedä ja pudota CSV- tai JSON-tiedosto tähän"
+			],
+			"Upload the ZIP from Export All Data, or choose a data type to import a CSV or JSON file.": [
+				"Lähetä Vie kaikki tiedot -toiminnon ZIP-tiedosto tai valitse tietotyyppi, jos haluat tuoda CSV- tai JSON-tiedoston."
+			],
+			"import data type\u0004All": [
+				"Kaikki"
+			],
+			"Supports the .zip file from Export All Data, up to 10 MB": [
+				"Tukee Vie kaikki tiedot -toiminnon .zip-tiedostoa, jonka koko on enintään 10 Mt"
+			],
+			"Supports .csv and .json files up to 10 MB": [
+				"Tukee .csv- ja .json-tiedostoja, joiden koko on enintään 10 Mt"
+			],
+			"Images are copied to your media library from the site they are on now, so keep that site online until the import is done.": [
+				"Kuvat kopioidaan mediakirjastoosi sivustolta, jolla ne ovat nyt, joten pidä sivusto verkossa, kunnes tuonti on valmis."
+			],
+			"Some images could not be copied. Show details": [
+				"Joitakin kuvia ei voitu kopioida. Näytä tiedot"
+			],
+			"Year-End Statements": [
+				"Vuosiyhteenvedot"
+			],
+			"Giving Statements": [
+				"Lahjoitusyhteenvedot"
+			],
+			"Year": [
+				"Vuosi"
+			],
+			"Emailed": [
+				"Lähetetty"
+			],
+			"Not yet": [
+				"Ei vielä"
+			],
+			"Statement sent to %s.": [
+				"Yhteenveto lähetetty osoitteeseen %s."
+			],
+			"The statement could not be sent.": [
+				"Yhteenvetoa ei voitu lähettää."
+			],
+			"Year-end statement": [
+				"Vuosiyhteenveto"
+			],
+			"Sent with a PDF of the year’s donations when you email statements from Tools": [
+				"Lähetetään vuoden lahjoitukset sisältävän PDF:n kanssa, kun lähetät yhteenvedot Työkaluista"
+			],
+			"Total given": [
+				"Lahjoitettu yhteensä"
+			],
+			"Emailing %d statements is paused": [
+				"Vuoden %d yhteenvetojen lähetys on keskeytetty"
+			],
+			"Emailing %d statements": [
+				"Lähetetään vuoden %d yhteenvetoja"
+			],
+			"Resume to email the donors who are still waiting, or cancel to stop here.": [
+				"Jatka lähettääksesi yhteenvedot vielä odottaville lahjoittajille tai lopeta tähän peruuttamalla."
+			],
+			"You can leave this page. Emails keep going out in the background, a few at a time so your host doesn’t block them.": [
+				"Voit poistua tältä sivulta. Sähköposteja lähetetään taustalla muutama kerrallaan, jotta palveluntarjoajasi ei estä niitä."
+			],
+			"Statements emailed": [
+				"Lähetetyt yhteenvedot"
+			],
+			"%1$s emailed, %2$s waiting": [
+				"%1$s lähetetty, %2$s odottaa"
+			],
+			"about %s minute left": [
+				"noin %s minuutti jäljellä",
+				"noin %s minuuttia jäljellä"
+			],
+			"The year-end statement email is turned off.": [
+				"Vuosiyhteenvedon sähköposti on poistettu käytöstä."
+			],
+			"Open email settings": [
+				"Avaa sähköpostiasetukset"
+			],
+			"Ready to email": [
+				"Valmiina lähetettäväksi"
+			],
+			"Opted out": [
+				"Kieltäytyneet"
+			],
+			"Email each donor a PDF of everything they gave in a year. Donors who already got theirs, or who turned these emails off, are skipped.": [
+				"Lähetä jokaiselle lahjoittajalle PDF kaikista vuoden lahjoituksista. Ne, jotka ovat jo saaneet omansa tai poistaneet nämä sähköpostit käytöstä, ohitetaan."
+			],
+			"Statements appear here once you have completed donations.": [
+				"Yhteenvedot näkyvät täällä, kun sinulla on valmiita lahjoituksia."
+			],
+			"Send me a sample": [
+				"Lähetä minulle malli"
+			],
+			"Email %s donor": [
+				"Lähetä %s lahjoittajalle",
+				"Lähetä %s lahjoittajalle"
+			],
+			"Email donors": [
+				"Lähetä lahjoittajille"
+			],
+			"Not Delivered": [
+				"Ei toimitettu"
+			],
+			"These donors may not have their statement yet.": [
+				"Nämä lahjoittajat eivät ehkä ole vielä saaneet yhteenvetoaan."
+			],
+			"Send again": [
+				"Lähetä uudelleen"
+			],
+			"Download All Statements": [
+				"Lataa kaikki yhteenvedot"
+			],
+			"Preparing %1$d statements: %2$s of %3$s. Keep this page open.": [
+				"Valmistellaan vuoden %1$d yhteenvetoja: %2$s/%3$s. Pidä tämä sivu avoinna."
+			],
+			"One PDF per donor in a ZIP file, for printing or mailing. Includes donors who turned these emails off.": [
+				"Yksi PDF lahjoittajaa kohti ZIP-tiedostossa tulostusta tai postitusta varten. Mukana ovat myös ne, jotka ovat poistaneet nämä sähköpostit käytöstä."
+			],
+			"Preparing…": [
+				"Valmistellaan…"
+			],
+			"Finished emailing %d statements.": [
+				"Vuoden %d yhteenvedot on lähetetty."
+			],
+			"Sample sent to your email.": [
+				"Malli lähetetty sähköpostiisi."
+			],
+			"Email %d statements": [
+				"Lähetä vuoden %d yhteenvedot"
+			],
+			"This emails %s donor their statement as a PDF.": [
+				"Tämä lähettää yhteenvedon PDF-tiedostona %s lahjoittajalle.",
+				"Tämä lähettää yhteenvedot PDF-tiedostoina %s lahjoittajalle."
+			],
+			"It takes about %s minute, and you can leave this page while it runs.": [
+				"Se kestää noin %s minuutin, ja voit poistua tältä sivulta sillä välin.",
+				"Se kestää noin %s minuuttia, ja voit poistua tältä sivulta sillä välin."
+			],
+			"Send emails": [
+				"Lähetä sähköpostit"
+			],
+			"Statements": [
+				"Yhteenvedot"
+			],
+			"Open in Stripe": [
+				"Avaa Stripessä"
+			],
+			"Cancel in Stripe after the last payment": [
+				"Peruuta Stripessä viimeisen maksun jälkeen"
+			],
+			"Mission can't see these payments": [
+				"Mission ei näe näitä maksuja"
+			],
+			"Last payment": [
+				"Viimeinen maksu"
+			],
+			"Daily": [
+				"Päivittäin"
+			],
+			"Every %d days": [
+				"%d päivän välein"
+			],
+			"Every %d weeks": [
+				"%d viikon välein"
+			],
+			"Every %d months": [
+				"%d kuukauden välein"
+			],
+			"Every %d years": [
+				"%d vuoden välein"
+			],
+			"/day": [
+				"/pv"
+			],
+			"/%d days": [
+				"/%d pv"
+			],
+			"/%d wk": [
+				"/%d vko"
+			],
+			"/%d mo": [
+				"/%d kk"
+			],
+			"/%d yr": [
+				"/%d v"
+			],
+			"<donor /> made the last payment of a recurring donation. Cancel it in Stripe.": [
+				"<donor /> teki toistuvan lahjoituksen viimeisen maksun. Peruuta lahjoitus Stripessä."
+			],
+			"A recurring donation took its last payment. Cancel it in Stripe.": [
+				"Toistuvan lahjoituksen viimeinen maksu on tehty. Peruuta lahjoitus Stripessä."
+			],
+			"Last agreed payment": [
+				"Viimeinen sovittu maksu"
+			],
+			"Sent when a recurring donation from GiveWP takes its last payment and needs to be cancelled in Stripe": [
+				"Lähetetään, kun GiveWP:stä siirretyn toistuvan lahjoituksen viimeinen maksu on tehty ja lahjoitus pitää peruuttaa Stripessä"
+			],
+			"%s recurring donation from your old donation plugin has taken its last agreed payment. Cancel it in Stripe so the donor is not charged again.": [
+				"%s vanhasta lahjoituslisäosastasi siirretty toistuva lahjoitus on saanut viimeisen sovitun maksunsa. Peruuta se Stripessä, jotta lahjoittajaa ei veloiteta uudelleen.",
+				"%s vanhasta lahjoituslisäosastasi siirrettyä toistuvaa lahjoitusta on saanut viimeisen sovitun maksunsa. Peruuta ne Stripessä, jotta lahjoittajia ei veloiteta uudelleen."
+			],
+			"Show the list": [
+				"Näytä luettelo"
+			],
+			"The donor has made every payment they agreed to. Cancel this donation in Stripe, or they will be charged again on %s.": [
+				"Lahjoittaja on tehnyt kaikki sovitut maksut. Peruuta tämä lahjoitus Stripessä, tai häntä veloitetaan uudelleen %s."
+			],
+			"This donation was set up before you moved to Mission. Stripe charges it and Mission records each payment, but it can only be changed or cancelled in Stripe. Cancel it there after the last payment on %s.": [
+				"Tämä lahjoitus luotiin ennen siirtymistäsi Missioniin. Stripe veloittaa sen ja Mission kirjaa jokaisen maksun, mutta sitä voi muuttaa tai sen voi peruuttaa vain Stripessä. Peruuta se siellä viimeisen maksun jälkeen (%s)."
+			],
+			"This donation was set up before you moved to Mission. Stripe charges it and Mission records each payment, but it can only be changed or cancelled in Stripe.": [
+				"Tämä lahjoitus luotiin ennen siirtymistäsi Missioniin. Stripe veloittaa sen ja Mission kirjaa jokaisen maksun, mutta sitä voi muuttaa tai sen voi peruuttaa vain Stripessä."
+			],
+			"This donation was set up before you moved to Mission and isn't charged through Stripe, so Mission can't see new payments. Change or cancel it where it is charged.": [
+				"Tämä lahjoitus luotiin ennen siirtymistäsi Missioniin, eikä sitä veloiteta Stripen kautta, joten Mission ei näe uusia maksuja. Muuta sitä tai peruuta se siellä, missä se veloitetaan."
+			],
+			"Payments left": [
+				"Maksuja jäljellä"
+			],
+			"Last agreed payment received": [
+				"Viimeinen sovittu maksu vastaanotettu"
+			],
+			"Admin notification sent": [
+				"Ylläpitäjän ilmoitus lähetetty"
+			],
+			"Mark as Cancelled": [
+				"Merkitse peruutetuksi"
+			],
+			"This only updates Mission's records and sends the donor the usual cancellation email. It doesn't stop the payments, so cancel the donation where it is charged first.": [
+				"Tämä päivittää vain Missionin tiedot ja lähettää lahjoittajalle tavallisen peruutusviestin. Se ei pysäytä maksuja, joten peruuta lahjoitus ensin siellä, missä se veloitetaan."
+			],
+			"Moved recurring donations": [
+				"Siirretyt toistuvat lahjoitukset"
+			],
+			"Donors keep giving without doing anything. Mission didn't create these donations though, so it can't change or cancel them.": [
+				"Lahjoitukset jatkuvat ilman, että lahjoittajien tarvitsee tehdä mitään. Mission ei kuitenkaan ole luonut näitä lahjoituksia, joten se ei voi muuttaa tai peruuttaa niitä."
+			],
+			"Download list": [
+				"Lataa luettelo"
+			],
+			"These donors agreed to a set number of payments. Stripe doesn't know that and will keep charging them until you cancel. Mission emails you when a donation takes its last payment.": [
+				"Nämä lahjoittajat sitoutuivat tiettyyn määrään maksuja. Stripe ei tiedä sitä ja jatkaa veloittamista, kunnes peruutat lahjoituksen. Mission lähettää sinulle sähköpostia, kun lahjoituksen viimeinen maksu on tehty."
+			],
+			"%1$d of %2$d": [
+				"%1$d/%2$d"
+			],
+			"Cancel now": [
+				"Peruuta nyt"
+			],
+			"These aren't charged through Stripe. To bring a donor over, cancel the donation where it is charged and ask them to start a new one. You can also leave it running and enter the payments in Mission yourself.": [
+				"Näitä ei veloiteta Stripen kautta. Jos haluat siirtää lahjoittajan, peruuta lahjoitus siellä, missä se veloitetaan, ja pyydä häntä aloittamaan uusi. Voit myös antaa sen jatkua ja kirjata maksut Missioniin itse."
+			],
+			"Charged by": [
+				"Veloittaja"
+			],
+			"Leave these running": [
+				"Anna näiden jatkua"
+			],
+			"%s donation has no end date. Mission records its payments while it is connected to the Stripe account your old plugin used. To change or cancel it, use Stripe.": [
+				"%s lahjoituksella ei ole päättymispäivää. Mission kirjaa sen maksut niin kauan kuin se on yhdistetty Stripe-tiliin, jota vanha lisäosasi käytti. Muuta tai peruuta se Stripessä.",
+				"%s lahjoituksella ei ole päättymispäivää. Mission kirjaa niiden maksut niin kauan kuin se on yhdistetty Stripe-tiliin, jota vanha lisäosasi käytti. Muuta tai peruuta lahjoitus Stripessä."
+			],
+			"Connect Mission to the Stripe account your old plugin used, so it can record their payments.": [
+				"Yhdistä Mission Stripe-tiliin, jota vanha lisäosasi käytti, jotta se voi kirjata maksut."
+			],
+			"Before you deactivate your old donation plugin, go through the recurring donations above. While it is active, it still stops donations with a set number of payments and records the payments Mission can't see.": [
+				"Käy yllä olevat toistuvat lahjoitukset läpi ennen kuin poistat vanhan lahjoituslisäosasi käytöstä. Niin kauan kuin se on käytössä, se pysäyttää lahjoitukset, joilla on tietty maksumäärä, ja kirjaa maksut, joita Mission ei näe."
+			],
+			"Finish your GiveWP migration": [
+				"Viimeistele siirto GiveWP:stä"
+			],
+			"An earlier version of Mission left out some donations or combined campaigns that share a name. Run the migration again to add what's missing. This also brings back migrated donations you deleted in Mission.": [
+				"Missionin aiempi versio jätti joitakin lahjoituksia pois tai yhdisti samannimisiä kampanjoita. Suorita siirto uudelleen, niin puuttuvat tiedot lisätään. Tämä palauttaa myös siirretyt lahjoitukset, jotka olet poistanut Missionista."
+			],
+			"Go to Migration": [
+				"Siirry kohtaan Siirto"
+			],
+			"%1$s (%2$s):": [
+				"%1$s (%2$s):"
+			],
+			"ID %1$s and %2$s more": [
+				"Tunnus %1$s ja %2$s muu",
+				"Tunnus %1$s ja %2$s muuta"
+			],
+			"ID %s": [
+				"Tunnus %s"
+			],
+			"What this migration did with every record it found.": [
+				"Mitä tämä siirto teki kullekin löytämälleen tietueelle."
+			],
+			"Added": [
+				"Lisätty"
+			],
+			"Already in Mission": [
+				"Jo Missionissa"
+			],
+			"Not moved": [
+				"Ei siirretty"
+			],
+			"Why some were not moved": [
+				"Miksi joitakin ei siirretty"
+			],
+			"Moved with changes": [
+				"Siirretty muutoksin"
+			],
+			"Test mode is off. Your dashboard now shows the donations you moved.": [
+				"Testitila on pois käytöstä. Hallintapaneelissa näkyvät nyt siirtämäsi lahjoitukset."
+			],
+			"Test mode is on, so your dashboard only counts test donations, not the ones you moved. When you turn it off, your donation forms take real payments.": [
+				"Testitila on käytössä, joten hallintapaneeli laskee vain testilahjoitukset, ei siirtämiäsi lahjoituksia. Kun poistat testitilan käytöstä, lahjoituslomakkeesi ottavat vastaan oikeita maksuja."
+			],
+			"Test mode couldn't be turned off. Try again.": [
+				"Testitilaa ei voitu poistaa käytöstä. Yritä uudelleen."
+			],
+			"Turn off test mode": [
+				"Poista testitila käytöstä"
+			],
+			"Different": [
+				"Eri"
+			],
+			"Same": [
+				"Sama"
+			],
+			"Compare the totals": [
+				"Vertaa summia"
+			],
+			"Completed donations, including fees that donors covered. A campaign can differ because donations were not moved, or because you changed them in Mission.": [
+				"Valmiit lahjoitukset, mukaan lukien lahjoittajien kattamat maksut. Kampanjan summa voi poiketa, koska lahjoituksia ei siirretty tai koska olet muuttanut niitä Missionissa."
+			],
+			"Completed donations, including fees that donors covered. Everything matches.": [
+				"Valmiit lahjoitukset, mukaan lukien lahjoittajien kattamat maksut. Kaikki täsmää."
+			],
+			"Result": [
+				"Tulos"
+			],
+			"Total %s": [
+				"Yhteensä %s"
+			],
+			"Every donor, transaction, campaign, and subscription from %s is in Mission now. Review the receipt below.": [
+				"Kaikki lahjoittajat, maksutapahtumat, kampanjat ja tilaukset lähteestä %s ovat nyt Missionissa. Tarkista kuitti alta."
+			],
+			"%1$s record from %2$s was not moved. The receipt below says why.": [
+				"%1$s tietue lähteestä %2$s jäi siirtämättä. Alla oleva kuitti kertoo syyn.",
+				"%1$s tietuetta lähteestä %2$s jäi siirtämättä. Alla oleva kuitti kertoo syyn."
+			],
+			"Check your recurring donations": [
+				"Tarkista toistuvat lahjoituksesi"
+			],
+			"Mission may be missing payments for %s recurring donation you moved from GiveWP. Connect the Stripe account that charges it.": [
+				"Missionilta voi puuttua maksuja %s toistuvasta lahjoituksesta, jonka siirsit GiveWP:stä. Yhdistä Stripe-tili, joka veloittaa sen.",
+				"Missionilta voi puuttua maksuja %s toistuvasta lahjoituksesta, jotka siirsit GiveWP:stä. Yhdistä Stripe-tili, joka veloittaa ne."
+			],
+			"See which ones": [
+				"Katso mitkä"
+			],
+			"This donation was set up before you moved to Mission. It isn't in your connected Stripe account, so Mission may be missing its payments. Connect the Stripe account that charges it under Settings.": [
+				"Tämä lahjoitus luotiin ennen siirtymistäsi Missioniin. Sitä ei löydy yhdistetystä Stripe-tilistäsi, joten Missionilta voi puuttua sen maksuja. Yhdistä sitä veloittava Stripe-tili asetuksissa."
+			],
+			"Mission still has to look up %s donation in Stripe. It does this in the background, so you can leave this page.": [
+				"Missionin on vielä haettava %s lahjoitus Stripestä. Se tekee sen taustalla, joten voit poistua tältä sivulta.",
+				"Missionin on vielä haettava %s lahjoitusta Stripestä. Se tekee sen taustalla, joten voit poistua tältä sivulta."
+			],
+			"Mission looked them up in Stripe and added %s payment it had missed.": [
+				"Mission haki ne Stripestä ja lisäsi %s puuttuneen maksun.",
+				"Mission haki ne Stripestä ja lisäsi %s puuttunutta maksua."
+			],
+			"Not found in your Stripe account": [
+				"Ei löytynyt Stripe-tililtäsi"
+			],
+			"Mission may be missing these payments, because another Stripe account charges them. Connect that account and Mission adds what it missed. A donation also leaves this list when one of its payments arrives.": [
+				"Missionilta voi puuttua näitä maksuja, koska toinen Stripe-tili veloittaa ne. Yhdistä se tili, niin Mission lisää puuttuvat maksut. Lahjoitus poistuu tästä luettelosta myös, kun jokin sen maksuista saapuu."
+			],
+			"Go to Settings": [
+				"Siirry asetuksiin"
+			],
+			"Stripe account in GiveWP": [
+				"Stripe-tili GiveWP:ssä"
+			],
+			"While both plugins are active, donors can get a receipt from each for the same recurring payment.": [
+				"Kun molemmat lisäosat ovat käytössä, lahjoittajat voivat saada samasta toistuvasta maksusta kuitin kummaltakin."
+			],
+			"Mission didn't charge this donation, so refund it in Stripe. Mission updates it here if that Stripe account is connected.": [
+				"Mission ei veloittanut tätä lahjoitusta, joten hyvitä se Stripessä. Mission päivittää sen tänne, jos kyseinen Stripe-tili on yhdistetty."
+			],
+			"Mission didn't charge this donation, so it can't refund it. Refund it where it was paid, then change its status here to Refunded.": [
+				"Mission ei veloittanut tätä lahjoitusta, joten se ei voi hyvittää sitä. Hyvitä se siellä, missä se maksettiin, ja vaihda sen tilaksi täällä Hyvitetty."
 			]
 		}
 	}

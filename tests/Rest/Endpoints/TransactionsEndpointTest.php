@@ -962,10 +962,11 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 	// =========================================================================
 
 	/**
-	 * Test resend receipt sends the email and reports the recipient.
+	 * Test resend receipt sends the email and reports the recipient, even if the donor turned automatic receipts off.
 	 */
 	public function test_resend_receipt_sends_email(): void {
 		$transaction = $this->create_transaction();
+		$transaction->donor()->update_meta( 'email_receipts', '0' );
 		reset_phpmailer_instance();
 
 		$response = $this->dispatch_post(
@@ -1189,6 +1190,26 @@ class TransactionsEndpointTest extends WP_UnitTestCase {
 		$this->assertSame( 'pi_renewal', $body['payment_intent_id'] );
 		$this->assertSame( 1000, $body['amount'] );
 		$this->assertSame( 1000, Transaction::find( $renewal->id )->amount_refunded );
+	}
+
+	/**
+	 * The API only refunds PaymentIntents. Other donations say where to go.
+	 */
+	public function test_donation_charged_by_another_plugin_is_refunded_elsewhere(): void {
+		( new SettingsService() )->add_stripe_account( [ 'account_id' => 'acct_first', 'site_token' => 'tok_first' ] );
+		$links = [
+			'ch_moved'  => 'https://dashboard.stripe.com/payments/ch_moved',
+			'PAYID-123' => '',
+		];
+
+		foreach ( $links as $gateway_id => $link ) {
+			$donation = $this->create_transaction( [ 'gateway_transaction_id' => $gateway_id ] );
+			$path     = "/mission-donation-platform/v1/transactions/{$donation->id}";
+			$details  = $this->dispatch_get( $path )->get_data();
+
+			$this->assertSame( [ false, $link ], [ $details['can_refund'], $details['stripe_url'] ] );
+			$this->assertSame( 'charged_elsewhere', $this->dispatch_post( "{$path}/refund", [ 'amount' => 1000 ] )->as_error()->get_error_code() );
+		}
 	}
 
 	/**

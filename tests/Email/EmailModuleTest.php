@@ -171,7 +171,7 @@ class EmailModuleTest extends WP_UnitTestCase {
 				'amount_formatted'       => '$50.00',
 				'date_formatted'         => 'June 12, 2026',
 				'campaign_name'          => 'Clean Water',
-				'frequency_label'        => 'Monthly',
+				'frequency_tag'          => 'Monthly',
 				'next_renewal_formatted' => 'July 12, 2026',
 				'honoree_name'           => 'Grandma',
 				'message'                => 'Miss you',
@@ -351,6 +351,18 @@ class EmailModuleTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Emails customized while the editor still broke their links are repaired.
+	 */
+	public function test_custom_body_with_broken_link_tags_is_repaired(): void {
+		$this->set_email_settings( 'payment_failed', [ 'body' => '<a href="http://page_url">Page</a> <a href="http://donor_dashboard#recurring">Update</a>' ] );
+
+		$html = $this->module->render_template( 'payment-failed', [ 'page_url' => 'https://example.org/page' ] );
+
+		$this->assertStringContainsString( 'href="https://example.org/page"', $html );
+		$this->assertStringContainsString( 'href="' . home_url( '/' ) . '#recurring"', $html );
+	}
+
+	/**
 	 * Test render_template_body returns the body without header or footer.
 	 */
 	public function test_render_template_body_returns_body_only(): void {
@@ -431,6 +443,38 @@ class EmailModuleTest extends WP_UnitTestCase {
 		$this->module->send( 'donor@example.com', 'Test subject', '<p>Hello</p>' );
 
 		$this->assertSame( [ [ 'donor@example.com', 'Test subject' ] ], $fired );
+	}
+
+	/**
+	 * Attachments can hold personal data, so none may stay behind in the temp folder.
+	 */
+	public function test_attachments_are_deleted_even_after_a_crash(): void {
+		$paths  = [];
+		$mailer = static function ( $return, array $atts ) use ( &$paths ): bool {
+			$paths = array_values( $atts['attachments'] );
+			throw new \RuntimeException( 'Mail plugin crashed.' );
+		};
+		add_filter( 'pre_wp_mail', $mailer, 10, 2 );
+
+		try {
+			$this->module->send( 'donor@example.com', 'Test subject', '<p>Hello</p>', attachments: [ 'statement.pdf' => '%PDF' ] );
+			$this->fail( 'The crash was hidden.' );
+		} catch ( \RuntimeException ) {
+			$this->assertCount( 1, $paths );
+			$this->assertFileDoesNotExist( $paths[0] );
+		}
+
+		// A server that stops mid-email never gets to delete the file itself.
+		// phpcs:disable WordPress.WP.AlternativeFunctions
+		touch( $paths[0], time() - DAY_IN_SECONDS );
+		do_action( 'missiondp_daily_cleanup' );
+		$this->assertFileDoesNotExist( $paths[0] );
+
+		touch( $paths[0] );
+		do_action( 'missiondp_daily_cleanup' );
+		$this->assertFileExists( $paths[0] );
+		unlink( $paths[0] );
+		// phpcs:enable
 	}
 
 	/**

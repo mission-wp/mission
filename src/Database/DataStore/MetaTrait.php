@@ -14,6 +14,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Provides add/get/update/delete meta methods using WordPress metadata API.
  *
+ * Values are slashed on the way in because WordPress unslashes them before
+ * saving, which would otherwise break JSON.
+ *
  * Classes using this trait must implement get_meta_type() and
  * get_meta_table_name().
  */
@@ -46,7 +49,7 @@ trait MetaTrait {
 	 * @return int|false The meta_id on success, false on failure.
 	 */
 	public function add_meta( int $object_id, string $meta_key, mixed $meta_value ): int|false {
-		return add_metadata( $this->get_meta_type(), $object_id, $meta_key, $meta_value );
+		return add_metadata( $this->get_meta_type(), $object_id, $meta_key, wp_slash( $meta_value ) );
 	}
 
 	/**
@@ -74,7 +77,7 @@ trait MetaTrait {
 	 * @return bool True on success.
 	 */
 	public function update_meta( int $object_id, string $meta_key, mixed $meta_value ): bool {
-		return (bool) update_metadata( $this->get_meta_type(), $object_id, $meta_key, $meta_value );
+		return (bool) update_metadata( $this->get_meta_type(), $object_id, $meta_key, wp_slash( $meta_value ) );
 	}
 
 	/**

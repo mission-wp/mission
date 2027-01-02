@@ -129,6 +129,20 @@ class MilestoneTracker {
 
 		$campaign->update_meta( $meta_key, $milestones );
 
+		/**
+		 * Filters whether newly reached milestones are announced.
+		 *
+		 * They are recorded either way. Imports and migrations return false,
+		 * since donations from the past are not news.
+		 *
+		 * @param bool     $announce Whether to fire the milestone events.
+		 * @param Campaign $campaign The campaign.
+		 * @param bool     $is_test  Whether the totals are test-mode totals.
+		 */
+		if ( ! apply_filters( 'mission_announce_campaign_milestones', true, $campaign, $is_test ) ) {
+			return;
+		}
+
 		$mode = $is_test ? 'test' : 'live';
 
 		foreach ( $milestones as $m ) {

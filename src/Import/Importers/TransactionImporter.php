@@ -10,6 +10,7 @@ namespace MissionDP\Import\Importers;
 use MissionDP\Import\EntityResolver;
 use MissionDP\Import\RowValueParser;
 use MissionDP\Import\TouchedEntityTracker;
+use MissionDP\Import\TransactionIdMap;
 use MissionDP\Import\Validators\RowValidator;
 use MissionDP\Models\ImportJob;
 use MissionDP\Models\Transaction;
@@ -19,10 +20,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Writes transaction rows through Transaction::save_silent() so we don't fire
- * mission_transaction_created or per-row aggregate updates. Touched donor and
- * campaign IDs are accumulated in the job's transient so the end-of-job
- * recompute can rebuild aggregates in a single pass. Duplicates are matched
- * by gateway_transaction_id.
+ * mission_transaction_created or per-row aggregate updates. Touched donor,
+ * campaign and fundraiser IDs are accumulated in the job's transient so the
+ * end-of-job recompute can rebuild aggregates in a single pass. Duplicates are
+ * matched by gateway_transaction_id.
  *
  * @internal Serves the import pipeline; ImportService is the public API.
  */
@@ -35,12 +36,14 @@ class TransactionImporter extends RowImporter {
 	 * @param RowValueParser       $values    Value coercion for raw cell values.
 	 * @param EntityResolver       $resolver  ID resolution with per-batch lookup caches.
 	 * @param TouchedEntityTracker $touched   Touched-entity accumulation for the recompute.
+	 * @param TransactionIdMap     $id_map    New IDs of the transactions in a ZIP.
 	 */
 	public function __construct(
 		RowValidator $validator,
 		RowValueParser $values,
 		EntityResolver $resolver,
 		private TouchedEntityTracker $touched,
+		private TransactionIdMap $id_map,
 	) {
 		parent::__construct( $validator, $values, $resolver );
 	}
@@ -62,6 +65,7 @@ class TransactionImporter extends RowImporter {
 		$updated       = 0;
 		$errors        = 0;
 		$error_details = [];
+		$new_ids       = [];
 
 		$this->resolver->reset();
 
@@ -112,14 +116,24 @@ class TransactionImporter extends RowImporter {
 					}
 
 					if ( 'update' === $strategy ) {
+						// The donation may leave these records, so their totals change too.
+						$this->touched->mark_from_transaction( $existing, $job_id );
+
+						// Credit in the old campaign doesn't carry over to a new one.
+						if ( $this->row_provides( $row, [ 'campaign_id', 'campaign_title' ] ) ) {
+							$existing->set_campaign( $prepared['campaign_id'] );
+						}
+
 						$this->apply_update(
 							$existing,
 							$prepared,
 							$unfiltered,
 							$row,
 							[
-								'donor_id'    => [ 'donor_id', 'donor_email' ],
-								'campaign_id' => [ 'campaign_id', 'campaign_title' ],
+								'donor_id'      => [ 'donor_id', 'donor_email' ],
+								'campaign_id'   => [ 'campaign_id', 'campaign_title' ],
+								'fundraiser_id' => [ 'fundraiser_id', 'fundraiser_email' ],
+								'team_id'       => [ 'team_id', 'team_name' ],
 							]
 						);
 
@@ -151,6 +165,10 @@ class TransactionImporter extends RowImporter {
 				$this->apply_meta( $transaction, $meta_pairs );
 				$this->touched->mark_from_transaction( $transaction, $job_id );
 				++$imported;
+
+				if ( '' !== $job->bundle_id && '' === $gateway_id ) {
+					$new_ids[ (int) ( $row['id'] ?? 0 ) ] = (int) $transaction->id;
+				}
 			} catch ( \Throwable $e ) {
 				++$errors;
 				$error_details[] = [
@@ -159,6 +177,8 @@ class TransactionImporter extends RowImporter {
 				];
 			}
 		}
+
+		$this->id_map->remember( $job->bundle_id, $new_ids );
 
 		return [
 			'imported'      => $imported,
@@ -184,6 +204,16 @@ class TransactionImporter extends RowImporter {
 		$campaign_id = $this->resolver->resolve_campaign_id( $row );
 		if ( is_wp_error( $campaign_id ) ) {
 			return $campaign_id;
+		}
+
+		$fundraiser_id = $this->resolver->resolve_fundraiser_id( $row, $campaign_id );
+		if ( is_wp_error( $fundraiser_id ) ) {
+			return $fundraiser_id;
+		}
+
+		$team_id = $this->resolver->resolve_team_id( $row, $campaign_id );
+		if ( is_wp_error( $team_id ) ) {
+			return $team_id;
 		}
 
 		$currency = strtolower( trim( (string) ( $row['currency'] ?? '' ) ) );
@@ -217,6 +247,8 @@ class TransactionImporter extends RowImporter {
 			'status'                  => $status,
 			'donor_id'                => $donor_id,
 			'campaign_id'             => $campaign_id,
+			'fundraiser_id'           => $fundraiser_id,
+			'team_id'                 => $team_id,
 			'amount'                  => $amount,
 			'fee_amount'              => $fee_amount,
 			'tip_amount'              => $tip_amount,

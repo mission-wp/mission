@@ -271,6 +271,59 @@ class ReportingServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test a donor's giving is kept apart by currency, with the site's own first.
+	 */
+	public function test_donor_giving_keeps_currencies_apart(): void {
+		$this->create_transaction( [ 'amount' => 3000, 'currency' => 'eur' ] );
+		$this->create_transaction( [ 'amount' => 6000 ] );
+		$this->create_transaction( [ 'amount' => 2000, 'amount_refunded' => 1000 ] );
+		$this->create_transaction( [ 'amount' => 9900, 'currency' => 'gbp', 'is_test' => true ] );
+
+		$giving = $this->make_service()->donor_giving( Donor::find( $this->donor->id ) );
+
+		$this->assertSame( [ 'USD' => 7000, 'EUR' => 3000 ], $giving['totals'] );
+		$this->assertSame( [ 'USD' => 3500, 'EUR' => 3000 ], $giving['averages'] );
+	}
+
+	/**
+	 * Test an imported total with no donations behind it counts as the site's currency.
+	 */
+	public function test_donor_giving_keeps_imported_totals(): void {
+		$donor = $this->create_donor( [ 'total_donated' => 20000, 'transaction_count' => 4 ] );
+		$this->create_transaction( [ 'donor_id' => $donor->id, 'amount' => 3000, 'currency' => 'eur' ] );
+
+		$giving = $this->make_service()->donor_giving( Donor::find( $donor->id ) );
+
+		$this->assertSame( [ 'USD' => 20000, 'EUR' => 3000 ], $giving['totals'] );
+		$this->assertSame( [ 'USD' => 5000, 'EUR' => 3000 ], $giving['averages'] );
+	}
+
+	/**
+	 * Test donor stats rank and average donors by the site's currency only.
+	 */
+	public function test_donor_stats_ignore_other_currencies(): void {
+		$dollars = $this->create_donor( [ 'first_name' => 'Dollar' ] );
+		$euros   = $this->create_donor( [ 'first_name' => 'Euro' ] );
+		$both    = $this->create_donor( [ 'first_name' => 'Both' ] );
+
+		$this->create_transaction( [ 'donor_id' => $dollars->id, 'amount' => 4000 ] );
+		$this->create_transaction( [ 'donor_id' => $euros->id, 'amount' => 90000, 'currency' => 'eur' ] );
+		$this->create_transaction( [ 'donor_id' => $both->id, 'amount' => 2000 ] );
+		$this->create_transaction( [ 'donor_id' => $both->id, 'amount' => 8000, 'currency' => 'eur' ] );
+
+		$service = $this->make_service();
+		$summary = $service->donor_summary();
+
+		$this->assertSame( 'Dollar Test', $summary['top_donor_name'] );
+		$this->assertSame( 4000, $summary['top_donor_total'] );
+		$this->assertSame( 3000, $summary['average_donated'] );
+
+		$this->assertTrue( $service->donor_detail_stats( Donor::find( $dollars->id ) )['is_top_donor'] );
+		$this->assertFalse( $service->donor_detail_stats( Donor::find( $euros->id ) )['is_top_donor'] );
+		$this->assertFalse( $service->donor_detail_stats( Donor::find( $both->id ) )['is_top_donor'] );
+	}
+
+	/**
 	 * Test campaign_summary returns correct breakdown.
 	 */
 	public function test_campaign_summary_correct_breakdown(): void {
@@ -680,15 +733,19 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		// monthly 10000 → 10000
 		// quarterly 30000 → 30000 / 3 = 10000
 		// annually 120000 → 120000 / 12 = 10000
+		// every 2 weeks 6000 → 6000 * 26 / 12 = 13000
+		// every 6 months 60000 → 60000 / 6 = 10000
 		$this->create_subscription( [ 'frequency' => 'weekly',    'amount' => 12000, 'total_amount' => 12000 ] );
 		$this->create_subscription( [ 'frequency' => 'monthly',   'amount' => 10000, 'total_amount' => 10000 ] );
 		$this->create_subscription( [ 'frequency' => 'quarterly', 'amount' => 30000, 'total_amount' => 30000 ] );
 		$this->create_subscription( [ 'frequency' => 'annually',  'amount' => 120000, 'total_amount' => 120000 ] );
+		$this->create_subscription( [ 'frequency' => 'every_2_weeks',  'amount' => 6000, 'total_amount' => 6000 ] );
+		$this->create_subscription( [ 'frequency' => 'every_6_months', 'amount' => 60000, 'total_amount' => 60000 ] );
 
 		$service = $this->make_service();
 		$result  = $service->subscription_summary();
 
-		$this->assertSame( 82000, $result['mrr'] );
+		$this->assertSame( 105000, $result['mrr'] );
 	}
 
 	/**
@@ -973,10 +1030,10 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$this->assertCount( 2, $result );
 		// Ordered DESC — 2026 first.
 		$this->assertSame( 2026, $result[0]['year'] );
-		$this->assertSame( 5000, $result[0]['total'] );
+		$this->assertSame( [ 'USD' => 5000 ], $result[0]['totals'] );
 		$this->assertSame( 1, $result[0]['count'] );
 		$this->assertSame( 2025, $result[1]['year'] );
-		$this->assertSame( 10000, $result[1]['total'] );
+		$this->assertSame( [ 'USD' => 10000 ], $result[1]['totals'] );
 		$this->assertSame( 2, $result[1]['count'] );
 	}
 
@@ -1001,7 +1058,7 @@ class ReportingServiceTest extends WP_UnitTestCase {
 		$result  = $service->donor_annual_summary( $this->donor->id );
 
 		$this->assertCount( 1, $result );
-		$this->assertSame( 5000, $result[0]['total'] );
+		$this->assertSame( [ 'USD' => 5000 ], $result[0]['totals'] );
 		$this->assertSame( 1, $result[0]['count'] );
 	}
 

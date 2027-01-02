@@ -165,6 +165,7 @@ class ActivityFeedModuleTest extends WP_UnitTestCase {
 			'donor_id'    => $donor->id,
 			'campaign_id' => $campaign->id,
 			'amount'      => 5000,
+			'currency'    => 'eur',
 		] );
 
 		// Transition to completed.
@@ -181,6 +182,7 @@ class ActivityFeedModuleTest extends WP_UnitTestCase {
 
 		$data = json_decode( $entry->data, true );
 		$this->assertSame( 5000, $data['amount'] );
+		$this->assertSame( 'eur', $data['currency'] );
 		$this->assertSame( $donor->id, $data['donor_id'] );
 		$this->assertSame( $campaign->id, $data['campaign_id'] );
 	}
@@ -372,6 +374,7 @@ class ActivityFeedModuleTest extends WP_UnitTestCase {
 			'donor_id'        => $donor->id,
 			'amount'          => $old_amount,
 			'total_amount'    => $old_amount,
+			'currency'        => 'eur',
 			'frequency'       => 'weekly',
 			'payment_gateway' => 'stripe',
 		] );
@@ -388,6 +391,7 @@ class ActivityFeedModuleTest extends WP_UnitTestCase {
 		$data = json_decode( $entries[0]->data, true );
 		$this->assertSame( $old_amount, $data['old_amount'] );
 		$this->assertSame( $new_amount, $data['new_amount'] );
+		$this->assertSame( 'eur', $data['currency'] );
 		$this->assertSame( 'weekly', $data['frequency'] );
 	}
 
@@ -895,6 +899,17 @@ class ActivityFeedModuleTest extends WP_UnitTestCase {
 		$this->assertSame( 'donors', $data['type'] );
 		$this->assertSame( 'csv', $data['format'] );
 		$this->assertSame( 42, $data['count'] );
+	}
+
+	/**
+	 * A bulk send of statements is logged once, with its size.
+	 */
+	public function test_logs_statements_sent(): void {
+		do_action( 'mission_statements_sent', 2025, 243 );
+
+		$entries = ActivityLog::query( [ 'event' => 'statements_sent' ] );
+		$this->assertCount( 1, $entries );
+		$this->assertSame( [ 'year' => 2025, 'count' => 243 ], json_decode( $entries[0]->data, true ) );
 	}
 
 	/**

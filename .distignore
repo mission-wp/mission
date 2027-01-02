@@ -8,6 +8,7 @@
 .github
 .gitignore
 .gitattributes
+.distignore
 
 # --- Editor / OS ---
 .DS_Store
@@ -58,6 +59,7 @@ scripts
 
 # --- Internal docs (readme.txt is the user-facing one) ---
 CLAUDE.md
+/CHANGELOG.md
 plugin-review-feedback.md
 
 # --- Build artifacts that don't need to ship ---

@@ -4,7 +4,7 @@
  * Extracted from view.js so they can be tested in isolation and reused.
  */
 import { majorToMinor, roundToCurrency } from '@shared/currencies';
-import { calculateTip, defaultFixedFee } from '@shared/fees';
+import { calculateTip, defaultFixedFee, getTipTier } from '@shared/fees';
 import { isTipSuppressed } from '@shared/tip-guard';
 
 /** Tip guard options: parts of the tip section that must be visible. */
@@ -78,6 +78,33 @@ export function getFeeParams( ctx ) {
 export { calculateFee, calculateTip } from '@shared/fees';
 
 /**
+ * Get the tip tier for the donation amount in the form.
+ *
+ * @param {Object} ctx Interactivity context.
+ * @return {{ defaultPercent: number, options: number[] }} Tip tier.
+ */
+export function getFormTipTier( ctx ) {
+  return getTipTier( getEffectiveAmount( ctx ), ctx.settings?.currency );
+}
+
+/**
+ * Get the tip percentage in effect.
+ *
+ * A null selection means the donor hasn't picked one, so the default follows
+ * the donation amount. A percentage they picked is kept if the amount changes.
+ *
+ * @param {Object} ctx    Interactivity context.
+ * @param {number} amount Donation amount in minor units.
+ * @return {number} Tip percentage.
+ */
+export function getTipPercent( ctx, amount ) {
+  return (
+    ctx.selectedTipPercent ??
+    getTipTier( amount, ctx.settings?.currency ).defaultPercent
+  );
+}
+
+/**
  * Get tip amount for a given context.
  *
  * Returns the custom tip amount if in custom tip mode,
@@ -92,7 +119,7 @@ export function getTipAmount( ctx, amount ) {
   if ( ctx.isCustomTip ) {
     return Math.max( 0, roundToCurrency( ctx.customTipAmount || 0, currency ) );
   }
-  return calculateTip( amount, ctx.selectedTipPercent, currency );
+  return calculateTip( amount, getTipPercent( ctx, amount ), currency );
 }
 
 /**

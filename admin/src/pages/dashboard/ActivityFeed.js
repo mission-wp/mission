@@ -1,9 +1,9 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 import { timeAgo } from '@shared/time';
+import { frequencySuffix } from '@shared/frequency';
 import { formatAmount } from '@shared/currency';
 import EmptyState from '../../components/EmptyState';
-import { FREQUENCY_SUFFIXES } from '../../constants';
 
 const HeartIcon = () => (
   <svg
@@ -243,6 +243,10 @@ const eventMetaMap = {
     className: 'is-recurring-cancel',
   },
   subscription_failed: { icon: <XCircleIcon />, className: 'is-failed' },
+  subscription_payment_limit_reached: {
+    icon: <XCircleIcon />,
+    className: 'is-failed',
+  },
   donation_refunded: { icon: <RefundIcon />, className: 'is-refund' },
   campaign_milestone_reached: {
     icon: <FlagIcon />,
@@ -339,6 +343,8 @@ const importTypeLabels = {
   donors: [ 'donor', 'donors' ],
   transactions: [ 'transaction', 'transactions' ],
   campaigns: [ 'campaign', 'campaigns' ],
+  teams: [ 'team', 'teams' ],
+  fundraisers: [ 'fundraiser', 'fundraisers' ],
   subscriptions: [ 'subscription', 'subscriptions' ],
   tributes: [ 'dedication', 'dedications' ],
 };
@@ -388,7 +394,9 @@ function getEventText( event ) {
     eventType === 'donation_completed' ||
     eventType === 'transaction_completed'
   ) {
-    const amount = data.amount ? formatAmount( data.amount ) : '';
+    const amount = data.amount
+      ? formatAmount( data.amount, data.currency )
+      : '';
     const donor = donorLink(
       data.donor_name || data.donor_email,
       data.donor_id
@@ -429,8 +437,10 @@ function getEventText( event ) {
 
   if ( eventType === 'recurring_donation_processed' ) {
     const donor = donorLink( data.donor_name, data.donor_id );
-    const amount = data.amount ? formatAmount( data.amount ) : '';
-    const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+    const amount = data.amount
+      ? formatAmount( data.amount, data.currency )
+      : '';
+    const suffix = frequencySuffix( data.frequency );
 
     if ( donor && amount ) {
       return createInterpolateElement(
@@ -452,7 +462,9 @@ function getEventText( event ) {
     eventType === 'donation_refunded' ||
     eventType === 'transaction_refunded'
   ) {
-    const amount = data.amount ? formatAmount( data.amount ) : '';
+    const amount = data.amount
+      ? formatAmount( data.amount, data.currency )
+      : '';
     const donor = donorLink( data.donor_name, data.donor_id );
 
     if ( amount && donor ) {
@@ -482,8 +494,10 @@ function getEventText( event ) {
       data.donor_name || data.donor_email,
       data.donor_id
     );
-    const amount = data.amount ? formatAmount( data.amount ) : '';
-    const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+    const amount = data.amount
+      ? formatAmount( data.amount, data.currency )
+      : '';
+    const suffix = frequencySuffix( data.frequency );
     const campaign = campaignLink( data.campaign_title, data.campaign_id );
 
     if ( donor && amount && campaign ) {
@@ -518,8 +532,10 @@ function getEventText( event ) {
 
   if ( eventType === 'subscription_amount_increased' ) {
     const donor = donorLink( data.donor_name, data.donor_id );
-    const amount = data.new_amount ? formatAmount( data.new_amount ) : '';
-    const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+    const amount = data.new_amount
+      ? formatAmount( data.new_amount, data.currency )
+      : '';
+    const suffix = frequencySuffix( data.frequency );
 
     if ( donor && amount ) {
       return createInterpolateElement(
@@ -542,8 +558,10 @@ function getEventText( event ) {
 
   if ( eventType === 'subscription_amount_decreased' ) {
     const donor = donorLink( data.donor_name, data.donor_id );
-    const amount = data.new_amount ? formatAmount( data.new_amount ) : '';
-    const suffix = FREQUENCY_SUFFIXES[ data.frequency ] || '';
+    const amount = data.new_amount
+      ? formatAmount( data.new_amount, data.currency )
+      : '';
+    const suffix = frequencySuffix( data.frequency );
 
     if ( donor && amount ) {
       return createInterpolateElement(
@@ -577,6 +595,24 @@ function getEventText( event ) {
       );
     }
     return __( 'Recurring donation cancelled', 'mission-donation-platform' );
+  }
+
+  if ( eventType === 'subscription_payment_limit_reached' ) {
+    const donor = donorLink( data.donor_name, data.donor_id );
+
+    if ( donor ) {
+      return createInterpolateElement(
+        __(
+          '<donor /> made the last payment of a recurring donation. Cancel it in Stripe.',
+          'mission-donation-platform'
+        ),
+        { donor }
+      );
+    }
+    return __(
+      'A recurring donation took its last payment. Cancel it in Stripe.',
+      'mission-donation-platform'
+    );
   }
 
   if ( eventType === 'subscription_failed' ) {
@@ -655,7 +691,7 @@ function getEventText( event ) {
     let goal = '';
     if ( data.goal_amount ) {
       if ( gType === 'amount' ) {
-        goal = formatAmount( data.goal_amount );
+        goal = formatAmount( data.goal_amount, data.currency );
       } else {
         const count = Number( data.goal_amount ).toLocaleString();
         if ( gType === 'donors' ) {

@@ -127,6 +127,8 @@ class EmailTemplateEndpoint {
 			'date_formatted'         => '{date}',
 			'campaign_name'          => '{campaign}',
 			'frequency_label'        => '{frequency}',
+			'frequency_adjective'    => '{frequency}',
+			'frequency_qualifier'    => '{frequency}',
 			'next_renewal_formatted' => '{next_renewal_date}',
 			'subject'                => $this->email->default_subject( $type ),
 		];
@@ -166,6 +168,12 @@ class EmailTemplateEndpoint {
 				$data['honoree_name']       = '{honoree_name}';
 				$data['message']            = '{message}';
 				$data['organization']       = '{organization}';
+				break;
+
+			case 'annual_statement':
+				$data['year']           = '{year}';
+				$data['organization']   = '{organization}';
+				$data['statements_url'] = '{donor_dashboard}';
 				break;
 
 			case 'p2p_fundraiser_approved':

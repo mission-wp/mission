@@ -18,7 +18,10 @@ export default function Toast( { notice, onDone } ) {
     if ( ! dismissing ) {
       return;
     }
-    const timer = setTimeout( onDone, DISMISS_LEAD );
+    const timer = setTimeout( () => {
+      setDismissing( false );
+      onDone();
+    }, DISMISS_LEAD );
     return () => clearTimeout( timer );
   }, [ dismissing, onDone ] );
 

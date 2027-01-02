@@ -412,6 +412,27 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test that a refund is matched by its charge when another plugin saved that.
+	 */
+	public function test_charge_refunded_matches_a_charge_id(): void {
+		$transaction = $this->create_completed_transaction( [ 'gateway_transaction_id' => 'ch_moved' ] );
+
+		$this->dispatch_signed_webhook(
+			[
+				'event_type' => 'charge.refunded',
+				'data'       => [
+					'payment_intent_id' => 'pi_unknown_here',
+					'charge_id'         => 'ch_moved',
+					'amount_refunded'   => $transaction->total_amount,
+					'currency'          => 'usd',
+				],
+			]
+		);
+
+		$this->assertSame( Transaction::STATUS_REFUNDED, Transaction::find( $transaction->id )->status );
+	}
+
+	/**
 	 * Test that a partial refund decrements donor and campaign aggregates by the refund delta.
 	 */
 	public function test_partial_refund_decrements_aggregates(): void {
@@ -442,9 +463,17 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that sequential partial refunds accumulate correctly.
+	 * Test that sequential partial refunds accumulate and are each announced once.
 	 */
 	public function test_sequential_partial_refunds(): void {
+		// The admin refund email, transaction history and outgoing webhooks listen to this.
+		$announced = [];
+		$callback  = static function ( $transaction, $delta ) use ( &$announced ) {
+			$announced[] = $delta;
+		};
+		add_action( 'mission_transaction_refund_applied', $callback, 10, 2 );
+		$this->hooks_to_remove[] = [ 'mission_transaction_refund_applied', $callback, 10 ];
+
 		$transaction = $this->create_completed_transaction( [
 			'gateway_transaction_id' => 'pi_seq_refund',
 			'amount'                 => 5000,
@@ -499,6 +528,7 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 
 		$this->assertSame( 3000, Transaction::find( $transaction->id )->amount_refunded );
 		$this->assertSame( 2000, Donor::find( $this->donor->id )->total_donated );
+		$this->assertSame( [ 1000, 2000 ], $announced );
 	}
 
 	/**
@@ -512,18 +542,21 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 			'total_amount'           => 5300,
 		] );
 
-		// Partial refund first.
-		$this->dispatch_signed_webhook( [
-			'event_type' => 'charge.refunded',
-			'data'       => [
-				'payment_intent_id' => 'pi_partial_full',
-				'amount_refunded'   => 2000,
-				'amount_total'      => 5300,
-			],
-		] );
+		// Part of the donation first, then all of it but not the tip.
+		foreach ( [ 2000, 5000 ] as $refunded ) {
+			$this->dispatch_signed_webhook( [
+				'event_type' => 'charge.refunded',
+				'data'       => [
+					'payment_intent_id' => 'pi_partial_full',
+					'amount_refunded'   => $refunded,
+					'amount_total'      => 5300,
+				],
+			] );
 
-		$updated = Transaction::find( $transaction->id );
-		$this->assertSame( 'completed', $updated->status );
+			$updated = Transaction::find( $transaction->id );
+			$this->assertSame( 'completed', $updated->status );
+			$this->assertSame( $refunded, $updated->amount_refunded );
+		}
 
 		// Full refund (cumulative amount_refunded equals total).
 		$this->dispatch_signed_webhook( [
@@ -914,6 +947,34 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 		$this->assertEmpty( $updated->get_meta( 'payment_method_brand' ) );
 	}
 
+	/**
+	 * Test that a payment notice arriving after a full refund does not reopen the donation.
+	 */
+	public function test_payment_intent_succeeded_after_a_refund_is_ignored(): void {
+		$transaction = $this->create_completed_transaction( [
+			'gateway_transaction_id' => 'pi_late_notice',
+		] );
+
+		$this->dispatch_signed_webhook( [
+			'event_type' => 'charge.refunded',
+			'data'       => [
+				'payment_intent_id' => 'pi_late_notice',
+				'amount_refunded'   => 5000,
+				'amount_total'      => 5000,
+			],
+		] );
+		$this->dispatch_signed_webhook( [
+			'event_type' => 'payment_intent.succeeded',
+			'data'       => [
+				'payment_intent_id' => 'pi_late_notice',
+			],
+		] );
+
+		$this->assertSame( 'refunded', Transaction::find( $transaction->id )->status );
+		$this->assertSame( 0, Donor::find( $this->donor->id )->total_donated );
+		$this->assertSame( 0, Campaign::find( $this->campaign->id )->total_raised );
+	}
+
 	// =========================================================================
 	// invoice.payment_failed tests
 	// =========================================================================
@@ -1051,24 +1112,33 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	// =========================================================================
 
 	/**
-	 * Test that customer.subscription.deleted cancels the subscription.
+	 * Test that customer.subscription.deleted cancels the subscription, once.
 	 */
 	public function test_subscription_deleted_event(): void {
 		$subscription = $this->create_subscription( [
 			'gateway_subscription_id' => 'sub_delete_test',
 		] );
 
-		$response = $this->dispatch_signed_webhook( [
+		$payload = [
 			'event_type' => 'customer.subscription.deleted',
 			'data'       => [
 				'subscription_id' => 'sub_delete_test',
 			],
-		] );
+		];
+
+		$response = $this->dispatch_signed_webhook( $payload );
 
 		$this->assertSame( 200, $response->get_status() );
 
 		$updated = Subscription::find( $subscription->id );
 		$this->assertSame( 'cancelled', $updated->status );
 		$this->assertNotNull( $updated->date_cancelled );
+
+		// The same event delivered again, days later, keeps the original date.
+		$updated->date_cancelled = '2026-01-05 12:00:00';
+		$updated->save();
+		$this->dispatch_signed_webhook( $payload );
+
+		$this->assertSame( '2026-01-05 12:00:00', Subscription::find( $subscription->id )->date_cancelled );
 	}
 }

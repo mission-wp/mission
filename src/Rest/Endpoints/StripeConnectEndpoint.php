@@ -221,6 +221,13 @@ class StripeConnectEndpoint {
 
 		$this->settings->update( $updates );
 
+		/**
+		 * Fires after a Stripe account is connected.
+		 *
+		 * @param string $account_id Stripe account ID.
+		 */
+		do_action( 'mission_stripe_account_connected', $account['account_id'] );
+
 		return new WP_REST_Response( $this->build_response_payload(), 200 );
 	}
 
