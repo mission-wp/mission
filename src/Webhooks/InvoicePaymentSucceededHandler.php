@@ -10,6 +10,7 @@ namespace MissionDP\Webhooks;
 use MissionDP\Helpers\AttemptCounter;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
+use MissionDP\Subscriptions\PaymentMatcher;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -68,6 +69,16 @@ class InvoicePaymentSucceededHandler {
 		}
 
 		$subscription = $subscriptions[0];
+		$paid_at      = (int) ( $data['paid_at'] ?? 0 );
+
+		// The plugin this subscription was moved from may have recorded it already. That can only
+		// be told for renewals, not for extra payments outside the schedule.
+		if (
+			in_array( $billing_reason, [ '', 'subscription_cycle' ], true )
+			&& PaymentMatcher::find_moved( $subscription, $payment_intent_id, $paid_at ?: time(), $data['listed_from'] ?? null )
+		) {
+			return;
+		}
 
 		$renewal = [
 			'gateway_transaction_id'  => $payment_intent_id,
@@ -75,8 +86,8 @@ class InvoicePaymentSucceededHandler {
 			'gateway_customer_id'     => $data['customer_id'] ?? $subscription->gateway_customer_id,
 		];
 
-		if ( ! empty( $data['paid_at'] ) ) {
-			$renewal['date_created']   = gmdate( 'Y-m-d H:i:s', (int) $data['paid_at'] );
+		if ( $paid_at ) {
+			$renewal['date_created']   = gmdate( 'Y-m-d H:i:s', $paid_at );
 			$renewal['date_completed'] = $renewal['date_created'];
 		}
 

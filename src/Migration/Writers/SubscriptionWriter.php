@@ -9,6 +9,7 @@ namespace MissionDP\Migration\Writers;
 
 use MissionDP\Migration\TouchedEntities;
 use MissionDP\Models\Subscription;
+use MissionDP\Models\Transaction;
 use Throwable;
 
 defined( 'ABSPATH' ) || exit;
@@ -96,6 +97,7 @@ class SubscriptionWriter extends AbstractWriter {
 					]
 				);
 				$subscription->save_silent();
+				$this->reattach_payments( $subscription );
 
 				$subscription->update_meta( $this->source_key( 'subscription_id' ), $source_id );
 				$subscription->update_meta( self::CREATED_META_KEY, $this->job_id );
@@ -119,5 +121,34 @@ class SubscriptionWriter extends AbstractWriter {
 		( new TouchedEntities( $this->job_id ) )->track_many( 'campaigns', $touched );
 
 		return $result;
+	}
+
+	/**
+	 * Take back the payments Mission recorded for this subscription before an
+	 * earlier migration was undone. Undoing leaves those, without a subscription.
+	 *
+	 * @param Subscription $subscription Subscription that was just created.
+	 * @return void
+	 */
+	private function reattach_payments( Subscription $subscription ): void {
+		if ( ! $subscription->gateway_subscription_id ) {
+			return;
+		}
+
+		foreach ( Transaction::query( [ 'donor_id' => $subscription->donor_id ] ) as $transaction ) {
+			if ( $transaction->gateway_subscription_id !== $subscription->gateway_subscription_id || $transaction->subscription() ) {
+				continue;
+			}
+
+			$transaction->subscription_id = $subscription->id;
+			$transaction->save_silent();
+
+			// The last phase counts again, but the donations phase has to know there are renewals.
+			++$subscription->renewal_count;
+		}
+
+		if ( $subscription->renewal_count ) {
+			$subscription->save_silent();
+		}
 	}
 }

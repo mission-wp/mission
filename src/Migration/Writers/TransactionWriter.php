@@ -10,6 +10,7 @@ namespace MissionDP\Migration\Writers;
 use MissionDP\Migration\TouchedEntities;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
+use MissionDP\Subscriptions\PaymentMatcher;
 use Throwable;
 
 defined( 'ABSPATH' ) || exit;
@@ -45,6 +46,7 @@ class TransactionWriter extends AbstractWriter {
 			array_column( $records, 'source_subscription_id' )
 		);
 
+		$renewed               = $this->renewed_subscriptions( $subscription_map );
 		$merged                = new MergedRecords();
 		$touched_donors        = [];
 		$touched_campaigns     = [];
@@ -68,6 +70,7 @@ class TransactionWriter extends AbstractWriter {
 				// stamp is a different donation, because GiveWP repeats gateway IDs.
 				$gateway_id = (string) ( $record['gateway_transaction_id'] ?? '' );
 				$existing   = isset( $gateway_map[ $gateway_id ] ) ? Transaction::find( $gateway_map[ $gateway_id ] ) : null;
+				$existing ??= $this->find_recorded_renewal( $record, $renewed[ (int) $subscription_id ] ?? null );
 
 				if ( $existing && ! $existing->get_meta( $payment_key ) ) {
 					$existing->update_meta( $payment_key, $source_id );
@@ -137,11 +140,48 @@ class TransactionWriter extends AbstractWriter {
 			}
 		}
 
+
 		$touched->track_many( 'donors', $touched_donors );
 		$touched->track_many( 'campaigns', $touched_campaigns );
 		$touched->track_many( 'subscriptions', $touched_subscriptions );
 
 		return $result;
+	}
+
+	/**
+	 * Get the subscriptions that have renewals. Until the first run is done,
+	 * those are the ones Mission recorded a payment for itself.
+	 *
+	 * @param array<string, int> $subscription_map Mission subscription IDs by source ID.
+	 * @return array<int, Subscription> Subscriptions by ID.
+	 */
+	private function renewed_subscriptions( array $subscription_map ): array {
+		$subscriptions = $subscription_map ? Subscription::query( [ 'id__in' => array_values( $subscription_map ) ] ) : [];
+
+		return array_filter(
+			array_column( $subscriptions, null, 'id' ),
+			static fn( Subscription $subscription ): bool => $subscription->renewal_count > 0
+		);
+	}
+
+	/**
+	 * Find the donation Mission recorded for a renewal while the source plugin
+	 * was still active and recorded it too.
+	 *
+	 * @param array<string, mixed> $record       Normalized record.
+	 * @param Subscription|null    $subscription Subscription it belongs to, if that has renewals.
+	 * @return Transaction|null
+	 */
+	private function find_recorded_renewal( array $record, ?Subscription $subscription ): ?Transaction {
+		if (
+			! $subscription
+			|| ! in_array( $record['status'], [ Transaction::STATUS_COMPLETED, Transaction::STATUS_REFUNDED ], true )
+			|| Transaction::is_payment_intent( (string) $record['gateway_transaction_id'] )
+		) {
+			return null;
+		}
+
+		return PaymentMatcher::find_recorded( $subscription, (string) $record['date_created'], $this->source_key( 'payment_id' ) );
 	}
 
 	/**

@@ -324,6 +324,17 @@ class Transaction extends Model {
 	}
 
 	/**
+	 * Whether a gateway ID is the kind Mission's own payments have. Other plugins
+	 * can save a Stripe charge (ch_) or an ID from another payment company.
+	 *
+	 * @param string $gateway_id Gateway transaction ID.
+	 * @return bool
+	 */
+	public static function is_payment_intent( string $gateway_id ): bool {
+		return str_starts_with( $gateway_id, 'pi_' );
+	}
+
+	/**
 	 * Get how much of the donation, not counting fees and tip, was refunded.
 	 *
 	 * @return int Amount in minor units.
