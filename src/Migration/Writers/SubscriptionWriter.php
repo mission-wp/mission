@@ -51,6 +51,7 @@ class SubscriptionWriter extends AbstractWriter {
 			try {
 				if ( isset( $source_map[ (string) $source_id ] ) ) {
 					array_push( $touched, ...$merged->separate_subscription( $source_map[ (string) $source_id ], $record, $campaign_id, $this->source_key( 'payment_id' ) ) );
+					$this->bring_cancellation( $source_map[ (string) $source_id ], $record );
 					++$result['skipped'];
 					continue;
 				}
@@ -150,5 +151,24 @@ class SubscriptionWriter extends AbstractWriter {
 		if ( $subscription->renewal_count ) {
 			$subscription->save_silent();
 		}
+	}
+
+	/**
+	 * Mark a subscription as cancelled if the source did so after the first run.
+	 *
+	 * @param int                  $subscription_id Mission subscription ID.
+	 * @param array<string, mixed> $record          Normalized record.
+	 * @return void
+	 */
+	private function bring_cancellation( int $subscription_id, array $record ): void {
+		$subscription = Subscription::STATUS_CANCELLED === $record['status'] ? Subscription::find( $subscription_id ) : null;
+
+		if ( ! $subscription || Subscription::STATUS_CANCELLED === $subscription->status ) {
+			return;
+		}
+
+		$subscription->status         = Subscription::STATUS_CANCELLED;
+		$subscription->date_cancelled = current_time( 'mysql', true );
+		$subscription->save_silent();
 	}
 }

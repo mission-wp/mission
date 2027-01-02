@@ -335,6 +335,30 @@ class Transaction extends Model {
 	}
 
 	/**
+	 * Note how much was refunded so far, fees and tip included. Does not save,
+	 * and never lowers the amount.
+	 *
+	 * @param int $total_refunded Everything refunded so far, in minor units.
+	 * @return bool Whether anything changed.
+	 */
+	public function apply_refund( int $total_refunded ): bool {
+		$total_refunded = min( $total_refunded, $this->total_amount );
+
+		if ( self::STATUS_REFUNDED === $this->status || $total_refunded <= $this->amount_refunded ) {
+			return false;
+		}
+
+		$this->amount_refunded = $total_refunded;
+
+		if ( $total_refunded >= $this->total_amount ) {
+			$this->status        = self::STATUS_REFUNDED;
+			$this->date_refunded = current_time( 'mysql', true );
+		}
+
+		return true;
+	}
+
+	/**
 	 * Get how much of the donation, not counting fees and tip, was refunded.
 	 *
 	 * @return int Amount in minor units.

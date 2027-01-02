@@ -13,6 +13,7 @@ namespace MissionDP\Tests\Migration;
 use MissionDP\Models\Donor;
 use MissionDP\Models\Subscription;
 use MissionDP\Models\Transaction;
+use MissionDP\Webhooks\ChargeRefundedHandler;
 use MissionDP\Webhooks\InvoicePaymentSucceededHandler;
 
 require_once __DIR__ . '/GiveWPTestCase.php';
@@ -344,5 +345,106 @@ class GiveWPAfterSwitchTest extends GiveWPTestCase {
 		$this->assertSame( [ 'ch_1', 'pi_2' ], array_keys( $this->recorded() ) );
 		$this->assertSame( [ 1, 2500 ], [ $subscription->renewal_count, $subscription->total_renewed ] );
 		$this->assertSame( 5000, Donor::find( $subscription->donor_id )->total_donated );
+	}
+
+	// -------------------------------------------------------------------------
+	// Changes made in GiveWP after the first run
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Running again brings over refunds and cancellations made in GiveWP since,
+	 * without emailing anyone.
+	 */
+	public function test_run_again_brings_refunds_and_cancellations(): void {
+		global $wpdb;
+
+		$plan = $this->give_plan(
+			[
+				'ch_1' => 33,
+				'ch_2' => 3,
+			]
+		);
+		$this->migrate();
+		$donor_id = Subscription::find_by_gateway_subscription_id( 'sub_moved' )->donor_id;
+		$this->assertSame( 5000, Donor::find( $donor_id )->total_donated );
+
+		$wpdb->update( $wpdb->posts, [ 'post_status' => 'refunded' ], [ 'ID' => $plan['payments'][1] ] );
+		$wpdb->update( "{$wpdb->prefix}give_subscriptions", [ 'status' => 'cancelled' ], [ 'id' => $plan['id'] ] );
+		reset_phpmailer_instance();
+		$this->migrate();
+
+		$subscription = Subscription::find_by_gateway_subscription_id( 'sub_moved' );
+		$refunded     = Transaction::find_by_gateway_transaction_id( 'ch_2' );
+		$this->assertSame( [ Subscription::STATUS_CANCELLED, 0 ], [ $subscription->status, $subscription->renewal_count ] );
+		$this->assertNotNull( $subscription->date_cancelled );
+		$this->assertSame( [ Transaction::STATUS_REFUNDED, 2500 ], [ $refunded->status, $refunded->amount_refunded ] );
+		$this->assertNotNull( $refunded->date_refunded );
+		$this->assertSame( 2500, Donor::find( $donor_id )->total_donated );
+		$this->assertEmpty( tests_retrieve_phpmailer_instance()->mock_sent );
+	}
+
+	/**
+	 * A refund in GiveWP also reaches a renewal that Mission recorded itself.
+	 */
+	public function test_run_again_refunds_what_mission_recorded(): void {
+		$plan = $this->give_plan( [ 'ch_1' => 31 ] );
+		$this->migrate();
+
+		$this->stripe_reports( 'pi_2' );
+		$this->give_renewal( $plan, 'ch_2', 0.1, 'refunded' );
+		$this->migrate();
+
+		$this->assertSame(
+			[
+				'ch_1' => Transaction::STATUS_COMPLETED,
+				'pi_2' => Transaction::STATUS_REFUNDED,
+			],
+			$this->recorded()
+		);
+	}
+
+	/**
+	 * GiveWP sometimes saves a renewal without an ID. Once Stripe reported the
+	 * payment, its refund is recognized too.
+	 */
+	public function test_refund_reaches_a_donation_without_an_id(): void {
+		$this->give_plan(
+			[
+				'ch_1' => 31,
+				''     => 1,
+			]
+		);
+		$this->migrate();
+
+		$this->stripe_reports( 'pi_2', 0.9 );
+		( new ChargeRefundedHandler() )->handle(
+			[
+				'payment_intent_id' => 'pi_2',
+				'charge_id'         => 'ch_2',
+				'amount_refunded'   => 2500,
+			]
+		);
+
+		$this->assertSame( Transaction::STATUS_REFUNDED, $this->recorded()[''] );
+	}
+
+	/**
+	 * Running again never undoes a refund or a cancellation made in Mission.
+	 */
+	public function test_run_again_keeps_changes_made_in_mission(): void {
+		$this->give_plan( [ 'ch_1' => 3 ] );
+		$this->migrate();
+
+		$subscription         = Subscription::find_by_gateway_subscription_id( 'sub_moved' );
+		$subscription->status = Subscription::STATUS_CANCELLED;
+		$subscription->save();
+		$donation                  = Transaction::find_by_gateway_transaction_id( 'ch_1' );
+		$donation->status          = Transaction::STATUS_REFUNDED;
+		$donation->amount_refunded = $donation->total_amount;
+		$donation->save();
+		$this->migrate();
+
+		$this->assertSame( Subscription::STATUS_CANCELLED, $subscription->fresh()->status );
+		$this->assertSame( [ 'ch_1' => Transaction::STATUS_REFUNDED ], $this->recorded() );
 	}
 }

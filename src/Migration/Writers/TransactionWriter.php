@@ -51,6 +51,7 @@ class TransactionWriter extends AbstractWriter {
 		$touched_donors        = [];
 		$touched_campaigns     = [];
 		$touched_subscriptions = [];
+		$refunded              = [];
 
 		foreach ( $records as $record ) {
 			$source_id       = (int) $record['source_id'];
@@ -61,6 +62,7 @@ class TransactionWriter extends AbstractWriter {
 				if ( isset( $source_map[ (string) $source_id ] ) ) {
 					$this->backfill_meta( $source_map[ (string) $source_id ], (array) ( $record['backfill_meta'] ?? [] ) );
 					array_push( $touched_campaigns, ...$merged->separate_donation( $source_map[ (string) $source_id ], $record, $campaign_id, $subscription_id ) );
+					$refunded[] = $this->bring_refund( $source_map[ (string) $source_id ], $record );
 					++$result['skipped'];
 					continue;
 				}
@@ -75,6 +77,7 @@ class TransactionWriter extends AbstractWriter {
 				if ( $existing && ! $existing->get_meta( $payment_key ) ) {
 					$existing->update_meta( $payment_key, $source_id );
 					$parent_map[ (string) $source_id ] = $existing->id;
+					$refunded[]                        = $this->bring_refund( $existing->id, $record );
 					++$result['skipped'];
 					continue;
 				}
@@ -140,6 +143,11 @@ class TransactionWriter extends AbstractWriter {
 			}
 		}
 
+		foreach ( array_filter( $refunded ) as $transaction ) {
+			$touched_donors[]        = $transaction->donor_id;
+			$touched_campaigns[]     = $transaction->campaign_id;
+			$touched_subscriptions[] = $transaction->subscription_id;
+		}
 
 		$touched->track_many( 'donors', $touched_donors );
 		$touched->track_many( 'campaigns', $touched_campaigns );
@@ -182,6 +190,25 @@ class TransactionWriter extends AbstractWriter {
 		}
 
 		return PaymentMatcher::find_recorded( $subscription, (string) $record['date_created'], $this->source_key( 'payment_id' ) );
+	}
+
+	/**
+	 * Mark a donation as refunded if the source did so after the first run.
+	 *
+	 * @param int                  $transaction_id Mission transaction ID.
+	 * @param array<string, mixed> $record         Normalized record.
+	 * @return Transaction|null The donation, or null when it did not change.
+	 */
+	private function bring_refund( int $transaction_id, array $record ): ?Transaction {
+		$transaction = Transaction::STATUS_REFUNDED === $record['status'] ? Transaction::find( $transaction_id ) : null;
+
+		if ( Transaction::STATUS_COMPLETED !== $transaction?->status || ! $transaction->apply_refund( $transaction->total_amount ) ) {
+			return null;
+		}
+
+		$transaction->save_silent();
+
+		return $transaction;
 	}
 
 	/**

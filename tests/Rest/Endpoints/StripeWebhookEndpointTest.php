@@ -412,6 +412,27 @@ class StripeWebhookEndpointTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test that a refund is matched by its charge when another plugin saved that.
+	 */
+	public function test_charge_refunded_matches_a_charge_id(): void {
+		$transaction = $this->create_completed_transaction( [ 'gateway_transaction_id' => 'ch_moved' ] );
+
+		$this->dispatch_signed_webhook(
+			[
+				'event_type' => 'charge.refunded',
+				'data'       => [
+					'payment_intent_id' => 'pi_unknown_here',
+					'charge_id'         => 'ch_moved',
+					'amount_refunded'   => $transaction->total_amount,
+					'currency'          => 'usd',
+				],
+			]
+		);
+
+		$this->assertSame( Transaction::STATUS_REFUNDED, Transaction::find( $transaction->id )->status );
+	}
+
+	/**
 	 * Test that a partial refund decrements donor and campaign aggregates by the refund delta.
 	 */
 	public function test_partial_refund_decrements_aggregates(): void {
