@@ -4142,6 +4142,48 @@
 			"%1$s record from %2$s was not moved. The receipt below says why.": [
 				"%1$s tietue lähteestä %2$s jäi siirtämättä. Alla oleva kuitti kertoo syyn.",
 				"%1$s tietuetta lähteestä %2$s jäi siirtämättä. Alla oleva kuitti kertoo syyn."
+			],
+			"Check your recurring donations": [
+				"Tarkista toistuvat lahjoituksesi"
+			],
+			"Mission may be missing payments for %s recurring donation you moved from GiveWP. Connect the Stripe account that charges it.": [
+				"Missionilta voi puuttua maksuja %s toistuvasta lahjoituksesta, jonka siirsit GiveWP:stä. Yhdistä Stripe-tili, joka veloittaa sen.",
+				"Missionilta voi puuttua maksuja %s toistuvasta lahjoituksesta, jotka siirsit GiveWP:stä. Yhdistä Stripe-tili, joka veloittaa ne."
+			],
+			"See which ones": [
+				"Katso mitkä"
+			],
+			"This donation was set up before you moved to Mission. It isn't in your connected Stripe account, so Mission may be missing its payments. Connect the Stripe account that charges it under Settings.": [
+				"Tämä lahjoitus luotiin ennen siirtymistäsi Missioniin. Sitä ei löydy yhdistetystä Stripe-tilistäsi, joten Missionilta voi puuttua sen maksuja. Yhdistä sitä veloittava Stripe-tili asetuksissa."
+			],
+			"Mission still has to look up %s donation in Stripe. It does this in the background, so you can leave this page.": [
+				"Missionin on vielä haettava %s lahjoitus Stripestä. Se tekee sen taustalla, joten voit poistua tältä sivulta.",
+				"Missionin on vielä haettava %s lahjoitusta Stripestä. Se tekee sen taustalla, joten voit poistua tältä sivulta."
+			],
+			"Mission looked them up in Stripe and added %s payment it had missed.": [
+				"Mission haki ne Stripestä ja lisäsi %s puuttuneen maksun.",
+				"Mission haki ne Stripestä ja lisäsi %s puuttunutta maksua."
+			],
+			"Not found in your Stripe account": [
+				"Ei löytynyt Stripe-tililtäsi"
+			],
+			"Mission may be missing these payments, because another Stripe account charges them. Connect that account and Mission adds what it missed. A donation also leaves this list when one of its payments arrives.": [
+				"Missionilta voi puuttua näitä maksuja, koska toinen Stripe-tili veloittaa ne. Yhdistä se tili, niin Mission lisää puuttuvat maksut. Lahjoitus poistuu tästä luettelosta myös, kun jokin sen maksuista saapuu."
+			],
+			"Go to Settings": [
+				"Siirry asetuksiin"
+			],
+			"Stripe account in GiveWP": [
+				"Stripe-tili GiveWP:ssä"
+			],
+			"While both plugins are active, donors can get a receipt from each for the same recurring payment.": [
+				"Kun molemmat lisäosat ovat käytössä, lahjoittajat voivat saada samasta toistuvasta maksusta kuitin kummaltakin."
+			],
+			"Mission didn't charge this donation, so refund it in Stripe. Mission updates it here if that Stripe account is connected.": [
+				"Mission ei veloittanut tätä lahjoitusta, joten hyvitä se Stripessä. Mission päivittää sen tänne, jos kyseinen Stripe-tili on yhdistetty."
+			],
+			"Mission didn't charge this donation, so it can't refund it. Refund it where it was paid, then change its status here to Refunded.": [
+				"Mission ei veloittanut tätä lahjoitusta, joten se ei voi hyvittää sitä. Hyvitä se siellä, missä se maksettiin, ja vaihda sen tilaksi täällä Hyvitetty."
 			]
 		}
 	}

@@ -4142,6 +4142,48 @@
 			"%1$s record from %2$s was not moved. The receipt below says why.": [
 				"%1$s registro de %2$s no se migró. El comprobante a continuación explica por qué.",
 				"%1$s registros de %2$s no se migraron. El comprobante a continuación explica por qué."
+			],
+			"Check your recurring donations": [
+				"Revisa tus donaciones recurrentes"
+			],
+			"Mission may be missing payments for %s recurring donation you moved from GiveWP. Connect the Stripe account that charges it.": [
+				"Es posible que a Mission le falten pagos de %s donación recurrente que trajiste de GiveWP. Conecta la cuenta de Stripe que la cobra.",
+				"Es posible que a Mission le falten pagos de %s donaciones recurrentes que trajiste de GiveWP. Conecta la cuenta de Stripe que las cobra."
+			],
+			"See which ones": [
+				"Ver cuáles"
+			],
+			"This donation was set up before you moved to Mission. It isn't in your connected Stripe account, so Mission may be missing its payments. Connect the Stripe account that charges it under Settings.": [
+				"Esta donación se creó antes de que te pasaras a Mission. No está en tu cuenta de Stripe conectada, así que es posible que a Mission le falten sus pagos. Conecta en Ajustes la cuenta de Stripe que la cobra."
+			],
+			"Mission still has to look up %s donation in Stripe. It does this in the background, so you can leave this page.": [
+				"Mission todavía tiene que buscar %s donación en Stripe. Lo hace en segundo plano, así que puedes salir de esta página.",
+				"Mission todavía tiene que buscar %s donaciones en Stripe. Lo hace en segundo plano, así que puedes salir de esta página."
+			],
+			"Mission looked them up in Stripe and added %s payment it had missed.": [
+				"Mission las buscó en Stripe y añadió %s pago que le faltaba.",
+				"Mission las buscó en Stripe y añadió %s pagos que le faltaban."
+			],
+			"Not found in your Stripe account": [
+				"No encontradas en tu cuenta de Stripe"
+			],
+			"Mission may be missing these payments, because another Stripe account charges them. Connect that account and Mission adds what it missed. A donation also leaves this list when one of its payments arrives.": [
+				"Es posible que a Mission le falten estos pagos, porque los cobra otra cuenta de Stripe. Conecta esa cuenta y Mission añadirá los que faltan. Una donación también sale de esta lista cuando llega uno de sus pagos."
+			],
+			"Go to Settings": [
+				"Ir a Ajustes"
+			],
+			"Stripe account in GiveWP": [
+				"Cuenta de Stripe en GiveWP"
+			],
+			"While both plugins are active, donors can get a receipt from each for the same recurring payment.": [
+				"Mientras ambos plugins estén activos, los donantes pueden recibir un recibo de cada uno por el mismo pago recurrente."
+			],
+			"Mission didn't charge this donation, so refund it in Stripe. Mission updates it here if that Stripe account is connected.": [
+				"Mission no cobró esta donación, así que reembólsala en Stripe. Mission la actualizará aquí si esa cuenta de Stripe está conectada."
+			],
+			"Mission didn't charge this donation, so it can't refund it. Refund it where it was paid, then change its status here to Refunded.": [
+				"Mission no cobró esta donación, así que no puede reembolsarla. Reembólsala donde se pagó y después cambia aquí su estado a Reembolsada."
 			]
 		}
 	}
