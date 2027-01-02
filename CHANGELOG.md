@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.0 (Unreleased)
+## 1.7.0 (2027-01-02)
 
 * Security: Updated the library that creates PDF receipts, with its latest security fixes
 * Feature: Email every donor their year-end giving statement as a PDF, or send and download them for any year from a donor's page
