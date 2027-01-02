@@ -311,7 +311,7 @@ class EmailModule {
 			'{year}'               => (string) ( $data['year'] ?? '' ),
 
 			// Subscription.
-			'{frequency}'          => $data['frequency_label'] ?? '',
+			'{frequency}'          => $data['frequency_tag'] ?? '',
 			'{next_renewal_date}'  => $data['next_renewal_formatted'] ?? '',
 
 			// Account / auth.

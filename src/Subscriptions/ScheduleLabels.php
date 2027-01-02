@@ -130,18 +130,38 @@ class ScheduleLabels {
 	 * donations recurring and the details table gives the schedule.
 	 *
 	 * @param string $frequency Schedule value.
-	 * @return array{frequency_label: string, frequency_adjective: string, frequency_qualifier: string}
+	 * @return array{frequency_label: string, frequency_adjective: string, frequency_qualifier: string, frequency_tag: string}
 	 */
 	public static function for_email( string $frequency ): array {
-		$label  = self::label( $frequency );
-		$custom = str_starts_with( $frequency, 'every_' );
+		$label     = self::label( $frequency );
+		$adjective = self::adjective( $frequency );
+		$custom    = str_starts_with( $frequency, 'every_' );
 
 		return [
 			'frequency_label'     => $label,
 			// Fits "your ___ gift".
-			'frequency_adjective' => $custom ? __( 'recurring', 'mission-donation-platform' ) : strtolower( $label ),
+			'frequency_adjective' => $adjective,
 			// Fits "your ___ recurring donation".
 			'frequency_qualifier' => $custom ? '' : strtolower( $label ),
+			// Customized emails use one tag both in sentences and on its own.
+			'frequency_tag'       => $custom ? $label : ucfirst( $adjective ),
 		];
+	}
+
+	/**
+	 * What goes in front of "gift" or "donation", such as "monthly" or "annual".
+	 *
+	 * @param string $frequency Schedule value.
+	 * @return string
+	 */
+	private static function adjective( string $frequency ): string {
+		return match ( $frequency ) {
+			Frequency::DAILY     => _x( 'daily', 'describes a donation', 'mission-donation-platform' ),
+			Frequency::WEEKLY    => _x( 'weekly', 'describes a donation', 'mission-donation-platform' ),
+			Frequency::MONTHLY   => _x( 'monthly', 'describes a donation', 'mission-donation-platform' ),
+			Frequency::QUARTERLY => _x( 'quarterly', 'describes a donation', 'mission-donation-platform' ),
+			Frequency::ANNUALLY  => _x( 'annual', 'describes a donation', 'mission-donation-platform' ),
+			default              => _x( 'recurring', 'describes a donation', 'mission-donation-platform' ),
+		};
 	}
 }

@@ -3,7 +3,7 @@
  * Admin notification: new donation received.
  *
  * @var array $data Template data: donor, donor_name, amount_formatted, date_formatted, campaign_name,
- *                   donation_type ('one_time'|'recurring'), frequency_label, frequency_qualifier, admin_url,
+ *                   donation_type ('one_time'|'recurring'), frequency_label, admin_url,
  *                   transaction (one-time) or subscription (recurring).
  */
 
@@ -21,12 +21,11 @@ defined( 'ABSPATH' ) || exit;
 	if ( $is_recurring ) {
 		printf(
 			wp_kses(
-				/* translators: 1: donor name (bold), 2: frequency (e.g. "monthly"), 3: formatted amount (bold) */
-				__( '<strong>%1$s</strong> started a %2$s recurring donation of <strong>%3$s</strong>.', 'mission-donation-platform' ),
+				/* translators: 1: donor name (bold), 2: formatted amount (bold) */
+				__( '<strong>%1$s</strong> started a recurring donation of <strong>%2$s</strong>.', 'mission-donation-platform' ),
 				[ 'strong' => [] ]
 			),
 			esc_html( $data['donor_name'] ),
-			esc_html( $data['frequency_qualifier'] ?? '' ),
 			esc_html( $data['amount_formatted'] )
 		);
 	} else {

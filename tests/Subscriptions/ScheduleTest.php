@@ -58,6 +58,7 @@ class ScheduleTest extends WP_UnitTestCase {
 				'frequency_label'     => 'Every 2 weeks',
 				'frequency_adjective' => 'recurring',
 				'frequency_qualifier' => '',
+				'frequency_tag'       => 'Every 2 weeks',
 			],
 			ScheduleLabels::for_email( 'every_2_weeks' )
 		);

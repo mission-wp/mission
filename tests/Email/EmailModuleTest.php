@@ -171,7 +171,7 @@ class EmailModuleTest extends WP_UnitTestCase {
 				'amount_formatted'       => '$50.00',
 				'date_formatted'         => 'June 12, 2026',
 				'campaign_name'          => 'Clean Water',
-				'frequency_label'        => 'Monthly',
+				'frequency_tag'          => 'Monthly',
 				'next_renewal_formatted' => 'July 12, 2026',
 				'honoree_name'           => 'Grandma',
 				'message'                => 'Miss you',

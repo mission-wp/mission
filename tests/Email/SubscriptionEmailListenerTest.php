@@ -212,6 +212,34 @@ class SubscriptionEmailListenerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test a yearly donation is called annual, also where an admin wrote the text.
+	 */
+	public function test_yearly_donation_reads_naturally(): void {
+		update_option(
+			SettingsService::OPTION_NAME,
+			[ 'emails' => [ 'subscription_cancelled' => [ 'body' => '<p>Your {frequency} gift has ended.</p>' ] ] ]
+		);
+		$donor        = $this->create_donor();
+		$subscription = $this->create_subscription( [
+			'donor_id'  => $donor->id,
+			'frequency' => 'annually',
+		] );
+		$transaction  = $this->create_renewal_transaction( [
+			'donor_id'        => $donor->id,
+			'subscription_id' => $subscription->id,
+		] );
+
+		$this->listener->on_subscription_renewed( $subscription, $transaction );
+		$this->listener->on_payment_failed( $subscription );
+		$this->listener->on_subscription_cancelled( $subscription );
+
+		[ $renewal, $failed, $cancelled ] = $this->sent_emails();
+		$this->assertSame( 'Thank you for your annual gift of $25.00', $renewal['subject'] );
+		$this->assertStringContainsString( 'your $25.00 annual donation', $failed['body'] );
+		$this->assertStringContainsString( 'Your Annual gift has ended.', $cancelled['body'] );
+	}
+
+	/**
 	 * Test schedules that can't sit in front of a noun are only named in the details.
 	 */
 	public function test_custom_schedule_reads_naturally(): void {
