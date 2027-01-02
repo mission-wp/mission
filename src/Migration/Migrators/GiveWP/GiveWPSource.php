@@ -143,6 +143,21 @@ class GiveWPSource {
 	}
 
 	/**
+	 * Get the name of a Stripe account connected to GiveWP. The same setting
+	 * holds its secret keys, so nothing else may be read from it.
+	 *
+	 * @param string $slug GiveWP's ID for the account. Empty for the default one.
+	 * @return string The name, the Stripe account ID if it has none, or an empty string.
+	 */
+	public function stripe_account_name( string $slug ): string {
+		$settings = (array) get_option( 'give_settings', [] );
+		$slug     = $slug ?: (string) ( $settings['_give_stripe_default_account'] ?? '' );
+		$account  = $settings['_give_stripe_get_all_accounts'][ $slug ] ?? [];
+
+		return sanitize_text_field( (string) ( ( $account['account_name'] ?? '' ) ?: ( $account['account_id'] ?? '' ) ) );
+	}
+
+	/**
 	 * Batch-load donation meta for a set of donation IDs.
 	 *
 	 * @param int[]    $donation_ids Donation post IDs.

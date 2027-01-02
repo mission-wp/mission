@@ -447,4 +447,41 @@ class GiveWPAfterSwitchTest extends GiveWPTestCase {
 		$this->assertSame( Subscription::STATUS_CANCELLED, $subscription->fresh()->status );
 		$this->assertSame( [ 'ch_1' => Transaction::STATUS_REFUNDED ], $this->recorded() );
 	}
+
+	/**
+	 * The admin has to know which Stripe account to connect, but GiveWP keeps
+	 * its secret keys in the same setting, and those must not be copied.
+	 */
+	public function test_stripe_account_name_is_kept_without_its_keys(): void {
+		global $wpdb;
+
+		$account = [
+			'live_secret_key' => 'sk_live_do_not_copy',
+			'account_id'      => 'acct_give',
+		];
+		update_option(
+			'give_settings',
+			[
+				'_give_stripe_default_account'  => 'account_1',
+				'_give_stripe_get_all_accounts' => [
+					'account_1' => [ 'account_name' => 'Main office' ] + $account,
+					'account_2' => [ 'account_name' => 'Food bank' ] + $account,
+				],
+			]
+		);
+		$default = $this->give_plan( [ 'ch_1' => 3 ], [ 'profile_id' => 'sub_default' ] );
+		$other   = $this->give_plan( [ 'ch_2' => 3 ], [ 'profile_id' => 'sub_other' ] );
+		$this->give_meta( $other['payments'][0], '_give_stripe_account_slug', 'account_2' );
+		$this->migrate();
+
+		$names = array_map(
+			static fn( string $id ): string => Subscription::find_by_gateway_subscription_id( $id )->get_meta( '_givewp_stripe_account' ),
+			[ 'sub_default', 'sub_other' ]
+		);
+		$this->assertSame( [ 'Main office', 'Food bank' ], $names );
+
+		foreach ( [ 'subscriptionmeta', 'transactionmeta', 'donormeta', 'migration_phases' ] as $table ) {
+			$this->assertStringNotContainsString( 'sk_live', (string) wp_json_encode( $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}missiondp_{$table}" ) ) );
+		}
+	}
 }

@@ -14,6 +14,7 @@ import MigrationReport from './migration/MigrationReport';
 import MovedSubscriptions from './migration/MovedSubscriptions';
 
 const POLL_INTERVAL_MS = 2000;
+const CHECK_INTERVAL_MS = 15000;
 const TERMINAL_STATUSES = [ 'completed', 'failed', 'cancelled' ];
 
 function SkeletonCard() {
@@ -82,6 +83,17 @@ export default function MigrationPanel( { onSwitchTab } ) {
   }, [] );
 
   useEffect( () => loadMoved(), [ loadMoved ] );
+
+  // Mission looks these up in Stripe in the background after a migration.
+  useEffect( () => {
+    if ( ! moved?.checking ) {
+      return;
+    }
+
+    const timer = setTimeout( loadMoved, CHECK_INTERVAL_MS );
+
+    return () => clearTimeout( timer );
+  }, [ moved, loadMoved ] );
 
   // Prefetch sources and any existing run in parallel, then route to the
   // right view: resume a running job, show the latest receipt, or start fresh.

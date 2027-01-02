@@ -32,6 +32,7 @@ class SubscriptionReader {
 		'_give_payment_gateway',
 		'_give_payment_mode',
 		'_give_stripe_customer_id',
+		'_give_stripe_account_slug',
 		'_give_campaign_id',
 		'_give_payment_form_title',
 		...FeeReader::META_KEYS,
@@ -233,6 +234,11 @@ class SubscriptionReader {
 			$bill_times = (int) $row['bill_times'];
 			if ( $bill_times > 0 ) {
 				$record['meta']['_givewp_bill_times'] = $bill_times;
+			}
+
+			$stripe_account = 'stripe' === $gateway ? $this->source->stripe_account_name( $m['_give_stripe_account_slug'] ?? '' ) : '';
+			if ( '' !== $stripe_account ) {
+				$record['meta']['_givewp_stripe_account'] = $stripe_account;
 			}
 
 			if ( $mapping['lossy'] ) {

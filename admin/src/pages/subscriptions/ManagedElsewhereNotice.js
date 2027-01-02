@@ -15,6 +15,7 @@ export default function ManagedElsewhereNotice( { subscription } ) {
     payments_left: paymentsLeft,
     last_payment_date: lastPaymentDate,
     date_next_renewal: nextRenewal,
+    not_found_in_stripe: isNotFound,
   } = subscription;
 
   const isFinished = null !== paymentsLeft && paymentsLeft < 1;
@@ -23,6 +24,11 @@ export default function ManagedElsewhereNotice( { subscription } ) {
   if ( ! stripeUrl ) {
     text = __(
       "This donation was set up before you moved to Mission and isn't charged through Stripe, so Mission can't see new payments. Change or cancel it where it is charged.",
+      'mission-donation-platform'
+    );
+  } else if ( isNotFound ) {
+    text = __(
+      "This donation was set up before you moved to Mission. It isn't in your connected Stripe account, so Mission may be missing its payments. Connect the Stripe account that charges it under Settings.",
       'mission-donation-platform'
     );
   } else if ( isFinished && nextRenewal ) {
@@ -51,7 +57,10 @@ export default function ManagedElsewhereNotice( { subscription } ) {
   }
 
   return (
-    <Notice status={ isFinished ? 'warning' : 'info' } isDismissible={ false }>
+    <Notice
+      status={ isFinished || isNotFound ? 'warning' : 'info' }
+      isDismissible={ false }
+    >
       { text }{ ' ' }
       { stripeUrl && (
         <ExternalLink href={ stripeUrl }>

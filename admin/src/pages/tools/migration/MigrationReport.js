@@ -17,7 +17,9 @@ export default function MigrationReport( {
   const isCompleted = 'completed' === job.status;
   const failedPhase = job.phases?.find( ( { status } ) => 'failed' === status );
   const needsAttention =
-    moved?.to_cancel.length > 0 || moved?.unseen.length > 0;
+    moved?.not_found.length > 0 ||
+    moved?.to_cancel.length > 0 ||
+    moved?.unseen.length > 0;
 
   return (
     <>
@@ -108,6 +110,12 @@ export default function MigrationReport( {
                 )
               : __(
                   "Once you've verified your data in Mission, you can safely deactivate your old donation plugin. Your original data stays untouched in case you ever need it.",
+                  'mission-donation-platform'
+                ) }
+            { moved?.running > 0 &&
+              ' ' +
+                __(
+                  'While both plugins are active, donors can get a receipt from each for the same recurring payment.',
                   'mission-donation-platform'
                 ) }
           </div>

@@ -21,7 +21,9 @@ use MissionDP\Migration\Migrators\GiveWP\GiveWPSource;
 use MissionDP\Migration\Writers\MergedRecords;
 use MissionDP\Models\Campaign;
 use MissionDP\Models\ImportJob;
+use MissionDP\Reporting\MovedSubscriptionsReport;
 use MissionDP\Rest\Endpoints\StripeConnectEndpoint;
+use MissionDP\Subscriptions\SubscriptionSync;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -202,6 +204,7 @@ class AdminModule {
 				'version'                   => MISSIONDP_VERSION,
 				'currency'                  => $settings['currency'] ?? 'USD',
 				'testMode'                  => ! empty( $settings['test_mode'] ),
+				'unrecordedSubscriptions'   => get_option( SubscriptionSync::NOTICE_OPTION ) ? ( new MovedSubscriptionsReport() )->count_unrecorded() : 0,
 				'migrationRerunNeeded'      => get_option( MergedRecords::RERUN_OPTION ) && ( new GiveWPSource() )->is_available(),
 				'stripeAccounts'            => $stripe_accounts,
 				'stripeConnected'           => ! empty( $stripe_accounts ),

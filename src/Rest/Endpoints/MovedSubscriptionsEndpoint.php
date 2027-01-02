@@ -12,6 +12,7 @@ use MissionDP\Reporting\MovedSubscriptionsReport;
 use MissionDP\Rest\RestModule;
 use MissionDP\Rest\Traits\AdminPermissionTrait;
 use MissionDP\Subscriptions\ScheduleLabels;
+use MissionDP\Subscriptions\SubscriptionSync;
 use WP_REST_Response;
 
 defined( 'ABSPATH' ) || exit;
@@ -55,6 +56,16 @@ class MovedSubscriptionsEndpoint {
 				'permission_callback' => [ $this, 'check_admin_permission' ],
 			]
 		);
+
+		register_rest_route(
+			RestModule::NAMESPACE,
+			'/subscriptions/moved/notice/dismiss',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ $this, 'dismiss_notice' ],
+				'permission_callback' => [ $this, 'check_admin_permission' ],
+			]
+		);
 	}
 
 	/**
@@ -73,6 +84,17 @@ class MovedSubscriptionsEndpoint {
 	 */
 	public function get_moved(): WP_REST_Response {
 		return new WP_REST_Response( $this->report->get() );
+	}
+
+	/**
+	 * POST /subscriptions/moved/notice/dismiss: hide the notice for all admins.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function dismiss_notice(): WP_REST_Response {
+		delete_option( SubscriptionSync::NOTICE_OPTION );
+
+		return new WP_REST_Response( [ 'success' => true ] );
 	}
 
 	/**
@@ -101,6 +123,7 @@ class MovedSubscriptionsEndpoint {
 	public function build_csv(): string {
 		$report = $this->report->get();
 		$groups = [
+			'not_found' => __( 'Connect the Stripe account that charges it', 'mission-donation-platform' ),
 			'to_cancel' => __( 'Cancel in Stripe after the last payment', 'mission-donation-platform' ),
 			'unseen'    => __( 'Mission can\'t see these payments', 'mission-donation-platform' ),
 		];
@@ -142,6 +165,7 @@ class MovedSubscriptionsEndpoint {
 			'payment_gateway'         => [ __( 'Payment gateway', 'mission-donation-platform' ), 'string' ],
 			'gateway_subscription_id' => [ __( 'Subscription ID', 'mission-donation-platform' ), 'string' ],
 			'stripe_url'              => [ __( 'Link', 'mission-donation-platform' ), 'string' ],
+			'stripe_account'          => [ __( 'Stripe account', 'mission-donation-platform' ), 'string' ],
 		];
 
 		return array_map(

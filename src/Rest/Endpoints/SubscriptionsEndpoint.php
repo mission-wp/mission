@@ -17,6 +17,7 @@ use MissionDP\Rest\RestErrors;
 use MissionDP\Rest\RestModule;
 use MissionDP\Rest\Traits\AdminPermissionTrait;
 use MissionDP\Settings\SettingsService;
+use MissionDP\Subscriptions\SubscriptionSync;
 use MissionDP\Tip\TipCalculator;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -385,6 +386,7 @@ class SubscriptionsEndpoint {
 			'gateway_subscription_id' => $subscription->gateway_subscription_id,
 			'gateway_customer_id'     => $subscription->gateway_customer_id,
 			'managed_elsewhere'       => $subscription->is_managed_elsewhere(),
+			'not_found_in_stripe'     => (bool) $subscription->get_meta( SubscriptionSync::NOT_FOUND_META ),
 			'stripe_url'              => $subscription->stripe_url(),
 			'payments_left'           => $subscription->payments_left(),
 			'last_payment_date'       => $subscription->last_payment_date(),

@@ -37,6 +37,52 @@ function AmountCell( { item } ) {
   );
 }
 
+function NextPaymentCell( { item } ) {
+  return (
+    <td>
+      { item.date_next_renewal
+        ? formatDate( item.date_next_renewal )
+        : '\u2014' }
+    </td>
+  );
+}
+
+/**
+ * Describe how far the background check with Stripe is.
+ *
+ * @param {Object} moved Report from the REST API.
+ * @return {string} Text, or an empty string when there is nothing to say.
+ */
+function checkStatusText( moved ) {
+  if ( moved.checking > 0 ) {
+    return sprintf(
+      /* translators: %s: number of recurring donations. */
+      _n(
+        'Mission still has to look up %s donation in Stripe. It does this in the background, so you can leave this page.',
+        'Mission still has to look up %s donations in Stripe. It does this in the background, so you can leave this page.',
+        moved.checking,
+        'mission-donation-platform'
+      ),
+      moved.checking.toLocaleString()
+    );
+  }
+
+  if ( moved.payments_added > 0 ) {
+    return sprintf(
+      /* translators: %s: number of payments. */
+      _n(
+        'Mission looked them up in Stripe and added %s payment it had missed.',
+        'Mission looked them up in Stripe and added %s payments it had missed.',
+        moved.payments_added,
+        'mission-donation-platform'
+      ),
+      moved.payments_added.toLocaleString()
+    );
+  }
+
+  return '';
+}
+
 function Group( { title, text, headings, items, renderCells } ) {
   const [ page, setPage ] = useState( 1 );
   const start = ( page - 1 ) * PER_PAGE;
@@ -93,13 +139,23 @@ function Group( { title, text, headings, items, renderCells } ) {
 export default function MovedSubscriptions( { moved } ) {
   if (
     ! moved ||
-    ! ( moved.to_cancel.length || moved.unseen.length || moved.running )
+    ! (
+      moved.not_found.length ||
+      moved.to_cancel.length ||
+      moved.unseen.length ||
+      moved.running
+    )
   ) {
     return null;
   }
 
-  const { restUrl, restNonce, stripeConnected } = window.missiondpAdmin ?? {};
-  const hasList = moved.to_cancel.length > 0 || moved.unseen.length > 0;
+  const { adminUrl, restUrl, restNonce, stripeConnected } =
+    window.missiondpAdmin ?? {};
+  const hasList =
+    moved.not_found.length > 0 ||
+    moved.to_cancel.length > 0 ||
+    moved.unseen.length > 0;
+  const checkStatus = checkStatusText( moved );
 
   return (
     <div className="mission-settings-card">
@@ -114,6 +170,14 @@ export default function MovedSubscriptions( { moved } ) {
               'mission-donation-platform'
             ) }
           </p>
+          { checkStatus && (
+            <p
+              className="mission-settings-card__desc mission-moved-subscriptions__check"
+              role="status"
+            >
+              { checkStatus }
+            </p>
+          ) }
         </div>
         { hasList && (
           <a
@@ -126,6 +190,41 @@ export default function MovedSubscriptions( { moved } ) {
           </a>
         ) }
       </div>
+
+      { moved.not_found.length > 0 && (
+        <Group
+          title={ __(
+            'Not found in your Stripe account',
+            'mission-donation-platform'
+          ) }
+          text={
+            <>
+              { __(
+                'Mission may be missing these payments, because another Stripe account charges them. Connect that account and Mission adds what it missed. A donation also leaves this list when one of its payments arrives.',
+                'mission-donation-platform'
+              ) }{ ' ' }
+              <a
+                href={ `${ adminUrl }admin.php?page=mission-donation-platform-settings` }
+              >
+                { __( 'Go to Settings', 'mission-donation-platform' ) }
+              </a>
+            </>
+          }
+          headings={ [
+            __( 'Donor', 'mission-donation-platform' ),
+            __( 'Amount', 'mission-donation-platform' ),
+            __( 'Stripe account in GiveWP', 'mission-donation-platform' ),
+            __( 'Next payment', 'mission-donation-platform' ),
+          ] }
+          items={ moved.not_found }
+          renderCells={ ( item ) => (
+            <>
+              <td>{ item.stripe_account || '\u2014' }</td>
+              <NextPaymentCell item={ item } />
+            </>
+          ) }
+        />
+      ) }
 
       { moved.to_cancel.length > 0 && (
         <Group
@@ -196,11 +295,7 @@ export default function MovedSubscriptions( { moved } ) {
           renderCells={ ( item ) => (
             <>
               <td>{ gatewayName( item.payment_gateway ) }</td>
-              <td>
-                { item.date_next_renewal
-                  ? formatDate( item.date_next_renewal )
-                  : '\u2014' }
-              </td>
+              <NextPaymentCell item={ item } />
               <td className="mission-moved-subscriptions__id">
                 { item.gateway_subscription_id || '\u2014' }
               </td>
