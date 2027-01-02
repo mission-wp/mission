@@ -1106,7 +1106,7 @@ class ImportPipelineTest extends WP_UnitTestCase {
 	 * Milestones passed by imported donations are old news. They must not be
 	 * announced by the import or by the next real gift.
 	 */
-	public function test_imported_donations_do_not_announce_fundraiser_milestones(): void {
+	public function test_imported_donations_do_not_announce_milestones(): void {
 		$campaign = $this->p2p_campaign( 'Fun Run' );
 		$jane     = Fundraiser::register( $campaign->id, $this->donor( 'jane@example.com' )->id, 10000 );
 		$reached  = [];
@@ -1118,6 +1118,7 @@ class ImportPipelineTest extends WP_UnitTestCase {
 			10,
 			2
 		);
+		$announced = did_action( 'mission_campaign_milestone_reached' );
 
 		$path = $this->write_csv(
 			[ 'Charge ID', 'Amount', 'Donor Email', 'Campaign Title', 'Fundraiser Email' ],
@@ -1126,6 +1127,7 @@ class ImportPipelineTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $this->import_csv( $path, 'transactions' )->imported );
 		$this->assertSame( 6000, $jane->fresh()->total_raised );
 		$this->assertSame( [], $reached );
+		$this->assertSame( $announced, did_action( 'mission_campaign_milestone_reached' ) );
 
 		( new Transaction( [ 'status' => 'completed', 'donor_id' => $jane->donor_id, 'campaign_id' => $campaign->id, 'fundraiser_id' => $jane->id, 'amount' => 2000, 'total_amount' => 2000 ] ) )->save();
 		$this->assertSame( [ '75-pct' ], $reached );

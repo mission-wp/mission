@@ -103,25 +103,27 @@ class TouchedEntityTracker {
 			Donor::recompute_aggregates( (int) $donor_id );
 		}
 
-		foreach ( $touched['campaigns'] ?? [] as $campaign_id ) {
-			Campaign::recompute_aggregates( (int) $campaign_id );
-		}
-
-		$this->recompute_fundraisers( $touched );
+		$this->recompute_quietly( $touched );
 
 		delete_transient( $key );
 	}
 
 	/**
-	 * Rebuild fundraiser totals without congratulating anyone on old donations.
+	 * Rebuild campaign and fundraiser totals without congratulating anyone on
+	 * old donations.
 	 *
 	 * @param array<string, int[]> $touched Touched IDs by bucket.
 	 */
-	private function recompute_fundraisers( array $touched ): void {
+	private function recompute_quietly( array $touched ): void {
 		$stay_quiet = static fn(): bool => false;
+		add_filter( 'mission_announce_campaign_milestones', $stay_quiet );
 		add_filter( 'mission_announce_fundraiser_milestones', $stay_quiet );
 
 		try {
+			foreach ( $touched['campaigns'] ?? [] as $campaign_id ) {
+				Campaign::recompute_aggregates( (int) $campaign_id );
+			}
+
 			foreach ( $touched['fundraisers'] ?? [] as $fundraiser_id ) {
 				Fundraiser::recompute_aggregates( (int) $fundraiser_id );
 			}
@@ -130,6 +132,7 @@ class TouchedEntityTracker {
 				Fundraiser::recompute_aggregates( (int) $fundraiser_id, true );
 			}
 		} finally {
+			remove_filter( 'mission_announce_campaign_milestones', $stay_quiet );
 			remove_filter( 'mission_announce_fundraiser_milestones', $stay_quiet );
 		}
 	}

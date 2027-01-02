@@ -65,6 +65,7 @@ class TouchedEntities {
 
 	/**
 	 * Rebuild aggregates for every touched donor and campaign, then clear.
+	 * Nobody is congratulated on old donations.
 	 *
 	 * Idempotent — running it twice produces the same result.
 	 */
@@ -79,8 +80,15 @@ class TouchedEntities {
 			Donor::recompute_aggregates( (int) $donor_id );
 		}
 
-		foreach ( $touched['campaigns'] ?? [] as $campaign_id ) {
-			Campaign::recompute_aggregates( (int) $campaign_id );
+		$stay_quiet = static fn(): bool => false;
+		add_filter( 'mission_announce_campaign_milestones', $stay_quiet );
+
+		try {
+			foreach ( $touched['campaigns'] ?? [] as $campaign_id ) {
+				Campaign::recompute_aggregates( (int) $campaign_id );
+			}
+		} finally {
+			remove_filter( 'mission_announce_campaign_milestones', $stay_quiet );
 		}
 
 		$this->clear();

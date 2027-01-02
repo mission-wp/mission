@@ -290,7 +290,9 @@ class GiveWPMigrationPipelineTest extends GiveWPTestCase {
 		);
 		$existing_bob->save();
 
+		reset_phpmailer_instance();
 		$job_id = $this->migrate();
+		$this->assertEmpty( tests_retrieve_phpmailer_instance()->mock_sent, 'Old donations are not news.' );
 
 		// Campaigns: goal in cents for amount goals, raw count for donor goals.
 		$water = Campaign::find_by_title( 'Clean Water Fund' );
